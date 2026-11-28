@@ -8,10 +8,12 @@ export function isSoftwareRenderer(name: string) {
 export function rendererDiagnostics(gl: WebGLRenderingContext | WebGL2RenderingContext) {
   let name = "Renderer information unavailable";
   try {
-    const extension = gl.getExtension("WEBGL_debug_renderer_info");
-    name = String(
-      gl.getParameter(extension ? extension.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || name,
-    );
+    // Firefox reports the (sanitized) adapter through RENDERER and deprecates
+    // the debug extension; Chromium and WebKit report a "WebKit WebGL" placeholder.
+    const basic = String(gl.getParameter(gl.RENDERER) || "");
+    const extension =
+      !basic || basic === "WebKit WebGL" ? gl.getExtension("WEBGL_debug_renderer_info") : null;
+    name = String((extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : basic) || name);
   } catch {
     // Privacy settings can withhold the adapter description.
   }

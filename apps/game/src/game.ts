@@ -5,6 +5,7 @@ import {
   prepareNativeTextureArrays,
   preparedTextures,
   prepareTexturesBounded,
+  awaitSerialCompiles,
 } from "./shader-preparation";
 import { groundSpawn } from "@cs2go/simulation/spawn-position";
 import { sourceVerticalFov, sourceZoomRatio } from "./source-camera";
@@ -823,6 +824,7 @@ export class Game {
     }
     configureStartupLoading(this.settings.startupLoad);
     enableTextureTranscoding(this.renderer);
+    awaitSerialCompiles(this.renderer);
     this.resizeRenderer();
     this.renderer.autoClear = false;
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -1303,6 +1305,9 @@ export class Game {
     document.addEventListener("contextmenu", (e) => e.preventDefault());
     window.addEventListener("resize", () => {
       this.resizeRenderer();
+      // Resizing clears the drawing buffer. Render on the next frame instead of
+      // waiting for the menu's 30 Hz cap, which showed as a blank flash.
+      this.lastRender = 0;
     });
   }
   syncPointerLock() {

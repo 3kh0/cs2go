@@ -356,4 +356,27 @@ export function setupHomeMenu(game: Game) {
   window.addEventListener("cs2go-loadouts-change", syncShowcase);
   window.addEventListener("cs2go-knives-change", syncShowcase);
   syncShowcase();
+  // Gecko browsers (Firefox, Zen, LibreWolf) compile shaders serially, and
+  // macOS builds lack BPTC, which drops native sky, reflections and HDR lighting.
+  if (/Firefox\//.test(navigator.userAgent) && game.supported) {
+    const fallbacks = !game.renderer.extensions.has("EXT_texture_compression_bptc");
+    const warn = () =>
+      show(
+        "Firefox support is limited",
+        `<p class="home-panel-lead">Performance and visuals will take a heavy hit in Firefox-based browsers.</p><p>${
+          fallbacks
+            ? "This browser cannot load the native sky, reflection and HDR lighting textures, so simpler fallbacks are used. "
+            : ""
+        }Shaders compile one at a time, so loading takes longer. For the full experience, play in Chrome or Edge.</p>`,
+      );
+    // The intro keeps the app inert; open once it hands focus to the menu.
+    const app = el("app");
+    if (!app.inert) warn();
+    else
+      new MutationObserver((_, observer) => {
+        if (app.inert) return;
+        observer.disconnect();
+        warn();
+      }).observe(app, { attributes: true, attributeFilter: ["inert"] });
+  }
 }

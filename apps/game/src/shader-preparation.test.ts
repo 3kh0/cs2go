@@ -218,6 +218,29 @@ test.each([false, true])(
     expect(f.state().uniforms).toBe(6);
   },
 );
+test("without parallel compile status, link queries wait for a fence instead of blocking", async () => {
+  const f = fixture(false);
+  let polls = 0,
+    deleted = 0;
+  Object.assign(f.renderer.getContext(), {
+    SYNC_GPU_COMMANDS_COMPLETE: 1,
+    TIMEOUT_EXPIRED: 2,
+    fenceSync: () => ({}),
+    flush: () => {},
+    clientWaitSync: () => {
+      expect(f.state().links).toBe(0);
+      return ++polls < 3 ? 2 : 3;
+    },
+    deleteSync: () => deleted++,
+  });
+  await prepareShadersBounded(f.renderer, [f.scene], new T.Camera(), f.scene, {
+    batchSize: 3,
+    scope: f.scope,
+  });
+  expect(polls).toBe(3);
+  expect(deleted).toBe(1);
+  expect(f.state().links).toBe(3);
+});
 test("a failed first uniform lookup is not recorded as successful preparation", async () => {
   const f = fixture();
   let lookups = 0;

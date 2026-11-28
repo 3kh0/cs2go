@@ -185,6 +185,39 @@ export function prepareNativeTextureArrays(
   }
 }
 
+/** Without KHR_parallel_shader_compile (Firefox), the first LINK_STATUS query
+ * blocks the main thread until the driver finishes every queued compile. Let a
+ * fence report that queue drained while loading keeps yielding instead. */
+async function drainQueuedCompiles(renderer: T.WebGLRenderer, signal?: AbortSignal) {
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  if (typeof gl.fenceSync !== "function") return;
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!fence) return;
+  try {
+    gl.flush();
+    // A failed wait falls through: the status query below remains authoritative.
+    do await pause(renderer, 4, signal);
+    while (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED);
+  } finally {
+    if (!gl.isContextLost()) gl.deleteSync(fence);
+  }
+}
+
+/** Without the extension, three resolves compileAsync after 10 ms and the next
+ * draw or synchronous query absorbs the remaining compile time. Resolve only
+ * once the driver drained the submitted programs. Compilation itself stays
+ * synchronous, so callers' temporary renderer state still selects variants. */
+export function awaitSerialCompiles(renderer: T.WebGLRenderer) {
+  if (renderer.extensions.has("KHR_parallel_shader_compile")) return;
+  const compileAsync = renderer.compileAsync.bind(renderer);
+  renderer.compileAsync = (scene, camera, target) => {
+    const compiled = compileAsync(scene, camera, target);
+    // A lost context is reported by the caller's next use, as before.
+    const drained = drainQueuedCompiles(renderer).catch(() => {});
+    return Promise.all([compiled, drained]).then(() => compiled);
+  };
+}
+
 export async function finishPreparedPrograms(
   renderer: T.WebGLRenderer,
   programs: Iterable<T.WebGLProgram> = renderer.info.programs ?? [],
@@ -205,6 +238,11 @@ export async function finishPreparedPrograms(
   }
   const pending = new Set(programs);
   const parallel = renderer.extensions.has("KHR_parallel_shader_compile");
+  if (!parallel) {
+    const live = new Set(renderer.info.programs ?? []);
+    if ([...pending].some((program) => live.has(program) && !completed.programs.has(program)))
+      await drainQueuedCompiles(renderer, signal);
+  }
   while (pending.size) {
     guard(renderer, signal);
     const live = new Set(renderer.info.programs ?? []);
