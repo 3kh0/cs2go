@@ -77,6 +77,13 @@ export function setupHomeMenu(game: Game) {
   let previousPage = "home-button";
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let pageTransition: Animation | undefined;
+  let playExit: Animation | undefined;
+  const matchCard = document.querySelector<HTMLElement>(".home-match-card")!;
+  const cancelPlayExit = () => {
+    playExit?.cancel();
+    playExit = undefined;
+    matchCard.inert = false;
+  };
   let layoutFrame = 0;
   const syncNavigation = () => {
     const visible = (id: string) => {
@@ -100,6 +107,7 @@ export function setupHomeMenu(game: Game) {
     });
     navigationParticles.select(active);
     if (active && active !== previousPage) {
+      cancelPlayExit();
       pageTransition?.cancel();
       cancelAnimationFrame(layoutFrame);
       const page =
@@ -196,10 +204,26 @@ export function setupHomeMenu(game: Game) {
   });
   el("home-button").onclick = () => {
     close();
-    el("menu").dataset.page = "home";
+    if (el("menu").dataset.page === "play" && !reducedMotion.matches) {
+      if (!playExit) {
+        const transform = getComputedStyle(matchCard).transform;
+        pageTransition?.cancel();
+        matchCard.inert = true;
+        playExit = matchCard.animate([{ transform }, { transform: "translateX(100%)" }], {
+          duration: 250,
+          easing: "ease-in-out",
+        });
+        // Keep the play layout until the card has left the screen.
+        playExit.onfinish = () => {
+          el("menu").dataset.page = "home";
+          cancelPlayExit();
+        };
+      }
+    } else el("menu").dataset.page = "home";
     el("home-scenery").hidden = true;
   };
   el("home-play").onclick = () => {
+    cancelPlayExit();
     close();
     el("menu").dataset.page = "play";
     el("home-scenery").hidden = true;
