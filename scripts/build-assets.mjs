@@ -95,10 +95,6 @@ export function buildAssets() {
     async configResolved(config) {
       const started = performance.now();
       output = resolve(config.root, config.build.outDir);
-      if (process.env.VERCEL && !process.env.ASSET_CDN_URL)
-        throw new Error(
-          "Set ASSET_CDN_URL before deploying; Vercel builds must not copy the asset tree.",
-        );
       if (process.env.ASSET_CDN_URL) {
         manifest = JSON.parse(await readFile(join(assetRoot, "manifest.json"), "utf8"));
         urls = assetUrls(process.env.ASSET_CDN_URL, manifest);

@@ -22,6 +22,6 @@ For the sake of making the game fun, I host 2 servers in the US that are already
 
 ## Local Development
 
-This is a fat ass monorepo. Frontend is on Vercel and assets are served from Cloudflare R2. To run locally, you just need to do `bun dev` and you should be ready for the races.
+This is a fat ass monorepo. Frontend is on Coolify and assets are served from Cloudflare R2. To run locally, you just need to do `bun dev` and you should be ready for the races.
 
 Install with `bun install --frozen-lockfile`. This also applies the Three.js 0.187.0 ESM/source patch in `patches/`: instanced raycasts release their temporary geometry/material references, which otherwise keep retired map scenes alive through shader callbacks. It does not change ray hits, rendering, or texture quality. Retain this cleanup when updating Three.js.

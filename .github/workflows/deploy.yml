@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       assets: ${{ steps.diff.outputs.assets }}
-      deploy: ${{ steps.diff.outputs.deploy }}
       client: ${{ steps.diff.outputs.client }}
       server: ${{ steps.diff.outputs.server }}
       base: ${{ steps.diff.outputs.base }}
@@ -69,7 +68,6 @@ jobs:
           fi
           {
             echo "assets=$assets"
-            echo "deploy=$client"
             echo "client=$client"
             echo "server=$server"
           } >> "$GITHUB_OUTPUT"
@@ -145,47 +143,28 @@ jobs:
           throw new Error('Server asset publication timed out; inspect cs2go-assets-sync.service on na1');
           JAVASCRIPT
   deploy:
-    needs: [changes, assets]
-    if: always() && !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.deploy == 'true' && (needs.assets.result == 'success' || needs.assets.result == 'skipped')
+    name: Deploy client to Coolify
+    needs: [changes, client-image]
+    if: always() && !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.client == 'true' && needs.client-image.result == 'success'
     runs-on: ubuntu-latest
     env:
-      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      ASSET_CDN_URL: ${{ vars.ASSET_CDN_URL }}
+      COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /apps/
-            /scripts/
-            /package.json
-            /bun.lock
-            /bunfig.toml
-            /patches/
-            /turbo.json
-            /packages/protocol/
-            /packages/simulation/
-            /packages/assets/package.json
-            /packages/assets/manifest.json
-            /packages/assets/pipeline.mjs
-      - uses: oven-sh/setup-bun@v2
-      - run: |
-          test -n "$VERCEL_TOKEN" && test -n "$VERCEL_ORG_ID" && test -n "$VERCEL_PROJECT_ID" && test -n "$ASSET_CDN_URL" || {
-            echo 'Configure Vercel and R2 repository variables/secrets; see docs/deployment.md.'
+      - name: Check Coolify configuration
+        run: |
+          test -n "$COOLIFY_WEBHOOK" && test -n "$COOLIFY_TOKEN" || {
+            echo '::error::Set COOLIFY_WEBHOOK and COOLIFY_TOKEN repository secrets; see apps/game/README.md.'
             exit 1
           }
-      - run: bun install --frozen-lockfile
-      - uses: actions/cache@v6
-        with:
-          path: .turbo
-          key: turbo-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-
-      - run: bunx --bun vercel@65.8.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
-      - run: bunx --bun vercel@65.8.0 build --prod --token="$VERCEL_TOKEN"
-      - run: bunx --bun vercel@65.8.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Trigger Coolify deployment
+        run: |
+          curl --fail --silent --show-error --request POST \
+            --connect-timeout 10 --max-time 60 \
+            --header "Authorization: Bearer $COOLIFY_TOKEN" \
+            --output /dev/null "$COOLIFY_WEBHOOK"
+          echo '### Coolify client deployment requested' >> "$GITHUB_STEP_SUMMARY"
+          echo "Image: ghcr.io/$GITHUB_REPOSITORY/client:latest (commit $GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
   server-image:
     name: Publish server image
     needs: changes

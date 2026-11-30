@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { createSteamHandler } from "./steam-auth.mjs";
 
-/** Serve only the built client tree, with the same Steam endpoint as Vercel. */
+/** Serve the built client tree and same-origin Steam endpoint. */
 export async function startClientServer({
   port = Number(process.env.PORT ?? 3000),
   hostname = "0.0.0.0",

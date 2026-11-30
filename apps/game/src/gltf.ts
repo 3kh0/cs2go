@@ -19,7 +19,7 @@ export function enableTextureTranscoding(renderer: T.WebGLRenderer) {
     new KTX2Loader().setWorkerLimit(startupBudget("texture")).detectSupport(renderer),
   );
 }
-// Vercel compresses only text-like MIME types, so large GLBs ship pre-gzipped.
+// Large GLBs ship pre-gzipped so compression does not depend on the host.
 // A server that adds Content-Encoding has already decoded it; check the magic.
 export async function fetchGzipped(url: string, init?: RequestInit) {
   const response = await assetFetch(url, init);
