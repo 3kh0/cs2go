@@ -21,7 +21,7 @@ The `deploy.yml` workflow needs these repository secrets:
 
 - `DHI_USERNAME` and `DHI_TOKEN` to pull the Docker base images.
 - `COOLIFY_WEBHOOK`: the authenticated Deploy webhook URL from the frontend application's Webhooks tab.
-- `COOLIFY_TOKEN`: a Coolify API token with Deploy permission. Enable API access in self-hosted Coolify settings.
+- `COOLIFY_TOKEN`: a Coolify API token with Deploy permission scoped to the frontend and na1 match server. Enable API access in self-hosted Coolify settings. The na2 match server belongs to a separate Coolify team and uses its own token; see [server deployment](../server/README.md#deployment).
 
 Keep the `ASSET_CDN_URL` repository variable pointed at the public R2 asset origin. The workflow waits for the independent asset sync service's verification receipt, and the Docker build checks the published manifest before bundling. See [asset publication](../../packages/assets/README.md).
 

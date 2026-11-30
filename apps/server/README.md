@@ -7,7 +7,20 @@ bun run dev     # watch mode on PORT (default 3001)
 bun run test    # integration suites, including persistent rooms and bots
 ```
 
-## Configuration
+## Deployment
+
+GitHub Actions builds and smoke-tests the root `Dockerfile`, then publishes `ghcr.io/3kh0/cs2go/server:latest` and `sha-<commit>`. Once publication succeeds, independent matrix jobs request deployment of the na1 and na2 Docker Image applications through `https://deploy.3kh0.net`. Each application pulls the image without cloning the repository. Both currently use the `latest` tag.
+
+Configure these GitHub Actions repository secrets:
+
+- `COOLIFY_NA1_SERVER_WEBHOOK`: `https://deploy.3kh0.net/api/v1/deploy?uuid=dhrxnxtczsl4eanitbxwxl4x&force=false`.
+- `COOLIFY_TOKEN`: Deploy permission scoped to the frontend and na1 match server in their Coolify team. The frontend workflow shares this token.
+- `COOLIFY_NA2_SERVER_WEBHOOK`: `https://deploy.3kh0.net/api/v1/deploy?uuid=lexbcfu3cuxx6j47dshpikiz&force=false`.
+- `COOLIFY_NA2_TOKEN`: Deploy permission scoped to the na2 match server in its separate Coolify team.
+
+A failure requesting one server deployment does not cancel the other. A successful webhook means the deployment was queued; confirm rollout in Coolify. Redeploying a match server interrupts its active rooms. For rollback, select a known-good `sha-<commit>` tag and redeploy, then restore `latest` for automatic releases.
+
+## Runtime configuration
 
 | Variable               | Default                                       | Purpose                                                                                    |
 | ---------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ |

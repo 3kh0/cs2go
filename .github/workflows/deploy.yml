@@ -165,6 +165,39 @@ jobs:
             --output /dev/null "$COOLIFY_WEBHOOK"
           echo '### Coolify client deployment requested' >> "$GITHUB_STEP_SUMMARY"
           echo "Image: ghcr.io/$GITHUB_REPOSITORY/client:latest (commit $GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
+  deploy-servers:
+    name: Deploy server to ${{ matrix.host }}
+    needs: [changes, server-image]
+    if: always() && !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.server == 'true' && needs.server-image.result == 'success'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: na1
+            webhook_secret: COOLIFY_NA1_SERVER_WEBHOOK
+            token_secret: COOLIFY_TOKEN
+          - host: na2
+            webhook_secret: COOLIFY_NA2_SERVER_WEBHOOK
+            token_secret: COOLIFY_NA2_TOKEN
+    env:
+      COOLIFY_WEBHOOK: ${{ secrets[matrix.webhook_secret] }}
+      COOLIFY_TOKEN: ${{ secrets[matrix.token_secret] }}
+    steps:
+      - name: Check Coolify configuration
+        run: |
+          test -n "$COOLIFY_WEBHOOK" && test -n "$COOLIFY_TOKEN" || {
+            echo '::error::Set the Coolify server webhook/token repository secrets; see apps/server/README.md.'
+            exit 1
+          }
+      - name: Trigger Coolify deployment
+        run: |
+          curl --fail --silent --show-error --request POST \
+            --connect-timeout 10 --max-time 60 \
+            --header "Authorization: Bearer $COOLIFY_TOKEN" \
+            --output /dev/null "$COOLIFY_WEBHOOK"
+          echo '### Coolify ${{ matrix.host }} server deployment requested' >> "$GITHUB_STEP_SUMMARY"
+          echo "Image: ghcr.io/$GITHUB_REPOSITORY/server:latest (commit $GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
   server-image:
     name: Publish server image
     needs: changes
