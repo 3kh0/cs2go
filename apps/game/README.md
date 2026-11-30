@@ -15,6 +15,10 @@ Set these runtime environment variables in Coolify for Steam login:
 
 The Bun server serves `/api/steam`, static files, and `/healthz`. Hashed bundles receive immutable caching; HTML and the service worker require revalidation.
 
+The generated service worker embeds the original built homepage for offline use. Online navigation stays network-first, so Cloudflare can inject per-request markup without breaking installation or changing the offline document. Bundles and assets still require matching revision hashes before they are cached. `bun run --cwd apps/game test:startup service-worker.spec.ts` exercises modified online HTML, cache reuse, offline navigation, and rejection of corrupted bundles in Chromium.
+
+Offline play still requires the needed assets to have been cached online. The generated worker remains large, and Chromium temporary browser contexts can reject its registration with a storage error; those contexts fall back to network loading.
+
 ## GitHub Actions configuration
 
 The `deploy.yml` workflow needs these repository secrets:

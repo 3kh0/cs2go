@@ -1,4 +1,4 @@
-/* Build prepends ASSET_REVISIONS, ASSET_SIZES, BUILD_ID and SHELL_URLS.
+/* Build prepends ASSET_REVISIONS, ASSET_SIZES, BUILD_ID, SHELL_HTML and SHELL_URLS.
  * HTML is network-first; immutable code/assets remain available across updates.
  */
 const SHELL_CACHE = `cs2go-shell-${BUILD_ID}`;
@@ -67,17 +67,24 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
-      const paths = [...SHELL_URLS];
+      // Edge services can inject per-request scripts into online HTML. Install
+      // the build's original document without fetching those altered bytes.
+      const html = new Response(SHELL_HTML, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache, must-revalidate",
+        },
+      });
+      if (!(await verified(html, "/")).valid) throw new Error("Shell revision unavailable");
+      await cache.put("/", html);
+      const paths = SHELL_URLS.filter((path) => path !== "/");
       await Promise.all(
         Array.from({ length: 4 }, async () => {
           for (let path = paths.shift(); path; path = paths.shift()) {
             let response;
             try {
               response = await fetch(networkUrl(path), {
-                cache:
-                  path === "/" || networkUrl(path).startsWith("https://")
-                    ? "reload"
-                    : "force-cache",
+                cache: networkUrl(path).startsWith("https://") ? "reload" : "force-cache",
               });
             } catch {
               // A previous no-CORS favicon/image request can leave an unreadable

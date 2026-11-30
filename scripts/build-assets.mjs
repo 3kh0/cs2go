@@ -136,6 +136,7 @@ export function buildAssets() {
       );
     },
     async closeBundle() {
+      const shellHtml = await readFile(join(output, "index.html"), "utf8");
       const revisions = {},
         sizes = {},
         decoded = {},
@@ -168,7 +169,7 @@ export function buildAssets() {
       const metadata = JSON.stringify({ revisions, sizes, decoded, urls });
       await writeFile(
         join(output, "sw.js"),
-        `const ASSET_REVISIONS=${JSON.stringify(revisions)};\nconst ASSET_DECODED_REVISIONS=${JSON.stringify(decoded)};\nconst ASSET_SIZES=${JSON.stringify(sizes)};\nconst ASSET_URLS=${JSON.stringify(urls)};\nconst BUILD_ID=${JSON.stringify(hash(metadata + worker))};\nconst SHELL_URLS=${JSON.stringify(shell)};\n${worker}`,
+        `const ASSET_REVISIONS=${JSON.stringify(revisions)};\nconst ASSET_DECODED_REVISIONS=${JSON.stringify(decoded)};\nconst ASSET_SIZES=${JSON.stringify(sizes)};\nconst ASSET_URLS=${JSON.stringify(urls)};\nconst BUILD_ID=${JSON.stringify(hash(metadata + worker))};\nconst SHELL_HTML=${JSON.stringify(shellHtml)};\nconst SHELL_URLS=${JSON.stringify(shell)};\n${worker}`,
       );
       console.log(
         `Assets: ${base || "local"}; ${Object.keys(revisions).length} revisioned entries.`,
