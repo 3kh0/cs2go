@@ -18,6 +18,7 @@ import {
 import { MatchConnection } from "./multiplayer-connection";
 import type { Game } from "./game";
 import { weapons, movement, isKnife } from "./physics";
+import { showScopeOverlay } from "./scope-overlay";
 import { createWeaponInstance } from "./weapon-instance";
 import { bindWeaponInstance, skinChoices } from "./skins";
 import { gloveChoices } from "./gloves";
@@ -576,7 +577,12 @@ export class MultiplayerMatch {
             g.setScope(0);
             g.boltTime = weapons[event.weapon].delay;
           }
-          g.shotTime = nativeShotDuration(event.weapon, event.alternate, g.lastShot);
+          g.shotTime = nativeShotDuration(
+            event.weapon,
+            event.alternate,
+            g.lastShot,
+            g.scopeLevel > 0,
+          );
           g.weaponTime = g.inspectTime = 0;
           g.drawTime = 0;
           g.kick = 0.07;
@@ -787,7 +793,6 @@ export class MultiplayerMatch {
         "YXZ",
       );
       const weapon = weapons[followed.weapon];
-      document.getElementById("crosshair")!.classList.toggle("hidden", weapon.zoomLevels >= 2);
       const fov =
         followed.scope === 2
           ? weapon.zoomFov2
@@ -798,15 +803,10 @@ export class MultiplayerMatch {
         g.camera.fov = fov;
         g.camera.updateProjectionMatrix();
       }
-      document
-        .getElementById("scope")!
-        .classList.toggle("hidden", !(followed.scope && weapon.zoomLevels > 1));
+      showScopeOverlay(followed.weapon, followed.scope);
       this.spectatingView = true;
     } else if (this.spectatingView) {
-      document
-        .getElementById("crosshair")!
-        .classList.toggle("hidden", weapons[g.selected].zoomLevels >= 2);
-      document.getElementById("scope")!.classList.add("hidden");
+      showScopeOverlay(g.selected, 0);
       g.camera.fov = g.settings.fov;
       g.camera.updateProjectionMatrix();
       this.spectatingView = false;
@@ -902,7 +902,7 @@ export class MultiplayerMatch {
     g.hit = Math.max(0, g.hit - dt);
     g.kick = Math.max(0, g.kick - dt);
     if (g.shotTime > 0 && !isKnife(g.selected)) {
-      const duration = nativeShotDuration(g.selected, false, g.lastShot);
+      const duration = nativeShotDuration(g.selected, false, g.lastShot, g.scopeLevel > 0);
       g.animationSounds(
         "shoot1",
         1 - g.shotTime / duration,

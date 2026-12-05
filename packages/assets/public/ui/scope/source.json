@@ -1,0 +1,21 @@
+{
+  "author": "Valve",
+  "steamInf": "ClientVersion=2000951\nServerVersion=2000951\nPatchVersion=1.42.0.1\nProductName=cs2\nappID=730\nServerAppID=2347773\nSourceRevision=11288028\nVersionDate=Nov 30 2026\nVersionTime=15:35:46\n",
+  "depot": 2347770,
+  "depotManifest": "1194238290806285559",
+  "decoder": "Source2Viewer CLI 21.1.7798",
+  "processing": "Decoded RGBA texels kept unchanged; PNG re-encoded losslessly.",
+  "materials": {
+    "dot.png": "materials/models/weapons/shared/scope/scope_dot_white_color_tga_be26db34.vtex_c (scope dot texture; the AUG/SG 553 ironsight overlay is engine code, its placement here is approximate)"
+  },
+  "files": [
+    {
+      "resource": "materials/models/weapons/shared/scope/scope_dot_white_color_tga_be26db34.vtex_c",
+      "sourceSha256": "5a71dff37d5b3b694950214165a54249ad668fc30671a6eb90158da9f9962220",
+      "crc32": "60170f9e",
+      "file": "dot.png",
+      "sha256": "2a5a98512c550309bd532284fade5e1447f01571fe0b28d9aad5859b5954bbe4",
+      "bytes": 14549
+    }
+  ]
+}

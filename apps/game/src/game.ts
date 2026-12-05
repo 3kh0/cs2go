@@ -35,7 +35,22 @@ import { rendererDiagnostics } from "./renderer-diagnostics";
 import { MatchChat } from "./chat";
 import { applyShadowDetail, graphicsPixelRatio, graphicsPresets } from "./graphics-settings";
 import { applyDisplayViewport, type DisplayAspect } from "./display-settings";
-import { applyViewmodelCamera, viewmodelPointToWorld } from "./viewmodel-settings";
+import {
+  applyViewmodelCamera,
+  applyIronsightViewmodel,
+  viewmodelPointToWorld,
+} from "./viewmodel-settings";
+import {
+  approachIronsight,
+  hasIronsight,
+  IRONSIGHT_EYE,
+  IRONSIGHT_VIEWMODEL_FOV,
+  ironsightOpening,
+  IronsightOverlay,
+  showScopeOverlay,
+  type ScopeLens,
+} from "./scope-overlay";
+import { IronsightBlur } from "./ironsight-blur";
 import { defaultGloveChoice, unregisterGloveModel, gloveChoices } from "./gloves";
 import { bindWeaponInstance } from "./skins";
 import { createWeaponInstance, weaponInstanceName } from "./weapon-instance";
@@ -141,6 +156,8 @@ import {
   nativeSoundCues,
   nativeReloadPhases,
   nativeMagazineInsert,
+  ensureScopeShade,
+  nativeScopeLens,
 } from "./weapon-motion";
 import { knifeInspectDuration } from "./knife-motion";
 import { drawRadar } from "./radar";
@@ -599,6 +616,13 @@ export class Game {
   }
   wheelTime = 0;
   scopeLevel = 0;
+  ironsight = 0;
+  private ironsightWeapon = -1;
+  private spectatorIronsight = { bot: undefined as Bot | undefined, amount: 0, at: 0 };
+  private ironsightView?: { gun: T.Group; amount: number; weapon: number };
+  private ironsightOverlay = new IronsightOverlay();
+  private ironsightBlur = new IronsightBlur();
+  readonly scopeLens: ScopeLens = { x: 0, y: 0, radius: 0 };
   scopeTransition = 0;
   scopeDuration = 0;
   scopeFrom = sourceVerticalFov(90);
@@ -1901,8 +1925,7 @@ export class Game {
     );
     if (!this.scopeDuration) this.camera.fov = this.scopeTarget;
     this.camera.updateProjectionMatrix();
-    toggle("scope", level > 0 && weapons[this.selected].zoomLevels > 1);
-    toggle("crosshair", weapons[this.selected].zoomLevels < 2);
+    showScopeOverlay(this.selected, level);
   }
   cycleScope() {
     if (this.bombSelected) return;
@@ -3360,7 +3383,7 @@ export class Game {
     this.inspectTime = 0;
     this.shotTime = weapons[this.selected].unzoomsAfterShot
       ? 0
-      : nativeShotDuration(this.selected, this.alternateShot, this.lastShot);
+      : nativeShotDuration(this.selected, this.alternateShot, this.lastShot, this.scopeLevel > 0);
     const recoilMode =
       this.burstMode ||
       this.scopeLevel > 0 ||
@@ -3760,7 +3783,12 @@ export class Game {
     }
     if (!this.drawTime && !this.knifeTime && !this.inspectTime) this.weaponTime += dt;
     if (this.shotTime > 0) {
-      const duration = nativeShotDuration(this.selected, this.alternateShot, this.lastShot);
+      const duration = nativeShotDuration(
+        this.selected,
+        this.alternateShot,
+        this.lastShot,
+        this.scopeLevel > 0,
+      );
       this.animationSounds(
         this.alternateShot && (this.selected === 17 || this.selected === 18) ? "shoot2" : "shoot1",
         1 - this.shotTime / duration,
@@ -3811,6 +3839,15 @@ export class Game {
       this.weaponCooldowns[i] = Math.max(0, this.weaponCooldowns[i] - dt);
       this.reloadLockouts[i] = Math.max(0, this.reloadLockouts[i] - dt);
     }
+    if (this.ironsightWeapon !== this.selected) {
+      this.ironsightWeapon = this.selected;
+      this.ironsight = 0;
+    }
+    this.ironsight = approachIronsight(
+      this.ironsight,
+      this.scopeLevel > 0 && hasIronsight(this.selected),
+      dt,
+    );
     if (this.scopeTransition > 0) {
       this.scopeTransition = Math.max(0, this.scopeTransition - dt);
       this.camera.fov =
@@ -6840,7 +6877,14 @@ export class Game {
       emptyReload: this.emptyReload,
       boltActive: this.boltTime > 0,
       shot: this.shotTime
-        ? 1 - this.shotTime / nativeShotDuration(this.selected, this.alternateShot, this.lastShot)
+        ? 1 -
+          this.shotTime /
+            nativeShotDuration(
+              this.selected,
+              this.alternateShot,
+              this.lastShot,
+              this.scopeLevel > 0,
+            )
         : 0,
       shotActive: this.shotTime > 0,
       revolverCharge:
@@ -6860,6 +6904,8 @@ export class Game {
       inspectActive: this.inspectTime > 0,
       inspectDraw: this.inspectDraw,
       inspectVariant: this.inspectVariant,
+      ironsight: this.ironsight,
+      ironsightActive: this.scopeLevel > 0,
     });
     this.flash.position.copy(this.gun.userData.muzzle);
   }
@@ -6902,6 +6948,15 @@ export class Game {
     }
     for (const [child, visible] of visibility) child.visible = visible;
   }
+  applyIronsightView(amount: number) {
+    applyIronsightViewmodel(
+      this.viewCamera,
+      this.settings,
+      amount,
+      IRONSIGHT_VIEWMODEL_FOV,
+      IRONSIGHT_EYE,
+    );
+  }
   renderSpectatorWeapon(bot: Bot) {
     const index = bot.rig.weaponIndex;
     const state = this.network?.stateForBot(bot);
@@ -6922,7 +6977,17 @@ export class Game {
     this.lastSpectatorViewmodel = gun;
     bindWeaponInstance(gun, bot.rig.weaponInstance);
     const elapsed = this.animationTime - this.spectatorShotAt;
-    const duration = nativeShotDuration(index, false, this.spectatorLastShot);
+    const duration = nativeShotDuration(index, false, this.spectatorLastShot, !!state?.scope);
+    const ironsight = this.spectatorIronsight;
+    ironsight.amount =
+      ironsight.bot === bot && hasIronsight(index)
+        ? approachIronsight(ironsight.amount, !!state?.scope, this.animationTime - ironsight.at)
+        : 0;
+    ironsight.bot = bot;
+    ironsight.at = this.animationTime;
+    this.ironsightView =
+      ironsight.amount > 0 ? { gun, amount: ironsight.amount, weapon: index } : undefined;
+    this.applyIronsightView(ironsight.amount);
     this.gun.visible = false;
     this.flash.visible = elapsed < 0.08 && !bot.rig.suppressed;
     this.flash.position.copy(gun.userData.muzzle);
@@ -6952,6 +7017,8 @@ export class Game {
       knifeActive: !!this.network && isKnife(index) && meleeTime < meleeDuration,
       stab: melee?.stab,
       alternate: melee?.alternate,
+      ironsight: ironsight.amount,
+      ironsightActive: !!state?.scope && hasIronsight(index),
     });
     this.renderer.clearDepth();
     this.renderer.render(this.view, this.viewCamera);
@@ -7368,17 +7435,32 @@ export class Game {
       } finally {
         if (followed && hideFollowed) followed.visible = wasVisible!;
       }
-      if (this.previewingViewmodel) this.renderViewmodelPreview(now / 1000);
-      else if (
+      this.ironsightView = undefined;
+      if (this.previewingViewmodel) {
+        this.applyIronsightView(0);
+        this.renderViewmodelPreview(now / 1000);
+      } else if (
         !buying &&
         this.active &&
         !this.dead &&
         (!this.scopeLevel || weapons[this.selected].zoomLevels === 1)
       ) {
+        if (this.ironsight > 0)
+          this.ironsightView = { gun: this.gun, amount: this.ironsight, weapon: this.selected };
+        this.applyIronsightView(this.ironsight);
         this.renderer.clearDepth();
         this.renderer.render(this.view, this.viewCamera);
       } else if (firstPerson && !buying) this.renderSpectatorWeapon(firstPerson);
     });
+    const ironsightView = this.ironsightView;
+    const lens =
+      ironsightView && nativeScopeLens(ironsightView.gun, this.viewCamera, this.scopeLens)
+        ? this.scopeLens
+        : undefined;
+    if (ironsightView && lens) this.ironsightBlur.render(this.renderer, ironsightView.amount, lens);
+    if (ironsightView?.amount === 1)
+      ensureScopeShade(ironsightView.gun, this.viewCamera, ironsightOpening(ironsightView.weapon));
+    this.ironsightOverlay.update(lens ? ironsightView!.amount : 0);
     if (this.assetsReady) this.buyPreview.render(this.renderer, this.team, this.selected);
     if (
       !this.weaponInspectPreview?.render(

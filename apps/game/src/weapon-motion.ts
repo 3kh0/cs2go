@@ -56,7 +56,9 @@ type Motion =
   | "reload_empty"
   | "prepare"
   | "silencer_attach"
-  | "silencer_detach";
+  | "silencer_detach"
+  | "ironsight_fidget"
+  | "ironsight_shoot";
 type SoundCue = { time: number; kind: WeaponSound };
 type ClipEvent = {
   m_flStartTime: { m_flValue: number };
@@ -129,6 +131,7 @@ async function loadNativeWeapon(name: string, index: number) {
   if (index === 18 || index === 17) weaponMotions.push("shoot2");
   if (index === 17) weaponMotions.push("prepare");
   if (index === 1 || index === 2) weaponMotions.push("silencer_attach", "silencer_detach");
+  if (index === 21 || index === 22) weaponMotions.push("ironsight_fidget", "ironsight_shoot");
   const [model, ...animations] = await Promise.all([
     loadModel(`/models/viewmodels/${name}-hd.glb`),
     ...weaponMotions.map((m) => loadModel(`/models/viewmodels/${name}/${m}.glb`)),
@@ -269,10 +272,16 @@ export function nativeMagazineInsert(index: number, empty = false) {
 export function nativeReloadPhases(index: number) {
   return templates[index]?.reloadPhases;
 }
-export function nativeShotDuration(index: number, alternate = false, lastShot = false) {
+export function nativeShotDuration(
+  index: number,
+  alternate = false,
+  lastShot = false,
+  ironsight = false,
+) {
   const clips = templates[index]?.clips;
   return (
-    ((lastShot ? clips?.get("shoot_empty") : undefined)?.duration ??
+    ((ironsight ? clips?.get("ironsight_shoot") : undefined)?.duration ??
+      (lastShot ? clips?.get("shoot_empty") : undefined)?.duration ??
       (alternate ? clips?.get("shoot2") : undefined)?.duration ??
       clips?.get("shoot1")?.duration ??
       0) / WEAPON_ANIMATION_RATE
@@ -300,6 +309,12 @@ export function setNativeReflections(texture: T.Texture) {
   for (const template of templates) if (template) applyReflections(template.model, texture);
 }
 type Binding = { target: T.Object3D; source: T.Object3D };
+type BonePose = {
+  bone: T.Object3D;
+  position?: T.Vector3;
+  quaternion?: T.Quaternion;
+  scale?: T.Vector3;
+};
 type Rig = {
   index: number;
   arms: T.Group;
@@ -311,6 +326,10 @@ type Rig = {
   sampledMotion?: Motion;
   sampledTime?: number;
   sampledBlend?: number;
+  sampledIronsight?: number;
+  ironsightPose: BonePose[];
+  lenses: T.Mesh[];
+  lensOpacity?: number;
   armsBindings: Binding[];
   twists: ReturnType<typeof forearmTwists>;
   weaponBindings: Binding[];
@@ -394,6 +413,19 @@ export function createNativeWeapon(
     group.add(target);
     return { target, source: source.getObjectByName(`hand_${side}`)! };
   });
+  const ironsightPose = new Map<T.Object3D, BonePose>();
+  for (const track of template.clips.get("ironsight_fidget")?.tracks ?? []) {
+    const split = track.name.lastIndexOf(".");
+    const bone = source.getObjectByName(track.name.slice(0, split));
+    const property = track.name.slice(split + 1);
+    if (!bone) continue;
+    const pose = ironsightPose.get(bone) ?? { bone };
+    ironsightPose.set(bone, pose);
+    if (property === "position") pose.position = new T.Vector3().fromArray(track.values);
+    else if (property === "quaternion")
+      pose.quaternion = new T.Quaternion().fromArray(track.values);
+    else if (property === "scale") pose.scale = new T.Vector3().fromArray(track.values);
+  }
   const blend: Rig["blend"] = [];
   source.traverse((bone) =>
     blend.push({
@@ -422,6 +454,8 @@ export function createNativeWeapon(
     alternateMuzzle: source.getObjectByName("muzzle_r"),
     transitionStart: -Infinity,
     blend,
+    ironsightPose: [...ironsightPose.values()],
+    lenses: scopeLenses(model),
   });
   if (register)
     registerSkinModel(model, index, undefined, true, async () => {
@@ -429,6 +463,8 @@ export function createNativeWeapon(
       const bindings = bind(legacy, () => true);
       const rig = rigs.get(group)!;
       rig.weaponBindings.push(...bindings);
+      rig.lenses.push(...scopeLenses(legacy));
+      rig.lensOpacity = undefined;
       model.add(legacy);
       group.updateWorldMatrix(true, true);
       // Match animateNativeWeapon's attachment-space binding immediately: a
@@ -476,7 +512,25 @@ export type NativePose = {
   lastShot?: boolean;
   bob: number;
   sway: number;
+  /** weapon_ironsight_amount, 0..1 */
+  ironsight?: number;
+  /** weapon_is_using_ironsights */
+  ironsightActive?: boolean;
 };
+function scopeLenses(root: T.Object3D) {
+  const lenses: T.Mesh[] = [];
+  root.traverse((object) => {
+    if (
+      object instanceof T.Mesh &&
+      !Array.isArray(object.material) &&
+      object.material.name === "shared_scope_lens"
+    ) {
+      object.userData.lensOpacity = object.material.opacity;
+      lenses.push(object);
+    }
+  });
+  return lenses;
+}
 export function animateNativeWeapon(group: T.Group, pose: NativePose) {
   const rig = rigs.get(group);
   if (!rig) return false;
@@ -499,11 +553,13 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
     progress = pose.revolverCharge;
   } else if (pose.shotActive) {
     name =
-      pose.lastShot && rig.actions.has("shoot_empty")
-        ? "shoot_empty"
-        : pose.alternateShot && rig.actions.has("shoot2")
-          ? "shoot2"
-          : "shoot1";
+      pose.ironsightActive && rig.actions.has("ironsight_shoot")
+        ? "ironsight_shoot"
+        : pose.lastShot && rig.actions.has("shoot_empty")
+          ? "shoot_empty"
+          : pose.alternateShot && rig.actions.has("shoot2")
+            ? "shoot2"
+            : "shoot1";
     progress = pose.shot ?? 0;
   } else if (pose.inspectActive) {
     name = "lookat01";
@@ -516,7 +572,10 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
     rig.transitionStart =
       rig.current &&
       name !== "draw" &&
-      ((name !== "shoot1" && name !== "shoot2" && name !== "shoot_empty") ||
+      ((name !== "shoot1" &&
+        name !== "shoot2" &&
+        name !== "shoot_empty" &&
+        name !== "ironsight_shoot") ||
         rig.current === "lookat01") &&
       pose.clock !== undefined
         ? pose.clock
@@ -533,10 +592,17 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
   action.paused = true;
   action.time = T.MathUtils.clamp(progress, 0, 1) * action.getClip().duration;
   const blend = T.MathUtils.clamp(((pose.clock ?? 0) - rig.transitionStart) / 0.08, 0, 1);
+  const ironsight = T.MathUtils.clamp(pose.ironsight ?? 0, 0, 1);
+  const ironsightPose = name === "idle" && rig.ironsightPose.length ? ironsight : 0;
   // The detached source rig is owned by this sampler. Identical clip/time/blend
   // inputs retain its pose and world matrices, including paused transitions;
   // target retargeting below still follows bob, sway and parent transforms.
-  if (rig.sampledMotion !== name || rig.sampledTime !== action.time || rig.sampledBlend !== blend) {
+  if (
+    rig.sampledMotion !== name ||
+    rig.sampledTime !== action.time ||
+    rig.sampledBlend !== blend ||
+    rig.sampledIronsight !== ironsightPose
+  ) {
     // PropertyMixer skips unchanged values; restore its last unblended output
     // before sampling, otherwise repeated paused frames would accumulate blending.
     for (const state of rig.blend) {
@@ -550,6 +616,12 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
       state.rawQuaternion.copy(state.bone.quaternion);
       state.rawScale.copy(state.bone.scale);
     }
+    if (ironsightPose > 0)
+      for (const { bone, position, quaternion, scale } of rig.ironsightPose) {
+        if (position) bone.position.lerp(position, ironsightPose);
+        if (quaternion) bone.quaternion.slerp(quaternion, ironsightPose);
+        if (scale) bone.scale.lerp(scale, ironsightPose);
+      }
     if (blend < 1)
       for (const state of rig.blend) {
         state.bone.position.lerp(state.position, 1 - blend);
@@ -560,8 +632,20 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
     rig.sampledMotion = name;
     rig.sampledTime = action.time;
     rig.sampledBlend = blend;
+    rig.sampledIronsight = ironsightPose;
   }
-  group.position.set(0.05 + pose.sway, -0.025 + pose.bob, -0.025);
+  // the scoped pose lines the scope up with the eye only without the resting offset
+  const offset = 1 - ironsight;
+  group.position.set((0.05 + pose.sway) * offset, (-0.025 + pose.bob) * offset, -0.025 * offset);
+  if (rig.lensOpacity !== ironsight) {
+    rig.lensOpacity = ironsight;
+    // shared_scope_lens.vmat: g_flOpacityScale = pow(1 - $ent_ironsight, .5)
+    for (const lens of rig.lenses) {
+      (lens.material as T.Material).opacity = lens.userData.lensOpacity * Math.sqrt(1 - ironsight);
+      const shade = lens.userData.scopeShade as T.Mesh | undefined;
+      if (shade) shade.visible = ironsight > 0;
+    }
+  }
   group.rotation.set(0, 0, 0);
   group.updateWorldMatrix(true, true);
   world.multiplyMatrices(group.matrixWorld, basis);
@@ -602,6 +686,126 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
     );
   group.userData.muzzle.setFromMatrixPosition(matrix);
   return true;
+}
+
+const lensVertex = new T.Vector3();
+function visibleLens(group: T.Group) {
+  return rigs.get(group)?.lenses.find((mesh) => {
+    for (let node: T.Object3D | null = mesh; node && node !== group; node = node.parent)
+      if (!node.visible) return false;
+    return true;
+  });
+}
+/** Visible scope lens as a circle in normalized device coordinates. */
+export function nativeScopeLens(
+  group: T.Group,
+  camera: T.PerspectiveCamera,
+  out: { x: number; y: number; radius: number },
+) {
+  const lens = visibleLens(group);
+  if (!lens) return false;
+  let minX = Infinity,
+    maxX = -Infinity,
+    minY = Infinity,
+    maxY = -Infinity,
+    depth = 0;
+  const count = lens.geometry.getAttribute("position").count;
+  for (let i = 0; i < count; i++) {
+    lens.getVertexPosition(i, lensVertex);
+    lensVertex.applyMatrix4(lens.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+    minX = Math.min(minX, lensVertex.x);
+    maxX = Math.max(maxX, lensVertex.x);
+    minY = Math.min(minY, lensVertex.y);
+    maxY = Math.max(maxY, lensVertex.y);
+    depth += lensVertex.z / count;
+  }
+  if (depth >= 0) return false;
+  const projection = camera.projectionMatrix.elements;
+  out.x = (projection[0] * (minX + maxX)) / 2 / -depth;
+  out.y = (projection[5] * (minY + maxY)) / 2 / -depth;
+  out.radius = (projection[5] * Math.max(maxX - minX, maxY - minY)) / 2 / -depth;
+  return true;
+}
+
+const shadeRay = new T.Ray();
+const shadePlane = new T.Plane();
+/**
+ * The scope bore between the eyepiece rim and the far opening renders unlit in CS2. Built once at
+ * full ironsight from the eye, as a dark ring in the eyepiece plane whose hole is `opening`
+ * (tangents of the opening circle seen from the eye).
+ */
+export function ensureScopeShade(
+  group: T.Group,
+  camera: T.PerspectiveCamera,
+  opening: { x: number; y: number; radius: number },
+) {
+  const lens = visibleLens(group);
+  if (!lens || lens.userData.scopeShade) return;
+  const points: T.Vector3[] = [];
+  const center = new T.Vector3();
+  for (let i = 0; i < lens.geometry.getAttribute("position").count; i++) {
+    const point = lens.getVertexPosition(i, new T.Vector3()).applyMatrix4(lens.matrixWorld);
+    points.push(point);
+    center.add(point);
+  }
+  center.divideScalar(points.length);
+  let radius = 0;
+  let rim = points[0]!;
+  for (const point of points)
+    if (point.distanceTo(center) > radius) [radius, rim] = [point.distanceTo(center), point];
+  const across = new T.Vector3().subVectors(rim, center);
+  const normal = new T.Vector3();
+  for (const point of points) {
+    const candidate = new T.Vector3().subVectors(point, center).cross(across);
+    if (candidate.lengthSq() > normal.lengthSq()) normal.copy(candidate);
+  }
+  const eye = camera.getWorldPosition(new T.Vector3());
+  // just behind the glass so it never fights the lens
+  center.addScaledVector(new T.Vector3().subVectors(center, eye).normalize(), 0.0005);
+  shadePlane.setFromNormalAndCoplanarPoint(normal.normalize(), center);
+  let bone: T.Object3D = lens.parent!;
+  if (lens instanceof T.SkinnedMesh) {
+    const index = lens.geometry.getAttribute("skinIndex");
+    const weight = lens.geometry.getAttribute("skinWeight");
+    let best = 0;
+    for (let k = 1; k < 4; k++)
+      if (weight.getComponent(0, k) > weight.getComponent(0, best)) best = k;
+    bone = lens.skeleton.bones[index.getComponent(0, best)] ?? bone;
+  }
+  const segments = 32;
+  const vertices: number[] = [];
+  const indices: number[] = [];
+  for (let k = 0; k < segments; k++) {
+    const angle = (k / segments) * Math.PI * 2;
+    shadeRay.origin.copy(eye);
+    shadeRay.direction
+      .set(
+        opening.x + opening.radius * Math.cos(angle),
+        opening.y + opening.radius * Math.sin(angle),
+        -1,
+      )
+      .transformDirection(camera.matrixWorld);
+    const inner = shadeRay.intersectPlane(shadePlane, new T.Vector3());
+    if (!inner) return;
+    const outer = new T.Vector3()
+      .subVectors(inner, center)
+      .setLength(radius * 1.03)
+      .add(center);
+    for (const point of [inner, outer]) vertices.push(...bone.worldToLocal(point).toArray());
+    const next = (k + 1) % segments;
+    indices.push(2 * k, 2 * k + 1, 2 * next, 2 * next, 2 * k + 1, 2 * next + 1);
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  const shade = new T.Mesh(
+    geometry,
+    new T.MeshBasicMaterial({ color: 0x111317, side: T.DoubleSide }),
+  );
+  shade.name = "scope-shade";
+  shade.frustumCulled = false;
+  bone.add(shade);
+  lens.userData.scopeShade = shade;
 }
 
 // Freeze a native idle pose for carried models: baked once, shared by all bots.

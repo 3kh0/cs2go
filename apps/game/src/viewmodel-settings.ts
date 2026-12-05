@@ -35,14 +35,45 @@ export function applyViewmodelCamera(
   camera.aspect = Math.max(1, width) / Math.max(1, height);
   camera.near = 0.01;
   camera.far = 100;
-  // Moving the camera oppositely applies Source offsets to every viewmodel,
-  // including C4, utility and muzzle flashes, without modifying animation bones.
+  camera.updateProjectionMatrix();
+  applyViewmodelOffset(camera, settings);
+}
+// Moving the camera oppositely applies Source offsets to every viewmodel,
+// including C4, utility and muzzle flashes, without modifying animation bones.
+export function applyViewmodelOffset(camera: T.PerspectiveCamera, settings: ViewmodelSettings) {
   camera.position.set(
     -settings.viewmodelOffsetX * 0.0254,
     -settings.viewmodelOffsetZ * 0.0254,
     settings.viewmodelOffsetY * 0.0254,
   );
-  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+}
+/**
+ * Ironsight trades the user offsets for the ironsight eye offset (inches) and narrows the lens to
+ * `fov` (Source degrees).
+ */
+export function applyIronsightViewmodel(
+  camera: T.PerspectiveCamera,
+  settings: ViewmodelSettings,
+  amount: number,
+  fov: number,
+  eye: { x: number; y: number; forward: number },
+) {
+  const rest = 1 - amount;
+  const vertical = T.MathUtils.lerp(
+    viewmodelVerticalFov(settings.viewmodelFov),
+    viewmodelVerticalFov(fov),
+    amount,
+  );
+  if (camera.fov !== vertical) {
+    camera.fov = vertical;
+    camera.updateProjectionMatrix();
+  }
+  camera.position.set(
+    (eye.x * amount - settings.viewmodelOffsetX * rest) * 0.0254,
+    (eye.y * amount - settings.viewmodelOffsetZ * rest) * 0.0254,
+    (settings.viewmodelOffsetY * rest - eye.forward * amount) * 0.0254,
+  );
   camera.updateMatrixWorld(true);
 }
 /** Preserve the barrel's screen position under independent lenses and stretch. */

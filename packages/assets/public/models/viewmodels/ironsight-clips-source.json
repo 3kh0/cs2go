@@ -1,0 +1,117 @@
+{
+  "steamInf": "ClientVersion=2000951\nServerVersion=2000951\nPatchVersion=1.42.0.1\nProductName=cs2\nappID=730\nServerAppID=2347773\nSourceRevision=11288028\nVersionDate=Nov 30 2026\nVersionTime=15:35:46\n",
+  "depot": 2347770,
+  "depotManifest": "1194238290806285559",
+  "decoder": "Source2Viewer CLI 21.1.7798 glTF export",
+  "source": "Valve CS2 compiled AUG and SG 553 ironsight clips.",
+  "conversion": "Same as verified-clips-source.json: translations back to Source inches, inverse root basis on root bones only; unused mesh buffers removed.",
+  "graph": {
+    "resources": [
+      {
+        "resource": "animation/graphs/viewmodel/viewmodel_gun.vnmgraph+aug.vnmgraph_c",
+        "sha256": "4d7167da92ba6ea9fb2d56fffd37d79e7d1559be7f857c593cb2e4275f405aab"
+      },
+      {
+        "resource": "animation/graphs/viewmodel/viewmodel_gun.vnmgraph+sg556.vnmgraph_c",
+        "sha256": "480a824af96f3d8c1df8e5dcab78aa5bd74e0fada125bd5a5b54ca58fdee9d57"
+      }
+    ],
+    "idle": "Blend1D on weapon_ironsight_amount (0..1) between looping idle and ironsight_fidget held at time 0",
+    "shoot": "ShootIronsight plays ironsight_shoot instead of shoot1 while weapon_is_using_ironsights"
+  },
+  "weaponData": {
+    "resource": {
+      "resource": "scripts/weapons.vdata_c",
+      "sha256": "4542882b7e92295e183a9dbb1b4781222d349855173321886faa19b82d7f4b6e"
+    },
+    "weapon_aug": {
+      "m_bHideViewModelWhenZoomed": false,
+      "m_flIronSightPullUpSpeed": 10.0,
+      "m_flIronSightPutDownSpeed": 8.0,
+      "m_flIronSightFOV": 45.0,
+      "m_flIronSightPivotForward": 10.0,
+      "m_flIronSightLooseness": 0.03
+    },
+    "weapon_sg556": {
+      "m_bHideViewModelWhenZoomed": false,
+      "m_flIronSightPullUpSpeed": 10.0,
+      "m_flIronSightPutDownSpeed": 8.0,
+      "m_flIronSightFOV": 45.0,
+      "m_flIronSightPivotForward": 8.0,
+      "m_flIronSightLooseness": 0.03
+    }
+  },
+  "lensMaterial": {
+    "resource": {
+      "resource": "weapons/models/shared/materials/scope/shared_scope_lens.vmat_c",
+      "sha256": "c804178557b9530ef9730fdbace35cfbbe58f811a11a07554dce4785afb9a5c8"
+    },
+    "g_flOpacityScale": "return pow(1-$ent_ironsight,.5);",
+    "attributes": {
+      "CSGO_Material_Flag_Stencil_Mask": 1
+    }
+  },
+  "limits": "Pivot and looseness sway and the engine blur outside the lens stencil are not in these files; the runtime approximates the blur and uses linear approach speeds.",
+  "clips": [
+    {
+      "file": "models/viewmodels/aug/ironsight_fidget.glb",
+      "resource": "animation/anims/viewmodel/rifle/rifle_aug/ironsight_fidget_aug.vnmclip_c",
+      "resourceSha256": "e67e16c7627a72c38bfc7c0ac86b7179437a37773a45e6d3cb9b1ee370826e65",
+      "crc32": "d09dd5e5",
+      "duration": 0.0,
+      "frames": 1,
+      "operation": "native-export-source-inch-space",
+      "exportSha256": "b987e3c9d3cbfe444419585cbc38d43e5670c2ba11fa20625e6ba44d4081f470",
+      "rootBones": [
+        "root_motion",
+        "weapon"
+      ],
+      "outputSha256": "9d7b64743df5ed31c7c5653b1cd8af21e08fef28ad23d5c0d4618aa797f0df03"
+    },
+    {
+      "file": "models/viewmodels/aug/ironsight_shoot.glb",
+      "resource": "animation/anims/viewmodel/rifle/rifle_aug/ironsight_shoot_aug.vnmclip_c",
+      "resourceSha256": "f53caeb18f390a9adbd90cc01388df0bcbf6cdfffc1d91dd6a930cedaa318496",
+      "crc32": "1c40575c",
+      "duration": 0.2667,
+      "frames": 9,
+      "operation": "native-export-source-inch-space",
+      "exportSha256": "1398d390bac1a74be34b725b0f3e9d0f044db5e6413477c4a6243c4e9a81c201",
+      "rootBones": [
+        "root_motion",
+        "weapon"
+      ],
+      "outputSha256": "43bbdfdab2694bf08584c329d6d2fcda7140e2487f7635f0063b7f4ad35ad471"
+    },
+    {
+      "file": "models/viewmodels/sg556/ironsight_fidget.glb",
+      "resource": "animation/anims/viewmodel/rifle/rifle_sg556/ironsight_fidget_sg556.vnmclip_c",
+      "resourceSha256": "e9e916becbafeb1d0b4604b8bf223cc88ec1b6352a32f44d40257faf473f8c0e",
+      "crc32": "44ba1d18",
+      "duration": 0.0,
+      "frames": 1,
+      "operation": "native-export-source-inch-space",
+      "exportSha256": "a809d97af1c5ce424b3a23985362554347892aa6f06b0e80098cce50f3105e26",
+      "rootBones": [
+        "root_motion",
+        "weapon"
+      ],
+      "outputSha256": "3dcdc3d2f7a5e7deb646dc5a131a6e6a9d3dffe03f11b2d1bb9ac957894f3c2b"
+    },
+    {
+      "file": "models/viewmodels/sg556/ironsight_shoot.glb",
+      "resource": "animation/anims/viewmodel/rifle/rifle_sg556/ironsight_shoot_sg556.vnmclip_c",
+      "resourceSha256": "e2a0d679da3f467a1c5c7dff9f4f6759111235eeeef0aabd11e6038fe26ba544",
+      "crc32": "b12accfe",
+      "duration": 0.2667,
+      "frames": 9,
+      "operation": "native-export-source-inch-space",
+      "exportSha256": "74c5d6aac418e0108185098f40d1287b4d5eeb9acf08a049a54d95a6fca6e5ab",
+      "rootBones": [
+        "root_motion",
+        "weapon"
+      ],
+      "outputSha256": "90b1eac7926e3311067351c6b4f87d7179ecccc9b9843142508ca23af76e5ce7"
+    }
+  ]
+}

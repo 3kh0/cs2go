@@ -400,6 +400,77 @@ test("supplied AWP mesh, two zoom levels, bolt lockout, body damage, reload, and
   expect(errors).toEqual([]);
 });
 
+test("AUG and SG 553 scopes raise the native ironsight and blur outside the lens", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.bringToFront();
+  await page.locator("#play").evaluate((button) => {
+    button.onclick = () => window.__game.start("practice");
+  });
+  await page.locator("#home-play").click();
+  await page.locator("#play").click();
+  if (await teamChoiceVisible(page)) {
+    const team = await page.evaluate(() => window.__game.team);
+    await page.locator(`#team-select [data-team="${team}"]`).click();
+  }
+  await page.waitForFunction(() => window.__game.locked);
+  const viewmodelDraws = () =>
+    page.evaluate(async () => {
+      const g = window.__game;
+      const render = g.renderer.render.bind(g.renderer);
+      let draws = 0;
+      g.renderer.render = (scene, camera) => {
+        if (camera === g.viewCamera) draws++;
+        render(scene, camera);
+      };
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      g.renderer.render = render;
+      return draws;
+    });
+  for (const [id, name, file] of [
+    [21, "AUG", "aug"],
+    [22, "SG 553", "sg553"],
+  ] as const) {
+    await page.evaluate((id) => {
+      const g = window.__game;
+      g.freezeTime = 0;
+      g.buy(id);
+      g.drawTime = g.cooldown = 0;
+      g.yaw = 0;
+      g.pitch = 0;
+    }, id);
+    await expect(page.locator("#gun-name")).toHaveText(name);
+    await expect(page.locator("#crosshair i").first()).toBeVisible();
+    await page.mouse.down({ button: "right" });
+    await page.mouse.up({ button: "right" });
+    await expect.poll(() => page.evaluate(() => window.__game.ironsight)).toBe(1);
+    expect(await page.evaluate(() => window.__game.camera.fov)).toBeCloseTo(
+      sourceVerticalFov(45),
+      8,
+    );
+    await expect(page.locator("#ironsight")).toBeVisible();
+    await expect(page.locator("#scope")).toBeHidden();
+    await expect(page.locator("#crosshair")).toBeHidden();
+    expect(await viewmodelDraws()).toBeGreaterThan(0);
+    const lens = await page.evaluate(() => window.__game.scopeLens);
+    expect(Math.abs(lens.x)).toBeLessThan(0.06);
+    expect(Math.abs(lens.y)).toBeLessThan(0.06);
+    await expect
+      .poll(() => page.evaluate(() => window.__game.gun.getObjectByName("scope-shade")?.visible))
+      .toBe(true);
+    await page.screenshot({ path: `artifacts/${file}-ironsight.png` });
+    await page.mouse.down({ button: "right" });
+    await page.mouse.up({ button: "right" });
+    await expect.poll(() => page.evaluate(() => window.__game.ironsight)).toBe(0);
+    await expect(page.locator("#ironsight")).toBeHidden();
+    await expect(page.locator("#crosshair i").first()).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
 test("skinned agent gait, head tracking, and corpse poses", async ({ page }) => {
   await page.goto("/");
   await page.bringToFront();

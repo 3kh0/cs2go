@@ -43,7 +43,8 @@ ${homeMenuMarkup()}
 <div id="hud" class="hidden">
  <svg class="hud-icon-filter" width="0" height="0" aria-hidden="true"><defs><filter id="hud-icon-tint" color-interpolation-filters="sRGB"><feFlood flood-color="var(--hud-accent)"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs></svg>
  <div id="buy-phase-tint" aria-hidden="true"></div>
- <div id="scope" class="hidden" aria-label="AWP scope"><div class="scope-lens"><i class="scope-horizontal"></i><i class="scope-vertical"></i></div></div>
+ <div id="ironsight" class="hidden" aria-hidden="true"><img class="ironsight-dot" src="/ui/scope/dot.png" alt=""></div>
+ <div id="scope" class="hidden" aria-label="Sniper scope"><div class="scope-lens"><i class="scope-horizontal"></i><i class="scope-vertical"></i></div></div>
  <div class="radar-wrap"><div id="location">DUST II</div><canvas id="radar" width="900" height="900" aria-label="Radar; hold M for the full map, H to toggle zoom"></canvas><div id="bomb-carrier" class="hidden" role="img" aria-label="Carrying the bomb"><img src="/icons/buy/c4.svg" alt=""></div><div id="economy-hud"><strong id="money"></strong></div></div>
  <div class="match-top" role="group" aria-label="Match status"><div class="match-alive ct" aria-label="Counter-Terrorists alive"><strong id="ct-alive">0</strong><small>ALIVE</small></div><div class="match-center"><strong id="clock" aria-label="Round time">5:00</strong><div class="match-scores"><span class="ct" id="score" aria-label="Counter-Terrorists score">0</span><span class="t" id="enemy-score" aria-label="Terrorists score">0</span></div></div><div class="match-alive t" aria-label="Terrorists alive"><strong id="t-alive">0</strong><small>ALIVE</small></div></div>
  <div id="deathmatch-leaders" role="list" aria-label="Deathmatch standings" hidden></div>

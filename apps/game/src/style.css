@@ -1162,6 +1162,19 @@ kbd {
   height: 100%;
   width: 1px;
 }
+#ironsight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ironsight-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1.8 * var(--game-vmin, 1vmin));
+  transform: translate(-50%, -50%);
+  opacity: calc(0.45 * var(--ironsight, 0) * var(--ironsight, 0) * var(--ironsight, 0));
+}
 #hitmarker {
   z-index: 1;
 }

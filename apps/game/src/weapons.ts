@@ -295,6 +295,8 @@ export type GunPose = {
   inspectActive?: boolean;
   inspectDraw?: boolean;
   inspectVariant?: number;
+  ironsight?: number;
+  ironsightActive?: boolean;
 };
 export function animateGun(group: T.Group, pose: GunPose) {
   if (!animateInspectsKnife(group, pose) && !animateKnifeMotion(group, pose))
