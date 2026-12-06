@@ -357,6 +357,8 @@ export function respawn(player: PlayerState, match: Match, preserve = false) {
     vz: 0,
     vertical: 0,
     stamina: 0,
+    flinchStack: 1,
+    velocityModifier: 1,
     eye: movement.standingEye,
     yaw: deathmatch
       ? Math.random() * Math.PI * 2 - Math.PI

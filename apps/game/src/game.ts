@@ -125,6 +125,7 @@ import {
 import { mapTriggers } from "./buy-zones";
 import { activateNativeMapGrade, showNativeMapGrade } from "./native-map-color";
 import { FootstepStride, type FootstepSide } from "@cs2go/simulation/footsteps";
+import { applyTagging, recoverTagging, taggedSpeed, weaponFlinch } from "@cs2go/simulation/tagging";
 import { createLadderState, stepLadder, type LadderState } from "@cs2go/simulation/ladder";
 import { groundCorrectedBombSample } from "./bomb-damage";
 import {
@@ -550,6 +551,8 @@ export class Game {
   }
   vertical = 0;
   stamina = 0;
+  flinchStack = 1;
+  velocityModifier = 1;
   grounded = true;
   yaw = -0.12;
   pitch = 0;
@@ -2038,6 +2041,7 @@ export class Game {
     this.footstepStride.reset();
     this.vertical = 0;
     this.stamina = 0;
+    this.flinchStack = this.velocityModifier = 1;
     this.grounded = true;
     this.jumpQueued = false;
     this.duckCooldown = 0;
@@ -2402,7 +2406,19 @@ export class Game {
       victim.helmet,
       isKnife(weapon) ? 1.7 : weapons[weapon].armorRatio,
     );
-    if (actor === "player" && result.healthDamage > 0) this.groundInventory.invalidateEquipment();
+    if (actor === "player") {
+      if (result.healthDamage > 0) this.groundInventory.invalidateEquipment();
+      applyTagging(
+        this,
+        weaponFlinch(weapon),
+        this.healthshotAction.selected
+          ? 250 * 0.0254
+          : (this.scopeLevel && weapons[this.selected].scopedSpeed) || weapons[this.selected].speed,
+        this.teamMode && this.team === attackerTeam
+          ? friendlyFireScale(this.competitive ? "competitive" : "casual", kind)
+          : 1,
+      );
+    }
     victim.armor = result.armor;
     victim.health = Math.max(0, victim.health - Math.floor(result.healthDamage));
     this.recordDeathDamage(actor, attacker, Math.floor(result.healthDamage));
@@ -4208,7 +4224,7 @@ export class Game {
     const fallSpeed =
       this.grounded || this.ladderState.id != null ? 0 : Math.max(0, -this.vertical);
     this.stamina = recoverStamina(this.stamina, dt);
-    const tired = staminaScale(this.stamina) ** 2;
+    const tired = staminaScale(this.stamina) ** 2 * taggedSpeed(this, this.grounded);
     const ladderStep = this.world.collision
       ? stepLadder(
           this.position,
@@ -4536,6 +4552,7 @@ export class Game {
       },
       dt,
     );
+    recoverTagging(this, dt, this.grounded);
     if (foot) this.emitFootstep("player", this.position, this.team, foot, true);
     if (this.grounded && wasFalling) this.soundscape.play("land");
     this.tick++;

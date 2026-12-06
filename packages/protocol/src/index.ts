@@ -148,6 +148,8 @@ export type PlayerState = Vec3 & {
   vz: number;
   vertical: number;
   stamina?: number;
+  flinchStack?: number;
+  velocityModifier?: number;
   eye: number;
   grounded: boolean;
   ladder?: { id: number | null; detachTime: number; exit?: 1 | -1 };

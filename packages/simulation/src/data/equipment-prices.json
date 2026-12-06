@@ -1,0 +1,9 @@
+{
+  "source": "scripts/items/items_game.txt, CS2 1.42.0.1, depot 2347770 manifest 1194238290806285559",
+  "sha256": "d729abae9dc6c52c71753a2556603018cd88f8b2431734c72bfac0a1462e2557",
+  "prices": {
+    "item_kevlar": 650,
+    "item_assaultsuit": 1000,
+    "item_defuser": 400
+  }
+}

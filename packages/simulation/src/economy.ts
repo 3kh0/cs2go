@@ -1,5 +1,6 @@
 import modes from "./data/game-modes.json";
 import defaults from "./data/convars.json";
+import equipment from "./data/equipment-prices.json";
 import { weapons } from "./physics";
 export type MatchMode = "casual" | "competitive" | "deathmatch";
 export type Team = "ct" | "t";
@@ -69,12 +70,12 @@ export function weaponAvailable(id: number, team: Team) {
   const weapon = weapons[id];
   return !!weapon && (weapon.team === "both" || weapon.team === team);
 }
-/** Helmet purchase is the assault suit: upgrades a full vest for $350;
- * replenishing damaged armor with a helmet costs $1000, existing helmet $650. */
+const { item_kevlar: kevlar, item_assaultsuit: suit, item_defuser: kit } = equipment.prices;
+// cs:go sdk GetWeaponPrice: the suit costs its price less kevlar over a full vest; with a helmet, only kevlar
 export function equipmentPrice(kind: "vest" | "helmet" | "kit", armor: number, helmet: boolean) {
-  if (kind === "kit") return 400;
-  if (kind === "vest") return armor >= 100 ? 0 : 650;
-  return helmet ? (armor >= 100 ? 0 : 650) : armor >= 100 ? 350 : 1000;
+  if (kind === "kit") return kit;
+  if (kind === "vest") return armor >= 100 ? 0 : kevlar;
+  return helmet ? (armor >= 100 ? 0 : kevlar) : armor >= 100 ? suit - kevlar : suit;
 }
 export function addMoney(balance: number, amount: number, mode: MatchMode) {
   return Math.max(0, Math.min(rules[mode].maxMoney, balance + amount));

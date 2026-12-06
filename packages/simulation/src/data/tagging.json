@@ -1,0 +1,166 @@
+{
+  "source": "scripts/weapons.vdata_c, CS2 1.42.0.1, depot 2347770 manifest 1194238290806285559",
+  "sha256": "4542882b7e92295e183a9dbb1b4781222d349855173321886faa19b82d7f4b6e",
+  "weapons": {
+    "ak47": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "m4a1_silencer": {
+      "large": 0.4,
+      "small": 0.4
+    },
+    "usp_silencer": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "awp": {
+      "large": 0.35,
+      "small": 0.4
+    },
+    "knife": {
+      "large": 0.3,
+      "small": 0.3
+    },
+    "glock": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "deagle": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "m4a1": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "nova": {
+      "large": 0.4,
+      "small": 0.45
+    },
+    "mp9": {
+      "large": 0.0,
+      "small": 0.0
+    },
+    "hkp2000": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "p250": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "fiveseven": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "tec9": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "cz75a": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "revolver": {
+      "large": 0.4,
+      "small": 0.4
+    },
+    "elite": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "famas": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "galilar": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "aug": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "sg556": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "ssg08": {
+      "large": 0.35,
+      "small": 0.4
+    },
+    "scar20": {
+      "large": 0.35,
+      "small": 0.4
+    },
+    "g3sg1": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "mac10": {
+      "large": 0.0,
+      "small": 0.0
+    },
+    "mp7": {
+      "large": 0.0,
+      "small": 0.0
+    },
+    "mp5sd": {
+      "large": 0.0,
+      "small": 0.0
+    },
+    "ump45": {
+      "large": 0.0,
+      "small": 0.0
+    },
+    "p90": {
+      "large": 0.0,
+      "small": 0.0
+    },
+    "bizon": {
+      "large": 0.0,
+      "small": 0.0
+    },
+    "xm1014": {
+      "large": 0.4,
+      "small": 0.45
+    },
+    "mag7": {
+      "large": 0.4,
+      "small": 0.45
+    },
+    "sawedoff": {
+      "large": 0.4,
+      "small": 0.45
+    },
+    "m249": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "negev": {
+      "large": 0.4,
+      "small": 0.55
+    },
+    "hegrenade": {
+      "large": 0.3,
+      "small": 0.1
+    },
+    "molotov": {
+      "large": 1.0,
+      "small": 1.0
+    },
+    "incgrenade": {
+      "large": 0.7,
+      "small": 0.8
+    },
+    "taser": {
+      "large": 0.5,
+      "small": 0.65
+    },
+    "c4": {
+      "large": 1.0,
+      "small": 1.0
+    }
+  }
+}

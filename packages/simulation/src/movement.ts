@@ -10,6 +10,7 @@ import {
   staminaScale,
   weapons,
 } from "./physics";
+import { recoverTagging, taggedSpeed } from "./tagging";
 import type { DustMap } from "./dust-map";
 import * as T from "three";
 import { actorLanding, actorSupport, slideActors } from "./actor-collision";
@@ -125,7 +126,7 @@ export function movePlayer(
   player.scope = Math.min(weapons[player.weapon].zoomLevels, input.scope);
   const maxSpeed =
     (player.scope && weapons[player.weapon].scopedSpeed) || weapons[player.weapon].speed;
-  const tired = staminaScale(player.stamina) ** 2;
+  const tired = staminaScale(player.stamina) ** 2 * taggedSpeed(player, player.grounded);
   const speed =
     maxSpeed *
     tired *
@@ -198,6 +199,7 @@ export function movePlayer(
   updatePosture(player, input, dt, map);
   player.vx = velocity.x;
   player.vz = velocity.z;
+  recoverTagging(player, dt, player.grounded);
   if (!player.grounded || !fallSpeed) return 0;
   player.stamina = landStamina(player.stamina, fallSpeed);
   return fallSpeed;

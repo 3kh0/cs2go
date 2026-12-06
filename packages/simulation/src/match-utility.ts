@@ -23,6 +23,7 @@ import {
   utilityDamageScale,
 } from "./utility";
 import { advanceGrenade, grenadeLaunch, grenadePhysics } from "./grenade-physics";
+import { weaponFlinch } from "./tagging";
 export function createUtilityMemory() {
   return { receipts: emptyGrenades(), held: 0 };
 }
@@ -161,14 +162,14 @@ function areaDamage(
       continue;
     const center = new T.Vector3(victim.x, victim.y + 0.8, victim.z);
     if (!sight(match, source, center)) continue;
-    const damage =
-      (fixed || heDamage(Math.sqrt(distanceSquared))) *
-      utilityDamageScale(
-        match.state.mode === "deathmatch" ? "competitive" : match.state.mode,
-        effect.kind,
-        victim.id === effect.owner,
-        match.state.mode !== "deathmatch" && victim.team === effect.team,
-      );
+    const scale = utilityDamageScale(
+      match.state.mode === "deathmatch" ? "competitive" : match.state.mode,
+      effect.kind,
+      victim.id === effect.owner,
+      match.state.mode !== "deathmatch" && victim.team === effect.team,
+    );
+    const damage = (fixed || heDamage(Math.sqrt(distanceSquared))) * scale;
+    // fire has no grenade inflictor, so only the HE tags
     const deaths = damagePlayer(
       match,
       match.players.get(effect.owner),
@@ -178,6 +179,10 @@ function areaDamage(
       -1,
       grenadeData[effect.kind].armorRatio,
       fire,
+      "chest",
+      effect.kind === "he"
+        ? { source: weaponFlinch("hegrenade"), ratio: scale, grenade: true }
+        : undefined,
     );
     for (const death of deaths) if (death.kind === "kill") death.utility = effect.kind;
     events.push(...deaths);

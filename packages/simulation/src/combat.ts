@@ -25,6 +25,7 @@ import {
 import { knifeBackstab, knifeCooldown, knifeDamage, knifeRange } from "./melee";
 import { PlayerHitboxes } from "./player-hitboxes";
 import { deathmatchKillPoints } from "./deathmatch";
+import { applyTagging, weaponFlinch, type Flinch } from "./tagging";
 /** Deathmatch is free-for-all: team colours only choose the character model. */
 export function allies(match: Match, a: PlayerState, b: PlayerState) {
   return match.state.mode !== "deathmatch" && a.team === b.team;
@@ -76,6 +77,7 @@ export function damagePlayer(
   armorRatio = weapons[weapon]?.armorRatio ?? 1,
   ignoreArmor = false,
   region: HitRegion = headshot ? "head" : "chest",
+  flinch?: { source: Flinch; ratio: number; grenade?: boolean },
 ): MatchEvent[] {
   if (victim.health <= 0 || damage <= 0) return [];
   if (shooter && shooter !== victim && (victim.protection ?? 0) > 0) return [];
@@ -87,6 +89,14 @@ export function damagePlayer(
       .get(victim.id)!
       .equipment.filter((receipt) => receipt.kind === "kit");
   victim.armor = result.armor;
+  if (flinch && (!flinch.grenade || result.healthDamage > 0))
+    applyTagging(
+      victim,
+      flinch.source,
+      (victim.scope && weapons[victim.weapon].scopedSpeed) || weapons[victim.weapon].speed,
+      flinch.ratio,
+      flinch.grenade ? result.healthDamage : undefined,
+    );
   const dealt = Math.floor(result.healthDamage);
   victim.health = Math.max(0, victim.health - dealt);
   const hurt: MatchEvent[] =
@@ -245,6 +255,14 @@ export function shoot(
           false,
           shooter.weapon,
           1.7,
+          false,
+          "chest",
+          {
+            source: weaponFlinch(shooter.weapon),
+            ratio: allies(match, victim, shooter)
+              ? friendlyFireScale(match.state.mode, "other")
+              : 1,
+          },
         ),
       );
     memory.knifeAge = 0;
@@ -335,6 +353,12 @@ export function shoot(
           weapon.armorRatio,
           false,
           data.region!,
+          {
+            source: weaponFlinch(shooter.weapon),
+            ratio: allies(match, data.victim, shooter)
+              ? friendlyFireScale(match.state.mode, "bullet")
+              : 1,
+          },
         );
         for (const death of deaths)
           if (death.kind === "kill") {
