@@ -1,3 +1,4 @@
+import { rulesFor } from "./economy";
 export type HitRegion = "head" | "chest" | "stomach" | "arm" | "leg";
 
 export function hitRegion(head: boolean, height: number, crouch = false): HitRegion {
@@ -65,5 +66,7 @@ export function friendlyFireScale(
   kind: "bullet" | "other",
 ) {
   // Deathmatch has no teammates; callers only scale allied damage.
-  return mode === "casual" ? 0 : mode === "deathmatch" ? 1 : kind === "bullet" ? 0.33 : 0.4;
+  if (mode === "deathmatch") return 1;
+  const rules = rulesFor(mode);
+  return kind === "bullet" ? rules.friendlyFireBullets : rules.friendlyFireOther;
 }

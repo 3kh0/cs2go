@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import shipped from "./data/utility.json";
+import { rulesFor } from "./economy";
 
 /** Shipped parameters with explicitly reconstructed solver/falloff behavior. */
 export const grenadeTypes = ["he", "flash", "smoke", "molotov", "incendiary", "decoy"] as const;
@@ -77,9 +78,10 @@ export function canCarryGrenade(
   kind: GrenadeKind,
   competitive = true,
 ) {
+  const rules = rulesFor(competitive ? "competitive" : "casual");
   return (
-    Object.values(inventory).reduce((a, b) => a + b, 0) < (competitive ? 4 : 3) &&
-    inventory[kind] < (kind === "flash" && competitive ? 2 : 1) &&
+    Object.values(inventory).reduce((a, b) => a + b, 0) < rules.grenadeLimit &&
+    inventory[kind] < (kind === "flash" ? rules.flashLimit : 1) &&
     (!(kind === "molotov" || kind === "incendiary") ||
       inventory.molotov + inventory.incendiary === 0)
   );

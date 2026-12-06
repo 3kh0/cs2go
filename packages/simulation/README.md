@@ -18,6 +18,14 @@ They need curl. Review changed inputs deliberately rather than following upstrea
 
 Magazine-fed guns discard the remaining rounds on reload and spend one spare magazine; the HUD shows reserve as bullets. The Nova, XM1014 and Sawed-Off load single shells; the MAG-7 uses magazines. Reload readiness and deployment use the shipped seconds independently of cosmetic playback. Ammo transfers at the imported reload markers. Burst spacing and zoom durations come from the weapon data.
 
+## Game modes
+
+`data/game-modes.json` holds every convar that `cfg/gamemode_competitive.cfg`, `gamemode_casual.cfg` and `gamemode_deathmatch.cfg` set in CS2 1.42.0.1 (depot 2347770, manifest `1194238290806285559`), with each file's SHA-256. Competitive layers `gamemode_competitive_tmm.cfg` over the base file, as official matchmaking does, which raises its freeze time from 15 to 20 seconds. `economy.ts` reads money limits, freeze, buy and round times, round counts, win and loss rewards, plant and defuse rewards, kill awards (the weapon's `m_nKillAward` times `cash_player_killed_enemy_factor`), the team-kill penalty, friendly fire, grenade carry limits, free armor and kits, and deathmatch spawn protection from it.
+
+The cfgs do not set competitive and deathmatch `mp_round_restart_delay` or casual `mp_starting_losses`; those use the convar defaults, 7 seconds and 0. Team sizes, the four-step cap on the loss bonus and the rule that surviving Terrorists earn nothing on a timeout loss are engine behavior. `cash_team_bonus_shorthanded` (1000 in competitive) is not implemented.
+
+To regenerate, download the cfgs with `DepotDownloader -app 730 -depot 2347770 -manifest <id> -filelist <list>`, where the list holds `regex:game/csgo/cfg/.*`. Read each layer in order: every line outside a `//` comment is a convar name and value, later layers override earlier ones, and numeric values are stored as numbers. Record each file's SHA-256 and the manifest.
+
 ## Reference implementation
 
 Where shipped data stops, behavior follows the leaked CS:GO source at [cstrike15_src f82112a](https://github.com/perilouswithadollarsign/cstrike15_src/tree/f82112a2388b841d72cb62ca48ab1846dfcc11c8). It is the closest available reference, not CS2's implementation, and every value below that cites it is an assumption about CS2.

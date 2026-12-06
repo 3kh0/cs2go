@@ -2047,7 +2047,8 @@ export class Game {
     this.dead = 0;
     toggle("death-banner", false);
     this.reload = this.shots = this.cooldown = this.drawTime = 0;
-    this.invulnerable = this.mode === "deathmatch" ? 10 : this.teamMode ? 0 : 2;
+    this.invulnerable =
+      this.mode === "deathmatch" ? rulesFor("deathmatch").respawnImmunity : this.teamMode ? 0 : 2;
     if (this.soundscape.currentMusic === "deathcam") this.soundscape.playMusic(null);
     this.magazines = weapons.map((w) => ({ ammo: w.mag, reserve: w.reserve }));
     this.primary = null;
@@ -3108,7 +3109,7 @@ export class Game {
     b.velocity.set(0, 0);
     b.facing = b.group.rotation.y;
     b.respawn = 0;
-    b.spawnProtection = this.mode === "deathmatch" ? 10 : 0;
+    b.spawnProtection = this.mode === "deathmatch" ? rulesFor("deathmatch").respawnImmunity : 0;
     b.group.visible = true;
     setSoldierWeapon(
       b.rig,

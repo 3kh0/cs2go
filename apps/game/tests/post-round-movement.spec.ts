@@ -150,7 +150,7 @@ test("survivors move and use weapons after rounds, stay locked at halftime, and 
     expect(result.defuserCleared).toBe(true);
     expect(result.scoreUnchanged).toBe(true);
   }
-  expect(results.transition).toEqual({ round: 13, swapped: true, freeze: 15 });
+  expect(results.transition).toEqual({ round: 13, swapped: true, freeze: 20 });
   expect(results.frozenDistance).toBe(0);
   expect(results.frozenBotDraw).toBeLessThan(0.051);
   expect(errors).toEqual([]);

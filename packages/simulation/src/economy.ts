@@ -1,61 +1,54 @@
+import modes from "./data/game-modes.json";
 import { weapons } from "./physics";
 export type MatchMode = "casual" | "competitive" | "deathmatch";
 export type Team = "ct" | "t";
 export type RoundReason = "elimination" | "bomb" | "defuse" | "timeout";
-// Valve shipped cfg/gamemode_{casual,competitive}.cfg and DumpSource2/convars.txt
-// at the same pinned commit as src/data/weapon-stats.json.
+const cfg = modes.modes;
+function cvar(mode: MatchMode, name: string, fallback?: number) {
+  const value = (cfg[mode] as Record<string, unknown>)[name] ?? fallback;
+  if (typeof value !== "number") throw new Error(`${name} missing from gamemode_${mode}.cfg`);
+  return value;
+}
+function modeRules(mode: MatchMode, teamSize: number, maxRounds = cvar(mode, "mp_maxrounds")) {
+  const roundMinutes = cvar(mode, "mp_roundtime_defuse") || cvar(mode, "mp_roundtime");
+  return {
+    startMoney: cvar(mode, "mp_startmoney"),
+    maxMoney: cvar(mode, "mp_maxmoney"),
+    freeArmor: cvar(mode, "mp_free_armor") > 0,
+    freeKit: cvar(mode, "mp_defuser_allocation") === 2,
+    freezeTime: cvar(mode, "mp_freezetime"),
+    buyTime: cvar(mode, "mp_buytime"),
+    roundTime: roundMinutes * 60,
+    // mp_round_restart_delay and mp_starting_losses fall back to convar defaults when a cfg omits them
+    roundEndTime: cvar(mode, "mp_round_restart_delay", 7),
+    teamSize,
+    plantReward: cvar(mode, "cash_player_bomb_planted"),
+    defuseReward: cvar(mode, "cash_player_bomb_defused"),
+    teamKillPenalty: cvar(mode, "cash_player_killed_teammate"),
+    startingLossLevel: cvar(mode, "mp_starting_losses", 0),
+    maxRounds,
+    killDefault: cvar(mode, "cash_player_killed_enemy_default"),
+    killFactor: cvar(mode, "cash_player_killed_enemy_factor"),
+    winElimination: cvar(mode, "cash_team_elimination_bomb_map"),
+    winBomb: cvar(mode, "cash_team_terrorist_win_bomb"),
+    winDefuse: cvar(mode, "cash_team_win_by_defusing_bomb"),
+    winTimeout: cvar(mode, "cash_team_win_by_time_running_out_bomb"),
+    lossBonus: cvar(mode, "cash_team_loser_bonus"),
+    lossBonusStep: cvar(mode, "cash_team_loser_bonus_consecutive_rounds"),
+    plantedButDefused: cvar(mode, "cash_team_planted_bomb_but_defused"),
+    friendlyFireBullets: cvar(mode, "ff_damage_reduction_bullets"),
+    friendlyFireOther: cvar(mode, "ff_damage_reduction_other"),
+    grenadeLimit: cvar(mode, "ammo_grenade_limit_total"),
+    flashLimit: cvar(mode, "ammo_grenade_limit_flashbang"),
+    respawnImmunity: Math.max(0, cvar(mode, "mp_respawn_immunitytime")),
+  };
+}
 const rules = {
-  casual: {
-    startMoney: 1000,
-    maxMoney: 10000,
-    freeArmor: true,
-    freeKit: true,
-    freezeTime: 5,
-    buyTime: 45,
-    roundTime: 135,
-    roundEndTime: 10,
-    teamSize: 10,
-    plantReward: 200,
-    defuseReward: 200,
-    teamKillPenalty: -300,
-    startingLossLevel: 0,
-    maxRounds: 15,
-  },
-  competitive: {
-    startMoney: 800,
-    maxMoney: 16000,
-    freeArmor: false,
-    freeKit: false,
-    freezeTime: 15,
-    buyTime: 20,
-    roundTime: 115.2,
-    roundEndTime: 7,
-    teamSize: 5,
-    plantReward: 300,
-    defuseReward: 300,
-    teamKillPenalty: -300,
-    startingLossLevel: 1,
-    maxRounds: 24,
-  },
-  // Online free-for-all: weapons are free during spawn protection, armor is
-  // granted, and the single "round" is the ten-minute match clock.
-  deathmatch: {
-    startMoney: 0,
-    maxMoney: 0,
-    freeArmor: true,
-    freeKit: false,
-    freezeTime: 0,
-    buyTime: 0,
-    roundTime: 600,
-    roundEndTime: 15,
-    teamSize: 10,
-    plantReward: 0,
-    defuseReward: 0,
-    teamKillPenalty: 0,
-    startingLossLevel: 0,
-    maxRounds: 1,
-  },
-} as const;
+  casual: modeRules("casual", 10),
+  competitive: modeRules("competitive", 5),
+  // free-for-all deathmatch: the single "round" is the match clock
+  deathmatch: modeRules("deathmatch", 10, 1),
+};
 export function rulesFor(mode: MatchMode) {
   return rules[mode];
 }
@@ -63,8 +56,8 @@ export function weaponPrice(id: number) {
   return weapons[id]?.price ?? Infinity;
 }
 export function killReward(id: number, mode: MatchMode) {
-  if (mode === "deathmatch") return 0;
-  return (weapons[id]?.killAward ?? 300) * (mode === "casual" ? 0.5 : 1);
+  const { killDefault, killFactor } = rules[mode];
+  return (weapons[id]?.killAward ?? killDefault) * killFactor;
 }
 export function weaponAvailable(id: number, team: Team) {
   const weapon = weapons[id];
@@ -93,9 +86,18 @@ export function roundReward(
   lossLevel: number,
   planted: boolean,
 ) {
-  if (mode === "casual") return won ? 2700 : 2400 + (planted && reason === "defuse" ? 200 : 0);
-  if (won) return reason === "bomb" || reason === "defuse" ? 3500 : 3250;
+  const r = rules[mode];
+  if (won)
+    return reason === "bomb"
+      ? r.winBomb
+      : reason === "defuse"
+        ? r.winDefuse
+        : reason === "timeout"
+          ? r.winTimeout
+          : r.winElimination;
   return (
-    1400 + Math.max(0, Math.min(4, lossLevel)) * 500 + (planted && reason === "defuse" ? 600 : 0)
+    r.lossBonus +
+    Math.max(0, Math.min(4, lossLevel)) * r.lossBonusStep +
+    (planted && reason === "defuse" ? r.plantedButDefused : 0)
   );
 }

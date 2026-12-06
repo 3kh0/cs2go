@@ -2,6 +2,7 @@ import * as T from "three";
 import type { MapCollision } from "./map-collision";
 import type { NavAreaData as NavArea } from "./dust-map";
 import { isKnife, movement, weapons } from "./physics";
+import { rulesFor } from "./economy";
 
 // Installed CS2 build2000942 server.dll, CCSGameModeRules_Deathmatch virtual
 // scorer RVA0x922080; price/type branches RVA0x92266d..0x9226c2. The observed
@@ -27,8 +28,8 @@ export function deathmatchKillPoints(index: number) {
 
 /** Seconds a dead deathmatch player waits before respawning. */
 export const DEATHMATCH_RESPAWN_DELAY = 2;
-/** Spawn protection, ended early by moving or firing; also the buy window. */
-export const DEATHMATCH_PROTECTION = 10;
+/** Spawn protection (mp_respawn_immunitytime), ended early by moving or firing; also the buy window. */
+export const DEATHMATCH_PROTECTION = rulesFor("deathmatch").respawnImmunity;
 
 /** Server-side counterpart of the browser NAV spawn pool. Keeps standing,
  * connected NAV area centres reachable from team spawns. Runs once per map at
