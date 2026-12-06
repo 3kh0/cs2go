@@ -60,6 +60,16 @@ type Motion =
   | "ironsight_fidget"
   | "ironsight_shoot";
 type SoundCue = { time: number; kind: WeaponSound };
+// viewmodel_gun.vnmgraph global transition seconds into each state; shots and deploys cut in
+const transitionSeconds: Partial<Record<Motion, number>> = {
+  idle: 0.2,
+  reload: 0.2,
+  reload_empty: 0.2,
+  silencer_attach: 0.2,
+  silencer_detach: 0.2,
+  lookat01: 0.3,
+};
+const shots = new Set<Motion>(["shoot1", "shoot2", "shoot_empty", "ironsight_shoot"]);
 type ClipEvent = {
   m_flStartTime: { m_flValue: number };
   m_flDuration?: { m_flValue: number };
@@ -338,6 +348,7 @@ type Rig = {
   muzzle: T.Object3D;
   alternateMuzzle?: T.Object3D;
   transitionStart: number;
+  transitionSeconds: number;
   blend: {
     bone: T.Object3D;
     position: T.Vector3;
@@ -453,6 +464,7 @@ export function createNativeWeapon(
     muzzle: (source.getObjectByName("muzzle") ?? source.getObjectByName("muzzle_l"))!,
     alternateMuzzle: source.getObjectByName("muzzle_r"),
     transitionStart: -Infinity,
+    transitionSeconds: 0,
     blend,
     ironsightPose: [...ironsightPose.values()],
     lenses: scopeLenses(model),
@@ -569,17 +581,17 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
   if (rig.current !== name) {
     // Blend interrupted actions in Source space so weapon attachments and hands
     // share the same transition. The fixed simulation clock freezes on pause.
+    // a shot cutting into inspect enters through the graph's 0.1 s Actions layer
+    rig.transitionSeconds =
+      name === "draw"
+        ? 0
+        : shots.has(name)
+          ? rig.current === "lookat01"
+            ? 0.1
+            : 0
+          : (transitionSeconds[name] ?? 0.2);
     rig.transitionStart =
-      rig.current &&
-      name !== "draw" &&
-      ((name !== "shoot1" &&
-        name !== "shoot2" &&
-        name !== "shoot_empty" &&
-        name !== "ironsight_shoot") ||
-        rig.current === "lookat01") &&
-      pose.clock !== undefined
-        ? pose.clock
-        : -Infinity;
+      rig.current && rig.transitionSeconds > 0 && pose.clock !== undefined ? pose.clock : -Infinity;
     for (const state of rig.blend) {
       state.position.copy(state.bone.position);
       state.quaternion.copy(state.bone.quaternion);
@@ -591,7 +603,11 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
   }
   action.paused = true;
   action.time = T.MathUtils.clamp(progress, 0, 1) * action.getClip().duration;
-  const blend = T.MathUtils.clamp(((pose.clock ?? 0) - rig.transitionStart) / 0.08, 0, 1);
+  const blend = T.MathUtils.clamp(
+    ((pose.clock ?? 0) - rig.transitionStart) / Math.max(rig.transitionSeconds, 1e-6),
+    0,
+    1,
+  );
   const ironsight = T.MathUtils.clamp(pose.ironsight ?? 0, 0, 1);
   const ironsightPose = name === "idle" && rig.ironsightPose.length ? ironsight : 0;
   // The detached source rig is owned by this sampler. Identical clip/time/blend

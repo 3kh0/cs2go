@@ -44,3 +44,9 @@ The crosshair defaults to CS2's `cl_crosshair_length` 8, `cl_crosshair_gap` 4, `
 The death banner stays up for the mode's `spec_freeze_time`: 2 seconds in competitive and deathmatch, 3 in casual and practice. The 0.8-second death animation and 0.3-second freeze-cam travel (`spec_freeze_deathanim_time`, `spec_freeze_traveltime`) are not modeled.
 
 Every value above comes from the convar dump pinned in `packages/simulation/README.md` and the mode cfgs in `packages/simulation/src/data/game-modes.json`.
+
+## Viewmodel animation
+
+Firearm clips play at the native rate: every clip node in CS2 1.42.0.1's `animation/graphs/viewmodel/viewmodel_gun.vnmgraph` and its per-weapon overrides sets `m_flSpeedMultiplier` to 1.0, and the graph's only scale node scales bone poses, not time. Shot, inspect, draw and silencer durations therefore equal the clip lengths, as knives already did. Reloads and deploys stretch their clips to the shipped `weapons.vdata` seconds, independent of this rate.
+
+Switching between clips blends the previous pose over the graph's global transition time into the new state: 0.2 seconds into idle, reloads and the silencer actions, 0.3 seconds into inspect, and none into shots and deploys. A shot that interrupts an inspect blends over 0.1 seconds, the time on the graph's `Actions` transition; that mapping and the 0.2-second fallback for the R8's `prepare` are an interpretation of a nested graph whose layers are not replicated here.

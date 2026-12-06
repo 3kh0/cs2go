@@ -7,8 +7,8 @@ const convars = convarData.convars;
 // CS2 convar defaults, converted from Source inches to the scene's meters.
 // Source SDK movement order/formulas and pinned data references: README.md.
 export const SOURCE_UNIT = 0.0254;
-// Shared by animation phases and gameplay events so hands, audio and ammo agree.
-export const WEAPON_ANIMATION_RATE = 0.9;
+// shared by animation phases and gameplay events; every viewmodel_gun.vnmgraph clip node plays at m_flSpeedMultiplier 1
+export const WEAPON_ANIMATION_RATE = 1;
 export const movement = {
   groundAcceleration: convars.sv_accelerate,
   airAcceleration: convars.sv_airaccelerate,

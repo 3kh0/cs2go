@@ -108,12 +108,12 @@ test("forearm support preserves sampled hand contacts without accumulating on pa
   expect(animateNativeWeapon(carried, { ...pose, reload: 0 })).toBe(true);
 });
 
-test("verified clip intervals retain the authored 0.9 playback rate", () => {
-  expect(nativeShotDuration(8)).toBeCloseTo(0.7 / 0.9, 6);
-  expect(nativeShotDuration(8, false, true)).toBeCloseTo(0.7 / 0.9, 6);
+test("clip intervals play at the viewmodel graph's 1.0 speed multiplier", () => {
+  expect(nativeShotDuration(8)).toBeCloseTo(0.7, 6);
+  expect(nativeShotDuration(8, false, true)).toBeCloseTo(0.7, 6);
   for (const id of [1, 2])
     for (const attach of [true, false])
-      expect(nativeSuppressor(id, attach).duration).toBeCloseTo(4.8333 / 0.9, 5);
+      expect(nativeSuppressor(id, attach).duration).toBeCloseTo(4.8333, 4);
 });
 
 test("paused samples preserve interruption poses while retargeting follows the viewmodel", () => {
