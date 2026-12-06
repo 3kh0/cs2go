@@ -337,6 +337,7 @@ type Rig = {
   markers: { target: T.Object3D; source: T.Object3D }[];
   muzzle: T.Object3D;
   alternateMuzzle?: T.Object3D;
+  silencedMuzzle?: T.Object3D;
   transitionStart: number;
   blend: {
     bone: T.Object3D;
@@ -452,6 +453,7 @@ export function createNativeWeapon(
     markers,
     muzzle: (source.getObjectByName("muzzle") ?? source.getObjectByName("muzzle_l"))!,
     alternateMuzzle: source.getObjectByName("muzzle_r"),
+    silencedMuzzle: source.getObjectByName("muzzle2"),
     transitionStart: -Infinity,
     blend,
     ironsightPose: [...ironsightPose.values()],
@@ -682,7 +684,10 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
     .copy(basis)
     .multiply(rig.attachment.matrixWorld)
     .multiply(
-      (pose.alternateShot && rig.alternateMuzzle ? rig.alternateMuzzle : rig.muzzle).matrixWorld,
+      (pose.alternateShot && rig.alternateMuzzle
+        ? rig.alternateMuzzle
+        : (visible && rig.silencedMuzzle) || rig.muzzle
+      ).matrixWorld,
     );
   group.userData.muzzle.setFromMatrixPosition(matrix);
   return true;
@@ -730,21 +735,36 @@ export function nativeScopeLens(
 const shadeRay = new T.Ray();
 const shadePlane = new T.Plane();
 /**
- * The scope bore between the eyepiece rim and the far opening renders unlit in CS2. Built once at
- * full ironsight from the eye, as a dark ring in the eyepiece plane whose hole is `opening`
- * (tangents of the opening circle seen from the eye).
+ * The scope bore between the eyepiece rim and the far opening renders unlit in CS2: a dark ring in
+ * the eyepiece plane whose hole is the opening seen from the ironsight eye. Built in bone space from
+ * the lens's bind pose, so the pose the gun is in when it is first scoped does not matter.
  */
 export function ensureScopeShade(
   group: T.Group,
-  camera: T.PerspectiveCamera,
-  opening: { x: number; y: number; radius: number },
+  bore: { eye: number[]; x: number; y: number; radius: number },
 ) {
   const lens = visibleLens(group);
   if (!lens || lens.userData.scopeShade) return;
+  let bone: T.Object3D = lens.parent!;
+  const toBone = lens.matrix.clone();
+  if (lens instanceof T.SkinnedMesh) {
+    const index = lens.geometry.getAttribute("skinIndex");
+    const weight = lens.geometry.getAttribute("skinWeight");
+    let best = 0;
+    for (let k = 1; k < 4; k++)
+      if (weight.getComponent(0, k) > weight.getComponent(0, best)) best = k;
+    const boneIndex = index.getComponent(0, best);
+    const skinBone = lens.skeleton.bones[boneIndex];
+    if (skinBone) {
+      bone = skinBone;
+      toBone.multiplyMatrices(lens.skeleton.boneInverses[boneIndex]!, lens.bindMatrix);
+    }
+  }
+  const position = lens.geometry.getAttribute("position");
   const points: T.Vector3[] = [];
   const center = new T.Vector3();
-  for (let i = 0; i < lens.geometry.getAttribute("position").count; i++) {
-    const point = lens.getVertexPosition(i, new T.Vector3()).applyMatrix4(lens.matrixWorld);
+  for (let i = 0; i < position.count; i++) {
+    const point = new T.Vector3().fromBufferAttribute(position, i).applyMatrix4(toBone);
     points.push(point);
     center.add(point);
   }
@@ -759,39 +779,29 @@ export function ensureScopeShade(
     const candidate = new T.Vector3().subVectors(point, center).cross(across);
     if (candidate.lengthSq() > normal.lengthSq()) normal.copy(candidate);
   }
-  const eye = camera.getWorldPosition(new T.Vector3());
+  const eye = new T.Vector3().fromArray(bore.eye);
   // just behind the glass so it never fights the lens
-  center.addScaledVector(new T.Vector3().subVectors(center, eye).normalize(), 0.0005);
+  center.addScaledVector(new T.Vector3().subVectors(center, eye).normalize(), 0.02);
   shadePlane.setFromNormalAndCoplanarPoint(normal.normalize(), center);
-  let bone: T.Object3D = lens.parent!;
-  if (lens instanceof T.SkinnedMesh) {
-    const index = lens.geometry.getAttribute("skinIndex");
-    const weight = lens.geometry.getAttribute("skinWeight");
-    let best = 0;
-    for (let k = 1; k < 4; k++)
-      if (weight.getComponent(0, k) > weight.getComponent(0, best)) best = k;
-    bone = lens.skeleton.bones[index.getComponent(0, best)] ?? bone;
-  }
   const segments = 32;
   const vertices: number[] = [];
   const indices: number[] = [];
   for (let k = 0; k < segments; k++) {
     const angle = (k / segments) * Math.PI * 2;
     shadeRay.origin.copy(eye);
-    shadeRay.direction
-      .set(
-        opening.x + opening.radius * Math.cos(angle),
-        opening.y + opening.radius * Math.sin(angle),
-        -1,
-      )
-      .transformDirection(camera.matrixWorld);
+    // the eye looks down bone +x with its right along -y and up along +z
+    shadeRay.direction.set(
+      1,
+      -(bore.x + bore.radius * Math.cos(angle)),
+      bore.y + bore.radius * Math.sin(angle),
+    );
     const inner = shadeRay.intersectPlane(shadePlane, new T.Vector3());
     if (!inner) return;
     const outer = new T.Vector3()
       .subVectors(inner, center)
       .setLength(radius * 1.03)
       .add(center);
-    for (const point of [inner, outer]) vertices.push(...bone.worldToLocal(point).toArray());
+    vertices.push(...inner.toArray(), ...outer.toArray());
     const next = (k + 1) % segments;
     indices.push(2 * k, 2 * k + 1, 2 * next, 2 * next, 2 * k + 1, 2 * next + 1);
   }
@@ -841,6 +851,26 @@ export function createNativeWorldGun(
       return hd;
     });
   return result;
+}
+// the muzzle node is not bound, so carry it on its nearest bound bone
+function muzzleOnBone(rig: Rig, suppressed: boolean) {
+  const muzzle = (suppressed && rig.silencedMuzzle) || rig.muzzle;
+  let node: T.Object3D | null = muzzle;
+  let binding: Binding | undefined;
+  while (node && !(binding = rig.weaponBindings.find(({ source }) => source === node)))
+    node = node.parent;
+  if (!binding) return undefined;
+  const point = new T.Vector3()
+    .setFromMatrixPosition(muzzle.matrixWorld)
+    .applyMatrix4(binding.source.matrixWorld.clone().invert());
+  return { bone: binding.target, point };
+}
+const worldMuzzles = new WeakMap<T.Object3D, { bone: T.Object3D; point: T.Vector3 }>();
+export function worldMuzzle(gun: T.Object3D, out: T.Vector3) {
+  const muzzle = worldMuzzles.get(gun);
+  if (muzzle) return out.copy(muzzle.point).applyMatrix4(muzzle.bone.matrixWorld);
+  const point = gun.userData.muzzle as T.Vector3 | undefined;
+  return point ? out.copy(point).applyMatrix4(gun.matrixWorld) : undefined;
 }
 type WorldRig = { model: T.Object3D; frame: T.Matrix4 };
 const worldRigs = new WeakMap<T.Object3D, WorldRig>();
@@ -923,6 +953,8 @@ function bakeWorldGun(
     const anchor = model.getObjectByName("weapon_offset") ?? root;
     worldRigs.set(result, { model, frame: anchor.matrixWorld.clone() });
     result.userData.ownedWorldGun = true;
+    const muzzle = muzzleOnBone(rig, suppressed);
+    if (muzzle) worldMuzzles.set(result, muzzle);
     return result;
   }
   const bodies = new Map<string, T.Group>();
@@ -981,7 +1013,11 @@ function bakeWorldGun(
     rotation = new T.Quaternion(),
     scale = new T.Vector3();
   (buyPose ? nativeAttachment : nativeRoot.matrixWorld).decompose(position, rotation, scale);
-  position.add(new T.Vector3(-center.x, -center.y, 0.15 - bounds.max.z));
+  const offset = new T.Vector3(-center.x, -center.y, 0.15 - bounds.max.z);
+  position.add(offset);
+  const muzzle = muzzleOnBone(rig, suppressed);
+  if (muzzle)
+    result.userData.muzzle = muzzle.point.applyMatrix4(muzzle.bone.matrixWorld).add(offset);
   result.userData.buyGrip = new T.Matrix4()
     .compose(position, rotation, new T.Vector3(1, 1, 1))
     .toArray();

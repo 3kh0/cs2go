@@ -614,6 +614,13 @@ export class MultiplayerMatch {
         const remoteMuzzle = remote?.rig.weapon.userData.muzzle as T.Vector3 | undefined;
         if (remote && remoteMuzzle) remote.rig.weapon.localToWorld(muzzle.copy(remoteMuzzle));
         g.trace(muzzle, end, event.weapon, event.suppressed);
+        if (remote && !(g.dead && g.spectatorMode === "first" && g.spectated?.rig === remote.rig))
+          g.worldMuzzleFlash(
+            remote.rig.weapon,
+            event.weapon,
+            event.suppressed ?? weapons[event.weapon]!.suppressed,
+            end,
+          );
         for (const impact of event.impacts ??
           (event.normal ? [{ point: event.to, normal: event.normal }] : [])) {
           const normal = new T.Vector3(

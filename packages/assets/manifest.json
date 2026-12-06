@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "a81ccceab3ef98767e500312ada5379c8b22f4b1b4bdaf1fc91b36e36e375f75",
+  "release": "2b76d098aafb5f55c2c86aac4b2dc7f29d1d48ec7a04814b1685e3d05539d169",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -13576,6 +13576,104 @@
         "bytes": 4637
       },
       "object": "objects/fd21bf9db88c9c4ea6786220620d1aeec5a89b40b516780c4655270d5412a2f9.ogg.br"
+    },
+    "effects/muzzle/fire_gas_batch_b_top.webp": {
+      "sha256": "13c48b8f2dd9c0d3907e5d68c5cbb7b603303626cd62840439e4c7232a26da6e",
+      "bytes": 438092,
+      "object": "objects/13c48b8f2dd9c0d3907e5d68c5cbb7b603303626cd62840439e4c7232a26da6e.webp"
+    },
+    "effects/muzzle/fire_gas_batch_b.webp": {
+      "sha256": "2bb4b9e9707d6e42af661ab7ad33ad0ed69d1539f1a9891cc45929549ee1bd8d",
+      "bytes": 278816,
+      "object": "objects/2bb4b9e9707d6e42af661ab7ad33ad0ed69d1539f1a9891cc45929549ee1bd8d.webp"
+    },
+    "effects/muzzle/fire_small_sim_b_top_mv.webp": {
+      "sha256": "63e1457a1ef7e2dd37926ca47619d1d376b74854c041714d28d51d83a9ee830c",
+      "bytes": 215346,
+      "object": "objects/63e1457a1ef7e2dd37926ca47619d1d376b74854c041714d28d51d83a9ee830c.webp"
+    },
+    "effects/muzzle/fire_small_sim_b.webp": {
+      "sha256": "b94cc7f501d40403b54eac4f9bb1492e1516af5d5f184528d0adf16cab95e66d",
+      "bytes": 330644,
+      "object": "objects/b94cc7f501d40403b54eac4f9bb1492e1516af5d5f184528d0adf16cab95e66d.webp"
+    },
+    "effects/muzzle/flame_omni.webp": {
+      "sha256": "7c3aea47408ccde78afe60d8554fcd60ec627106be432414e017cccfdde5051a",
+      "bytes": 115034,
+      "object": "objects/7c3aea47408ccde78afe60d8554fcd60ec627106be432414e017cccfdde5051a.webp"
+    },
+    "effects/muzzle/flashes.json": {
+      "sha256": "838e5ec02c620340d4e8829a1fe1fee26befdc786bf7fbd0e35cd27e4cb8ed0e",
+      "bytes": 195658,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "30e15c88306f06f08f180766a11314636ce12a517003acb7599451c38b09a46b",
+        "bytes": 9124
+      },
+      "object": "objects/30e15c88306f06f08f180766a11314636ce12a517003acb7599451c38b09a46b.json.br"
+    },
+    "effects/muzzle/README.md": {
+      "sha256": "5487c45f9a3ed423033ff92581492d1b1c6ab0c01f7bd765a2006ef0d486ad0c",
+      "bytes": 4860,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "4e00508adb57132edcd8b8da7754d108eda9adca85a3ca56070b9fbee2c8176c",
+        "bytes": 1985
+      },
+      "object": "objects/4e00508adb57132edcd8b8da7754d108eda9adca85a3ca56070b9fbee2c8176c.md.br"
+    },
+    "effects/muzzle/smokeloop_i_0_flwmix.webp": {
+      "sha256": "f1b72e86322798005d17dc9826448f5aa15e5b4c54a6600f088488b7ebf499d5",
+      "bytes": 13930,
+      "object": "objects/f1b72e86322798005d17dc9826448f5aa15e5b4c54a6600f088488b7ebf499d5.webp"
+    },
+    "effects/muzzle/smokeloop_i_0_sc_hardedge.webp": {
+      "sha256": "30c0f18a34e30715c156a6e04abe84c3b5b8e11737c618c0e09acdd8688d5dad",
+      "bytes": 160680,
+      "object": "objects/30c0f18a34e30715c156a6e04abe84c3b5b8e11737c618c0e09acdd8688d5dad.webp"
+    },
+    "effects/muzzle/smokeloop_i_0_sc.webp": {
+      "sha256": "f30a6eed42931d8b4a7556304145c2fbd751a97bfc4b22e4c649cccd91ff0f2c",
+      "bytes": 110602,
+      "object": "objects/f30a6eed42931d8b4a7556304145c2fbd751a97bfc4b22e4c649cccd91ff0f2c.webp"
+    },
+    "effects/muzzle/source.json": {
+      "sha256": "f1e69647b2c59f016ff1e1a26fc078296f341942b3d2ebbc5b645486f34a9b31",
+      "bytes": 25023,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "b690db74571a2adc128c678ec9b8620226264942ae088cbde4f7fdfe76e036d7",
+        "bytes": 5840
+      },
+      "object": "objects/b690db74571a2adc128c678ec9b8620226264942ae088cbde4f7fdfe76e036d7.json.br"
+    },
+    "effects/muzzle/spark.webp": {
+      "sha256": "deee7f0f6011d468d60883477b6693b315413c9bbabb2d6f5119ad1500f6e84c",
+      "bytes": 240,
+      "object": "objects/deee7f0f6011d468d60883477b6693b315413c9bbabb2d6f5119ad1500f6e84c.webp"
+    },
+    "effects/muzzle/static_smoke.webp": {
+      "sha256": "81c53dda4cfbf3be5dbbd8ac1e51e9c99deeeba880d1ffc989b45c3992a5363f",
+      "bytes": 30430,
+      "object": "objects/81c53dda4cfbf3be5dbbd8ac1e51e9c99deeeba880d1ffc989b45c3992a5363f.webp"
+    },
+    "effects/muzzle/wispy_steam_burst_b.webp": {
+      "sha256": "fcc1f08a51f3c73f835c826a4981f9ef3c239c73106aa407adf889d6e7184b70",
+      "bytes": 397328,
+      "object": "objects/fcc1f08a51f3c73f835c826a4981f9ef3c239c73106aa407adf889d6e7184b70.webp"
+    },
+    "effects/muzzle/wispy_steam_burst.webp": {
+      "sha256": "765b20fa576066f0abdc1ef297f3da6c521c694b81268511c99aa8cd89417a2a",
+      "bytes": 324892,
+      "object": "objects/765b20fa576066f0abdc1ef297f3da6c521c694b81268511c99aa8cd89417a2a.webp"
+    },
+    "effects/muzzle/wispy_steam_set.webp": {
+      "sha256": "fbe4945cd0407db4ce9d3a666a6e68f96e0bf95e22889bfadf0f3dc74af977dc",
+      "bytes": 148674,
+      "object": "objects/fbe4945cd0407db4ce9d3a666a6e68f96e0bf95e22889bfadf0f3dc74af977dc.webp"
     },
     "effects/tracer-core.png": {
       "sha256": "40f26247efa28592c0d3f08d2df19c58bcec89d244280fd808d87167fc87056b",
@@ -152732,15 +152830,15 @@
       "object": "objects/2a5a98512c550309bd532284fade5e1447f01571fe0b28d9aad5859b5954bbe4.png"
     },
     "ui/scope/README.md": {
-      "sha256": "4c52657dcb40dc63937aaa15896e08cedb9c7e8d7e7cbc7a428ce2c89f2cf0d0",
-      "bytes": 4069,
+      "sha256": "54d68d9ff3136c3a2f8c63dcd3f3297258b5eb68910a615efa478131a2abb833",
+      "bytes": 4835,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "fe9c744849445f284c84e5eeb69680d1887405f074dd7e0814d7083ab7b647a7",
-        "bytes": 1613
+        "sha256": "31f89e0326b9b36167129f7fe1346dd06796431dab6830df309be8c4e6294724",
+        "bytes": 1867
       },
-      "object": "objects/fe9c744849445f284c84e5eeb69680d1887405f074dd7e0814d7083ab7b647a7.md.br"
+      "object": "objects/31f89e0326b9b36167129f7fe1346dd06796431dab6830df309be8c4e6294724.md.br"
     },
     "ui/scope/source.json": {
       "sha256": "1b67099c65a6e65b505ffebf4de5592f42e35cc38358cede6ce01c4cce51ff01",

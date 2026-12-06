@@ -1,0 +1,576 @@
+{
+  "author": "Valve",
+  "steamInf": "ClientVersion=2000951\nServerVersion=2000951\nPatchVersion=1.42.0.1\nProductName=cs2\nappID=730\nServerAppID=2347773\nSourceRevision=11288028\nVersionDate=Nov 30 2026\nVersionTime=15:35:46\n",
+  "depot": 2347770,
+  "depotManifest": "1194238290806285559",
+  "decoder": "Source2Viewer CLI 21.1.7798",
+  "processing": "flashes.json keeps the particle operators, initializers, renderers, children and control point configurations of each system with editor-only keys and default values removed. Each texture sheet sequence is resampled to at most 16 frames at 128 px and packed into a WebP atlas (quality 90).",
+  "flashes": {
+    "file": "flashes.json",
+    "sha256": "838e5ec02c620340d4e8829a1fe1fee26befdc786bf7fbd0e35cd27e4cb8ed0e",
+    "bytes": 195658
+  },
+  "systems": [
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ak47.vpcf_c",
+      "sourceSha256": "8bbcad24351dda624328677194feb239a0c22cf153928c1623098df9b70a6564",
+      "crc32": "18f901b5"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ak47_compensator_flash.vpcf_c",
+      "sourceSha256": "f49401456d3f2ee50561ec8451326150fda161959bc4767ee7150fdbca450a94",
+      "crc32": "d616c60f"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ak47_fps.vpcf_c",
+      "sourceSha256": "63973fe22ac7de05cd6b2376009a4b96a2e8be6f0cbd4a30a2772284a34be078",
+      "crc32": "7a9e7ebd"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ak47_primaryflash.vpcf_c",
+      "sourceSha256": "38b56bda80c7318b8bb3b091b5da4399941398e64eeb55242b334c887001623c",
+      "crc32": "fde0697a"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ak47_primaryflash_alt.vpcf_c",
+      "sourceSha256": "7716a93d877235d79fe3948b9eaec056ba4398e76f5f3eac7c7295e42b11f508",
+      "crc32": "5a40d16e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_aug.vpcf_c",
+      "sourceSha256": "f3e0fed3452d383dfba863038104e81b9fde1955501ccbd0d4c950d620a8423d",
+      "crc32": "4fe8f643"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_aug_compensator_flash.vpcf_c",
+      "sourceSha256": "f1ec74dd2fbf2f12bd2c2bd0e20248ceebce4095dfc933fcd634c728778b9ce2",
+      "crc32": "eca3189c"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_aug_fps.vpcf_c",
+      "sourceSha256": "8d30e53dfdb0dbacd096b7802ef90b900d0f77abf61ead65d4cf901775de9a84",
+      "crc32": "07ac934b"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_aug_fps_ironsight.vpcf_c",
+      "sourceSha256": "33d4bff2375b2cfaaa46e9a2747b330777fdb18af5481bc2bd6d9d004786ab41",
+      "crc32": "a1e26eee"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_aug_ironsight.vpcf_c",
+      "sourceSha256": "17ad4d8faf98c20f9f88963e97ffbd7ffd237354e707775cd5e824ed6cadd14f",
+      "crc32": "585bf63a"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_aug_primarybeam.vpcf_c",
+      "sourceSha256": "63432e39b8e6ce406867ee4ef1daf43818bcd60be4f9de1d10ceffdf4e7f0439",
+      "crc32": "3efc6dc5"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_aug_primaryflash.vpcf_c",
+      "sourceSha256": "4cd08ab9031fe5b190582960ee8d434ea06fd567f0aab34c0be71fe8605297fa",
+      "crc32": "df827443"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_awp_primaryflash.vpcf_c",
+      "sourceSha256": "edf7c19b68a09d3dc657f979b948bd7cf40ce2944699574780f6fd12cb9d9e59",
+      "crc32": "a940f021"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_deagle.vpcf_c",
+      "sourceSha256": "c440e8b9b4e66dc5a04605f0629162ce263096c88d26a765078ff2e12ccc7253",
+      "crc32": "791de448"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_deagle_compensator_flash.vpcf_c",
+      "sourceSha256": "b262e8eec43c868b2c5f9ddad5ad0a72bd385b662f1d0d9afceaf5d3a1144c00",
+      "crc32": "c13cb363"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_deagle_fakelight.vpcf_c",
+      "sourceSha256": "f6d8e1f6a8afb724331bdd17f97f4ef7a2c942ba59c8cc5037053e2325512afb",
+      "crc32": "25f9097f"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_deagle_fps.vpcf_c",
+      "sourceSha256": "fd4351a47ca51d389e021b0174bd677d925fe0be2ccd0761b53ee3318670f526",
+      "crc32": "84ef3351"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_deagle_gen_smoke.vpcf_c",
+      "sourceSha256": "3d905bbe8dc65fcfa635d50df8f8b10982f586ff63994158d4c2d1540aa2b338",
+      "crc32": "0e19a07c"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_deagle_primaryflash.vpcf_c",
+      "sourceSha256": "de87c57e26d86600a808033fb494f61d33e7013c5022707264828755cbe239db",
+      "crc32": "070b85bc"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_deagle_primaryflash_fps.vpcf_c",
+      "sourceSha256": "6006453dbbf98136ac1df0169a2e704942db5acea93a6c06d9a2df546faab405",
+      "crc32": "d00d05f4"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_fakelight.vpcf_c",
+      "sourceSha256": "6d264009aa222739bf2b456a603cfb15991b9ff13c829aaea5dcdbcd2027cff4",
+      "crc32": "1bb2fbb2"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_fakelight_64.vpcf_c",
+      "sourceSha256": "63933f1019f236663a2522e16e4f5ead4a9ec0ca67bdc5ac37f5a3672642a03e",
+      "crc32": "9c462251"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_fakelight_ironsight.vpcf_c",
+      "sourceSha256": "5294c4b292773a27eccc373216050847c1f4c0cd6193e1136795585a222f9f6b",
+      "crc32": "1f4218c5"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_g3sg1_smoke.vpcf_c",
+      "sourceSha256": "1ebb1e72ce4813c34c5df8b05858d0a65db1724c7cec96498968a30a425d65fb",
+      "crc32": "a8cbbea1"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_gen_beam.vpcf_c",
+      "sourceSha256": "e072d602c119262328211430363248dbfc9a0ca50bcefe2f242f88c7c18c2a1f",
+      "crc32": "aede4b84"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_gen_empty.vpcf_c",
+      "sourceSha256": "fc318dc105497aa15487d1df0c3b72f4d46e706e48c1bbd381430bf2070d5923",
+      "crc32": "ca2a577e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_gen_empty_gp1.vpcf_c",
+      "sourceSha256": "9d75cb7e82b1d257153d440d39e321cebe6938a2946400e6c9d913658041f2dc",
+      "crc32": "7429af59"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_gen_smoke.vpcf_c",
+      "sourceSha256": "65443e4a1b5728f1e782903a0108707b1270af958b1d2dce996fceef7b294bb9",
+      "crc32": "98a7b2ee"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_gen_spark.vpcf_c",
+      "sourceSha256": "500df36c8919e8250e114cb18c1b9c07e2ea6d51bda03af2796d3e2c8fd5f5a8",
+      "crc32": "fa51ee7e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ground_smoke.vpcf_c",
+      "sourceSha256": "a6ee674b6c63ba9607aba96970a5935e03dee57dd185f26bcf7be9ea747d4c05",
+      "crc32": "7b67f954"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_mach.vpcf_c",
+      "sourceSha256": "5f5a30a3f326216984b3af6b7507837b54ca358c16068b27a812089d403c2dbe",
+      "crc32": "a63e66fd"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_mach_compensator_flash.vpcf_c",
+      "sourceSha256": "9cf61a23e539bf05102b09f4a6168cfc05a17810dd32604a6f5ae0604d4bfc6d",
+      "crc32": "5e9ef16b"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_mach_empty_gp1.vpcf_c",
+      "sourceSha256": "c5fca32c2c03fc62b3cb4005193702704fe9b9a556d35ce18f812c29ba86c0e5",
+      "crc32": "2c554b2f"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_mach_fps.vpcf_c",
+      "sourceSha256": "9db23ae9c3c59e00aad69a68bfe258efd21f8395e3a98daea2e08357a63b7391",
+      "crc32": "e8efb0b3"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_mach_primarybeam.vpcf_c",
+      "sourceSha256": "35e5d4a5bfef06a416964a223a1287f283b53c82a99eac62cb6c9a7a52370441",
+      "crc32": "d9f452fb"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_mach_primaryflash_alt.vpcf_c",
+      "sourceSha256": "82790339c9b9cb7bf5a00a5570ec732f746815353b018da7effbb4c740d2e726",
+      "crc32": "bb59588e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_mach_spark.vpcf_c",
+      "sourceSha256": "faf653adcf5268cf13f2da6c9080170db0cb0c834936ce221650db9412ade2c4",
+      "crc32": "ff06ba12"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_riffle.vpcf_c",
+      "sourceSha256": "74cc4f0a36c3d09b1ac7ccab31d0594dbf1565ddb1fefd3672ba5950fcb146c4",
+      "crc32": "e9229f49"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_riffle_fps.vpcf_c",
+      "sourceSha256": "b7a72509cc8801e117821abc3d37a95ca07001c1c813ba9e2ddd55f7079575e1",
+      "crc32": "85ca3924"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_riffle_lrg.vpcf_c",
+      "sourceSha256": "42ead9217a6d10038762dec67d14f77f524ab6f1ac340da04481b0aee5765a14",
+      "crc32": "76c4209d"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_riffle_lrg_fps.vpcf_c",
+      "sourceSha256": "3a76f25a1c3527c20edd1d31d622db52c096f945af70b466403d6f269fb9d6d9",
+      "crc32": "2f23042e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_sg_fps_ironsight.vpcf_c",
+      "sourceSha256": "d2cec597c8a477c678833741ff50a443b8f89b37eeaf57a63dd168d9d7d98b12",
+      "crc32": "88959521"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot.vpcf_c",
+      "sourceSha256": "a5997654a2c24ba374e7e023e667b00a6dcf8cd356e6e245e628b63cc14c33e0",
+      "crc32": "6647baae"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot_compensator_flash.vpcf_c",
+      "sourceSha256": "73b1b882a3936710b4e715c0324aea738c40363e7319857575414b4b04e5d7bd",
+      "crc32": "6722e6fb"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot_empty_gp1.vpcf_c",
+      "sourceSha256": "263935e097900e6062a8dd2248108bef89754ea5d298f9c78221fae48dd6577b",
+      "crc32": "ee14815e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot_fps.vpcf_c",
+      "sourceSha256": "e728571f613a185844d215cad936ff075ae7a7b6d2d34528d8b7aec81112eeae",
+      "crc32": "4bf707b8"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot_primarybeam.vpcf_c",
+      "sourceSha256": "1eddee46896e5cac8f9119c98d7a9f737147abf9de400febffe015696659a72c",
+      "crc32": "5fb0bab9"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot_primaryflash.vpcf_c",
+      "sourceSha256": "463c5447e28c6c3031c07636892c509425ac60b5a8997ea1db9fb3ac9b2067e0",
+      "crc32": "6d9d6757"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot_primaryflash_alt.vpcf_c",
+      "sourceSha256": "7e81dc8d896fd4c7a99831e93d706340317c16bf7cd48f86b7119008fc30c0bb",
+      "crc32": "e59eafbd"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot_smoke.vpcf_c",
+      "sourceSha256": "166ffb100e7b6dcf568bb12fd5ba1d7de62c7d527def56fa460b6cd380b31f3d",
+      "crc32": "5f1b2702"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_shot_spark.vpcf_c",
+      "sourceSha256": "d23181ed9a8b480a49bef29c6b957725d9b0adc6d82613ef73b7d003d0eedc82",
+      "crc32": "8b8cf53e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ssg08_leftbreak.vpcf_c",
+      "sourceSha256": "a7843b3aad0b3df16d747db2869b882d74738c1ba0ebd9842813b763b48c292e",
+      "crc32": "54ca435e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ssg08n_rightbreak.vpcf_c",
+      "sourceSha256": "26bdd08d54abd269ee0f5c45f9bf921ee2abee8edfd3c3568b1203549ee7b26a",
+      "crc32": "2991ac89"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzsilenced_rif.vpcf_c",
+      "sourceSha256": "3a35adf5e7b720f931ecf525aabdf44b0db8244d9cad28eb4f19915478e53248",
+      "crc32": "ede64eeb"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzsilenced_rif_fps.vpcf_c",
+      "sourceSha256": "e5b2e0e00f3dc8777c92b4753f1cf96713ac667cca51531cd88ede0b2af8f4c0",
+      "crc32": "5c9abffe"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzsilenced_subm.vpcf_c",
+      "sourceSha256": "69c68bd2a5a80d72d5dcf2bb5981087ea3ba4d3a38af4248e5505ed3e1af1566",
+      "crc32": "0a89add2"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzsilenced_subm_beam.vpcf_c",
+      "sourceSha256": "f70153ef0830ee862146a7d8f82470f889466b0271ca529ec01a9ece8d6f2e6f",
+      "crc32": "55c133df"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzsilenced_subm_fps.vpcf_c",
+      "sourceSha256": "61633b14a64be35a5760d1c89566dff245d77b343e7378e60dcfc7dcde87c36b",
+      "crc32": "2887db7f"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzsilenced_subm_smoke.vpcf_c",
+      "sourceSha256": "e22e8f55a5844e9cfa3d4ff72d23b5c966bc43ee6ce10efd02b5f420545bcd57",
+      "crc32": "0e628194"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist.vpcf_c",
+      "sourceSha256": "d287314c14ee10246ded74f052236cc0a4b8a1388dafb3e884049abb621d1eca",
+      "crc32": "e3904c11"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_beam.vpcf_c",
+      "sourceSha256": "bf617dc460a7b45aefcc5524abdbc873408439d4bd2edbe79bd8dfadab956ae1",
+      "crc32": "ad129ac0"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_empty.vpcf_c",
+      "sourceSha256": "b23e00f3bb10343bcef76da8e34d02e90b87026d757a0957187b810c322323b7",
+      "crc32": "e34658c4"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_fakelight.vpcf_c",
+      "sourceSha256": "50caa724a9a4a9ef4038abda0aa73548da40eac4c867389e41ed939c9b3f336c",
+      "crc32": "c05219c5"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_fire.vpcf_c",
+      "sourceSha256": "02edda9b75a475ddf923234c2c99b67b0a360432ef28fc4ea5f4d07fad2df952",
+      "crc32": "1fb55822"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_fire_alt.vpcf_c",
+      "sourceSha256": "8c627463b6da9607b818ff4253c770e0825542902e1e219f7ec16b1e64a51bc2",
+      "crc32": "9f723b08"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_fire_revolver.vpcf_c",
+      "sourceSha256": "fa68f33681fd69e430037a223a24968dc423c40b54e556da0289dc1923981a68",
+      "crc32": "f8c569a4"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_fps.vpcf_c",
+      "sourceSha256": "626af8914fd9a3f1ac9658d4a63cf5ea64188dc5280203d8905f94abebe109d2",
+      "crc32": "a36a5d14"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_revolver.vpcf_c",
+      "sourceSha256": "bbb61df78600fd810480cac76e4a5e1109b238b9c17be43276820aa690060351",
+      "crc32": "9803351b"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_revolver_fps.vpcf_c",
+      "sourceSha256": "e0b117b0c5eeb4f44aac854676b006e72ea925fe8ad7ee00034c49c370bd0444",
+      "crc32": "87679a8a"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_smoke.vpcf_c",
+      "sourceSha256": "1ecd5773d167ece4ebc85ae7de95ae39ca7bfe38626c8e28f2aea5ac192b2f0f",
+      "crc32": "3e0b8293"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_pist_spark.vpcf_c",
+      "sourceSha256": "b29983348efcda1e1d45296df7d257127b1ca9f22d3a9db81fa7f45cd44aab22",
+      "crc32": "4820350d"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_revolver_empty.vpcf_c",
+      "sourceSha256": "4daa47903966ff691da6caa7e7880923a19ae6a20e7a097d6f93f8d3a284649f",
+      "crc32": "a1539d25"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_revolver_smoke.vpcf_c",
+      "sourceSha256": "08a250f275ce8b53a4d64e1e90d5bb6355cfd4a4218deab99004084d5a60398d",
+      "crc32": "20539f90"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_rifl_break.vpcf_c",
+      "sourceSha256": "c8b13875a1c7d0c969ee42d638b9b8e731f979f2893211946792be4cd0a1c51b",
+      "crc32": "981b4196"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_rifl_smoke.vpcf_c",
+      "sourceSha256": "16eb919844d289680537592fba5bcc5e59e04654f9f13ecef4adce914b6968af",
+      "crc32": "d5bb32d0"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm.vpcf_c",
+      "sourceSha256": "2f5e32439a692ec505576f2c94b19bdcd18714afcf4577655011aa101f0521e7",
+      "crc32": "477dd10f"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm_beam.vpcf_c",
+      "sourceSha256": "9a5ad282718d172f922157d446d8e3f619a53dbb121c2dd15e90f21185d41ea8",
+      "crc32": "426b0d37"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm_empty.vpcf_c",
+      "sourceSha256": "7af9ee44e205876d9e14c150a4f82dd70d6c101d6d4a872e5475fb969295acaa",
+      "crc32": "536de575"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm_fakelight.vpcf_c",
+      "sourceSha256": "6b96893cd4ad6759a60e610a7c535eeec6f5c66a63658996ee5608dba44630f0",
+      "crc32": "a1b9b510"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm_fire.vpcf_c",
+      "sourceSha256": "feabf0da9ae4da4844746b323dfdd90510e2616a4faf6d8d2600149e0ce75fc9",
+      "crc32": "383d2d53"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm_fire_alt.vpcf_c",
+      "sourceSha256": "f71767d1033cfd85344f25cef6f682a25df37f99bc1efb8736d00473cf77129a",
+      "crc32": "2330abe3"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm_fps.vpcf_c",
+      "sourceSha256": "d99f593159be001040c3f5603dd5559fc891da45bed758dd4b4a6433665264d9",
+      "crc32": "c32e6912"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm_smoke.vpcf_c",
+      "sourceSha256": "39b2651fa48f5af64825e656b3c8fe446a7bc62bc2502930fa4586730d62ed02",
+      "crc32": "52fea68c"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/uweapon_muzzleflash_subm_spark.vpcf_c",
+      "sourceSha256": "0fac88a43c5b936abe37523bc17154d0dc47676e887391d4b6c10be1826e970f",
+      "crc32": "817b09db"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/weapon_muzzleflash_awp_flare.vpcf_c",
+      "sourceSha256": "90ef6cc363dac4e4528ef001498a9e59b9f87510dc77e1988198a7c55502075e",
+      "crc32": "a7f34570"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/weapon_muzzleflash_awp_spark.vpcf_c",
+      "sourceSha256": "51cc66f4adb32707e236bc9f2a6e89df162d62ebf00cf107a0097419257d2cd9",
+      "crc32": "051d21a9"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/weapon_muzzleflash_basic_empty.vpcf_c",
+      "sourceSha256": "dc928011b9d02211696620627fde51e5e32b4c1e11d17d06f705e91a7b5c1e01",
+      "crc32": "69b55947"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/weapon_muzzleflash_snip.vpcf_c",
+      "sourceSha256": "f4e2f2083e6a65a0dbddbb38d380abb404eb219ee92ab6ecc6d5a321b58a69e3",
+      "crc32": "d1ea0baa"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/weapon_muzzleflash_snip_ar.vpcf_c",
+      "sourceSha256": "bd594a0ecf23b3bf6b6beed69fef705d0bcdfe6d8827a0add3978b6d00e4e560",
+      "crc32": "2016517e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/weapon_muzzleflash_snip_ar_fps.vpcf_c",
+      "sourceSha256": "f234f14d02a16d589240843649f9e5ae5e648f9b1ef3bc1f61c2395f063a7e9d",
+      "crc32": "6e781e4e"
+    },
+    {
+      "resource": "particles/unified_weapon_fx/weapon_muzzleflash_snip_fps.vpcf_c",
+      "sourceSha256": "20e5e46d86181ba51ffc859e7d0578cf05cbfda2ad7a798d9349da8a215b524d",
+      "crc32": "0abd837d"
+    }
+  ],
+  "textures": [
+    {
+      "resource": "materials/effects/spark.vtex_c",
+      "sourceSha256": "0829eea2a98df4c0da4080b0ec7027c55c2dc30b68a090a504c635a9c0e56348",
+      "crc32": "7427080a",
+      "file": "spark.webp",
+      "sha256": "deee7f0f6011d468d60883477b6693b315413c9bbabb2d6f5119ad1500f6e84c",
+      "bytes": 240
+    },
+    {
+      "resource": "materials/particle/fire_gas/fire_gas_batch_b.vtex_c",
+      "sourceSha256": "86c1b7efa245153c72e0a61286474f102f783bd758487670f76b2d29f24bc2a1",
+      "crc32": "5a116a67",
+      "file": "fire_gas_batch_b.webp",
+      "sha256": "2bb4b9e9707d6e42af661ab7ad33ad0ed69d1539f1a9891cc45929549ee1bd8d",
+      "bytes": 278816
+    },
+    {
+      "resource": "materials/particle/fire_gas/fire_gas_batch_b_top.vtex_c",
+      "sourceSha256": "cdbda95ef7f69aae897f0933ebbae3cf63fa1a303b66fbeca3cee1808b7be5af",
+      "crc32": "309ef18a",
+      "file": "fire_gas_batch_b_top.webp",
+      "sha256": "13c48b8f2dd9c0d3907e5d68c5cbb7b603303626cd62840439e4c7232a26da6e",
+      "bytes": 438092
+    },
+    {
+      "resource": "materials/particle/fire_small_sim/fire_small_sim_b.vtex_c",
+      "sourceSha256": "97e0f72314154f93e8cc8f850b0879e56b08510145e2ddb58a1c16040211b67b",
+      "crc32": "962e3958",
+      "file": "fire_small_sim_b.webp",
+      "sha256": "b94cc7f501d40403b54eac4f9bb1492e1516af5d5f184528d0adf16cab95e66d",
+      "bytes": 330644
+    },
+    {
+      "resource": "materials/particle/fire_small_sim/fire_small_sim_b_top_mv.vtex_c",
+      "sourceSha256": "eee66fdc012dd2fc67bda66b810412022694be8149b8f1137605345b272dd77e",
+      "crc32": "dad9d193",
+      "file": "fire_small_sim_b_top_mv.webp",
+      "sha256": "63e1457a1ef7e2dd37926ca47619d1d376b74854c041714d28d51d83a9ee830c",
+      "bytes": 215346
+    },
+    {
+      "resource": "materials/particle/flames/flame_omni.vtex_c",
+      "sourceSha256": "50ee72b12c4e9152dba3a5d737c383972f3c12a05f945e25e4a051e126a05ab1",
+      "crc32": "4cff2a0f",
+      "file": "flame_omni.webp",
+      "sha256": "7c3aea47408ccde78afe60d8554fcd60ec627106be432414e017cccfdde5051a",
+      "bytes": 115034
+    },
+    {
+      "resource": "materials/particle/simulated/steam/wispy_steam_burst.vtex_c",
+      "sourceSha256": "3acb3b620f7d3ae1f33063608ceaa0de2cf8c39d1f34553ee1868e72696cc967",
+      "crc32": "78b3a14b",
+      "file": "wispy_steam_burst.webp",
+      "sha256": "765b20fa576066f0abdc1ef297f3da6c521c694b81268511c99aa8cd89417a2a",
+      "bytes": 324892
+    },
+    {
+      "resource": "materials/particle/simulated/steam/wispy_steam_burst_b.vtex_c",
+      "sourceSha256": "de845fb9dd0254e84bab053a0957b16c4a61b6730ede73b137264f9775db44dd",
+      "crc32": "7fea9f73",
+      "file": "wispy_steam_burst_b.webp",
+      "sha256": "fcc1f08a51f3c73f835c826a4981f9ef3c239c73106aa407adf889d6e7184b70",
+      "bytes": 397328
+    },
+    {
+      "resource": "materials/particle/simulated/steam/wispy_steam_set.vtex_c",
+      "sourceSha256": "2cef321a3648302d98b629991734d4d33d60774317fd672d862240757b693b8f",
+      "crc32": "4147c104",
+      "file": "wispy_steam_set.webp",
+      "sha256": "fbe4945cd0407db4ce9d3a666a6e68f96e0bf95e22889bfadf0f3dc74af977dc",
+      "bytes": 148674
+    },
+    {
+      "resource": "materials/particle/smoke/smokeburst/smokeloop_i_0_flwmix.vtex_c",
+      "sourceSha256": "89824a6b31065f1451694982954c01c30dfd95d358c31a75ae63ad369a336c52",
+      "crc32": "9db7098a",
+      "file": "smokeloop_i_0_flwmix.webp",
+      "sha256": "f1b72e86322798005d17dc9826448f5aa15e5b4c54a6600f088488b7ebf499d5",
+      "bytes": 13930
+    },
+    {
+      "resource": "materials/particle/smoke/smokeburst/smokeloop_i_0_sc.vtex_c",
+      "sourceSha256": "6cd7af9ef193a9d541c3f06e9f79bd4b83a708a3efef79027c226b93fe318653",
+      "crc32": "51ce463f",
+      "file": "smokeloop_i_0_sc.webp",
+      "sha256": "f30a6eed42931d8b4a7556304145c2fbd751a97bfc4b22e4c649cccd91ff0f2c",
+      "bytes": 110602
+    },
+    {
+      "resource": "materials/particle/smoke/smokeburst/smokeloop_i_0_sc_hardedge.vtex_c",
+      "sourceSha256": "1c9f7503a67dabcf9047fbe744253437b5f1811914ef3d8aa1fa35188726dd69",
+      "crc32": "509857ed",
+      "file": "smokeloop_i_0_sc_hardedge.webp",
+      "sha256": "30c0f18a34e30715c156a6e04abe84c3b5b8e11737c618c0e09acdd8688d5dad",
+      "bytes": 160680
+    },
+    {
+      "resource": "materials/particle/smoke/static/static_smoke.vtex_c",
+      "sourceSha256": "71ad62b436b73e9c3590e8580c8902c70d61a7f1465cdc3ff9996bc49fc61421",
+      "crc32": "77b808cb",
+      "file": "static_smoke.webp",
+      "sha256": "81c53dda4cfbf3be5dbbd8ac1e51e9c99deeeba880d1ffc989b45c3992a5363f",
+      "bytes": 30430
+    }
+  ]
+}

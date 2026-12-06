@@ -1169,9 +1169,17 @@ kbd {
 }
 .ironsight-dot {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(1.8 * var(--game-vmin, 1vmin));
+  left: calc(50% + var(--dot-x, 0) * 50%);
+  top: calc(50% - var(--dot-y, 0) * 50%);
+  /* three inaccuracy radii, which puts the standing scoped AUG at the size measured in CS2 */
+  width: clamp(
+    calc(1.8 * var(--game-vmin, 1vmin)),
+    calc(150 * var(--ironsight-spread, 0) * var(--game-vmin, 1vmin)),
+    calc(12 * var(--game-vmin, 1vmin))
+  );
+  aspect-ratio: 1;
+  background: var(--crosshair-color, #a8ff80);
+  mask: center / contain no-repeat;
   transform: translate(-50%, -50%);
   opacity: calc(0.45 * var(--ironsight, 0) * var(--ironsight, 0) * var(--ironsight, 0));
 }
