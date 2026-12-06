@@ -619,7 +619,7 @@ export class MultiplayerMatch {
             remote.rig.weapon,
             event.weapon,
             event.suppressed ?? weapons[event.weapon]!.suppressed,
-            end,
+            !!event.alternate,
           );
         for (const impact of event.impacts ??
           (event.normal ? [{ point: event.to, normal: event.normal }] : [])) {

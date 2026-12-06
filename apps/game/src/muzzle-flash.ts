@@ -1,6 +1,7 @@
 import * as T from "three";
 import { accuracyParameters } from "./accuracy";
 import { assetFetch, assetUrl } from "./asset-url";
+import type { MuzzleAttachment } from "./weapon-motion";
 
 // subset of CS2's particle runtime for unified_weapon_fx; coverage and gaps in packages/assets/public/effects/muzzle/README.md
 
@@ -17,15 +18,24 @@ type SystemDef = {
   children: { name: string; delay: number; disabled: boolean }[];
   configs: Record<string, Record<string, number[]>>;
 };
-type EffectRef = { system: string; config: string };
+type EffectRef = { system: string; config: string | null; attachment: string; follow: boolean };
 type FlashData = {
-  weapons: Record<string, { world: EffectRef; view: EffectRef; ironsight?: EffectRef }>;
+  weapons: Record<
+    string,
+    {
+      world: EffectRef;
+      view: EffectRef;
+      ironsight?: EffectRef;
+      worldAlt?: EffectRef;
+      viewAlt?: EffectRef;
+    }
+  >;
+  attachments: Record<string, Record<string, MuzzleAttachment>>;
   systems: Record<string, SystemDef>;
   textures: Record<string, { file: string; cols: number; rows: number; sequences: number[][] }>;
 };
 export type FlashKind = "world" | "view" | "ironsight";
 
-const INCH = 0.0254;
 const FIELDS = 40;
 const LIFE = 1,
   RADIUS = 3,
@@ -64,6 +74,7 @@ type System = {
 };
 type Effect = {
   anchor: T.Matrix4;
+  follow?: (out: T.Matrix4) => boolean;
   cps: number[][];
   systems: System[];
 };
@@ -357,6 +368,12 @@ function update(system: System, dt: number) {
   system.def.emit.forEach((o, i) => {
     if (system.emitted[i] || system.time < float(o.flStartTime, system)) return;
     system.emitted[i] = true;
+    // a delayed child of a following effect emits at the attachment's current place
+    if (system.effect.follow && !system.particles.length) {
+      system.frame.copy(system.effect.anchor);
+      const e = system.frame.elements;
+      system.gravity.set(e[1]!, e[5]!, e[9]!).normalize();
+    }
     const count = Math.min(
       Math.round(float(o.nParticlesToEmit, system, undefined, 100)),
       system.def.max - system.particles.length,
@@ -549,17 +566,32 @@ export class MuzzleFlashLayer {
     }
   }
 
-  // anchor is a muzzle frame in inches; position-locked systems keep reading it after spawn
-  spawn(weapon: string, kind: FlashKind, anchor: T.Matrix4) {
-    const entry = this.library.data?.weapons[weapon];
-    const ref = entry && (kind === "ironsight" ? (entry.ironsight ?? entry.view) : entry[kind]);
-    if (!ref) return;
-    const defs = this.library.data!.systems;
-    const offsets = defs[ref.system]?.configs[ref.config] ?? {};
+  // `place` writes the attachment's frame in Source inches; PATTACH_POINT_FOLLOW keeps calling it
+  spawn(
+    weapon: string,
+    kind: FlashKind,
+    alternate: boolean,
+    place: (attachment: MuzzleAttachment, out: T.Matrix4) => boolean,
+  ) {
+    const data = this.library.data;
+    const entry = data?.weapons[weapon];
+    if (!entry) return;
+    const ref =
+      (alternate && entry[kind === "world" ? "worldAlt" : "viewAlt"]) ||
+      (kind === "ironsight" ? (entry.ironsight ?? entry.view) : entry[kind]);
+    const attachment = data.attachments[weapon]?.[ref.attachment];
+    const anchor = new T.Matrix4();
+    if (!attachment || !place(attachment, anchor)) return;
+    const offsets = (ref.config && data.systems[ref.system]?.configs[ref.config]) || {};
     const cps: number[][] = [];
     for (const [cp, value] of Object.entries(offsets)) cps[Number(cp)] = value;
-    const effect: Effect = { anchor, cps, systems: [] };
-    instantiate(effect, ref.system, defs, 0);
+    const effect: Effect = {
+      anchor,
+      follow: ref.follow ? (out) => place(attachment, out) : undefined,
+      cps,
+      systems: [],
+    };
+    instantiate(effect, ref.system, data.systems, 0);
     if (this.effects.length > 48) this.effects.shift();
     this.effects.push(effect);
   }
@@ -569,8 +601,10 @@ export class MuzzleFlashLayer {
   }
 
   update(dt: number, camera: T.Camera) {
-    for (const effect of this.effects)
+    for (const effect of this.effects) {
+      if (effect.follow && !effect.follow(effect.anchor)) effect.follow = undefined;
       for (const system of effect.systems) update(system, Math.min(dt, 0.05));
+    }
     this.effects = this.effects.filter((effect) =>
       effect.systems.some((s) => s.particles.length > 0 || s.emitted.some((e) => !e)),
     );
@@ -781,26 +815,4 @@ export function flashWeapon(index: number, suppressed: boolean) {
   const slug = accuracyParameters[index]?.slug ?? "";
   if (slug === "m4a1_silencer" || slug === "usp_silencer") return suppressed ? slug : `${slug}_off`;
   return slug;
-}
-
-const frameForward = new T.Vector3();
-const frameUp = new T.Vector3();
-const frameLeft = new T.Vector3();
-// source axes: x along the barrel, y left, z up
-export function muzzleFrame(
-  out: T.Matrix4,
-  position: T.Vector3,
-  forward: T.Vector3,
-  upHint: T.Vector3,
-) {
-  frameForward.copy(forward).normalize();
-  frameLeft.crossVectors(upHint, frameForward).normalize();
-  frameUp.crossVectors(frameForward, frameLeft);
-  return out
-    .makeBasis(
-      frameForward.multiplyScalar(INCH),
-      frameLeft.multiplyScalar(INCH),
-      frameUp.multiplyScalar(INCH),
-    )
-    .setPosition(position);
 }

@@ -66,7 +66,7 @@ import {
   loadTracerTextures,
   type Tracer,
 } from "./tracers";
-import { flashWeapon, MuzzleFlashLayer, MuzzleFlashLibrary, muzzleFrame } from "./muzzle-flash";
+import { flashWeapon, MuzzleFlashLayer, MuzzleFlashLibrary } from "./muzzle-flash";
 import { HomeScene } from "./home-scene";
 import { BuyPreview } from "./buy-preview";
 import type { MusicKitPreview } from "./music-kit-preview";
@@ -159,7 +159,8 @@ import {
   nativeMagazineInsert,
   ensureScopeShade,
   nativeScopeLens,
-  worldMuzzle,
+  viewAttachmentFrame,
+  worldAttachmentFrame,
 } from "./weapon-motion";
 import { knifeInspectDuration } from "./knife-motion";
 import { drawRadar } from "./radar";
@@ -350,10 +351,9 @@ const decalLimit = 96;
 const hiddenDecal = new T.Matrix4().makeScale(0, 0, 0);
 const decalMatrix = new T.Matrix4();
 const decalRotation = new T.Quaternion();
-const flashPoint = new T.Vector3();
-const flashForward = new T.Vector3();
-const flashUp = new T.Vector3();
-const flashTarget = new T.Vector3();
+// CS2's alternate configs: the Dual Berettas' left gun (our alternate shot is the right) and R8 alt fire
+const alternateFlash = (weapon: number, alternateShot: boolean) =>
+  weapon === 18 ? !alternateShot : weapon === 17 && alternateShot;
 const forward = new T.Vector3(0, 0, 1);
 const unit = new T.Vector3(1, 1, 1);
 const decalPoint = new T.Vector3();
@@ -511,7 +511,6 @@ export class Game {
   private muzzleFlashLibrary = new MuzzleFlashLibrary();
   private viewFlashes!: MuzzleFlashLayer;
   private worldFlashes!: MuzzleFlashLayer;
-  private viewMuzzle = new T.Matrix4();
   private spectatorFlashAt = -Infinity;
   private flashDt = 0;
   ray = new T.Raycaster();
@@ -3409,12 +3408,15 @@ export class Game {
       : shotDelay;
     this.shots = this.weaponRecoil[this.selected].index + 1;
     this.kick = 0.07;
-    if (!(this.scopeLevel && weapons[this.selected].zoomLevels > 1))
+    if (!(this.scopeLevel && weapons[this.selected].zoomLevels > 1)) {
+      const gun = this.gun;
       this.viewFlashes.spawn(
         flashWeapon(this.selected, this.isSuppressed(this.selected)),
         this.scopeLevel && hasIronsight(this.selected) ? "ironsight" : "view",
-        this.viewMuzzle,
+        alternateFlash(this.selected, this.alternateShot),
+        (attachment, out) => viewAttachmentFrame(gun, attachment, out),
       );
+    }
     this.inspectTime = 0;
     this.shotTime = weapons[this.selected].unzoomsAfterShot
       ? 0
@@ -5579,7 +5581,7 @@ export class Game {
     }
     b.rig.recoil = 1;
     b.rig.shotTime = 0.25;
-    this.botMuzzleFlash(b, flashTarget.copy(from).add(direction));
+    this.botMuzzleFlash(b);
     if (b === this.spectated) {
       this.spectatorShotAt = this.animationTime;
       this.spectatorLastShot = b.rig.weaponIndex === 8 && b.ammo === 0;
@@ -6176,7 +6178,7 @@ export class Game {
     b.aim.copy(impact.point);
     b.rig.recoil = 1;
     b.rig.shotTime = 0.25;
-    this.botMuzzleFlash(b, impact.point);
+    this.botMuzzleFlash(b);
     const mode = (weapon.suppressed && b.rig.suppressed) || weapon.zoomLevels > 0 ? 1 : 0;
     applyFiringInaccuracy(b.weaponAccuracy, b.rig.weaponIndex, mode, this.botAccuracyPose(b));
     applyWeaponRecoil(b.aimPunch, b.weaponRecoil, b.rig.weaponIndex, mode);
@@ -6944,29 +6946,19 @@ export class Game {
       ironsight: this.ironsight,
       ironsightActive: this.scopeLevel > 0,
     });
-    this.updateViewMuzzle(this.gun);
   }
-  private updateViewMuzzle(gun: T.Group) {
-    gun.updateWorldMatrix(true, false);
-    const position = flashPoint.copy(gun.userData.muzzle).applyMatrix4(gun.matrixWorld);
-    this.viewCamera.updateMatrixWorld();
-    muzzleFrame(
-      this.viewMuzzle,
-      position,
-      flashForward.set(0, 0, -1).transformDirection(this.viewCamera.matrixWorld),
-      flashUp.set(0, 1, 0).transformDirection(this.viewCamera.matrixWorld),
+  worldMuzzleFlash(gun: T.Object3D, weapon: number, suppressed: boolean, alternateShot = false) {
+    if (!gun.visible) return;
+    this.worldFlashes.spawn(
+      flashWeapon(weapon, suppressed),
+      "world",
+      alternateFlash(weapon, alternateShot),
+      (attachment, out) => gun.visible && worldAttachmentFrame(gun, attachment, out),
     );
   }
-  worldMuzzleFlash(gun: T.Object3D, weapon: number, suppressed: boolean, target: T.Vector3) {
-    const position = gun.visible && worldMuzzle(gun, flashPoint);
-    if (!position) return;
-    const frame = new T.Matrix4();
-    muzzleFrame(frame, position, flashForward.subVectors(target, position), flashUp.set(0, 1, 0));
-    this.worldFlashes.spawn(flashWeapon(weapon, suppressed), "world", frame);
-  }
-  private botMuzzleFlash(b: Bot, target: T.Vector3) {
+  private botMuzzleFlash(b: Bot) {
     if (this.dead && this.spectatorMode === "first" && this.spectated === b) return;
-    this.worldMuzzleFlash(b.rig.weapon, b.rig.weaponIndex, b.rig.suppressed, target);
+    this.worldMuzzleFlash(b.rig.weapon, b.rig.weaponIndex, b.rig.suppressed);
   }
   get previewingViewmodel() {
     return (
@@ -7081,14 +7073,14 @@ export class Game {
       ironsight: ironsight.amount,
       ironsightActive: !!state?.scope && hasIronsight(index),
     });
-    this.updateViewMuzzle(gun);
     if (this.spectatorShotAt > this.spectatorFlashAt) {
       this.spectatorFlashAt = this.spectatorShotAt;
       if (elapsed < 0.05)
         this.viewFlashes.spawn(
           flashWeapon(index, bot.rig.suppressed),
           state?.scope && hasIronsight(index) ? "ironsight" : "view",
-          this.viewMuzzle,
+          false,
+          (attachment, out) => viewAttachmentFrame(gun, attachment, out),
         );
     }
     this.viewFlashes.update(this.flashDt, this.viewCamera);
@@ -7526,7 +7518,6 @@ export class Game {
             punch: this.aimPunch,
           };
         this.applyIronsightView(this.ironsight);
-        this.updateViewMuzzle(this.gun);
         this.viewFlashes.update(this.flashDt, this.viewCamera);
         this.renderer.clearDepth();
         this.renderer.render(this.view, this.viewCamera);

@@ -337,7 +337,6 @@ type Rig = {
   markers: { target: T.Object3D; source: T.Object3D }[];
   muzzle: T.Object3D;
   alternateMuzzle?: T.Object3D;
-  silencedMuzzle?: T.Object3D;
   transitionStart: number;
   blend: {
     bone: T.Object3D;
@@ -453,7 +452,6 @@ export function createNativeWeapon(
     markers,
     muzzle: (source.getObjectByName("muzzle") ?? source.getObjectByName("muzzle_l"))!,
     alternateMuzzle: source.getObjectByName("muzzle_r"),
-    silencedMuzzle: source.getObjectByName("muzzle2"),
     transitionStart: -Infinity,
     blend,
     ironsightPose: [...ironsightPose.values()],
@@ -684,10 +682,7 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
     .copy(basis)
     .multiply(rig.attachment.matrixWorld)
     .multiply(
-      (pose.alternateShot && rig.alternateMuzzle
-        ? rig.alternateMuzzle
-        : (visible && rig.silencedMuzzle) || rig.muzzle
-      ).matrixWorld,
+      (pose.alternateShot && rig.alternateMuzzle ? rig.alternateMuzzle : rig.muzzle).matrixWorld,
     );
   group.userData.muzzle.setFromMatrixPosition(matrix);
   return true;
@@ -852,25 +847,58 @@ export function createNativeWorldGun(
     });
   return result;
 }
-// the muzzle node is not bound, so carry it on its nearest bound bone
-function muzzleOnBone(rig: Rig, suppressed: boolean) {
-  const muzzle = (suppressed && rig.silencedMuzzle) || rig.muzzle;
-  let node: T.Object3D | null = muzzle;
-  let binding: Binding | undefined;
-  while (node && !(binding = rig.weaponBindings.find(({ source }) => source === node)))
-    node = node.parent;
-  if (!binding) return undefined;
-  const point = new T.Vector3()
-    .setFromMatrixPosition(muzzle.matrixWorld)
-    .applyMatrix4(binding.source.matrixWorld.clone().invert());
-  return { bone: binding.target, point };
+export type MuzzleAttachment = { bone: string; offset: number[]; rotation: number[] };
+const attachmentMatrices = new WeakMap<MuzzleAttachment, T.Matrix4>();
+const attachmentBones = new WeakMap<object, Map<string, T.Object3D | undefined>>();
+function attachmentMatrix(attachment: MuzzleAttachment) {
+  let matrix = attachmentMatrices.get(attachment);
+  if (!matrix)
+    attachmentMatrices.set(
+      attachment,
+      (matrix = new T.Matrix4().compose(
+        new T.Vector3().fromArray(attachment.offset),
+        new T.Quaternion().fromArray(attachment.rotation),
+        new T.Vector3(1, 1, 1),
+      )),
+    );
+  return matrix;
 }
-const worldMuzzles = new WeakMap<T.Object3D, { bone: T.Object3D; point: T.Vector3 }>();
-export function worldMuzzle(gun: T.Object3D, out: T.Vector3) {
-  const muzzle = worldMuzzles.get(gun);
-  if (muzzle) return out.copy(muzzle.point).applyMatrix4(muzzle.bone.matrixWorld);
-  const point = gun.userData.muzzle as T.Vector3 | undefined;
-  return point ? out.copy(point).applyMatrix4(gun.matrixWorld) : undefined;
+function attachmentBone(key: object, name: string, find: () => T.Object3D | undefined) {
+  let bones = attachmentBones.get(key);
+  if (!bones) attachmentBones.set(key, (bones = new Map()));
+  if (!bones.has(name)) bones.set(name, find());
+  return bones.get(name);
+}
+// a model attachment on the viewmodel, in the view scene and Source inches
+export function viewAttachmentFrame(group: T.Group, attachment: MuzzleAttachment, out: T.Matrix4) {
+  const rig = rigs.get(group);
+  const bone =
+    rig &&
+    attachmentBone(
+      rig,
+      attachment.bone,
+      () => rig.weaponBindings.find(({ source }) => source.name === attachment.bone)?.source,
+    );
+  if (!rig || !bone) return false;
+  out
+    .multiplyMatrices(group.matrixWorld, basis)
+    .multiply(rig.attachment.matrixWorld)
+    .multiply(bone.matrixWorld)
+    .multiply(attachmentMatrix(attachment));
+  return true;
+}
+// a model attachment on a carried world gun, following its animated bones
+export function worldAttachmentFrame(
+  gun: T.Object3D,
+  attachment: MuzzleAttachment,
+  out: T.Matrix4,
+) {
+  const rig = worldRigs.get(gun);
+  const bone =
+    rig && attachmentBone(rig, attachment.bone, () => rig.model.getObjectByName(attachment.bone));
+  if (!bone) return false;
+  out.multiplyMatrices(bone.matrixWorld, attachmentMatrix(attachment));
+  return true;
 }
 type WorldRig = { model: T.Object3D; frame: T.Matrix4 };
 const worldRigs = new WeakMap<T.Object3D, WorldRig>();
@@ -953,8 +981,6 @@ function bakeWorldGun(
     const anchor = model.getObjectByName("weapon_offset") ?? root;
     worldRigs.set(result, { model, frame: anchor.matrixWorld.clone() });
     result.userData.ownedWorldGun = true;
-    const muzzle = muzzleOnBone(rig, suppressed);
-    if (muzzle) worldMuzzles.set(result, muzzle);
     return result;
   }
   const bodies = new Map<string, T.Group>();
@@ -1015,9 +1041,6 @@ function bakeWorldGun(
   (buyPose ? nativeAttachment : nativeRoot.matrixWorld).decompose(position, rotation, scale);
   const offset = new T.Vector3(-center.x, -center.y, 0.15 - bounds.max.z);
   position.add(offset);
-  const muzzle = muzzleOnBone(rig, suppressed);
-  if (muzzle)
-    result.userData.muzzle = muzzle.point.applyMatrix4(muzzle.bone.matrixWorld).add(offset);
   result.userData.buyGrip = new T.Matrix4()
     .compose(position, rotation, new T.Vector3(1, 1, 1))
     .toArray();

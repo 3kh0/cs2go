@@ -4,12 +4,439 @@
   "depot": 2347770,
   "depotManifest": "1194238290806285559",
   "decoder": "Source2Viewer CLI 21.1.7798",
-  "processing": "flashes.json keeps the particle operators, initializers, renderers, children and control point configurations of each system with editor-only keys and default values removed. Each texture sheet sequence is resampled to at most 16 frames at 128 px and packed into a WebP atlas (quality 90).",
+  "processing": "flashes.json weapons come from the particle events in the weapon models (third person) and viewmodel clips (first person) listed under events, and attachments from those models. It keeps the particle operators, initializers, renderers, children and control point configurations of each system with editor-only keys and default values removed. Each texture sheet sequence is resampled to at most 16 frames at 128 px and packed into a WebP atlas (quality 90).",
   "flashes": {
     "file": "flashes.json",
-    "sha256": "838e5ec02c620340d4e8829a1fe1fee26befdc786bf7fbd0e35cd27e4cb8ed0e",
-    "bytes": 195658
+    "sha256": "7d554ce00f6fb316ea3f2cf6676592afa180e82f97d529fd17f03971909e0e57",
+    "bytes": 203951
   },
+  "events": [
+    {
+      "resource": "animation/anims/viewmodel/pistol/_default_pistol/shoot1_pistol.vnmclip_c",
+      "sourceSha256": "4dcbce948efd94e47f1da6bb5467c2e95217a5c7b9f961e12795d4476b87fa46",
+      "crc32": "59953f6c"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/_default_pistol/shoot_empty_pistol.vnmclip_c",
+      "sourceSha256": "30c930f5b4519ff625b8a5c7883ef20e3c488a2f6191ff1fc50bdada20df71dc",
+      "crc32": "73f96b9e"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_cz75a/shoot1_cz75a.vnmclip_c",
+      "sourceSha256": "43a58a14df7b7af2de59a8087ac093e49f97f5261bdd399dbeca930a4b9b8dc3",
+      "crc32": "bf638f0f"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_cz75a/shoot_empty_cz75a.vnmclip_c",
+      "sourceSha256": "145afe008b8b479ee525537598a0d460cfb992320debf4c3e99548cf76f2455e",
+      "crc32": "4850c04f"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_deagle/shoot1_deagle.vnmclip_c",
+      "sourceSha256": "c6348f085999abda88d01150bfb3ce14aa34ca5421964235e5fa7cc7a927f605",
+      "crc32": "a4474643"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_deagle/shoot_empty_deagle.vnmclip_c",
+      "sourceSha256": "6616b3a62daf2e007bdefbd8749a09cbe3ed9688208041b57b9ff43df75dcc1b",
+      "crc32": "24c50f80"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_elite/shoot_left1_elite.vnmclip_c",
+      "sourceSha256": "f5c58d53b1554f38b3c01cf565dbfc5bcac85062e9b0c4fc8ebd426807fc8303",
+      "crc32": "da41baa2"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_elite/shoot_leftlast_elite.vnmclip_c",
+      "sourceSha256": "e9355c8f6a043979db81b475cd2f2ccce98ac8b419bb8a5a23bdbf060f8e2237",
+      "crc32": "f578e66f"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_elite/shoot_right1_elite.vnmclip_c",
+      "sourceSha256": "f28a416279e9e60a581eae2ec87ace78fa5f49c1fb25e1da903420182aaa22b3",
+      "crc32": "f1796555"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_elite/shoot_rightlast_elite.vnmclip_c",
+      "sourceSha256": "442594b2314cb164525859a04d717c1dbac9d9d49f2453e31e9f96829886b252",
+      "crc32": "cd2da5eb"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_fiveseven/shoot1_fiveseven.vnmclip_c",
+      "sourceSha256": "9a01ae57d73e7a727e50a0b5070f970464615c720bb8d21d840d06116d062fd7",
+      "crc32": "eaad9e30"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_fiveseven/shoot_empty_fiveseven.vnmclip_c",
+      "sourceSha256": "674c70d996ccd96f2d7fb35daaa13ac5db1515b44456d9d117f9b457f1c152a1",
+      "crc32": "7e307163"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_glock18/shoot1_glock.vnmclip_c",
+      "sourceSha256": "96c532ee07a406b9d0fb216edd432f4b5a88ecfc0431b257d169915e755c72f2",
+      "crc32": "e9d607da"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_glock18/shoot_empty_glock.vnmclip_c",
+      "sourceSha256": "f4effc2062832cb1ad2e8660baef79fc8743f0830ba07ef5556ea06003c3ccfa",
+      "crc32": "6a982846"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_hkp2000/shoot1_hkp.vnmclip_c",
+      "sourceSha256": "c8b92944445af835cd285e5561a5ababb7165206f9a2e1e481b10cc410b95bc0",
+      "crc32": "db96ce47"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_hkp2000/shoot_empty_hkp.vnmclip_c",
+      "sourceSha256": "78713631937158802608a4fff74a26f4147f3eaef6609b2ba126c8d0663e642a",
+      "crc32": "a93c3c49"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_p250/shoot1_p250.vnmclip_c",
+      "sourceSha256": "70af17d207ebe34c4c58b9ca4716f49c18526e9d4f881b8369df5938287344d4",
+      "crc32": "ad306965"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_p250/shoot_empty_p250.vnmclip_c",
+      "sourceSha256": "94eb5195e47345e5ad879b9a9bbb205414a4b060b1052120cacd2b4b2f689134",
+      "crc32": "2f541702"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_revolver/shoot1_revolver.vnmclip_c",
+      "sourceSha256": "8fd3dc758badecac8601015fd58d91f071040618903c002e87e0815f8769b4d8",
+      "crc32": "da94bd62"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_revolver/shoot_alt1_revolver.vnmclip_c",
+      "sourceSha256": "900dabfcfb72afdcf2dd5f0cb6d1dcfeb1188049ff784d4729564fa5a00dcaab",
+      "crc32": "0b0c9a18"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_tec9/shoot1_tec9.vnmclip_c",
+      "sourceSha256": "08376d94d6f10dd20121e1d0598e2fbb5bc1943bfdde95bd5b2285bbfa480f29",
+      "crc32": "727fe73d"
+    },
+    {
+      "resource": "animation/anims/viewmodel/pistol/pistol_tec9/shoot_empty_tec9.vnmclip_c",
+      "sourceSha256": "06daeb42e8e4d7dc6648849b1e2fa8cc9b17f74fe2c04fb72c2a3534c0ab7ef9",
+      "crc32": "89319d3c"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/_default_rifle/shoot1_rifle.vnmclip_c",
+      "sourceSha256": "32e1afb1adb6bd8d191a0b406b00c1ee6dc333503352e30f5f7f4e86391ffcc8",
+      "crc32": "7ecd5390"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_ak/shoot1_ak.vnmclip_c",
+      "sourceSha256": "7ed167a9274424dd26f3b44cc9759237892afd605531f91fb3716576b785e736",
+      "crc32": "becc091d"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_aug/ironsight_shoot_aug.vnmclip_c",
+      "sourceSha256": "f53caeb18f390a9adbd90cc01388df0bcbf6cdfffc1d91dd6a930cedaa318496",
+      "crc32": "1c40575c"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_aug/shoot1_aug.vnmclip_c",
+      "sourceSha256": "ebe9544f66580e3a9e1cb1f1c7e0a5c2684d28b061b67c1857112506bddcea7a",
+      "crc32": "dbf0a127"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_awp/shoot1_awp.vnmclip_c",
+      "sourceSha256": "cf25fc8fafa694d1d7b77ca78881473fc5659dde52bf1badfee75be1f4370087",
+      "crc32": "0186d631"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_bizon/shoot1_bizon.vnmclip_c",
+      "sourceSha256": "d828cc701ea6249f16bd08b2edf0a41a972a14b8bd8fa931ec59eafe64c9c71f",
+      "crc32": "a6972fe5"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_famas/shoot1_famas.vnmclip_c",
+      "sourceSha256": "1c48cca8ba30c6fce7c725fa845e06efa130b00b209f7b727a7409f8fb08f432",
+      "crc32": "49ed1151"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_g3sg1/shoot1_g3sg1.vnmclip_c",
+      "sourceSha256": "5f956ec76d4cbfb3783970734e66f078e437cea6d395aabf51b2d09e71015e7d",
+      "crc32": "c9bcd532"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_galilar/shoot1_galilar.vnmclip_c",
+      "sourceSha256": "f5cb268d006890ce851f7d74dc947c2db8f0dbfa902e681c6afe4829a59b3ce3",
+      "crc32": "24b715f6"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_m249/shoot1_m249.vnmclip_c",
+      "sourceSha256": "e8a131eaefebfea6a10327c9f2d38e6f01edc7837a566b58e15c170e091a0e29",
+      "crc32": "857f6582"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_m4a4/shoot1_m4a4.vnmclip_c",
+      "sourceSha256": "aaeff0d0b3041bf5db76fc9672ccb031fa7b06f55c69340e4c42e06110c8f93d",
+      "crc32": "5010b2ae"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_mac10/shoot1_mac10.vnmclip_c",
+      "sourceSha256": "5edcd3e0296469ac9603b8936c3f495bebacca36283669bf7dfe9d67e869a986",
+      "crc32": "235df499"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_mag7/shoot1_mag7.vnmclip_c",
+      "sourceSha256": "cfbb76339dd717efec1392e79fd622098d3f348e289849dbe866ce241bc8832c",
+      "crc32": "6be3df66"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_mp5sd/shoot1_mp5sd.vnmclip_c",
+      "sourceSha256": "2c73af99f47a94320a4b27e0ce1619ce72ce3f1ac2a6911673f119cd8246bd92",
+      "crc32": "4e7fcb0f"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_mp7/shoot1_mp7.vnmclip_c",
+      "sourceSha256": "7abc043e4f5daf18d2f85a2ad93e8cf868ae8e6fdf78d22e41002f7575406ced",
+      "crc32": "f447928b"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_mp9/shoot1_mp9.vnmclip_c",
+      "sourceSha256": "23965c74fd3d3e12c5e47bb548111c935122007a293abff291b8554b1348ab73",
+      "crc32": "d1258287"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_negev/shoot1_negev.vnmclip_c",
+      "sourceSha256": "13dfb468c957d544b5ccf7b44860084e6801d538db8b625e9f1dd0e0483520f8",
+      "crc32": "ffd63702"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_negev/shoot_empty_negev.vnmclip_c",
+      "sourceSha256": "992a95db58b81b976c8dd58619f48ba60e67e7085e684a58ce1d8ed7e5867002",
+      "crc32": "03d1e93f"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_nova/shoot1_nova.vnmclip_c",
+      "sourceSha256": "5b2579af8f66492c5b301d7fc118f12c378e9d223f82edc49d152d353aac1fbb",
+      "crc32": "5eaf008c"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_p90/shoot1_p90.vnmclip_c",
+      "sourceSha256": "87995a7796860b79e29062391093816f865cb335089f6672c284e73c205030e6",
+      "crc32": "e7bf698c"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_sawedoff/shoot1_sawedoff.vnmclip_c",
+      "sourceSha256": "36bf75146fcba282d18c238d87aa5194401e992b1249cfc4fd8607ac526f89b7",
+      "crc32": "6f094b4a"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_scar20/shoot1_scar20.vnmclip_c",
+      "sourceSha256": "3058165a005e68cc7bb8b32e2f232b1914787a2bc344fc8e3b1624f6b065f3b0",
+      "crc32": "58c3dff1"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_scar20/shoot_empty_scar20.vnmclip_c",
+      "sourceSha256": "1756f4152fda292bea8582300d5283f0876ce764c9e4fab51234cfe94aef528f",
+      "crc32": "9c69d40c"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_sg556/ironsight_shoot_sg556.vnmclip_c",
+      "sourceSha256": "e2a0d679da3f467a1c5c7dff9f4f6759111235eeeef0aabd11e6038fe26ba544",
+      "crc32": "b12accfe"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_sg556/shoot1_sg556.vnmclip_c",
+      "sourceSha256": "bad3be9a8eaa794501ad59841c619ad9bcf90f3b586dcea4f5df411af4e5f900",
+      "crc32": "17854135"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_ssg08/shoot1_ssg08.vnmclip_c",
+      "sourceSha256": "a720d0ead99283411e61aa892d5181617a4ff2bb838c790d35a6c3820c26aedf",
+      "crc32": "af488321"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_ssg08/shoot1_ssg08_lgcy.vnmclip_c",
+      "sourceSha256": "7087f1aff3e9fb9f4d57ecb41036b12fa2ec563e8f325f1d08391ed4f3894ad8",
+      "crc32": "8d23eb46"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_ump45/shoot1_ump45.vnmclip_c",
+      "sourceSha256": "0d0630b42a9e93fa73f14e3d0e165f33ed91bd26fba9d93701beb7c5f4aecf03",
+      "crc32": "e4a627e8"
+    },
+    {
+      "resource": "animation/anims/viewmodel/rifle/rifle_xm1014/shoot1_xm1014.vnmclip_c",
+      "sourceSha256": "53eafd2799dcca35b8043e8573cbbb1a662dde6edc2652f8efe8173f24da2156",
+      "crc32": "620a65c1"
+    },
+    {
+      "resource": "weapons/models/ak47/weapon_rif_ak47.vmdl_c",
+      "sourceSha256": "bf0ebdf610fcd8331976dfb37676f94b7bf3e64ef8f0fc39fb835b85eedfb3b4",
+      "crc32": "b1ae2b16"
+    },
+    {
+      "resource": "weapons/models/aug/weapon_rif_aug.vmdl_c",
+      "sourceSha256": "55570ab4add065d36a0b0219c3a147af18a85858e24d9df0d9f0ba82d4bd2cbe",
+      "crc32": "4301dcad"
+    },
+    {
+      "resource": "weapons/models/awp/weapon_snip_awp.vmdl_c",
+      "sourceSha256": "e6bef8f0328dc1ae91eb631147689c4969e4b3b578497ac2398af2190a3e8b1c",
+      "crc32": "6d92d014"
+    },
+    {
+      "resource": "weapons/models/bizon/weapon_smg_bizon.vmdl_c",
+      "sourceSha256": "02fcf4b4458865ee51283e30250d8266c57cff75e665fabcf0cb648a78fab761",
+      "crc32": "f781ee26"
+    },
+    {
+      "resource": "weapons/models/cz75a/weapon_pist_cz75a.vmdl_c",
+      "sourceSha256": "504f0d8e0ee0708dc6c4994ba78dc1c8624dec06a62188b73facd3f18e5d4122",
+      "crc32": "c5a9b902"
+    },
+    {
+      "resource": "weapons/models/deagle/weapon_pist_deagle.vmdl_c",
+      "sourceSha256": "30c10ca26653d06a4f365954ccb7b09a4a165d2d79d6b5aed7e5881cafc2a548",
+      "crc32": "6124f846"
+    },
+    {
+      "resource": "weapons/models/elite/weapon_pist_elite.vmdl_c",
+      "sourceSha256": "79ac8042c0e9f5ed24b8904f52cfe808b93e85b0948b50ba37a3d64d3a2bbd25",
+      "crc32": "f45e5ae7"
+    },
+    {
+      "resource": "weapons/models/famas/weapon_rif_famas.vmdl_c",
+      "sourceSha256": "beaab5b9ac1d6ed4640b4978d98b7c06e1014f482678df3e3afe5aba10091553",
+      "crc32": "7b9934ad"
+    },
+    {
+      "resource": "weapons/models/fiveseven/weapon_pist_fiveseven.vmdl_c",
+      "sourceSha256": "4426cc55ff678c0d79382dd0d54157dd6eaf2424416a929af15b198f103802ee",
+      "crc32": "53bd8c82"
+    },
+    {
+      "resource": "weapons/models/g3sg1/weapon_snip_g3sg1.vmdl_c",
+      "sourceSha256": "ae72171df6ef250acb16e291e0058b093f58e241528e341b1ccb6af74fc016d2",
+      "crc32": "bd05d6ae"
+    },
+    {
+      "resource": "weapons/models/galilar/weapon_rif_galilar.vmdl_c",
+      "sourceSha256": "63a223b2ce6e47e4399b9f1df2f9d97f0a321777480c8e6d219861930a9397ec",
+      "crc32": "140a5df3"
+    },
+    {
+      "resource": "weapons/models/glock18/weapon_pist_glock18.vmdl_c",
+      "sourceSha256": "cae1d026df62d9139196c0e829aff556f0e81d1b29d12126896b23f2ddb0a828",
+      "crc32": "af904831"
+    },
+    {
+      "resource": "weapons/models/hkp2000/weapon_pist_hkp2000.vmdl_c",
+      "sourceSha256": "dfee0f899077b1c578c0d0d4f34d2c96e58784a1cf8f15fc25f19fd6ed15ecce",
+      "crc32": "6826b03f"
+    },
+    {
+      "resource": "weapons/models/m249/weapon_mach_m249.vmdl_c",
+      "sourceSha256": "aa013483e8b19bf23d815335feba5cf4f49673c4e1661f2d6267c5f87a1d33ff",
+      "crc32": "2e23d20d"
+    },
+    {
+      "resource": "weapons/models/m4a1_silencer/weapon_rif_m4a1_silencer.vmdl_c",
+      "sourceSha256": "025a2e36b6a32a3772052e49921d53fc8b6dfc5aa0cfbca5ddfbfee2fb30696b",
+      "crc32": "7c2d5933"
+    },
+    {
+      "resource": "weapons/models/m4a4/weapon_rif_m4a4.vmdl_c",
+      "sourceSha256": "e6b3636b2e8a7cf4e4d402ebf814db7bf006be84ca85641d48d1faf6ae8ada45",
+      "crc32": "d5ee6740"
+    },
+    {
+      "resource": "weapons/models/mac10/weapon_smg_mac10.vmdl_c",
+      "sourceSha256": "98d0df7230f3584d3f7b0de98be993340762267e26f08d6a40381e747fd0260b",
+      "crc32": "c2829832"
+    },
+    {
+      "resource": "weapons/models/mag7/weapon_shot_mag7.vmdl_c",
+      "sourceSha256": "fdee0e49600ed87eb66b461a3c4ab5edc34f9db2d5847af508d7f3017b034617",
+      "crc32": "9b53b91d"
+    },
+    {
+      "resource": "weapons/models/mp5sd/weapon_smg_mp5sd.vmdl_c",
+      "sourceSha256": "83c63cf71510ecd5af16a09b68948f8935c7d6501cc159ee73f7faddcdd4bcfd",
+      "crc32": "919347d6"
+    },
+    {
+      "resource": "weapons/models/mp7/weapon_smg_mp7.vmdl_c",
+      "sourceSha256": "4b2eed9f8a46f46c821777b28815ef14c6cbf31b19f2c2bb970aaf77aa226798",
+      "crc32": "da9278f4"
+    },
+    {
+      "resource": "weapons/models/mp9/weapon_smg_mp9.vmdl_c",
+      "sourceSha256": "9c14c4e22d5eb973799e878df2b0361b0596649b8c3bacdf039d9c22bebf52bb",
+      "crc32": "49cb749a"
+    },
+    {
+      "resource": "weapons/models/negev/weapon_mach_negev.vmdl_c",
+      "sourceSha256": "e64486b31ffd0c6ddca7bc55c4fcd9e6a0e2383ec34cfdf83b90eeedd7bf3915",
+      "crc32": "91bd11c3"
+    },
+    {
+      "resource": "weapons/models/nova/weapon_shot_nova.vmdl_c",
+      "sourceSha256": "f619ad423b7698b0815549890e4234a5c9883d3243b0420ca87b61bbd48db369",
+      "crc32": "8474c528"
+    },
+    {
+      "resource": "weapons/models/p250/weapon_pist_p250.vmdl_c",
+      "sourceSha256": "35c7044e053e358677eca907bfc6f0c6f3d8b97191fe43cfad280f8edfd81724",
+      "crc32": "f4571a14"
+    },
+    {
+      "resource": "weapons/models/p90/weapon_smg_p90.vmdl_c",
+      "sourceSha256": "197f0b4f94e4c7d713b1c08a1378e69496a9650f91a97363db2192203598a50a",
+      "crc32": "629694e9"
+    },
+    {
+      "resource": "weapons/models/revolver/weapon_pist_revolver.vmdl_c",
+      "sourceSha256": "0f25af3420db8cd31177dcd79d0fd974b51f15f4b96abcdecbf9ae7ba055bd4c",
+      "crc32": "b40e30c0"
+    },
+    {
+      "resource": "weapons/models/sawedoff/weapon_shot_sawedoff.vmdl_c",
+      "sourceSha256": "55b902e1a400417b25feaec4ebf30d3b9f0ba4759faef92ed297af8eb15ef40b",
+      "crc32": "d2e80ee8"
+    },
+    {
+      "resource": "weapons/models/scar20/weapon_snip_scar20.vmdl_c",
+      "sourceSha256": "9ea0df5c3203c1fde24e657ad7e7af34f6683de29c55990f224382ffa54d4c2c",
+      "crc32": "4d609026"
+    },
+    {
+      "resource": "weapons/models/sg556/weapon_rif_sg556.vmdl_c",
+      "sourceSha256": "717666bf5035f1530d6fa815162fadea2f3c123e2377436ec28c16f75704000a",
+      "crc32": "6892fd56"
+    },
+    {
+      "resource": "weapons/models/ssg08/weapon_snip_ssg08.vmdl_c",
+      "sourceSha256": "cca211ccfabd204e94cb567d90f5b0ebe1ca64fe41eb0b3665a4870fb3451c23",
+      "crc32": "92536914"
+    },
+    {
+      "resource": "weapons/models/tec9/weapon_pist_tec9.vmdl_c",
+      "sourceSha256": "c6d4fcb4784968100b92b6b97ec4e6904e5637e79775474bcc6587a075569b06",
+      "crc32": "9e04389d"
+    },
+    {
+      "resource": "weapons/models/ump45/weapon_smg_ump45.vmdl_c",
+      "sourceSha256": "8a64e4405e511904b30b4a6a372e01894abdaca0be9a3b8ae4874930b59d2835",
+      "crc32": "5a669dba"
+    },
+    {
+      "resource": "weapons/models/usp_silencer/weapon_pist_usp_silencer.vmdl_c",
+      "sourceSha256": "fcddbec27e04cce7c2cbf1dd3e864054c111525dab63214e03b6c940072ab6e2",
+      "crc32": "40670cc4"
+    },
+    {
+      "resource": "weapons/models/xm1014/weapon_shot_xm1014.vmdl_c",
+      "sourceSha256": "d8e3706c4b98448ac96de206032c5f5ae5b209078958a40c0f9800d787c4b690",
+      "crc32": "d3d75c1b"
+    }
+  ],
   "systems": [
     {
       "resource": "particles/unified_weapon_fx/uweapon_muzflsh_ak47.vpcf_c",
