@@ -1,0 +1,57 @@
+# Gameplay simulation and data
+
+`packages/simulation/src/` holds the movement, combat, utility, C4 and round rules shared by offline play and the authoritative server. Its inputs in `src/data/` are pinned snapshots, not a claim of parity with later CS2 patches; each JSON records its source URLs, commit and SHA-256 hashes.
+
+## Shipped inputs
+
+`weapon-stats.json`, `accuracy.json`, `recoil.json` and `utility.json` come from [GameTracking-CS2 revision 5278de99318192d682ec7f0e1cc3ea9449f10c6e](https://github.com/SteamTracking/GameTracking-CS2/tree/5278de99318192d682ec7f0e1cc3ea9449f10c6e) (October 11, 2026): `weapons.vdata`, the competitive and casual configs, item definitions and the convar dump. These are shipped data, not CS2 engine code. The importers were removed from the tree; recover them with `git show 98ab4b7:scripts/<name>`:
+
+```sh
+python3 scripts/import-weapon-stats.py
+python3 scripts/import-accuracy-data.py
+python3 scripts/import-recoil-data.py
+python3 scripts/import-utility-data.py
+bun run format
+```
+
+They need curl. Review changed inputs deliberately rather than following upstream HEAD. Inventory IDs 0-36 stay stable and the extra knives append at 37-55; use `isKnife` and `weaponSlot`, not numeric ranges.
+
+Magazine-fed guns discard the remaining rounds on reload and spend one spare magazine; the HUD shows reserve as bullets. The Nova, XM1014 and Sawed-Off load single shells; the MAG-7 uses magazines. Reload readiness and deployment use the shipped seconds independently of cosmetic playback. Ammo transfers at the imported reload markers. Burst spacing and zoom durations come from the weapon data.
+
+## Reference implementation
+
+Where shipped data stops, behavior follows the leaked CS:GO source at [cstrike15_src f82112a](https://github.com/perilouswithadollarsign/cstrike15_src/tree/f82112a2388b841d72cb62ca48ab1846dfcc11c8). It is the closest available reference, not CS2's implementation, and every value below that cites it is an assumption about CS2.
+
+- HE damage (`utility.ts`): `CCSGameRules::RadiusDamage` in `cs_gamerules.cpp` applies a Gaussian falloff with the grenade's range at three standard deviations, so the vdata's 99 damage at the center falls to about 32% at half of the 350-unit range and 1% at its edge. Line of sight to the body center gates it; the SDK instead scales by the fraction of the body visible.
+- Blast armor (`cs_player.cpp`, `OnTakeDamage`): a grenade uses its own vdata armor ratio (HE 1.2), halved like a bullet's. Fire is `DMG_BURN`, which armor never absorbs.
+- Knife timing (`weapon_knife.cpp`): the next attack is 0.4 s after a slash that misses and 0.5 s after one that hits anything, world included; a stab takes 1.0 or 1.1 s. The SDK lets a stab follow any slash after 0.5 s; the game keeps one shared cooldown. Damage is 40 for the first slash and 25 for repeats, 65 for a stab, and 90/180 from behind, with 48/32-unit reach.
+- Hit groups: arms and the stomach take armor like the chest; arms take 1x, the stomach 1.25x and legs 0.75x. The neck (hit group 8) counts as chest, which the SDK does not settle for CS2.
+
+## Reconstruction boundaries
+
+| System          | Verified inputs                                                                         | Remaining approximations                                                                                |
+| --------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Firearms        | Damage, armor ratio, ranges, penetration, pellet count, cycles, ammo and action markers | Damage dispatch, material and body thickness, current native timing                                     |
+| Recoil/accuracy | Per-weapon and per-mode seeds, angles, magnitudes, stance and recovery coefficients     | The Source-style random stream, spread and punch integration, and CS2's fixed shotgun patterns          |
+| Movement        | Native map triangles, hulls and triggers                                                | Movement convars are hand-entered, not imported; fixed 128 Hz instead of subtick                        |
+| Utility         | Prices, armor ratios, HE damage and range, fire parameters, native models and sounds    | Launch and bounce solver, flash falloff, fire spread, and coarse smoke cells instead of Source 2 fluids |
+| Animation/audio | Pinned models, clip tracks, recordings and markers                                      | Retargeting, graph blends, procedural constraints and the spatial mix                                   |
+| World props     | Native ball origin, sphere radius and surface data                                      | Contact impulses, rolling, sleep and rigid-body filtering                                               |
+
+`recoil.ts` follows the reference's legacy formulas; CS2's current constants and trajectories are not verified. Unit and browser tests establish deterministic behavior, not equivalence with the engine.
+
+Players and bots use the 32x72-unit (54 crouched) CS2 hull from `physics.ts`, with eyes at 64 or 46 units. Bullets hit native bone-local capsules on every animated body; the offline local player has no rig, so bots hit a head sphere and box inside that hull instead. Penetration has a four-barrier budget, and an actor takes damage once per shot despite overlapping meshes.
+
+## Damage audit
+
+All 34 firearm damage values, head multipliers, armor ratios, penetration powers, ranges, range modifiers and pellet counts were checked against the pinned `weapons.vdata`. `damage-audit.test.ts` covers authoritative damage for standing and crouched head, chest, stomach and leg hits, armor and helmet states, shotgun pellets, friendly fire and AK range and cover cases; `apps/game/tests/damage-audit.spec.ts` covers offline A-site traces.
+
+A clean AK headshot through a helmet deals 111 damage point-blank and about 109 at 12.7 m. Cover penetration, very long range (about 69 m onward against full armor) or competitive team damage can leave a headshot survivable. No unconditional one-shot override is applied.
+
+## Native Dust II data
+
+`dust2-buy-zones.json` holds the map's buy and bomb-target hulls, reduced to bounds after the importer verifies their vertices and planes. Membership uses actor hull contact.
+
+The C4 field has 85,697 native positions and 171,394 site-major records; `packages/assets/public/models/maps/bomb-source.json` records the map and resource hashes. The query adapts the [statically audited C4 model](https://github.com/Starfie1d1272/cs2-c4-damage/tree/4e288d3c986183b5357c1264bc4793cd3d394688) (Apache-2.0, notices kept with the source and assets). It returns health damage, so armor must not be applied again. Collision filters, C4 armor depletion and the timing of the blast's arrival are not verified; damage applies at detonation. Missing field data fails loading instead of falling back to an invented radius.
+
+Nav areas flagged `0x10000` are crouch areas: on every shipped map, most of them measure under 72 units of headroom.

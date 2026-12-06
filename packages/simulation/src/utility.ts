@@ -16,14 +16,16 @@ export const grenadeData = {
   he: {
     name: "HE Grenade",
     price: shipped.weapons.he.m_nPrice,
+    armorRatio: shipped.weapons.he.m_flArmorRatio,
     color: 0x557340,
     fuse: 1.5,
     duration: 1.0,
-    radius: 8.9,
+    radius: shipped.weapons.he.m_flRange * 0.0254,
   },
   flash: {
     name: "Flashbang",
     price: shipped.weapons.flash.m_nPrice,
+    armorRatio: shipped.weapons.flash.m_flArmorRatio,
     color: 0xb4b8ac,
     fuse: 1.5,
     duration: 0.15,
@@ -32,6 +34,7 @@ export const grenadeData = {
   smoke: {
     name: "Smoke Grenade",
     price: shipped.weapons.smoke.m_nPrice,
+    armorRatio: shipped.weapons.smoke.m_flArmorRatio,
     color: 0x939b8c,
     fuse: 1.5,
     duration: 20,
@@ -40,6 +43,7 @@ export const grenadeData = {
   molotov: {
     name: "Molotov",
     price: shipped.weapons.molotov.m_nPrice,
+    armorRatio: shipped.weapons.molotov.m_flArmorRatio,
     color: 0x86603a,
     fuse: shipped.convars.molotov_throw_detonate_time,
     duration: shipped.convars.inferno_flame_lifetime,
@@ -48,6 +52,7 @@ export const grenadeData = {
   incendiary: {
     name: "Incendiary",
     price: shipped.weapons.incendiary.m_nPrice,
+    armorRatio: shipped.weapons.incendiary.m_flArmorRatio,
     color: 0xa44d3d,
     fuse: shipped.convars.molotov_throw_detonate_time,
     duration: shipped.convars.inferno_flame_lifetime_incendiary,
@@ -56,6 +61,7 @@ export const grenadeData = {
   decoy: {
     name: "Decoy",
     price: shipped.weapons.decoy.m_nPrice,
+    armorRatio: shipped.weapons.decoy.m_flArmorRatio,
     color: 0x797c60,
     fuse: 1.5,
     duration: 15,
@@ -105,8 +111,12 @@ export function segmentNearSphere(from: Vector3, to: Vector3, center: Vector3, r
 export function flashExposure(distance: number, facingDot: number) {
   return Math.max(0, 1 - distance / 30) * (0.22 + 0.78 * Math.max(0, facingDot));
 }
+// cs:go sdk CCSGameRules::RadiusDamage: gaussian falloff with the weapon range at 3 sigma
 export function heDamage(distance: number) {
-  return distance >= 8.9 ? 0 : 105 * Math.exp(-((Math.max(0, distance - 0.6) / 3.5) ** 2));
+  const sigma = grenadeData.he.radius / 3;
+  return distance >= grenadeData.he.radius
+    ? 0
+    : shipped.weapons.he.m_nDamage * Math.exp(-(distance * distance) / (2 * sigma * sigma));
 }
 
 export const fireParameters = {

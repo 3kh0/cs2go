@@ -4,7 +4,7 @@ import { TICK_RATE, type PlayerState, type PlayerAnimation } from "@cs2go/protoc
 import source from "./data/player-hitboxes.json";
 import { movement, weaponSlot, isKnife } from "./physics";
 import { rayCapsuleInterval } from "./ray-capsule";
-import type { HitRegion } from "./damage";
+import { hitgroupRegion } from "./damage";
 import { characterLocomotion, characterPhase } from "./character-locomotion";
 
 type Track = { name: string; times: number[]; values: number[] };
@@ -57,17 +57,6 @@ const shapes = source.shapes.map((s) => ({
   end: new T.Vector3().fromArray(s.max),
 }));
 export const playerHitgroups = shapes.map((shape) => shape.group);
-function region(group: number): HitRegion {
-  return group === 1
-    ? "head"
-    : group === 3
-      ? "stomach"
-      : group === 4 || group === 5
-        ? "arm"
-        : group === 6 || group === 7
-          ? "leg"
-          : "chest";
-}
 export type HitboxPlayer = Pick<
   PlayerState,
   "x" | "y" | "z" | "yaw" | "eye" | "weapon" | "vx" | "vz" | "vertical" | "grounded" | "ladder"
@@ -115,7 +104,7 @@ export function tracePlayerCapsules(
     distance: entry,
     point: ray.at(entry, new T.Vector3()),
     head: group === 1,
-    region: region(group),
+    region: hitgroupRegion(group),
     group,
     thickness: Math.max(0, exit - entry),
   };

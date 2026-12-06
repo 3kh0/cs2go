@@ -123,8 +123,8 @@ test("Mirage squads physically traverse native routes, plant both sites and reta
     bot.rig.crouch = 0;
     bot.vertical = 0;
     const startPosition = start.clone();
-    const standingBlocked = g.isBlocked(start.x, start.z, start.y, 0.35, 1.65);
-    const crouchClear = !g.isBlocked(start.x, start.z, start.y, 0.35, 1.1);
+    const standingBlocked = g.isBlocked(start.x, start.z, start.y);
+    const crouchClear = !g.isBlocked(start.x, start.z, start.y, undefined, 54 * 0.0254);
     for (let tick = 0; tick < 128 * 2; tick++) g.moveBots(1 / 128);
     const lowered = bot.navCrouch && bot.rig.crouch > 0.9;
     const travelled = bot.group.position.distanceTo(startPosition);
@@ -147,7 +147,7 @@ test("Mirage squads physically traverse native routes, plant both sites and reta
       travelled,
       targetDistance,
       crouchedHull,
-      stoodAfterClear: !bot.navCrouch && bot.rig.crouch < 0.01 && g.botHullHeight(bot) > 1.64,
+      stoodAfterClear: !bot.navCrouch && bot.rig.crouch < 0.01 && g.botHullHeight(bot) > 1.82,
     };
   });
   expect(lowPassage, JSON.stringify(lowPassage)).toMatchObject({
@@ -155,7 +155,7 @@ test("Mirage squads physically traverse native routes, plant both sites and reta
     crouchClear: true,
     lowered: true,
     stoodAfterClear: true,
-    crouchedHull: 1.1,
+    crouchedHull: 54 * 0.0254,
   });
   expect(lowPassage.travelled).toBeGreaterThan(1);
   expect(lowPassage.targetDistance).toBeLessThan(0.5);

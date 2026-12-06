@@ -35,7 +35,9 @@ it("does not occlude a target in front of smoke, but occludes crossing and insid
 it("turning away reduces a flash and blast damage falls off to zero", () => {
   expect(flashExposure(3, -1)).toBeLessThan(flashExposure(3, 1) / 3);
   expect(flashExposure(35, 1)).toBe(0);
-  expect(heDamage(0)).toBeGreaterThan(100);
+  // weapons.vdata m_nDamage 99 at the center, about 32% at half of the 350u range
+  expect(heDamage(0)).toBe(99);
+  expect(heDamage(175 * 0.0254) / 99).toBeCloseTo(0.325, 3);
   expect(heDamage(4)).toBeLessThan(heDamage(2));
   expect(heDamage(9)).toBe(0);
 });

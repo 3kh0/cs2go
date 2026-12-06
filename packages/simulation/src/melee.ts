@@ -3,6 +3,10 @@ export const REVOLVER_COCK_TIME = 0.234375;
 export function knifeRange(stab: boolean) {
   return (stab ? 32 : 48) * 0.0254;
 }
+// next attack after a swing or stab, longer when it struck something (cs:go sdk weapon_knife.cpp)
+export function knifeCooldown(stab: boolean, hit: boolean) {
+  return stab ? (hit ? 1.1 : 1) : hit ? 0.5 : 0.4;
+}
 export function knifeDamage(stab: boolean, firstSwing: boolean, back: boolean) {
   return back ? (stab ? 180 : 90) : stab ? 65 : firstSwing ? 40 : 25;
 }

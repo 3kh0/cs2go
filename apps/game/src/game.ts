@@ -102,7 +102,7 @@ import {
   applyCrosshair,
   applyTextureQuality,
 } from "./presentation-settings";
-import { knifeBackstab, knifeDamage, knifeRange, REVOLVER_COCK_TIME } from "./melee";
+import { knifeBackstab, knifeCooldown, knifeDamage, knifeRange, REVOLVER_COCK_TIME } from "./melee";
 import { GameUtility } from "./game-utility";
 import { loadGrenadeModels } from "./grenade-models";
 import {
@@ -115,7 +115,13 @@ import {
   nextLossLevel,
   addMoney,
 } from "./economy";
-import { applyArmorDamage, friendlyFireScale, hitRegion } from "./damage";
+import {
+  applyArmorDamage,
+  friendlyFireScale,
+  hitRegion,
+  hitRegionMultiplier,
+  type HitRegion,
+} from "./damage";
 import { mapTriggers } from "./buy-zones";
 import { activateNativeMapGrade, showNativeMapGrade } from "./native-map-color";
 import { FootstepStride, type FootstepSide } from "@cs2go/simulation/footsteps";
@@ -288,12 +294,20 @@ type Bot = {
   velocity: T.Vector2;
   anim: number;
 };
+function botEye(b: Bot) {
+  return b.navCrouch
+    ? movement.duckEye
+    : T.MathUtils.lerp(movement.standingEye, movement.duckEye, b.rig.crouch);
+}
+// nav v36 crouch attribute: flagged areas on every shipped map measure under 72u of headroom
+const NAV_CROUCH = 0x10000;
 type BulletImpactData = {
   point: T.Vector3;
   normal?: T.Vector3;
   actor?: number | "player";
   head?: boolean;
   height?: number;
+  region?: HitRegion;
   crouch?: boolean;
   breakableId?: string;
   doorId?: string;
@@ -2352,7 +2366,7 @@ export class Game {
   damageActor(
     actor: Bot | "player",
     damage: number,
-    data: { head?: boolean; height?: number; crouch?: boolean },
+    data: { head?: boolean; height?: number; region?: HitRegion; crouch?: boolean },
     weapon: number,
     attackerTeam: AgentTeam,
     kind: "bullet" | "other" = "bullet",
@@ -2362,7 +2376,7 @@ export class Game {
     if (this.mode === "deathmatch" && actor !== "player" && actor.spawnProtection > 0) return;
     if (this.teamMode && victim.team === attackerTeam)
       damage *= friendlyFireScale(this.competitive ? "competitive" : "casual", kind);
-    const region = hitRegion(!!data.head, data.height ?? 1.1, data.crouch);
+    const region = data.region ?? hitRegion(!!data.head, data.height ?? 1.1, data.crouch);
     const result = applyArmorDamage(
       damage,
       region,
@@ -2734,7 +2748,7 @@ export class Game {
     this.knifeDuration = weaponKnifeAttackDuration(this.selected, stab, this.knifeAlternate);
     this.knifeTime = this.knifeDuration;
     this.knifePending = true;
-    this.cooldown = stab ? 1 : 0.4;
+    this.cooldown = knifeCooldown(stab, false);
     for (let index = 0; index < weapons.length; index++)
       if (isKnife(index)) this.weaponCooldowns[index] = this.cooldown;
     this.soundscape.play(this.knifeAlternate ? "knife-swing1" : "knife-swing2");
@@ -2770,6 +2784,13 @@ export class Game {
     }
     if (!impact) return;
     this.knifeContact = true;
+    const remaining = Math.max(
+      0,
+      knifeCooldown(stab, true) - (this.animationTime - this.knifeLastAttack),
+    );
+    this.cooldown = remaining;
+    for (let index = 0; index < weapons.length; index++)
+      if (isKnife(index)) this.weaponCooldowns[index] = remaining;
     const index = impact.actor;
     if (index === undefined) {
       if (impact.breakableId) {
@@ -2799,15 +2820,6 @@ export class Game {
     const back = knifeBackstab(this.position, b.group.position, b.group.rotation.y);
     const damage = knifeDamage(stab, this.knifeFirstSwing, back);
     this.damageActor(b, damage, { height: 1.1 }, this.selected, this.team, "other");
-    {
-      const remaining = Math.max(
-        0,
-        (stab ? 1.1 : 0.5) - (this.animationTime - this.knifeLastAttack),
-      );
-      this.cooldown = remaining;
-      for (let index = 0; index < weapons.length; index++)
-        if (isKnife(index)) this.weaponCooldowns[index] = remaining;
-    }
     this.hit = 0.13;
     this.soundscape.play(stab ? "knife-stab" : "knife-hit");
     el("hitmarker").style.color = "#fff";
@@ -3310,6 +3322,7 @@ export class Game {
     head: boolean,
     ray: T.Ray,
     hitHeight?: number,
+    region?: HitRegion,
   ): BulletSurface<BulletImpactData> {
     const bot = typeof actor === "number" ? this.bots[actor] : undefined;
     const feet = bot ? bot.group.position : this.position;
@@ -3324,6 +3337,7 @@ export class Game {
         actor,
         head,
         height: hitHeight ?? (bot ? soldierHitHeight(bot.rig, point) : point.y - feet.y),
+        region,
         crouch: actor === "player" && this.crouching,
       },
     };
@@ -3458,7 +3472,9 @@ export class Game {
         if (bot.health <= 0) return;
         const hit = shotHit(bot.rig, this.ray.ray, this.ray.far);
         if (hit)
-          surfaces.push(this.bulletBody(index, hit.point, hit.head, this.ray.ray, hit.height));
+          surfaces.push(
+            this.bulletBody(index, hit.point, hit.head, this.ray.ray, hit.height, hit.region),
+          );
       });
       const result = solveBullet(stats, surfaces);
       if (this.world === this.dust) this.dust.ball.shoot(this.ray.ray, result.endDistance);
@@ -3479,7 +3495,9 @@ export class Game {
           const b = this.bots[index];
           if (this.mode === "casual" && b.team === this.team) continue;
           const head = data.head!;
-          const multiplier = hitgroupMultiplier(head, data.height!, w.head, data.crouch);
+          const multiplier = data.region
+            ? hitRegionMultiplier(data.region, w.head)
+            : hitgroupMultiplier(head, data.height!, w.head, data.crouch);
           this.damageActor(b, damage * multiplier, data, this.selected, this.team);
           b.memory.copy(this.position);
           b.alert = 5;
@@ -4543,7 +4561,13 @@ export class Game {
     }
     this.bots = Array.from({ length: count }, (_, i) => this.makeBot(i));
   }
-  isBlocked(x: number, z: number, y: number, radius = 0.3, height = 1.65) {
+  isBlocked(
+    x: number,
+    z: number,
+    y: number,
+    radius = movement.hullRadius,
+    height = movement.standingHeight,
+  ) {
     return this.world.collision
       ? this.world.collision.blocked(x, z, y, radius, height)
       : blocked(x, z, y, this.world.walls, radius, height);
@@ -4699,7 +4723,8 @@ export class Game {
     if (!this.bomb || !this.dust) return 0;
     const position = actor === "player" ? this.position : actor.group.position;
     const crouched = actor === "player" ? this.crouching : actor.rig.crouch > 0.5;
-    const height = actor === "player" ? this.eye : crouched ? 1.1 : 1.65;
+    const height =
+      actor === "player" ? this.eye : crouched ? movement.duckHeight : movement.standingHeight;
     const sample = position.clone().add(new T.Vector3(0, height * 0.5, 0));
     const field = this.dust.bombDamage;
     if (!field) return 0;
@@ -5036,12 +5061,7 @@ export class Game {
       bomb.position.copy(position);
       const atSite = mapTriggers(this.dust ?? {}).bombSites.contains(position, {
         halfWidth: 0.3,
-        height:
-          bomb.carrier === "player"
-            ? this.eye
-            : this.bots[bomb.carrier].rig.crouch > 0.5
-              ? 1.1
-              : 1.65,
+        height: bomb.carrier === "player" ? this.eye : this.botHullHeight(this.bots[bomb.carrier]),
       });
       const planting =
         atSite &&
@@ -5130,7 +5150,7 @@ export class Game {
       const direction = bot.aim
         .clone()
         .sub(this.position)
-        .sub(new T.Vector3(0, 1.45, 0));
+        .sub(new T.Vector3(0, this.eye, 0));
       this.yaw = Math.atan2(-direction.x, -direction.z);
       this.pitch = clamp(
         Math.atan2(direction.y, Math.hypot(direction.x, direction.z)),
@@ -5372,7 +5392,7 @@ export class Game {
   }
   perceiveBot(b: Bot, dt: number) {
     const pos = b.group.position;
-    const from = pos.clone().add(new T.Vector3(0, 1.45, 0));
+    const from = pos.clone().add(new T.Vector3(0, botEye(b), 0));
     const oldTarget = b.target;
     const blinded = this.utility.blind.has(this.bots.indexOf(b));
     let target:
@@ -5537,7 +5557,7 @@ export class Game {
         this.bomb.defuser === this.bots.indexOf(b))
     )
       return;
-    const from = b.group.position.clone().add(new T.Vector3(0, 1.45, 0));
+    const from = b.group.position.clone().add(new T.Vector3(0, botEye(b), 0));
     const direction = b.aim.clone().sub(from).normalize();
     // Do not fire through a teammate who has crossed the firing lane.
     const line = new T.Ray(from, direction);
@@ -5554,7 +5574,7 @@ export class Game {
         (b.team === this.team &&
           !this.dead &&
           this.position.distanceTo(from) < distanceToAim &&
-          botBodyHit(line, this.position, this.eye < 1.35)))
+          botBodyHit(line, this.position, this.crouching)))
     ) {
       b.cover.copy(this.botCover(b, false) ?? b.group.position);
       b.reposition = true;
@@ -5623,6 +5643,7 @@ export class Game {
           hit.head,
           ray,
           "height" in hit && typeof hit.height === "number" ? hit.height : undefined,
+          "region" in hit ? (hit.region as HitRegion) : undefined,
         );
         const friendly =
           this.teamMode && (id === "player" ? b.team === this.team : this.bots[id].team === b.team);
@@ -5662,7 +5683,11 @@ export class Game {
           continue;
         }
         const head = data.head!;
-        const damage = rawDamage * hitgroupMultiplier(head, data.height!, weapon.head, data.crouch);
+        const damage =
+          rawDamage *
+          (data.region
+            ? hitRegionMultiplier(data.region, weapon.head)
+            : hitgroupMultiplier(head, data.height!, weapon.head, data.crouch));
         if (victim === "player") {
           if ((this.mode === "casual" && b.team === this.team) || this.invulnerable > 0) continue;
           this.damageActor("player", damage, data, b.rig.weaponIndex, b.team, "bullet", b);
@@ -5722,7 +5747,7 @@ export class Game {
     for (let k = 0; k < 8; k++) {
       const angle = b.facing + (k * Math.PI) / 4;
       const point = pos.clone().add(new T.Vector3(Math.sin(angle) * 3, 0, Math.cos(angle) * 3));
-      if (this.isBlocked(point.x, point.z, pos.y, 0.35)) continue;
+      if (this.isBlocked(point.x, point.z, pos.y)) continue;
       if (this.teamMode && !this.botSupport(b, point.x, point.z, pos.y + 0.45, pos.y - 0.6))
         continue;
       const hidden = !this.visible(threat, point.clone().add(new T.Vector3(0, 1.4, 0)));
@@ -6007,7 +6032,7 @@ export class Game {
             this.buyRemaining <= 0 ||
             !mapTriggers(this.dust ?? {}).buyZones.contains(b.group.position, b.team, {
               halfWidth: 0.3,
-              height: b.rig.crouch > 0.5 ? 1.1 : 1.65,
+              height: this.botHullHeight(b),
             }))
         )
           continue;
@@ -6101,7 +6126,9 @@ export class Game {
     return nav?.support(x, z, ceiling, bottom, nav.areas[b.navArea]);
   }
   botHullHeight(b: Bot) {
-    return b.navCrouch ? 1.1 : T.MathUtils.lerp(1.65, 1.1, b.rig.crouch);
+    return b.navCrouch
+      ? movement.duckHeight
+      : T.MathUtils.lerp(movement.standingHeight, movement.duckHeight, b.rig.crouch);
   }
   private ladderActors(bot: Bot) {
     let count = 0;
@@ -6221,11 +6248,11 @@ export class Game {
       const nextArea =
         upcoming instanceof T.Vector3 ? nav.areas[nearestWaypointArea(nav, upcoming)] : undefined;
       const needsCrouch =
-        !!((currentArea?.flags ?? 0) & 0x10000) || !!((nextArea?.flags ?? 0) & 0x10000);
+        !!((currentArea?.flags ?? 0) & NAV_CROUCH) || !!((nextArea?.flags ?? 0) & NAV_CROUCH);
       // Lower before entering a short native NAV polygon. Remain lowered until
       // the standing hull actually clears the ceiling, even after its flag ends.
       if (this.mode === "deathmatch" && b.moving) b.spawnProtection = 0;
-      b.navCrouch = needsCrouch || (b.navCrouch && this.isBlocked(pos.x, pos.z, pos.y, 0.35, 1.65));
+      b.navCrouch = needsCrouch || (b.navCrouch && this.isBlocked(pos.x, pos.z, pos.y));
       const botHeight = this.botHullHeight(b);
       if (b.moving) {
         let target = b.path[0];
@@ -6305,7 +6332,7 @@ export class Game {
         this.mode !== "casual" &&
         !this.dead &&
         this.grounded &&
-        Math.abs(this.position.y - (pos.y + 1.65 - b.rig.crouch * 0.55)) < 0.06 &&
+        Math.abs(this.position.y - (pos.y + this.botHullHeight(b))) < 0.06 &&
         Math.abs(this.position.x - pos.x) < 0.6 &&
         Math.abs(this.position.z - pos.z) < 0.6;
       if (supportingPlayer) desired.set(0, 0);
@@ -6362,11 +6389,12 @@ export class Game {
               target.y < pos.y + 1.35 &&
               Math.hypot(target.x - pos.x, target.z - pos.z) < 2)
           )
-            b.vertical = 7.5;
+            b.vertical = movement.jumpImpulse;
         }
         if (this.world.collision && b.vertical !== 0) {
-          b.vertical -= 20 * dt;
-          pos.y += b.vertical * dt;
+          const fall = fallStep(b.vertical, dt);
+          b.vertical = fall.vertical;
+          pos.y += fall.distance;
           if (b.vertical > 0) {
             const ceiling = this.world.collision.ceiling(
               pos.x,
@@ -6387,19 +6415,28 @@ export class Game {
           const velocity = botMoveVelocity;
           velocity.x = b.velocity.x;
           velocity.z = b.velocity.y;
-          this.world.collision.moveHorizontal(pos, velocity, dt, 0.35, botHeight, b.vertical === 0);
+          this.world.collision.moveHorizontal(
+            pos,
+            velocity,
+            dt,
+            movement.hullRadius,
+            botHeight,
+            b.vertical === 0,
+          );
           b.velocity.set(velocity.x, velocity.z);
-          if (b.vertical === 0) this.world.collision.beginSupportReuse(pos.x, pos.z, 0.35);
+          if (b.vertical === 0)
+            this.world.collision.beginSupportReuse(pos.x, pos.z, movement.hullRadius);
           let floor: number;
           try {
-            if (b.vertical === 0) this.world.collision.followGround(pos, 0.35, botHeight);
+            if (b.vertical === 0)
+              this.world.collision.followGround(pos, movement.hullRadius, botHeight);
             b.navArea = nav.nearest(pos);
             floor = this.world.collision.support(
               pos.x,
               pos.z,
               pos.y + (b.vertical > 0 ? 0 : 0.46),
               pos.y - 8,
-              0.35,
+              movement.hullRadius,
             );
           } finally {
             this.world.collision.endSupportReuse();
@@ -6455,7 +6492,7 @@ export class Game {
             const contactX = pos.x,
               contactZ = pos.z;
             if (
-              this.world.collision.resolveHorizontal(pos, 0.35, botHeight) &&
+              this.world.collision.resolveHorizontal(pos, movement.hullRadius, botHeight) &&
               (pos.x !== contactX || pos.z !== contactZ)
             )
               b.navArea = this.dust!.navigation.nearest(pos);

@@ -11,6 +11,19 @@ export function hitRegion(head: boolean, height: number, crouch = false): HitReg
         : "chest";
 }
 
+// native hitgroups: 1 head, 2 chest, 3 stomach, 4/5 arms, 6/7 legs, 8 neck
+export function hitgroupRegion(group: number): HitRegion {
+  return group === 1
+    ? "head"
+    : group === 3
+      ? "stomach"
+      : group === 4 || group === 5
+        ? "arm"
+        : group === 6 || group === 7
+          ? "leg"
+          : "chest";
+}
+
 export function hitRegionMultiplier(region: HitRegion, headMultiplier = 4) {
   return region === "head"
     ? headMultiplier

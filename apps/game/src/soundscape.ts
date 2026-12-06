@@ -10,6 +10,7 @@ import type { Vector3 } from "three";
 import { SpatialAudio, type SoundRange } from "./spatial-audio";
 import { NativeAcoustics } from "./room-acoustics";
 import { fetchGzipped } from "./gltf";
+import { clipEventVolume, clipSoundRange } from "./audio";
 import uiCues from "./data/ui-cues.json";
 import type { UiInteraction } from "./ui-audio";
 export type Cue =
@@ -246,9 +247,12 @@ export class Soundscape {
     const source = this.context.createBufferSource(),
       gain = this.context.createGain();
     source.buffer = buffer;
+    // grenade events carry their own volume and distance curve, applied to positional playback like weapon clips
+    const eventVolume = position ? clipEventVolume(name) : undefined;
     gain.gain.value =
       (playback?.gain ??
         (breaking ? 0.45 * breaking.volume : cue === "hover" ? 0.1 : cue === "step" ? 0.3 : 0.45)) *
+      (eventVolume ?? 1) *
       (quiet ? 0.25 : 1);
     source.playbackRate.value =
       playback?.pitch ?? (breaking ? breaking.pitch + (Math.random() - 0.5) * 0.02 : 1);
@@ -259,7 +263,9 @@ export class Soundscape {
           gain,
           this.effects,
           c4 ? position.clone().setY(position.y + c4.height) : position,
-          playback?.range ?? c4Ranges.get(name) ?? blast,
+          playback?.range ??
+            c4Ranges.get(name) ??
+            (eventVolume === undefined ? blast : clipSoundRange(name)),
         )
       : undefined;
     if (!disconnectSpatial) {

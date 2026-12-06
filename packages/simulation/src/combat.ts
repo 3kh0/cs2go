@@ -22,7 +22,7 @@ import {
   weaponShotSpread,
   type AccuracyPose,
 } from "./accuracy";
-import { knifeBackstab, knifeDamage, knifeRange } from "./melee";
+import { knifeBackstab, knifeCooldown, knifeDamage, knifeRange } from "./melee";
 import { PlayerHitboxes } from "./player-hitboxes";
 import { deathmatchKillPoints } from "./deathmatch";
 /** Deathmatch is free-for-all: team colours only choose the character model. */
@@ -248,6 +248,7 @@ export function shoot(
         ),
       );
     memory.knifeAge = 0;
+    if (victim || impact) shooter.cooldown = knifeCooldown(stab, true);
     return events;
   }
   memory.hitboxes.fired();

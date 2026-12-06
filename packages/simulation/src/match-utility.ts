@@ -176,7 +176,7 @@ function areaDamage(
       damage,
       false,
       -1,
-      1,
+      grenadeData[effect.kind].armorRatio,
       fire,
     );
     for (const death of deaths) if (death.kind === "kill") death.utility = effect.kind;

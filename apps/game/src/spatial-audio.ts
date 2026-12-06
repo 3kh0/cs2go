@@ -18,8 +18,7 @@ export type SoundRange = {
   refDistance: number;
   maxDistance: number;
   curve?: readonly (readonly [number, number])[];
-  occlusion?: number;
-  /** C4 csgo_mega sends occlusion intensity to an EQ dry/wet mix. */
+  /** csgo_mega occlusion_intensity, sent to an EQ dry/wet mix. */
   occlusionMix?: number;
 };
 // An inverse panner clamps attenuation at maxDistance; this envelope fades to
@@ -261,8 +260,8 @@ export class SpatialAudio {
     const dry = range.occlusionMix === undefined ? undefined : context.createGain();
     const wet = dry ? context.createGain() : undefined;
     if (dry && wet) {
-      // Native C4 mixes mostly unfiltered sound with occlusion EQ. The browser's
-      // lowpass approximates that EQ; a box must not mute the whole objective.
+      // csgo_mega events mix unfiltered sound with occlusion EQ; the browser's
+      // lowpass approximates that EQ.
       dry.gain.value = 1 - range.occlusionMix!;
       wet.gain.value = range.occlusionMix!;
       input.connect(dry).connect(gain);

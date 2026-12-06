@@ -856,7 +856,13 @@ export class GameUtility {
         );
       if (damage <= 0) return;
       if (effect.kind !== "molotov" && effect.kind !== "incendiary") {
-        const result = applyArmorDamage(damage, "chest", actor.armor, actor.helmet, 1);
+        const result = applyArmorDamage(
+          damage,
+          "chest",
+          actor.armor,
+          actor.helmet,
+          grenadeData[effect.kind].armorRatio,
+        );
         damage = result.healthDamage;
         actor.armor = result.armor;
       }

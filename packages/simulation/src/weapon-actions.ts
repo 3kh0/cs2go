@@ -1,7 +1,7 @@
 import actionData from "./data/weapon-actions.json";
 import type { Input, PlayerState } from "@cs2go/protocol";
 import { isKnife, reloadMagazine, weapons, WEAPON_ANIMATION_RATE } from "./physics";
-import { REVOLVER_COCK_TIME } from "./melee";
+import { knifeCooldown, REVOLVER_COCK_TIME } from "./melee";
 type Clip = { duration: number; markers: Record<string, number>; loopDuration: number };
 export const actionClips = actionData.weapons as Record<string, Clip>[];
 export function createWeaponActions() {
@@ -145,9 +145,7 @@ export function commitTrigger(player: PlayerState, state: WeaponActions, input: 
   state.burstTime = w.burstSpacing;
   state.charge = 0;
   player.cooldown = isKnife(player.weapon)
-    ? input.stab
-      ? 1
-      : 0.4
+    ? knifeCooldown(input.stab, false)
     : input.alternate
       ? w.alternateDelay
       : w.delay;

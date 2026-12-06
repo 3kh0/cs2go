@@ -1,6 +1,7 @@
 import stats from "./data/weapon-stats.json" with { type: "json" };
 import { isKnife, knifeDefinitions } from "@cs2go/protocol";
 export { isKnife, knifeDefinitions } from "@cs2go/protocol";
+import { knifeCooldown } from "./melee";
 // CS2 console defaults, converted from Source inches to the scene's meters.
 // Source SDK movement order/formulas and pinned data references: README.md.
 export const SOURCE_UNIT = 0.0254;
@@ -184,8 +185,16 @@ export const weapons = roster.map((weapon, index) => {
     reserveClips: weapon.reserveAsClips ? weapon.reserveCount : 0,
     damage: knife ? 35 : weapon.damage,
     head: knife ? 1 : weapon.head,
-    delay: knife ? 0.5 : Array.isArray(weapon.delay) ? weapon.delay[0] : weapon.delay,
-    alternateDelay: knife ? 0.85 : Array.isArray(weapon.delay) ? weapon.delay[1] : weapon.delay,
+    delay: knife
+      ? knifeCooldown(false, false)
+      : Array.isArray(weapon.delay)
+        ? weapon.delay[0]
+        : weapon.delay,
+    alternateDelay: knife
+      ? knifeCooldown(true, false)
+      : Array.isArray(weapon.delay)
+        ? weapon.delay[1]
+        : weapon.delay,
     reload: knife ? 0 : weapon.reload,
     speed: speed[0]! * SOURCE_UNIT,
     scopedSpeed: weapon.zoomLevels > 0 ? speed[1]! * SOURCE_UNIT : undefined,

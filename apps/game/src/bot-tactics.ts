@@ -1,4 +1,5 @@
 import * as T from "three";
+import { movement } from "./physics";
 
 // Perception stays independent of pathfinding: an alert never grants wall vision.
 export function inBotView(facing: number, dx: number, dz: number, alert: boolean) {
@@ -117,15 +118,16 @@ export function botSearchGoal(
   return best ? new T.Vector3().fromArray(best) : anchor.clone();
 }
 
-// Analytic body volumes avoid decorative gun/gear meshes counting as flesh.
+// Stand-in body for actors without an animated rig (the offline local player):
+// a head sphere at eye height over a box inside the CS2 player hull.
 // Returns the actual nearest intersection, so teammates physically block shots.
 export function botBodyHit(ray: T.Ray, feet: T.Vector3, crouch = false) {
-  const height = crouch ? 1.1 : 1.65;
-  const head = new T.Sphere(new T.Vector3(feet.x, feet.y + height - 0.12, feet.z), 0.15);
+  const eye = crouch ? movement.duckEye : movement.standingEye;
+  const head = new T.Sphere(new T.Vector3(feet.x, feet.y + eye, feet.z), 0.15);
   const headPoint = ray.intersectSphere(head, new T.Vector3());
   const body = new T.Box3(
     new T.Vector3(feet.x - 0.24, feet.y + 0.12, feet.z - 0.24),
-    new T.Vector3(feet.x + 0.24, feet.y + height - 0.25, feet.z + 0.24),
+    new T.Vector3(feet.x + 0.24, feet.y + eye - 0.15, feet.z + 0.24),
   );
   const bodyPoint = ray.intersectBox(body, new T.Vector3());
   if (

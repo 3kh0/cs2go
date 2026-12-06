@@ -312,11 +312,14 @@ const clipRanges = new Map<string, SoundRange>(
     const curve = event.curve.map(([x, y]) => [x * 0.0254, y] as const);
     return [
       name,
-      { refDistance: 1, maxDistance: curve.at(-1)![0], curve, occlusion: event.occlusion },
+      { refDistance: 1, maxDistance: curve.at(-1)![0], curve, occlusionMix: event.occlusion },
     ];
   }),
 );
 const defaultRange: SoundRange = { refDistance: 1.5, maxDistance: 35 };
+export function clipEventVolume(name: string): number | undefined {
+  return ranges[name]?.volume;
+}
 export function clipSoundRange(name: string): SoundRange {
   return clipRanges.get(name) ?? defaultRange;
 }

@@ -6,6 +6,7 @@ export const agentBounds = new T.Sphere(new T.Vector3(0, 0.9, 0), 1.5);
 const broadBounds = new T.Sphere();
 
 import { rayCapsule } from "@cs2go/simulation/ray-capsule";
+import { hitgroupRegion, type HitRegion } from "@cs2go/simulation/damage";
 export { rayCapsule } from "@cs2go/simulation/ray-capsule";
 
 type BoundCapsule = {
@@ -94,7 +95,13 @@ function hitBoxes(
   maxDistance: number,
 ) {
   let nearest = maxDistance;
-  let hit: { point: T.Vector3; head: boolean; height: number; group: number } | null = null;
+  let hit: {
+    point: T.Vector3;
+    head: boolean;
+    height: number;
+    group: number;
+    region: HitRegion;
+  } | null = null;
   for (const box of boxes) {
     const world = "bone" in box ? box.bone.matrixWorld : box.world;
     const inverseWorld = "bone" in box ? inverse.copy(world).invert() : box.inverse;
@@ -111,6 +118,7 @@ function hitBoxes(
       head: box.group === 1,
       height: box.group === 3 ? 1 : box.group === 6 || box.group === 7 ? 0.6 : 1.2,
       group: box.group,
+      region: hitgroupRegion(box.group),
     };
   }
   return hit;

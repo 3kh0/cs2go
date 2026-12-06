@@ -44,6 +44,8 @@ test("bot acquisition preserves visible priority, ties, smoke and blindness", as
         memory: vector(),
         aim: vector(),
         lastSight: vector(),
+        navCrouch: false,
+        rig: { crouch: 0 },
       } as unknown as Bot;
       const enemies = scenario.candidates.map((candidate) => {
         const root = group();

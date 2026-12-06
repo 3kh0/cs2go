@@ -1208,10 +1208,10 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     ) {
       match.receipts.get(player.id)!.weapons.delete(player.weapon);
       const shot = commitTrigger(player, action, input);
+      events.push(...shoot(match, player, input.stab, shot.alternate, input.burst, input.viewTick));
       locks[player.weapon] = player.cooldown;
       if (isKnife(player.weapon))
         for (const { id } of knifeDefinitions) locks[id] = player.cooldown;
-      events.push(...shoot(match, player, input.stab, shot.alternate, input.burst, input.viewTick));
     }
     if (input.fire || input.alternate) match.shotsHeld.add(player.id);
     else match.shotsHeld.delete(player.id);
