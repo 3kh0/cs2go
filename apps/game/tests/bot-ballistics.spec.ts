@@ -42,7 +42,7 @@ test("bot rounds penetrate thin cover and flesh, stop at thick cover, and bound 
     shooter.team = "t";
     shooter.group.position.set(-17, 0, 17);
     shooter.rig.weaponIndex = 3;
-    shooter.speed = shooter.reaction = shooter.reloadTime = 0;
+    shooter.speed = shooter.reaction = shooter.attackWait = shooter.reloadTime = 0;
     shooter.aim.set(-17, 1.2, 5);
     shooter.facing = Math.PI;
     // The native world's first solid is a collision proxy, not a drawable box.

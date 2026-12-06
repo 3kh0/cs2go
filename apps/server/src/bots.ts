@@ -2,13 +2,23 @@
 // Input frames for stepMatch, so they obey the same movement, weapon, economy
 // and objective rules as connected players. Behaviour is deliberately simple:
 // NAV-graph routing, line-of-sight perception with reaction time, imperfect
-// turning aim and burst fire. It is not a port of Valve's bot behaviour tree.
+// turning aim and burst fire. It is not a port of Valve's bot behaviour tree;
+// only the botprofile.db personalities and their aim focus follow CS2.
 import * as T from "three";
 import { neutralInput, type Input, type PlayerState, type Team } from "@cs2go/protocol";
 import { createPlayer, joinMatch, leaveMatch, STEP, type Match } from "@cs2go/simulation/match";
 import { mapTriggers } from "@cs2go/simulation/buy-zones";
 import { isKnife, movement, weapons } from "@cs2go/simulation/physics";
-import { weaponAvailable, weaponPrice } from "@cs2go/simulation/economy";
+import { rulesFor, weaponAvailable, weaponPrice } from "@cs2go/simulation/economy";
+import {
+  botDifficulty,
+  createAimFocus,
+  pickBotProfile,
+  preferredWeapons,
+  updateAimFocus,
+  type AimFocus,
+  type BotProfile,
+} from "@cs2go/simulation/bot-profile";
 import type { DustMap, NavAreaData } from "@cs2go/simulation/dust-map";
 
 type Point = [number, number, number];
@@ -169,6 +179,7 @@ function pop(heap: [number, number][]) {
 
 type Brain = {
   clock: number;
+  profile: BotProfile;
   skill: number;
   think: number;
   path: Point[];
@@ -176,7 +187,8 @@ type Brain = {
   holdUntil: number;
   target?: string;
   reactAt: number;
-  aimError: [number, number];
+  fireAt: number;
+  aim: AimFocus;
   burst: number;
   pause: number;
   pulse: boolean;
@@ -190,24 +202,6 @@ type Brain = {
 };
 export type BotRoster = Map<string, Brain>;
 
-const BUYS: Record<Team, number[][]> = {
-  // Preferred primaries, best first, as [weapon, chance]. Price gates each.
-  t: [
-    [3, 0.15],
-    [0, 1],
-    [22, 0.3],
-    [20, 1],
-    [26, 1],
-  ],
-  ct: [
-    [3, 0.15],
-    [9, 0.5],
-    [1, 1],
-    [21, 0.3],
-    [19, 1],
-    [11, 1],
-  ],
-};
 const DEATHMATCH_GUNS = [0, 9, 1, 3, 19, 20, 21, 22, 27, 30, 23];
 
 /** Keeps a room at `target` total players, removing bots as people join. */
@@ -239,18 +233,24 @@ function teamCounts(match: Match) {
 }
 function addBot(match: Match, bots: BotRoster, team: Team, random: () => number) {
   const used = new Set([...match.players.values()].map((player) => player.name));
-  const name = `BOT ${NAMES.find((entry) => !used.has(`BOT ${entry}`)) ?? NAMES[bots.size % NAMES.length]}`;
+  const taken = new Set([...used].map((name) => name.replace(/^BOT /, "")));
+  const profile = pickBotProfile(botDifficulty(match.state.mode), team, taken, random);
+  const name = !used.has(`BOT ${profile.name}`)
+    ? `BOT ${profile.name}`
+    : `BOT ${NAMES.find((entry) => !used.has(`BOT ${entry}`)) ?? NAMES[bots.size % NAMES.length]}`;
   const player = createPlayer(`bot-${crypto.randomUUID()}`, name, team);
   player.bot = true;
   joinMatch(match, player);
   bots.set(player.id, {
     clock: 0,
-    skill: 0.35 + random() * 0.45,
+    profile,
+    skill: profile.skill,
     think: random() * THINK,
     path: [],
     holdUntil: 0,
     reactAt: 0,
-    aimError: [0, 0],
+    fireAt: 0,
+    aim: createAimFocus(),
     burst: 0,
     pause: 0,
     pulse: false,
@@ -322,15 +322,16 @@ export function botInput(
       return input;
     }
     if (state.buyRemaining > 0 && ["freeze", "live"].includes(state.phase)) {
-      if (bot.primary === null) {
-        const choice = BUYS[bot.team].find(
-          ([id, chance]) => bot.money >= weaponPrice(id) + 200 && random() < chance,
+      const eco = bot.money < rulesFor(state.mode).botEcoLimit;
+      if (bot.primary === null && !eco) {
+        const choice = preferredWeapons(brain.profile).find(
+          (id) => weaponAvailable(id, bot.team) && bot.money >= weaponPrice(id),
         );
-        if (choice) {
-          input.buy = choice[0];
+        if (choice !== undefined) {
+          input.buy = choice;
           return input;
         }
-      } else if (bot.armor < 100 && bot.money >= 1000) {
+      } else if (!eco && bot.armor < 100 && bot.money >= 1000) {
         input.equipment = "helmet";
       }
       brain.boughtSpawn = bot.spawn;
@@ -341,7 +342,7 @@ export function botInput(
   }
   if (state.phase === "freeze") return input;
 
-  // Perception at 16 Hz with a reaction delay on newly acquired targets.
+  // Perception at 16 Hz; a new target is recognized after the profile's reaction time.
   if (thinking) {
     let best: PlayerState | undefined,
       distance = Infinity;
@@ -360,14 +361,13 @@ export function botInput(
     }
     if (best?.id !== brain.target) {
       brain.target = best?.id;
-      brain.reactAt = brain.clock + 0.18 + (1 - brain.skill) * 0.35 + random() * 0.15;
+      brain.reactAt = brain.clock + brain.profile.reactionTime;
+      brain.fireAt = brain.reactAt + brain.profile.attackDelay;
       brain.burst = 0;
     }
-    const spread = 0.012 + (1 - brain.skill) * 0.05;
-    brain.aimError = [(random() - 0.5) * spread * 2, (random() - 0.5) * spread * 2];
   }
   const target = brain.target ? match.players.get(brain.target) : undefined;
-  const engaged = !!target && target.health > 0;
+  const engaged = !!target && target.health > 0 && brain.clock >= brain.reactAt;
 
   // Keep a usable gun in hand.
   const preferred =
@@ -384,8 +384,18 @@ export function botInput(
       dy = head.y - eye.y,
       dz = head.z - eye.z;
     const flat = Math.hypot(dx, dz);
-    const yaw = Math.atan2(-dx, -dz) + brain.aimError[0];
-    const pitch = -Math.atan2(dy, flat) + brain.aimError[1];
+    const goalYaw = Math.atan2(-dx, -dz),
+      goalPitch = -Math.atan2(dy, flat);
+    const offset = Math.hypot(wrap(goalYaw - brain.yaw), goalPitch - brain.pitch);
+    const [errorYaw, errorPitch] = updateAimFocus(
+      brain.aim,
+      brain.profile,
+      T.MathUtils.radToDeg(offset),
+      brain.clock,
+      random,
+    );
+    const yaw = goalYaw + T.MathUtils.degToRad(errorYaw);
+    const pitch = goalPitch + T.MathUtils.degToRad(errorPitch);
     const turn = (6 + brain.skill * 8) * STEP;
     const yawDelta = wrap(yaw - brain.yaw);
     brain.yaw = wrap(brain.yaw + Math.max(-turn, Math.min(turn, yawDelta)));
@@ -395,7 +405,7 @@ export function botInput(
     const weapon = weapons[bot.weapon];
     if (weapon.zoomLevels > 0 && flat > 8) input.scope = 1;
     const aligned = Math.abs(yawDelta) < 0.05 + 0.4 / Math.max(1, flat);
-    if (brain.clock >= brain.reactAt && aligned && state.phase !== "post") {
+    if (brain.clock >= brain.fireAt && aligned && state.phase !== "post") {
       brain.pause = Math.max(0, brain.pause - STEP);
       if (!brain.pause) {
         if (weapon.auto) input.fire = true;

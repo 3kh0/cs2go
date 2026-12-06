@@ -161,7 +161,7 @@ for (const map of ["dust2", "mirage"] as const)
       shooter.rig.weaponIndex = 1;
       shooter.ammo = 25;
       shooter.reserve = 90;
-      shooter.speed = shooter.reaction = shooter.shot = shooter.reloadTime = 0;
+      shooter.speed = shooter.reaction = shooter.attackWait = shooter.shot = shooter.reloadTime = 0;
       shooter.facing = Math.atan2(
         victim.group.position.x - shooter.group.position.x,
         victim.group.position.z - shooter.group.position.z,
@@ -172,9 +172,9 @@ for (const map of ["dust2", "mirage"] as const)
       const target = g.perceiveBot(shooter, 1 / 16);
       // Freeze locomotion only after proving perception, to isolate shot alignment.
       shooter.moving = false;
-      shooter.reaction = 0;
+      shooter.reaction = shooter.attackWait = 0;
       for (let shot = 0; shot < 8 && victim.health === 100; shot++) {
-        shooter.shot = shooter.reaction = 0;
+        shooter.shot = shooter.reaction = shooter.attackWait = 0;
         g.botCombat(shooter, target, 1 / 16);
       }
       const healthAfterShot = victim.health;

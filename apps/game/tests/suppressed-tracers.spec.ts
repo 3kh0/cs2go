@@ -72,7 +72,13 @@ test("suppressed player and bot shots deal damage without emitting tracers", asy
       target.weaponAccuracy = structuredClone(freshAccuracy);
       resetTracers();
       target.rig.weaponIndex = weapon;
-      target.shot = target.reloadTime = target.reaction = target.speed = target.burst = 0;
+      target.shot =
+        target.reloadTime =
+        target.reaction =
+        target.attackWait =
+        target.speed =
+        target.burst =
+          0;
       target.ammo = mags[weapon] - 2;
       const health = game.health;
       game.botCombat(

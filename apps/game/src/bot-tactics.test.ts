@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 import * as T from "three";
 import {
-  botAimSpread,
   botBodyHit,
   botRegroupGoal,
   botSearchGoal,
@@ -34,8 +33,7 @@ it("requires a real body intersection and resolves headshots and crouch height",
     botBodyHit(new T.Ray(new T.Vector3(0, 1.53, 0), new T.Vector3(0, 0, -1)), feet, true),
   ).toBeNull();
 });
-it("settled short bursts are more accurate than running sprays", () => {
-  expect(botAimSpread(20, 0, 1, 0)).toBeLessThan(botAimSpread(20, 4, 7, 0.2));
+it("bursts shorten with distance", () => {
   expect(burstLength(30, true)).toBeLessThan(burstLength(5, true));
   expect(burstLength(5, false)).toBe(1);
 });

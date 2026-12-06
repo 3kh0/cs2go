@@ -282,7 +282,7 @@ test("bots navigate, damage the player, and respawn resets health and ammunition
       b.spawnProtection = 0;
       b.group.position.copy(lane![0]);
       b.velocity.set(0, 0);
-      b.speed = b.reaction = b.shot = b.reloadTime = 0;
+      b.speed = b.reaction = b.attackWait = b.shot = b.reloadTime = 0;
       b.facing = Math.atan2(g.position.x - b.group.position.x, g.position.z - b.group.position.z);
       b.aim.copy(g.position).y += 1.2;
       b.navArea = g.world.navigation.nearest(b.group.position);

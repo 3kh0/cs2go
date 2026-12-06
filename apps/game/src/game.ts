@@ -128,6 +128,15 @@ import { activateNativeMapGrade, showNativeMapGrade } from "./native-map-color";
 import { FootstepStride, type FootstepSide } from "@cs2go/simulation/footsteps";
 import { applyTagging, recoverTagging, taggedSpeed, weaponFlinch } from "@cs2go/simulation/tagging";
 import { createLadderState, stepLadder, type LadderState } from "@cs2go/simulation/ladder";
+import {
+  botDifficulty,
+  createAimFocus,
+  pickBotProfile,
+  preferredWeapons,
+  updateAimFocus,
+  type AimFocus,
+  type BotProfile,
+} from "@cs2go/simulation/bot-profile";
 import { groundCorrectedBombSample } from "./bomb-damage";
 import {
   createAimPunch,
@@ -146,7 +155,6 @@ import {
   sampleSourceProbeLocalShadows,
 } from "./source-lighting";
 import {
-  botAimSpread,
   botBodyHit,
   botRegroupGoal,
   botSearchGoal,
@@ -295,6 +303,9 @@ type Bot = {
   shot: number;
   buyTime: number;
   reaction: number;
+  attackWait: number;
+  profile: BotProfile;
+  aimFocus: AimFocus;
   path: (T.Vector2 | T.Vector3)[];
   nav: number;
   facing: number;
@@ -340,33 +351,13 @@ const setStyle = (id: string, property: string, value: string) => {
 };
 const toggle = (id: string, show: boolean) => el(id).classList.toggle("hidden", !show);
 const clamp = T.MathUtils.clamp;
-const names = [
-  "Atlas",
-  "Kestrel",
-  "Rook",
-  "Wolf",
-  "Echo",
-  "Falcon",
-  "Viper",
-  "Sierra",
-  "Ghost",
-  "Nova",
-  "Mako",
-  "Delta",
-  "Hawk",
-  "Onyx",
-  "Jade",
-  "Flint",
-  "Lynx",
-  "Raven",
-  "Ace",
-].map((name) => `BOT ${name}`);
 const step = 1 / 128;
 const botDesired = new T.Vector2();
 const botMoveVelocity = { x: 0, z: 0 };
 const botAway = new T.Vector2();
 const botAhead = new T.Vector2();
 const botSphere = new T.Sphere();
+const botGoal = new T.Vector3();
 const frustum = new T.Frustum();
 const projection = new T.Matrix4();
 // Impact decals occupy a bounded instanced ring buffer.
@@ -1431,7 +1422,8 @@ export class Game {
       disposeSoldier(b.rig);
       this.scene.remove(b.group);
     });
-    if (this.assetsReady) this.bots = names.slice(0, 5).map((_, i) => this.makeBot(i));
+    this.botNames.clear();
+    if (this.assetsReady) this.bots = Array.from({ length: 5 }, (_, i) => this.makeBot(i));
     this.bots.forEach((b) => {
       b.group.visible = false;
     });
@@ -1466,6 +1458,8 @@ export class Game {
       this.scene.remove(previous.group);
       disposeSoldier(previous.rig);
       const replacement = this.makeBot(botIndex, previousTeam);
+      replacement.name = previous.name;
+      replacement.profile = previous.profile;
       replacement.kills = previous.kills;
       replacement.deaths = previous.deaths;
       replacement.money = previous.money;
@@ -2994,6 +2988,7 @@ export class Game {
       );
   }
   private audioSteps = new WeakMap<Bot, FootstepStride>();
+  private botNames = new Set<string>();
   makeBot(
     index: number,
     override?: AgentTeam,
@@ -3012,8 +3007,18 @@ export class Game {
             : "ct");
     const rig = createSoldier(index, team, appearance, !this.network, defaultGloveChoice());
     this.scene.add(rig.group);
+    const profile = pickBotProfile(
+      botDifficulty(this.mode === "practice" ? "casual" : this.mode),
+      team,
+      this.botNames,
+      Math.random,
+    );
+    this.botNames.add(profile.name);
     return {
-      name: names[index],
+      name: `BOT ${profile.name}`,
+      profile,
+      aimFocus: createAimFocus(),
+      attackWait: 0,
       aimPunch: createAimPunch(),
       weaponRecoil: createWeaponRecoil(),
       weaponAccuracy: createWeaponAccuracy(),
@@ -4610,6 +4615,7 @@ export class Game {
       this.scene.remove(bot.group);
       disposeSoldier(bot.rig);
     }
+    this.botNames.clear();
     this.bots = Array.from({ length: count }, (_, i) => this.makeBot(i));
   }
   isBlocked(
@@ -5493,7 +5499,8 @@ export class Game {
     b.tracking = !!target;
     if (target) {
       if (oldTarget !== target.id) {
-        b.reaction = 0.22 + (b.group.id % 5) * 0.025;
+        b.reaction = b.profile.reactionTime;
+        b.attackWait = b.profile.attackDelay;
         b.burst = 0;
       }
       b.memory.copy(target.position);
@@ -5509,6 +5516,7 @@ export class Game {
       // Acquisition and tracking have finite speed; strafing can evade a shot.
       b.aim.lerp(aim, 1 - Math.exp(-dt * 11));
       b.facing = Math.atan2(b.aim.x - pos.x, b.aim.z - pos.z);
+      if (b.reaction === 0) b.attackWait = Math.max(0, b.attackWait - dt);
       b.reaction = Math.max(0, b.reaction - dt);
       if (b.reaction === 0) {
         b.lastSight.copy(aim);
@@ -5597,7 +5605,7 @@ export class Game {
     }
     if (
       (!target && !suppressing) ||
-      (!suppressing && b.reaction > 0) ||
+      (!suppressing && (b.reaction > 0 || b.attackWait > 0)) ||
       b.shot > 0 ||
       b.speed > 1.1 ||
       this.mode === "practice"
@@ -5639,9 +5647,20 @@ export class Game {
     const accuracyPose = this.botAccuracyPose(b);
     const inaccuracy = weaponInaccuracy(b.rig.weaponIndex, b.weaponAccuracy, accuracyPose);
     // Bot aiming error remains separate from physical weapon dispersion.
-    const aimError =
-      botAimSpread(distanceToAim, b.speed, b.burst, suppressing ? 0 : b.reaction) +
-      (suppressing ? 0.012 : 0);
+    const [errorYaw, errorPitch] = updateAimFocus(
+      b.aimFocus,
+      b.profile,
+      T.MathUtils.radToDeg(
+        direction.angleTo(
+          (target
+            ? botGoal.set(target.position.x, b.aim.y, target.position.z)
+            : botGoal.copy(b.lastSight)
+          ).sub(from),
+        ),
+      ),
+      this.animationTime,
+      Math.random,
+    );
     b.spawnProtection = 0;
     b.ammo--;
     if (suppressing) b.suppressShots--;
@@ -5664,7 +5683,9 @@ export class Game {
     const basis = new T.Quaternion().setFromEuler(
       new T.Euler(shotPitch + b.aimPunch.pitch, shotYaw + b.aimPunch.yaw, 0, "YXZ"),
     );
-    const aimOffset = spreadOffset(aimError * 0.5, Math.random(), Math.random());
+    const aimOffset = spreadOffset(suppressing ? 0.006 : 0, Math.random(), Math.random());
+    aimOffset.x += Math.tan(T.MathUtils.degToRad(errorYaw));
+    aimOffset.y += Math.tan(T.MathUtils.degToRad(errorPitch));
     const offsets = weaponShotSpread(
       b.rig.weaponIndex,
       mode,
@@ -6090,6 +6111,28 @@ export class Game {
         )
           continue;
         const mode = this.competitive ? "competitive" : "casual";
+        // botprofile.db preferences first, then armor and kit, as the CS:GO bot buy state orders them
+        if (this.teamMode && b.money < rulesFor(mode).botEcoLimit) {
+          b.reloadTime = 0;
+          continue;
+        }
+        if (weaponSlot(b.rig.weaponIndex) !== 1) {
+          const loadout =
+            b.team === "t"
+              ? [0, 20, 26, 10, 3, 8, 22, 30, 25, 36]
+              : [1, 9, 11, 19, 3, 8, 21, 30, 24, 35];
+          const choice = this.teamMode
+            ? preferredWeapons(b.profile).find(
+                (id) => weaponAvailable(id, b.team) && b.money >= weaponPrice(id),
+              )
+            : loadout[i % loadout.length];
+          if (choice !== undefined && choice !== b.rig.weaponIndex) {
+            if (this.teamMode) b.money = addMoney(b.money, -weaponPrice(choice), mode);
+            setSoldierWeapon(b.rig, choice);
+            b.ammo = weapons[choice].mag;
+            b.reserve = weapons[choice].reserve;
+          }
+        }
         if (this.teamMode && (b.armor < 100 || !b.helmet)) {
           const kind = b.money >= equipmentPrice("helmet", b.armor, b.helmet) ? "helmet" : "vest";
           const price = equipmentPrice(kind, b.armor, b.helmet);
@@ -6097,22 +6140,6 @@ export class Game {
             b.money = addMoney(b.money, -price, mode);
             b.armor = 100;
             if (kind === "helmet") b.helmet = true;
-          }
-        }
-        const loadout =
-          b.team === "t"
-            ? [0, 20, 26, 10, 3, 8, 22, 30, 25, 36]
-            : [1, 9, 11, 19, 3, 8, 21, 30, 24, 35];
-        if (weaponSlot(b.rig.weaponIndex) !== 1) {
-          const preferred = loadout[i % loadout.length];
-          const choice = [preferred, b.team === "t" ? 26 : 11, 10, 13].find(
-            (id) => !this.teamMode || (weaponAvailable(id, b.team) && b.money >= weaponPrice(id)),
-          );
-          if (choice !== undefined && choice !== b.rig.weaponIndex) {
-            if (this.teamMode) b.money = addMoney(b.money, -weaponPrice(choice), mode);
-            setSoldierWeapon(b.rig, choice);
-            b.ammo = weapons[choice].mag;
-            b.reserve = weapons[choice].reserve;
           }
         }
         if (

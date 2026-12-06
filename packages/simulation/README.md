@@ -36,6 +36,18 @@ To regenerate, download that revision's `convars.txt`, take each listed name's f
 
 `data/equipment-prices.json` holds the `in game price` of `item_kevlar` (650), `item_assaultsuit` (1000) and `item_defuser` (400) from `scripts/items/items_game.txt`, and `data/tagging.json` each weapon's `m_flFlinchVelocityModifierLarge` and `m_flFlinchVelocityModifierSmall` from `scripts/weapons.vdata_c` with its `_base` chain applied, both from CS2 1.42.0.1 (depot 2347770, manifest `1194238290806285559`) with the files' SHA-256 hashes. Firearms map to `weapon_<slug>`, every knife to `weapon_knife` and the HE to `weapon_hegrenade`.
 
+## Bot profiles
+
+`data/bot-profiles.json` holds the 147 named personalities in CS2 1.42.0.1's `botprofile.db` with the file's SHA-256, each resolved the way `BotProfile::Inherit` in the cstrike15 source (commit f82112a) does it: `Default`, then each template in the name's `+` list in order, then the entry's own lines. Skill, aggression and teamwork are divided by 100. A block's `WeaponPreference` lines replace the inherited list, and `Difficulty` replaces the inherited flags. `bot-profile.ts` uses it as follows.
+
+- `botDifficulty(mode)` maps the mode cfg's `bot_difficulty` (casual 1, competitive and deathmatch 2) to easy, normal, hard or expert, the order of the convar's help text.
+- `pickBotProfile` picks at random among the unused profiles of that difficulty, as `BotProfileManager::GetRandomProfile` does. CS2 refuses to add a bot once every profile is taken; this code reuses one instead.
+- A bot recognizes a new target after its `ReactionTime` and fires only once `AttackDelay` has also passed, as `CCSBot::FireWeaponAtEnemy` requires.
+- `updateAimFocus` ports `CCSBot::PickNewAimSpot`. Every `AimfocusInterval` seconds, randomized by a factor of 0.8 to 1.2, the focus decays by `AimFocusDecay` raised to the previous interval, grows to at least `min(60, offset) * AimFocusOffsetScale` degrees, and the aim error becomes a random point within that radius. `AimFocusInitial` is parsed but never read by that source, so it is unused here too.
+- Bots buy the first available, affordable `WeaponPreference`, then armor, and skip buying with less money than `bot_eco_limit` (2000), the order of the CS:GO bot buy state.
+
+The look-angle spring constants, the per-part target choice and the `bot_autodifficulty_threshold_*` adjustment are not ported. Whether CS2 still runs this CS:GO code unchanged is a guess, since only the profile file and convars ship with the game.
+
 ## Surface properties
 
 `data/surface-properties.json` resolves all 164 surface properties in CS2 1.42.0.1 (depot 2347770, manifest `1194238290806285559`): each one's base from `surfaceproperties/surfaceproperties.vsurf` (`m_baseNameHash`, with `default` under any root) and its game material letter and `bulletPenetrationDistanceModifier`/`bulletPenetrationDamageModifier` from `scripts/surfaceproperties_game.txt`, inherited down the base chain. The file records both inputs' SHA-256 hashes. Map collision, doors and breakables pass their native `SurfaceProperty` name to the bullet solver, compared without regard to case; meshes without one, and names the file lacks, use `default`. Players are `flesh`.

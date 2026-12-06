@@ -83,7 +83,7 @@ test("deathcam shows the killer's actual damage exchange and clears on respawn",
       killer.group.position.copy(lane[1]);
       killer.group.visible = true;
       killer.moving = false;
-      killer.speed = killer.reaction = killer.shot = killer.reloadTime = 0;
+      killer.speed = killer.reaction = killer.attackWait = killer.shot = killer.reloadTime = 0;
       killer.ammo = 30;
       setSoldierWeapon(killer.rig, 0);
       killer.aim.copy(g.position).y += 1.2;
@@ -107,7 +107,7 @@ test("deathcam shows the killer's actual damage exchange and clears on respawn",
         score: 1,
       };
       for (let shot = 0; shot < 6 && g.health > 0; shot++) {
-        killer.shot = killer.reaction = killer.burst = 0;
+        killer.shot = killer.reaction = killer.attackWait = killer.burst = 0;
         killer.aimPunch = createAimPunch();
         killer.weaponRecoil = createWeaponRecoil();
         killer.weaponAccuracy = createWeaponAccuracy();

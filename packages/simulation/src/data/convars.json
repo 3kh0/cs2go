@@ -3,6 +3,8 @@
   "build": 2000951,
   "sha256": "f0c05b28fe4cace1233a8d47bdac82a6a35f1027416471db975f77cdb6089be5",
   "convars": {
+    "bot_difficulty": 1,
+    "bot_eco_limit": 2000,
     "mp_c4timer": 40,
     "mp_round_restart_delay": 7,
     "mp_starting_losses": 0,

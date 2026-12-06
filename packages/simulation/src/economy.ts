@@ -27,6 +27,8 @@ function modeRules(mode: MatchMode, teamSize: number, maxRounds = cvar(mode, "mp
     roundTime: roundMinutes * 60,
     roundEndTime: cvar(mode, "mp_round_restart_delay"),
     bombTimer: cvar(mode, "mp_c4timer"),
+    botDifficulty: cvar(mode, "bot_difficulty"),
+    botEcoLimit: cvar(mode, "bot_eco_limit"),
     teamSize,
     plantReward: cvar(mode, "cash_player_bomb_planted"),
     defuseReward: cvar(mode, "cash_player_bomb_defused"),

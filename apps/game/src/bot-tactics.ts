@@ -17,16 +17,6 @@ export function burstLength(distance: number, automatic: boolean) {
   return automatic ? (distance > 24 ? 2 : distance > 12 ? 4 : 7) : 1;
 }
 
-export function botAimSpread(distance: number, speed: number, shots: number, reaction: number) {
-  return (
-    0.0035 +
-    Math.min(distance, 60) * 0.00008 +
-    speed * 0.008 +
-    shots * 0.0015 +
-    Math.max(0, reaction) * 0.045
-  );
-}
-
 export function botShouldMove({
   distance,
   arrival,

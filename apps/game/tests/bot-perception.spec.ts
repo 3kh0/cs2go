@@ -37,6 +37,7 @@ test("bot acquisition preserves visible priority, ties, smoke and blindness", as
         report: 0,
         suppressTime: 0,
         reaction: 0.3,
+        profile: { reactionTime: 0.3, attackDelay: 0 },
         burst: 0,
         target: scenario.current ?? null,
         tracking: false,

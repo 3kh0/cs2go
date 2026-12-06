@@ -153,7 +153,7 @@ for (const profile of ["balanced", "performance", "cpu4x"] as const) {
               bot.aim.copy(bot.lastSight);
               bot.suppressTime = 2;
               bot.suppressShots = 3;
-              bot.shot = bot.speed = bot.reaction = 0;
+              bot.shot = bot.speed = bot.reaction = bot.attackWait = 0;
               g.botCombat(bot, undefined, 1 / 128);
             });
             bursts++;

@@ -228,7 +228,7 @@ test("real shots earn assist points and a healthshot whose native injection heal
     killer.speed = killer.reloadTime = 0;
     killer.aim.copy(victim.group.position).y += 1.2;
     for (let shot = 0; shot < 10 && victim.health > 0; shot++) {
-      killer.shot = killer.reaction = killer.burst = 0;
+      killer.shot = killer.reaction = killer.attackWait = killer.burst = 0;
       g.botCombat(
         killer,
         {

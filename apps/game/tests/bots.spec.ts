@@ -62,7 +62,7 @@ test("bots react to visible contacts, remember lost contacts, and conserve reloa
     game.armor = 0;
     game.invulnerable = 0;
     bot.aim.copy(game.position).y += 1.2;
-    bot.reaction = bot.shot = 0;
+    bot.reaction = bot.attackWait = bot.shot = 0;
     bot.speed = 0;
     game.botCombat(bot, contact, 1 / 16);
     const hitHealth = game.health;
