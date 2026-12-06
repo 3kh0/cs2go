@@ -12,6 +12,7 @@ import { NativeAcoustics } from "./room-acoustics";
 import { fetchGzipped } from "./gltf";
 import { clipEventVolume, clipSoundRange } from "./audio";
 import uiCues from "./data/ui-cues.json";
+import { NativeFootstepAudio, type NativeFootstepCatalog } from "./native-footstep-audio";
 import type { UiInteraction } from "./ui-audio";
 export type Cue =
   | `map-door-${string}`
@@ -86,6 +87,7 @@ function musicStorage() {
 export class Soundscape {
   spatial = new SpatialAudio();
   buffers = new Map<string, AudioBuffer>();
+  footsteps?: NativeFootstepAudio;
   private nativeCueSettings = new Map<string, { gain: number; pitch: number }>();
   context?: AudioContext;
   master?: GainNode;
@@ -117,14 +119,27 @@ export class Soundscape {
     this.objectiveVoices.clear();
     this.objectiveLastPlayed.clear();
     this.spatial.resetRooms();
+    this.footsteps?.reset();
   }
   async load() {
-    const [pathing, response] = await Promise.all([
+    const [pathing, response, footsteps] = await Promise.all([
       fetchGzipped("/audio/acoustics/dust2-pathing.bin.gz"),
       assetFetch("/audio/source/manifest.json"),
+      assetFetch("/audio/footsteps/catalog.json"),
     ]);
     this.spatial.native = new NativeAcoustics(pathing);
     if (!response.ok) throw new Error("Sound manifest unavailable");
+    if (!footsteps.ok) throw new Error("Footstep catalog unavailable");
+    const catalog = (await footsteps.json()) as NativeFootstepCatalog;
+    const clips = new Set(
+      Object.values(catalog.events).flatMap((event) => event.clips.filter((clip) => clip !== null)),
+    );
+    await Promise.all(
+      [...clips].map(async (clip) => {
+        this.buffers.set(clip, await loadAudioClip(`/audio/${clip}.ogg`));
+      }),
+    );
+    this.footsteps = new NativeFootstepAudio(catalog);
     const manifest = (await response.json()) as {
       clips: { name: string; path?: string; sourceEventGain?: number; sourceEventPitch?: number }[];
     };

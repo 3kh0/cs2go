@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "1615b958dcbd4ffc2d4256646150457d56c94a276a848cafa088fa97b8eac4c3",
+  "release": "6ee4c6f6ab85e660fe216c4b128af8d3c43aec399678a691d1688b2468ff0d79",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -661,6 +661,2217 @@
         "bytes": 16041
       },
       "object": "objects/0f5faadb34493d5c393f2bb45b418f99addc5731f0e7c9df78c7cc9719be867d.ogg.br"
+    },
+    "audio/footsteps/catalog.json": {
+      "sha256": "ef3d13ee973189f510840ced99c455bab602dc799327e00d5295be723f0fc063",
+      "bytes": 85894,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "180ba4cd190d178f37df7e77b02ce1e604f4378f29394a491c72b07f5447a83b",
+        "bytes": 2035
+      },
+      "object": "objects/180ba4cd190d178f37df7e77b02ce1e604f4378f29394a491c72b07f5447a83b.json.br"
+    },
+    "audio/footsteps/physics/cardboard/cardboard_box_impact_soft1.ogg": {
+      "sha256": "30cb21ab3a5efef5c2dbe8a2c6f91e5c6da0221088ffd3a004afa1da88543038",
+      "bytes": 4550,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "7ff93ea1c41ba0a073f0698ae2ad20b29f56036bd5bab90a80b8c3501d295a59",
+        "bytes": 4365
+      },
+      "object": "objects/7ff93ea1c41ba0a073f0698ae2ad20b29f56036bd5bab90a80b8c3501d295a59.ogg.br"
+    },
+    "audio/footsteps/physics/cardboard/cardboard_box_impact_soft2.ogg": {
+      "sha256": "05cc6bb1093aa3c5cd73fd2eb6fddceb5a9b73d0c6ae874a36dbe3654e925199",
+      "bytes": 3815,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "124ea6a7a7dd2b4bb3e94ca2520ede5d4ae6d610a1b0abc7491d9d3b12f025e9",
+        "bytes": 3778
+      },
+      "object": "objects/124ea6a7a7dd2b4bb3e94ca2520ede5d4ae6d610a1b0abc7491d9d3b12f025e9.ogg.br"
+    },
+    "audio/footsteps/physics/cardboard/cardboard_box_impact_soft3.ogg": {
+      "sha256": "f33f6ad87186814637d071cfdc02050ef408fe1567e58bac010fbf736d0f16cd",
+      "bytes": 3778,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "fd19f57fbcf79bbb097362fff39850085bd3b949c9956b8a44852de975630d70",
+        "bytes": 3763
+      },
+      "object": "objects/fd19f57fbcf79bbb097362fff39850085bd3b949c9956b8a44852de975630d70.ogg.br"
+    },
+    "audio/footsteps/physics/cardboard/cardboard_box_impact_soft4.ogg": {
+      "sha256": "b172f91a3ef37e251c7b1cfdfde0392089bcfa483ec4695d526abd122aeea965",
+      "bytes": 3605,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a3ea42fd28ceb4c82af9d616da370f1e3903084e21b6b4ffec77b0e808d390f7",
+        "bytes": 3587
+      },
+      "object": "objects/a3ea42fd28ceb4c82af9d616da370f1e3903084e21b6b4ffec77b0e808d390f7.ogg.br"
+    },
+    "audio/footsteps/physics/cardboard/cardboard_box_impact_soft5.ogg": {
+      "sha256": "6ddbd0467f534ac4b710ed24d255278828e26fe15880f14624617c3ee55a2362",
+      "bytes": 6314,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a36059989f3548f4e0fadf7fdbac754ee1a5aebdd93fe53603bb779db9ff3015",
+        "bytes": 6113
+      },
+      "object": "objects/a36059989f3548f4e0fadf7fdbac754ee1a5aebdd93fe53603bb779db9ff3015.ogg.br"
+    },
+    "audio/footsteps/physics/cardboard/cardboard_box_impact_soft6.ogg": {
+      "sha256": "a2f920d1efb83e552cbb432b7021503880a12328e3a753ce562fe94c5eca41af",
+      "bytes": 7263,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a50f438fc05a86f2c97e1b07f80286f7fef67f338d592049ebd9115802afe248",
+        "bytes": 7240
+      },
+      "object": "objects/a50f438fc05a86f2c97e1b07f80286f7fef67f338d592049ebd9115802afe248.ogg.br"
+    },
+    "audio/footsteps/physics/cardboard/cardboard_box_impact_soft7.ogg": {
+      "sha256": "bc8d180ac54dc68a3b54e835d4434bd67cfa5b2ad366e4df46e2755e71120374",
+      "bytes": 3977,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5f29aa4778354b448e909b4ebf8c483782fea1a4ea40440c7ee825e195466afc",
+        "bytes": 3948
+      },
+      "object": "objects/5f29aa4778354b448e909b4ebf8c483782fea1a4ea40440c7ee825e195466afc.ogg.br"
+    },
+    "audio/footsteps/physics/glass/glass_bottle_impact_hard1.ogg": {
+      "sha256": "973ea78e68584bb5cc1516120f56d2ad08090363aa70711531df27dfdb523c7f",
+      "bytes": 8199,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5030e0308664d9e0eb613a847c5fa1f3f87b72ee2bcd5ea025cd77e3f8add6f6",
+        "bytes": 8006
+      },
+      "object": "objects/5030e0308664d9e0eb613a847c5fa1f3f87b72ee2bcd5ea025cd77e3f8add6f6.ogg.br"
+    },
+    "audio/footsteps/physics/glass/glass_bottle_impact_hard2.ogg": {
+      "sha256": "db4a368dbbbcf320fb464299b1165ad83960ecc4d708b3a9f5a8f57c00e0c941",
+      "bytes": 9249,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "fbe44300776f02b96656d95c28840e399e7beb95c8b469d91b9972d1e2819ba5",
+        "bytes": 8952
+      },
+      "object": "objects/fbe44300776f02b96656d95c28840e399e7beb95c8b469d91b9972d1e2819ba5.ogg.br"
+    },
+    "audio/footsteps/physics/glass/glass_bottle_impact_hard3.ogg": {
+      "sha256": "cfef91ee9ca343c5d8f4a680b7dec6fe374e305ea389496de683038223684a3b",
+      "bytes": 9781,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f8ca14d27cf771d241ab2eb43e0d9efbeab8b9debf9e4ee0e6f937a9de20b50d",
+        "bytes": 9678
+      },
+      "object": "objects/f8ca14d27cf771d241ab2eb43e0d9efbeab8b9debf9e4ee0e6f937a9de20b50d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_01.ogg": {
+      "sha256": "5df642e47e600cfe5e41ae32f654fe3a3704cdd7a698ab7d22b317b0352a9c03",
+      "bytes": 4009,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "39b729db5642a26f2d68c0d293cf0ddc23bf7d16ac6ed1eadc7e994432bc4870",
+        "bytes": 3958
+      },
+      "object": "objects/39b729db5642a26f2d68c0d293cf0ddc23bf7d16ac6ed1eadc7e994432bc4870.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_03.ogg": {
+      "sha256": "a4743b81bdc7f3f40facfc062557a7dd471b03e82c6fa8f108315a5bcabfdf54",
+      "bytes": 4084,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "9f68a0bf10ecd3f1e45412f4c65d8be51f858b108337b514bff7e5ca92ab1126",
+        "bytes": 4073
+      },
+      "object": "objects/9f68a0bf10ecd3f1e45412f4c65d8be51f858b108337b514bff7e5ca92ab1126.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_04.ogg": {
+      "sha256": "9efb8712caaf661cce275f95cb296c202bfd4ad51ba3643914a9bb23d3cfefa1",
+      "bytes": 4307,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "6dbb72c88fa3eb1803b5c3e3068695f90bb992189d37b66a194425d41646b078",
+        "bytes": 4291
+      },
+      "object": "objects/6dbb72c88fa3eb1803b5c3e3068695f90bb992189d37b66a194425d41646b078.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_08.ogg": {
+      "sha256": "5fbcad5b29df92cc4e57d7c4c8a583c60b6dc0bedbf44f44a93d264658a5e450",
+      "bytes": 4465,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f78e9b5c16a996d826670182e940ed1c49408a54df1ca1441520c1ef785c4bab",
+        "bytes": 4443
+      },
+      "object": "objects/f78e9b5c16a996d826670182e940ed1c49408a54df1ca1441520c1ef785c4bab.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_09.ogg": {
+      "sha256": "b607f26f389ef92efb1a45e9585673b6f4d293a9e4083934e0630fddba6851e1",
+      "bytes": 4271,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ae9c80034103b57fe995d1fff1d0303f03f27b30bc8553ff331b423e8aa6e670",
+        "bytes": 4200
+      },
+      "object": "objects/ae9c80034103b57fe995d1fff1d0303f03f27b30bc8553ff331b423e8aa6e670.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_11.ogg": {
+      "sha256": "b8b17dc6c2cadbbf4b47fc9894718a0dd8e76fb685dd468426c3df8b829a97fb",
+      "bytes": 4366,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "2450acd048a158804a2ad3a1b4e7c0d334c21639e3d33ba793513eb0f6b127e5",
+        "bytes": 4330
+      },
+      "object": "objects/2450acd048a158804a2ad3a1b4e7c0d334c21639e3d33ba793513eb0f6b127e5.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_14.ogg": {
+      "sha256": "9b060f1abee7b22a0a925efbc95c8739f25edd464d2ad1db218aedf3b774ef3f",
+      "bytes": 4236,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5982fcd09f0a61a9447c41cc755d56bbb3a3ef14eb7c7e35273bbdfe6665707b",
+        "bytes": 4220
+      },
+      "object": "objects/5982fcd09f0a61a9447c41cc755d56bbb3a3ef14eb7c7e35273bbdfe6665707b.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_15.ogg": {
+      "sha256": "a8ac991c450b92103d0c0baaea67ea607287a36409b5deb7aa5623628fc25496",
+      "bytes": 4370,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "b61a11f3deb86fc02b56f5c8d26a75a41cd0eeffbeb6776bc0a90b2f21c25269",
+        "bytes": 4298
+      },
+      "object": "objects/b61a11f3deb86fc02b56f5c8d26a75a41cd0eeffbeb6776bc0a90b2f21c25269.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_17.ogg": {
+      "sha256": "1cd17ab66df0063a6d78eb9c81ecac064d33304ea795448732cb3180ebe9d180",
+      "bytes": 4344,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "139bab5c9ba147590745c8b09e7170b571f278cc455c54d18c5a03df0c80ac7d",
+        "bytes": 4299
+      },
+      "object": "objects/139bab5c9ba147590745c8b09e7170b571f278cc455c54d18c5a03df0c80ac7d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_18.ogg": {
+      "sha256": "cb8638bf30d5a8974db9045c8c89f297cc109f3be535ae6236f862a75af62e31",
+      "bytes": 4562,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a863d97bd6cb360d47cdd757d16f7313e59beab5528ab0032c059df00ab01692",
+        "bytes": 4542
+      },
+      "object": "objects/a863d97bd6cb360d47cdd757d16f7313e59beab5528ab0032c059df00ab01692.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_19.ogg": {
+      "sha256": "2f495726d2cd38398921b6ef01e9fbcf9b2ce4b9995c8cbfa40852a900bb7dbe",
+      "bytes": 4382,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ec8c80ff287965c4dd7053bb13eb4024ff873b42a1fa2fbd6cb6ffb19bbe9cf7",
+        "bytes": 4345
+      },
+      "object": "objects/ec8c80ff287965c4dd7053bb13eb4024ff873b42a1fa2fbd6cb6ffb19bbe9cf7.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/carpet_20.ogg": {
+      "sha256": "d3160d1a826f398848a123376c31758fdbbeadfbf7c7b70eedcbf918470f51d9",
+      "bytes": 4241,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "0dfcc3e44d62a8df6f7850eff0476dcd2717d6a175d3560f99ba73fe053ed405",
+        "bytes": 4222
+      },
+      "object": "objects/0dfcc3e44d62a8df6f7850eff0476dcd2717d6a175d3560f99ba73fe053ed405.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_01.ogg": {
+      "sha256": "55df725374f4c136000dcaba04e31f7624c797c225b7f4b1ec1a13f16af20d1b",
+      "bytes": 6299,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c721c8f676e2c89c1d2024b5f70e19f292769e61f54ac03c737e258123f5bd9d",
+        "bytes": 6246
+      },
+      "object": "objects/c721c8f676e2c89c1d2024b5f70e19f292769e61f54ac03c737e258123f5bd9d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_02.ogg": {
+      "sha256": "67ce37f7b395a58aab9d9904c893dd954d2294343b37175ff3c2d8f792e913b9",
+      "bytes": 5694,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "7b5f70c9dbb44f6d5c83d001a16dc06cd9650bb3d31a3378e388a4c73163e644",
+        "bytes": 5634
+      },
+      "object": "objects/7b5f70c9dbb44f6d5c83d001a16dc06cd9650bb3d31a3378e388a4c73163e644.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_03.ogg": {
+      "sha256": "f34e53bf201391d3cb33b672391196bab0f4cc3b3d8bcd4e91fe5a93f5e4b8ef",
+      "bytes": 6122,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "321ba62df85399beac3e9c1f87df34e18fdeaa48fb4f6c28588f0697e3643399",
+        "bytes": 6060
+      },
+      "object": "objects/321ba62df85399beac3e9c1f87df34e18fdeaa48fb4f6c28588f0697e3643399.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_04.ogg": {
+      "sha256": "8e6d6829ea6c30b5e9f955f0c2aaca17f6daa648219dfe38809e752a83964206",
+      "bytes": 5980,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a03b9bb0961bef4210ab0949f4c070d1e90644823390ada8e4bb3c4bd1a75e6c",
+        "bytes": 5920
+      },
+      "object": "objects/a03b9bb0961bef4210ab0949f4c070d1e90644823390ada8e4bb3c4bd1a75e6c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_05.ogg": {
+      "sha256": "4d17431d12f70b190d5c8ffbfd39fc3c0b243ea1e2d6f8fdf2a2733c05aafc4f",
+      "bytes": 5423,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c263860a4a3bc8764f7f57e94fe111f6ddab5f00a2ae980ddcf9b911375ff8be",
+        "bytes": 5366
+      },
+      "object": "objects/c263860a4a3bc8764f7f57e94fe111f6ddab5f00a2ae980ddcf9b911375ff8be.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_06.ogg": {
+      "sha256": "53c11b10ecae57cfe52c855d5fca393dee09ef6ba435287da6edea61e1f82c0e",
+      "bytes": 6931,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e73f723a86c542b5187903955c2691111b8938865899223f20175a71456464af",
+        "bytes": 6886
+      },
+      "object": "objects/e73f723a86c542b5187903955c2691111b8938865899223f20175a71456464af.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_07.ogg": {
+      "sha256": "57b0ec90fa50da2a25bcaadedd0f9482c485529c7edd11250f9bbbda1eb4cdde",
+      "bytes": 6309,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "97a77b6adc2ce51f6486bf1047c854ae8af469b64127973b111c1d2825d72664",
+        "bytes": 6241
+      },
+      "object": "objects/97a77b6adc2ce51f6486bf1047c854ae8af469b64127973b111c1d2825d72664.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_08.ogg": {
+      "sha256": "884edec88fe82cd173b2fa0361f00eae1a577b54d5e4bc178c835da4cde13e08",
+      "bytes": 6392,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "523bcfc24e5f25a05a3cec4aee5ca9854ac570219280705fbc742c76266c545f",
+        "bytes": 6343
+      },
+      "object": "objects/523bcfc24e5f25a05a3cec4aee5ca9854ac570219280705fbc742c76266c545f.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_09.ogg": {
+      "sha256": "78f4d1b3be939d6e14c7326f14d6a2822385eccdf481e547f8f68650a16a4e9f",
+      "bytes": 5517,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "6cd27b70a22a8a792f6bd494c7a69b3748d2d1228dde463d075f9fcbe5f4b6fc",
+        "bytes": 5464
+      },
+      "object": "objects/6cd27b70a22a8a792f6bd494c7a69b3748d2d1228dde463d075f9fcbe5f4b6fc.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_10.ogg": {
+      "sha256": "a32b820216118c02e11d2b77846b9e7b413b1ef417a505df790e4aebaf8f6c32",
+      "bytes": 5602,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "6f39d222554755ffe8691f1ad7f3124950a6de2af3be5e357eff3070bbd7662a",
+        "bytes": 5554
+      },
+      "object": "objects/6f39d222554755ffe8691f1ad7f3124950a6de2af3be5e357eff3070bbd7662a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_11.ogg": {
+      "sha256": "fd2ed34accd13d0c4742c35db558cfd49d72165d4fcb8e89e08678c3ed2e4300",
+      "bytes": 6592,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "cf09a4ff6d5e7f03b220e5d0ffcd0872ab7912c93d9397ce9c79d4459846891c",
+        "bytes": 6532
+      },
+      "object": "objects/cf09a4ff6d5e7f03b220e5d0ffcd0872ab7912c93d9397ce9c79d4459846891c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_12.ogg": {
+      "sha256": "cb8e4c216fae892df4f07cbb0f435bbeea432ef084afaf31e3b1df38daec7ae2",
+      "bytes": 6566,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "34736a16d53d05c0d515e72405f80ba9a03d560f25b28f4fd1aca47bc71c7095",
+        "bytes": 6525
+      },
+      "object": "objects/34736a16d53d05c0d515e72405f80ba9a03d560f25b28f4fd1aca47bc71c7095.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_13.ogg": {
+      "sha256": "c6b4a9a29e2b753cd54f777f2f65e16bc83d990fe14ebd738332d7128d8c0a3b",
+      "bytes": 5587,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "dd5a5fb6d147ab151977fe7f006f73c138d3efb8f040626a594476aef1634707",
+        "bytes": 5538
+      },
+      "object": "objects/dd5a5fb6d147ab151977fe7f006f73c138d3efb8f040626a594476aef1634707.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_14.ogg": {
+      "sha256": "1daa827818146b86a38260ec9208331ceccf014b8834535fae5a734f303095fa",
+      "bytes": 6904,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "28f46d71d123932494207da8df68c300ebe3cdfdc84a3255785d18207d23368d",
+        "bytes": 6812
+      },
+      "object": "objects/28f46d71d123932494207da8df68c300ebe3cdfdc84a3255785d18207d23368d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_15.ogg": {
+      "sha256": "dcc97ad4faae09adb2c04c9a96e8ddf7f6e966400f6dc51319c2595e9e094f57",
+      "bytes": 5841,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c48ac616d57d1ad468de8b7d6cbfa1dc09aadd9a4e24a2db1c495d52e6d3d157",
+        "bytes": 5800
+      },
+      "object": "objects/c48ac616d57d1ad468de8b7d6cbfa1dc09aadd9a4e24a2db1c495d52e6d3d157.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_16.ogg": {
+      "sha256": "e8afe78ec23837a994d84e339241dc2fd1d6f8ad29b0a18b2b2bdfc2c28ce343",
+      "bytes": 6304,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "45903912fb17076d858b598cb08f5d4dd940d070b71ef8844f5705c6788c13e2",
+        "bytes": 6279
+      },
+      "object": "objects/45903912fb17076d858b598cb08f5d4dd940d070b71ef8844f5705c6788c13e2.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/concrete_ct_17.ogg": {
+      "sha256": "ab1ad671e7d07416ed4c2c3afffb532e7954466d261fa16fe2b3bda80ba2f14e",
+      "bytes": 4816,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "6a97051990a4118acb2935acb96e13641f81bf3e533fa2b8ec3dfd41e82f245c",
+        "bytes": 4749
+      },
+      "object": "objects/6a97051990a4118acb2935acb96e13641f81bf3e533fa2b8ec3dfd41e82f245c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_01.ogg": {
+      "sha256": "d091f77a042a257cb033c4b30edad13f0ca02af3d1e59f22ba0f4052f0446c20",
+      "bytes": 9383,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "48ca373689a51945acd051e9c430b28f8aef83309e00641ba25d04064a328d05",
+        "bytes": 9313
+      },
+      "object": "objects/48ca373689a51945acd051e9c430b28f8aef83309e00641ba25d04064a328d05.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_02.ogg": {
+      "sha256": "8e8344c1ae43a355c2d6c4d03cd912034b4b32c2886fd651e3dce441e1e295f5",
+      "bytes": 9143,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "653113fe82ba7efb5d1f85ed8a5b44dc907ddd73f3d6f0ee8695660c95910a0f",
+        "bytes": 9056
+      },
+      "object": "objects/653113fe82ba7efb5d1f85ed8a5b44dc907ddd73f3d6f0ee8695660c95910a0f.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_03.ogg": {
+      "sha256": "8b4a12f57e14512f78198bc685feb5e01932d5a7c4928df55f88ab90db9aed9b",
+      "bytes": 7437,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "40f097113abc340c08e15120ab778baeefb7a791adedf00f44bcebfb38a71e8a",
+        "bytes": 7409
+      },
+      "object": "objects/40f097113abc340c08e15120ab778baeefb7a791adedf00f44bcebfb38a71e8a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_04.ogg": {
+      "sha256": "f85e792d729e034e8ccc6a12034f3cd4cd53ff7970023c955767077225ff0b20",
+      "bytes": 6826,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "51615032682f03051c47d65ae54d1603c60b2f9a59a37489962af1dac53ee587",
+        "bytes": 6801
+      },
+      "object": "objects/51615032682f03051c47d65ae54d1603c60b2f9a59a37489962af1dac53ee587.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_05.ogg": {
+      "sha256": "46ac69e4842f5d5bfbaed098507f9e6222efd6fd4c4d8b867ebed42f04baad73",
+      "bytes": 9671,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "775310206b7e5c1160ea02aa7a2cddcfc04c243a91ddfa026a2d5dd6dd468f02",
+        "bytes": 9622
+      },
+      "object": "objects/775310206b7e5c1160ea02aa7a2cddcfc04c243a91ddfa026a2d5dd6dd468f02.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_06.ogg": {
+      "sha256": "54e4e2ace4ee772bf3b70c4d34e30b357d499b4e722c3d51e5e81fd8bb2aa408",
+      "bytes": 9619,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "33dab6d17a091c665b376c2f4ef322dc96f7ef8973e87c06a85779367d7120b2",
+        "bytes": 9539
+      },
+      "object": "objects/33dab6d17a091c665b376c2f4ef322dc96f7ef8973e87c06a85779367d7120b2.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_07.ogg": {
+      "sha256": "9e68734cd1456ec8322b41e0db6fab82d566d8ff27ad07e961de7c48f87ca0f5",
+      "bytes": 8351,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d00cfb5b9d165126916a13d82acb9a30a83d5e9e2ddca8dfd39720750447d81c",
+        "bytes": 8309
+      },
+      "object": "objects/d00cfb5b9d165126916a13d82acb9a30a83d5e9e2ddca8dfd39720750447d81c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_08.ogg": {
+      "sha256": "ac2fb495eaab505d0c36a8d86972be1ee3c115e99d08cf03a1c929402f7eaa4a",
+      "bytes": 8173,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "672af2aea45cc678d3afbffa85ddcbc78a491ba79618a0204e602a6f90bd63c1",
+        "bytes": 7983
+      },
+      "object": "objects/672af2aea45cc678d3afbffa85ddcbc78a491ba79618a0204e602a6f90bd63c1.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_09.ogg": {
+      "sha256": "5368018cd4dbb3c78df71596b4c83bd446bacca5d905bd6f5a16ac2647564cd2",
+      "bytes": 7797,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d66f82fc95661cf5146dab89c221a9ba8952e6b6caa0fceda8a6d353131e1c2c",
+        "bytes": 7755
+      },
+      "object": "objects/d66f82fc95661cf5146dab89c221a9ba8952e6b6caa0fceda8a6d353131e1c2c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_10.ogg": {
+      "sha256": "2b703b0c12c54bb8fa3ba6a1ed949bf7fb11db18ef254bc3e0567fd0ac30f839",
+      "bytes": 8294,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "07b298f1e99517023391980d6ed7deb044cbb0228fff292303af2068cccd8b16",
+        "bytes": 8257
+      },
+      "object": "objects/07b298f1e99517023391980d6ed7deb044cbb0228fff292303af2068cccd8b16.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_11.ogg": {
+      "sha256": "459aa58116a7b1b5b13091a1d5474e23810b266144edbdef61ff8f57f3dcbb33",
+      "bytes": 8966,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "b2b797a4edc96f407c6ec82915b18376f405e58a10d5ccbee258ed64ae73ddbc",
+        "bytes": 8897
+      },
+      "object": "objects/b2b797a4edc96f407c6ec82915b18376f405e58a10d5ccbee258ed64ae73ddbc.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_12.ogg": {
+      "sha256": "dc1bcc694c59d4ebf904eae52f2639209d30fafe2804cc913cb7a266ebc65a56",
+      "bytes": 7871,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "81ed29576c893226912efbf1cedd2ca1c0b63f16f3ecfc60d1249954321688a5",
+        "bytes": 7807
+      },
+      "object": "objects/81ed29576c893226912efbf1cedd2ca1c0b63f16f3ecfc60d1249954321688a5.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_13.ogg": {
+      "sha256": "b1b5177ff54c94f2486a591ae60e304b4321076c9fee3cbdc88de68036595251",
+      "bytes": 7777,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "1c7fbbb3dc0e35bba6bd4a9df94f4e0d0fd8c51b7403a156465903bb03d8366d",
+        "bytes": 7718
+      },
+      "object": "objects/1c7fbbb3dc0e35bba6bd4a9df94f4e0d0fd8c51b7403a156465903bb03d8366d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/dirt_14.ogg": {
+      "sha256": "ae33392833ccedebdb0f2a2126878e4609c3e7c320a8b2b758950a48b2d617c2",
+      "bytes": 8568,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "2a3cc2353f85f1049b522ee4ad540d36a477ea8309fa410655ae8ea8298ba5e7",
+        "bytes": 8250
+      },
+      "object": "objects/2a3cc2353f85f1049b522ee4ad540d36a477ea8309fa410655ae8ea8298ba5e7.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/glass_01.ogg": {
+      "sha256": "763e25ea31b975c1592e49041eb0e3493826c1a4e450bd92ebbf73cda484e646",
+      "bytes": 4124,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c9b68ad2d8e9b922532ece3123772df1883df794a5b8dba02e81349e71649241",
+        "bytes": 4027
+      },
+      "object": "objects/c9b68ad2d8e9b922532ece3123772df1883df794a5b8dba02e81349e71649241.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/glass_07.ogg": {
+      "sha256": "5531a0829818a08355a57ae62de4bed858bffad8adc85050ebe9b88df9a65efb",
+      "bytes": 4744,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f7deb75680ea2009c7c1af891cb45e087db9977a21d6ba45c52ee4aa42f7ea56",
+        "bytes": 4694
+      },
+      "object": "objects/f7deb75680ea2009c7c1af891cb45e087db9977a21d6ba45c52ee4aa42f7ea56.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/glass_08.ogg": {
+      "sha256": "bd4b6b1a8466f71b9077f76b87c5be78c17beec160e48f8e21997a22229f7ce3",
+      "bytes": 4581,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "194dd7b026eb1c18bb68eabd38e1f21b1066a1c3520a85804149fa9c66137d69",
+        "bytes": 4564
+      },
+      "object": "objects/194dd7b026eb1c18bb68eabd38e1f21b1066a1c3520a85804149fa9c66137d69.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/glass_09.ogg": {
+      "sha256": "af78cb0f2f0025f88dfd18cbfa7b745be2965c63964cf7b8e0f865a45345436b",
+      "bytes": 4478,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5b1fdc83e41819c90d6ba5dd5e2b7b75e775ccf80bb8b97718f3aec9d4d57fa8",
+        "bytes": 4387
+      },
+      "object": "objects/5b1fdc83e41819c90d6ba5dd5e2b7b75e775ccf80bb8b97718f3aec9d4d57fa8.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/glass_10.ogg": {
+      "sha256": "a52491aa6bfd66896bf8063fc41eb8be7c69a9334431d4faaf1e921188872f8e",
+      "bytes": 4815,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c743c0f5851cd5728ec820ab631c63e9c25b1828b9f3c47fa22f8659b16ed897",
+        "bytes": 4759
+      },
+      "object": "objects/c743c0f5851cd5728ec820ab631c63e9c25b1828b9f3c47fa22f8659b16ed897.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/glass_11.ogg": {
+      "sha256": "5bd641958072d12035c27cd0f135c3b643a45d6b8a09be2a247305f922622bf9",
+      "bytes": 4469,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "647f1845b0dcdcf5079dc952964004d6d5cbde27430e47f89ba6bff6de596089",
+        "bytes": 4447
+      },
+      "object": "objects/647f1845b0dcdcf5079dc952964004d6d5cbde27430e47f89ba6bff6de596089.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/glass_12.ogg": {
+      "sha256": "2971d95b60784fa8d8f53052b40175f25b77b21d908eb6c0868f034896e2972d",
+      "bytes": 4238,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "783cd7ea1b581c97583ea2a6160771601f97a966de923715ecf4f4134cbcbd6a",
+        "bytes": 4219
+      },
+      "object": "objects/783cd7ea1b581c97583ea2a6160771601f97a966de923715ecf4f4134cbcbd6a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/glass_13.ogg": {
+      "sha256": "8f30d96f7a25e0cfc9974cf2cbb69ec4fe05e13b4708134abc34a4649df4b2b0",
+      "bytes": 4421,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "815a951c03579e8123654819c36292809053817a56e48395eb4a604f498061fb",
+        "bytes": 4404
+      },
+      "object": "objects/815a951c03579e8123654819c36292809053817a56e48395eb4a604f498061fb.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_01.ogg": {
+      "sha256": "d94dc24cdc18c2ac58f2e6e6e24e1d62e5218bc1d02e1527e02b0d7063492af0",
+      "bytes": 8411,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ce7b87340abef583a7a649ce1b9a991b2b837fdd3a41aa6ccbd7a20fbc7e624b",
+        "bytes": 8314
+      },
+      "object": "objects/ce7b87340abef583a7a649ce1b9a991b2b837fdd3a41aa6ccbd7a20fbc7e624b.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_02.ogg": {
+      "sha256": "b6979180a0c39f1c477db5cca7f5132e6e5e0dad28eabc560e7abee97d3e7bb8",
+      "bytes": 10665,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8b22e0c085444cf344aef5b87297fb5c6d157ecddbd1c73c056ea690a1e11330",
+        "bytes": 10615
+      },
+      "object": "objects/8b22e0c085444cf344aef5b87297fb5c6d157ecddbd1c73c056ea690a1e11330.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_03.ogg": {
+      "sha256": "7348f2e4e633f26b1d5bb32a21afee5bef972f6b2933be669b677e2ea1c448f5",
+      "bytes": 7581,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e146c3f4ab4d82d30683198dc56f80cc0322f4a3f3dfb4858fbe323963e54cd4",
+        "bytes": 7474
+      },
+      "object": "objects/e146c3f4ab4d82d30683198dc56f80cc0322f4a3f3dfb4858fbe323963e54cd4.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_04.ogg": {
+      "sha256": "40afe4296309cc2297e18fed9f150d056cc87689dcd6eb31e635b9038acabcb8",
+      "bytes": 7881,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "246f75b84733146290538bc847cc752005bf3076e120a3acd507612d7c7f9bb1",
+        "bytes": 7835
+      },
+      "object": "objects/246f75b84733146290538bc847cc752005bf3076e120a3acd507612d7c7f9bb1.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_05.ogg": {
+      "sha256": "737b76f1ccd428980a3c4cad8ee1b9554d2a2df4860103b89e402ed9036aa777",
+      "bytes": 10245,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d4e88129afcb73e391cc1adfd4397270d68dba9227a10ff9ce79fb8ddeb7d959",
+        "bytes": 10180
+      },
+      "object": "objects/d4e88129afcb73e391cc1adfd4397270d68dba9227a10ff9ce79fb8ddeb7d959.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_06.ogg": {
+      "sha256": "06712aacd9525431455888229c7a160650966ae7697ade03c969fc6fc0dad522",
+      "bytes": 7569,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "4745ba3ec29aa7fc8c22c01b807659c7c38ed439e5079c937688dcc56bfb08c0",
+        "bytes": 7386
+      },
+      "object": "objects/4745ba3ec29aa7fc8c22c01b807659c7c38ed439e5079c937688dcc56bfb08c0.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_08.ogg": {
+      "sha256": "74f3e3bbd07656c16634b35fe79d2369b3870fb333a2d872b8c380fabdcc2c96",
+      "bytes": 7863,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a7c1fd46a59ee275973c62587fe83611a8fc3f9367b7e40b9826303cc8fea306",
+        "bytes": 7821
+      },
+      "object": "objects/a7c1fd46a59ee275973c62587fe83611a8fc3f9367b7e40b9826303cc8fea306.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_09.ogg": {
+      "sha256": "29287145985bfa91cd3f3da150e0eef06ca3471cba40806074f263f03c410967",
+      "bytes": 10801,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "75eb81fb5d1e316f82e54252437a8e15502f5c41bcfe305f7c980c7db30278b1",
+        "bytes": 10751
+      },
+      "object": "objects/75eb81fb5d1e316f82e54252437a8e15502f5c41bcfe305f7c980c7db30278b1.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_10.ogg": {
+      "sha256": "9d3ca6f248e58c6d27794877b9b3e5679749bba89d807e403e96fe4591f769b1",
+      "bytes": 8966,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "9218e2224321b7fdbb95f5d494d8d39e4381ae19f5fc2c31687005c2d303e9c9",
+        "bytes": 8837
+      },
+      "object": "objects/9218e2224321b7fdbb95f5d494d8d39e4381ae19f5fc2c31687005c2d303e9c9.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_11.ogg": {
+      "sha256": "3cab920e10e47e8a91ef0756b04235b95d9d049352e3ce1797784a9a27863b48",
+      "bytes": 7743,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8d2d06d441809457be3d1cde680eaa6ca4a44646b7129ef6eb9c5584e3b2ee7e",
+        "bytes": 7706
+      },
+      "object": "objects/8d2d06d441809457be3d1cde680eaa6ca4a44646b7129ef6eb9c5584e3b2ee7e.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_12.ogg": {
+      "sha256": "bc9598ae0d83845cec0e195b574d8543145e5dc7d765a1dff7d3cb0fe8690229",
+      "bytes": 9597,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "98f7ef51c6f9a664f90ebae3b027e93ff9071772add9bd792eca2b5cf45a696a",
+        "bytes": 9552
+      },
+      "object": "objects/98f7ef51c6f9a664f90ebae3b027e93ff9071772add9bd792eca2b5cf45a696a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_01.ogg": {
+      "sha256": "e94f7f93b3bbe54cd2c5addd9181f50238ceac40491e7efdd23da6e165a68ea7",
+      "bytes": 6796,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "4bc365b804e6401196544a9c1ea5895e926361b3a11d05bae126e4e221fb5cf3",
+        "bytes": 6763
+      },
+      "object": "objects/4bc365b804e6401196544a9c1ea5895e926361b3a11d05bae126e4e221fb5cf3.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_02.ogg": {
+      "sha256": "cd0f8a59cd0bd131fb5326bd7a994dc90c04e5983cccf3d2f308b7f121865c45",
+      "bytes": 6143,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "427b65ef38cb12c94d81b64c468ba4e7a798b7414c7035883cd50bc5e79ef0d2",
+        "bytes": 6106
+      },
+      "object": "objects/427b65ef38cb12c94d81b64c468ba4e7a798b7414c7035883cd50bc5e79ef0d2.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_03.ogg": {
+      "sha256": "f43c6d12e04c8d76ee07f25f9a95fe3b5ca07c4c2313e90fee2c93e8fdf63273",
+      "bytes": 6657,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ce33dfedbd1c61af5eb6c4590fc595e5783aa6339b0fa87ee42a03c73b9b43fe",
+        "bytes": 6546
+      },
+      "object": "objects/ce33dfedbd1c61af5eb6c4590fc595e5783aa6339b0fa87ee42a03c73b9b43fe.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_04.ogg": {
+      "sha256": "eaff3fd143daea01da77ada98ea9e2958788e2ba1556c28c3a60049f2ae990fe",
+      "bytes": 10120,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "689cb2e30bb246540d14e86e23338c35ff928c916184a19512861a92936d609c",
+        "bytes": 10048
+      },
+      "object": "objects/689cb2e30bb246540d14e86e23338c35ff928c916184a19512861a92936d609c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_05.ogg": {
+      "sha256": "b09663f991011b81a2b4d4f945b30280295986d66dbd9dde37f9660394afd565",
+      "bytes": 6828,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e63dfa8766be6d1c0d8d369e898cf96183a0a7144ab1e493ac4ac4d76bd97305",
+        "bytes": 6749
+      },
+      "object": "objects/e63dfa8766be6d1c0d8d369e898cf96183a0a7144ab1e493ac4ac4d76bd97305.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_06.ogg": {
+      "sha256": "3e9d7c25ede81eb50d59d4ff1776d9a06830d291a77bed9a5cb83df101efa284",
+      "bytes": 3858,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "0f9478600a17f31b1ec7270b3eb8e14641112f0255e3c74eb5866887da5e61c6",
+        "bytes": 3800
+      },
+      "object": "objects/0f9478600a17f31b1ec7270b3eb8e14641112f0255e3c74eb5866887da5e61c6.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_07.ogg": {
+      "sha256": "964a4811ea5bca5363b8e5798321adc297dffcd6572854143eeb93f771768438",
+      "bytes": 5471,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "eb2d8c31cf7f4e0a50e6538c5fe3a77a2254bd4e489cb79742feb74c4c829b3c",
+        "bytes": 5319
+      },
+      "object": "objects/eb2d8c31cf7f4e0a50e6538c5fe3a77a2254bd4e489cb79742feb74c4c829b3c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_08.ogg": {
+      "sha256": "94aa6a2c4b9fc135a6813d15ba2d37384d545a8ffaea157719e8e62fe5f1389c",
+      "bytes": 6504,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "53726a2b10189e64e92a13b5cefb13fc09c07e3c3dc888dd555d12709376e161",
+        "bytes": 6466
+      },
+      "object": "objects/53726a2b10189e64e92a13b5cefb13fc09c07e3c3dc888dd555d12709376e161.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_09.ogg": {
+      "sha256": "a69cb699357c9b7d4f4eddf92c721c0cb74668e737dd251ed5aba322d0811499",
+      "bytes": 8093,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "edf93ebf18c695bb48d03319fd82d71d235315c3295d652a4745d9bc78396a51",
+        "bytes": 8069
+      },
+      "object": "objects/edf93ebf18c695bb48d03319fd82d71d235315c3295d652a4745d9bc78396a51.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_10.ogg": {
+      "sha256": "92ecc34e19a3aadbccda23c746fec288eee50db0653d1fe50806e0e061513fd6",
+      "bytes": 6553,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f3244fa436afb9dcc9cf8d0cae7fba9763f035aead0f2489464b32b21f908759",
+        "bytes": 6397
+      },
+      "object": "objects/f3244fa436afb9dcc9cf8d0cae7fba9763f035aead0f2489464b32b21f908759.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_11.ogg": {
+      "sha256": "6736c99bcce395fd5d0065cf0a9640ec0cb8df2fba777a13047ac71046c18a9b",
+      "bytes": 7171,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5de71a5b77de723d1ec11067736b2f782932cb7f8dcaadc3442953a03e5dc9ab",
+        "bytes": 7098
+      },
+      "object": "objects/5de71a5b77de723d1ec11067736b2f782932cb7f8dcaadc3442953a03e5dc9ab.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_12.ogg": {
+      "sha256": "02518fe2e0f42658a855e99eedd31590d95c6325eed3fd0c6c62a67739d3cc16",
+      "bytes": 6975,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "20fa573a3d829174cb1bdcdfea017e387716b727d771c97da35c0459485f0ff0",
+        "bytes": 6956
+      },
+      "object": "objects/20fa573a3d829174cb1bdcdfea017e387716b727d771c97da35c0459485f0ff0.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_13.ogg": {
+      "sha256": "ff86fb999d74b9b6984b8ac29414eb8b3bf60a5943a203ffd2a8297659b8fd3e",
+      "bytes": 6302,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "16ecbc3e5ce369f1e1e1ee9a71c3b1b75c378c3a6f308608ae3dd26d50418c10",
+        "bytes": 6246
+      },
+      "object": "objects/16ecbc3e5ce369f1e1e1ee9a71c3b1b75c378c3a6f308608ae3dd26d50418c10.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/ladder_wood_14.ogg": {
+      "sha256": "20160d4dcc137ccc3ef96760fb707bb630f411dfc66700413e0bfcca531c9274",
+      "bytes": 6556,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "284339a8055f1547e9d1ca2f5aa07844eac02e96ed32e8cbde348ebd5d4636f0",
+        "bytes": 6417
+      },
+      "object": "objects/284339a8055f1547e9d1ca2f5aa07844eac02e96ed32e8cbde348ebd5d4636f0.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_auto_01.ogg": {
+      "sha256": "d49ff7650f7404de28c83419dd735ef49eb186658fcb92482c2996511f8317f3",
+      "bytes": 7522,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "0e5a2fdbea812903317ad21f3e9b178955eba8c7059ef00e02d8fa259b747744",
+        "bytes": 7497
+      },
+      "object": "objects/0e5a2fdbea812903317ad21f3e9b178955eba8c7059ef00e02d8fa259b747744.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_auto_02.ogg": {
+      "sha256": "bf0bdc28dc57d5c4db2f4020a5b99ca2a14964bc83bdadcd3b5863ef9176685b",
+      "bytes": 6052,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f6042d3f0a63325be77106f4f863c4768d65e5b9fc41e9d91216a716b340d73d",
+        "bytes": 6030
+      },
+      "object": "objects/f6042d3f0a63325be77106f4f863c4768d65e5b9fc41e9d91216a716b340d73d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_auto_03.ogg": {
+      "sha256": "795e6b595e93eb1181ed164b330f4335c510ab86d259c3fef0ed0bc52b271755",
+      "bytes": 9827,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "171984a39817dcf98fbbd430baadf478eff958e8e5d413d24bd3f9a6a59ba161",
+        "bytes": 9733
+      },
+      "object": "objects/171984a39817dcf98fbbd430baadf478eff958e8e5d413d24bd3f9a6a59ba161.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_auto_04.ogg": {
+      "sha256": "f162b69b0a0f67d1d18f673bf28ef0a125a50c1fa34753b3eb48851e0dae06ab",
+      "bytes": 7745,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ce44c31c31d0c4f732b801cdacba25a60a53df362369c6d3ac6537f511c41ad6",
+        "bytes": 7711
+      },
+      "object": "objects/ce44c31c31d0c4f732b801cdacba25a60a53df362369c6d3ac6537f511c41ad6.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_auto_05.ogg": {
+      "sha256": "8d48d7b791daaa20f6b6904769c0927c67466cc4ed5303d68a316d12de681a25",
+      "bytes": 6739,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a4f18d519dc81dbf32222d21572a7eb4a5e09602aae0155e90aa561b9fc1a080",
+        "bytes": 6672
+      },
+      "object": "objects/a4f18d519dc81dbf32222d21572a7eb4a5e09602aae0155e90aa561b9fc1a080.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_auto_06.ogg": {
+      "sha256": "4f1bd9a59516b6bdb0826eee88bff5a00d1e151a611c0d2dc45aa1ff5be10a83",
+      "bytes": 9241,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "0ff765f266f33d25a409a34e0b607500440b7c142edcbc9f9ea8bcdf9b7263f5",
+        "bytes": 9105
+      },
+      "object": "objects/0ff765f266f33d25a409a34e0b607500440b7c142edcbc9f9ea8bcdf9b7263f5.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_chainlink_01.ogg": {
+      "sha256": "e33453e46b1aa285596dcbd0482385c3743f87d735c20526ca0af7f2ce730a81",
+      "bytes": 12637,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "99b3ee1d210c9c2e15770a04975f3467e3323b75d8866f82699a0e8c2296bd4b",
+        "bytes": 12598
+      },
+      "object": "objects/99b3ee1d210c9c2e15770a04975f3467e3323b75d8866f82699a0e8c2296bd4b.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_chainlink_02.ogg": {
+      "sha256": "5eb906940ab1947ed0bac26cb75a5e9ebc88841682208bcd40daf319a7b4c8c2",
+      "bytes": 13986,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c18811732bdf2c3e46bf81fedf30b4088cff0b7a0f4539afe5fce9fe98ff9b69",
+        "bytes": 13897
+      },
+      "object": "objects/c18811732bdf2c3e46bf81fedf30b4088cff0b7a0f4539afe5fce9fe98ff9b69.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_chainlink_03.ogg": {
+      "sha256": "134e7ef844e4dbb80c1380b9b08c42976d4a5024501e2557971b1c1be957e54f",
+      "bytes": 12415,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "fdf003d688abe367541505e5312abeac1f551aa9a630cc3ec71a806340e4174c",
+        "bytes": 12376
+      },
+      "object": "objects/fdf003d688abe367541505e5312abeac1f551aa9a630cc3ec71a806340e4174c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_chainlink_04.ogg": {
+      "sha256": "eef0eb1139ce63d9945664bb48a2eb712bdad33243321c9d9ea7e55f78e2682c",
+      "bytes": 12087,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "9be0f2faf21bfeb33a5e9bbdb945f1540054856f2197e99f987fab7882801844",
+        "bytes": 12051
+      },
+      "object": "objects/9be0f2faf21bfeb33a5e9bbdb945f1540054856f2197e99f987fab7882801844.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_chainlink_05.ogg": {
+      "sha256": "d262d30ed03b884d924d7e58ce41e8945c1530791226a616358dc7e68119ea28",
+      "bytes": 16171,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "aac39504359dce81ef9953bf0595939960212af013df0b866631e07a151a64ef",
+        "bytes": 15943
+      },
+      "object": "objects/aac39504359dce81ef9953bf0595939960212af013df0b866631e07a151a64ef.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_chainlink_06.ogg": {
+      "sha256": "caf61d588921cba4d9f06dd22754a05314989626731f48d2420183e08b86a8c3",
+      "bytes": 14363,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "9837148c8b26a14b9c99a7d4e6a4c75fccd7ed19fbaef6a87e4850985d02b7a7",
+        "bytes": 14216
+      },
+      "object": "objects/9837148c8b26a14b9c99a7d4e6a4c75fccd7ed19fbaef6a87e4850985d02b7a7.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_chainlink_07.ogg": {
+      "sha256": "372cc78664f2a997edf487bcb9493bcc82d7933f6646da95cc303bee04aaea85",
+      "bytes": 12736,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "aadb1e6e03ff1a2ee3b5d903a3a0756c832266e3393195bde3089c89573db538",
+        "bytes": 12667
+      },
+      "object": "objects/aadb1e6e03ff1a2ee3b5d903a3a0756c832266e3393195bde3089c89573db538.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_chainlink_09.ogg": {
+      "sha256": "7d6103611791f9aacef0f0f0c7ccbfc3592d5197d63076db32fa31eb856c306d",
+      "bytes": 11512,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "b5a7f8df745552ea861a50cdc91167829fd1be7c4c24ebeecf5d5b23c9c8aa20",
+        "bytes": 11490
+      },
+      "object": "objects/b5a7f8df745552ea861a50cdc91167829fd1be7c4c24ebeecf5d5b23c9c8aa20.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_01.ogg": {
+      "sha256": "ce2a3050ddac6a9b097f4b80dfed2734fba3c9e41637e242a76e1e467dc3bca0",
+      "bytes": 10989,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a1b13c14ced6eeb651715b85acb0a22ceda803fc1c395fcc6a0fac258590d244",
+        "bytes": 10951
+      },
+      "object": "objects/a1b13c14ced6eeb651715b85acb0a22ceda803fc1c395fcc6a0fac258590d244.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_02.ogg": {
+      "sha256": "9d820fc80e86ee38bf90d5da1d6333f06188fc2df39f7eaa99a428db7ac47462",
+      "bytes": 9613,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "910ee97bcc1d3436e16b1fddbc14538feca7520e7e8e136dfecb4186facf6a00",
+        "bytes": 9555
+      },
+      "object": "objects/910ee97bcc1d3436e16b1fddbc14538feca7520e7e8e136dfecb4186facf6a00.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_03.ogg": {
+      "sha256": "53602350e22f52cc0463e63609fea9cc09685554f907a1596f1269337382f626",
+      "bytes": 10582,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "72b13de159549ae8ad421785b1fdce573d4cbbbee08fee12136e39fd6e665fba",
+        "bytes": 10558
+      },
+      "object": "objects/72b13de159549ae8ad421785b1fdce573d4cbbbee08fee12136e39fd6e665fba.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_04.ogg": {
+      "sha256": "153a2776b9f3c3ef905aab167089f2d057594f6dfced805e0b2549ba42507c59",
+      "bytes": 9317,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "28e7723d50c661523357831742ff1939f7fee5e4b497c88cae76d55516fca4c5",
+        "bytes": 9291
+      },
+      "object": "objects/28e7723d50c661523357831742ff1939f7fee5e4b497c88cae76d55516fca4c5.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_05.ogg": {
+      "sha256": "d445700dc2279e88afa3db5cedb2b98e3d0dba51150b5fcfa3fe24d6f2f31083",
+      "bytes": 9175,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c56ef223484e0e6575e53f608a6a59491aabd8e2f7d87823a05ce8483dc51199",
+        "bytes": 9093
+      },
+      "object": "objects/c56ef223484e0e6575e53f608a6a59491aabd8e2f7d87823a05ce8483dc51199.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_06.ogg": {
+      "sha256": "9c8573e7dd8a27ff627978d44ab7037f353b6345e80a8262b4a8047018e41f1e",
+      "bytes": 10632,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a136265a76cf36acf01c2c2dab0d0118225ec6a0d41a383159e114070bf9bc3a",
+        "bytes": 10607
+      },
+      "object": "objects/a136265a76cf36acf01c2c2dab0d0118225ec6a0d41a383159e114070bf9bc3a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_07.ogg": {
+      "sha256": "4c061de49fa63852da06f01f76107cda1c2abc0132a1c382b31188a3fe42d183",
+      "bytes": 10036,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "0fc61287297514685a54d39ec3463928cd75a7233c6c86a40e7659a733ab868e",
+        "bytes": 10010
+      },
+      "object": "objects/0fc61287297514685a54d39ec3463928cd75a7233c6c86a40e7659a733ab868e.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_08.ogg": {
+      "sha256": "e95e107e4f21810fa71424cc549c9ce0e56d6149ff38ecaf84714e77cd1c283a",
+      "bytes": 9371,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "bf2d40ce4a3307e0938e16184ce768d6cf0d75735a088ca5d3ca1bf147ff4be8",
+        "bytes": 9347
+      },
+      "object": "objects/bf2d40ce4a3307e0938e16184ce768d6cf0d75735a088ca5d3ca1bf147ff4be8.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_09.ogg": {
+      "sha256": "048fdd8d8de663c25610982c3d7ae684afd1a88b2224e72c0715e0a1fbcd6d74",
+      "bytes": 9435,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "035bdca742fba36848de334505ed51c582514ba591f67a05af10885966170b20",
+        "bytes": 9420
+      },
+      "object": "objects/035bdca742fba36848de334505ed51c582514ba591f67a05af10885966170b20.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_10.ogg": {
+      "sha256": "7df44c2350abd6097906b246f1c2dd9afef594633ca39b61b81304bc50355d83",
+      "bytes": 10021,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c8326706a4d91cab5fd3c5ba125a1c2fcf7e3f50d69c874522c9515762f9f518",
+        "bytes": 9997
+      },
+      "object": "objects/c8326706a4d91cab5fd3c5ba125a1c2fcf7e3f50d69c874522c9515762f9f518.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_11.ogg": {
+      "sha256": "87710732465d5778d4d1dc10bf34bfea553b2ee38af67fa2d9a92b3218f4570d",
+      "bytes": 8687,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "872541336735c6b28865557bbb7666bdf8d0a4e1083e5ba2db76967b6f8afe58",
+        "bytes": 8665
+      },
+      "object": "objects/872541336735c6b28865557bbb7666bdf8d0a4e1083e5ba2db76967b6f8afe58.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_12.ogg": {
+      "sha256": "af4026659b095a7f7895f0464e289f77c2af4a14d4aa3de4d94ab6d187356ee8",
+      "bytes": 10091,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "3a23558c5ae5b1c13a2ccb82f926f5018033dc58278ad13cbd50b97110c71bbc",
+        "bytes": 10065
+      },
+      "object": "objects/3a23558c5ae5b1c13a2ccb82f926f5018033dc58278ad13cbd50b97110c71bbc.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_13.ogg": {
+      "sha256": "39696d6797be4aa571708db901133e9f78f6fb4a4627e2de944fb578b155e446",
+      "bytes": 8823,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "18580a52f4eac8dc6c6fa40c17b1ac340c2ee459fd66865ec0dfaa756f537368",
+        "bytes": 8802
+      },
+      "object": "objects/18580a52f4eac8dc6c6fa40c17b1ac340c2ee459fd66865ec0dfaa756f537368.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_14.ogg": {
+      "sha256": "d3506b82b1361c0f3431c10d32a7156b9b40978c17d3c59b0279104acfa7d2f4",
+      "bytes": 9198,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "2bfe24455e677d243e1f73241074d5716d00459274afe3257a0a35a4b97a05aa",
+        "bytes": 9173
+      },
+      "object": "objects/2bfe24455e677d243e1f73241074d5716d00459274afe3257a0a35a4b97a05aa.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_grate_15.ogg": {
+      "sha256": "90a89235e4b59b4a082dbadc113f8a3e46df5d86b7597898b4437bd18ce72799",
+      "bytes": 10274,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "89f40c2124ae31a4c60560036a71450d064972ce2c5255148046001363307949",
+        "bytes": 10223
+      },
+      "object": "objects/89f40c2124ae31a4c60560036a71450d064972ce2c5255148046001363307949.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_railing_a_02.ogg": {
+      "sha256": "1e2e9a1b2ca91908317e6a5f4f905fea37f396a9b1b14866f842f6a8fe39afca",
+      "bytes": 21151,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "cf2d5126eb10f230fcfa730bd83edc1422d1ff6b36f111999e62955662fc5f74",
+        "bytes": 21095
+      },
+      "object": "objects/cf2d5126eb10f230fcfa730bd83edc1422d1ff6b36f111999e62955662fc5f74.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_railing_a_03.ogg": {
+      "sha256": "1094be2fa8b836164860b03bd570d2fee788040008c25eafa321833a5c701c31",
+      "bytes": 7257,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "aa58f5503bc08962926f88d391ecdb2bbdbf55daf82a764e4999735ae5e8a4bb",
+        "bytes": 7194
+      },
+      "object": "objects/aa58f5503bc08962926f88d391ecdb2bbdbf55daf82a764e4999735ae5e8a4bb.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_railing_a_05.ogg": {
+      "sha256": "cef97db8348c456cc2916f381a9ff3f221cf00864df561d4f8e3a7c291adf8f2",
+      "bytes": 13728,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "628c7d4ec406e93abbdc214d3aad0829a8124669c2d4aeddea59f514ec04a4d7",
+        "bytes": 13682
+      },
+      "object": "objects/628c7d4ec406e93abbdc214d3aad0829a8124669c2d4aeddea59f514ec04a4d7.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_railing_a_06.ogg": {
+      "sha256": "a5cbee66ae2c4840e72f625bb9c710a9140a758f811a1a7c1c9aab55fdf1e247",
+      "bytes": 11096,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "1259e7789fe719d350aa2ca01d5246ba1f89b932406b9713d12c82e824446f98",
+        "bytes": 11055
+      },
+      "object": "objects/1259e7789fe719d350aa2ca01d5246ba1f89b932406b9713d12c82e824446f98.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_railing_a_07.ogg": {
+      "sha256": "88349fc4c24a85f9cef417349e6b2450f7ce6d44ca6bacd23ce602bcf8288ca5",
+      "bytes": 17417,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "4590fafa2f4ddb1c9801c359fd62277ad17eb1e1d00edfeb242414790dfef461",
+        "bytes": 17365
+      },
+      "object": "objects/4590fafa2f4ddb1c9801c359fd62277ad17eb1e1d00edfeb242414790dfef461.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_railing_a_08.ogg": {
+      "sha256": "64eed2a211ce8cd79037bbe1c7b6201204e33378deacbd122fa6118bc1287fde",
+      "bytes": 27002,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "4fba93167b41062b1fb5abf5754b8e1184bb6133d8de114505849af6117b1a8a",
+        "bytes": 26945
+      },
+      "object": "objects/4fba93167b41062b1fb5abf5754b8e1184bb6133d8de114505849af6117b1a8a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_railing_a_09.ogg": {
+      "sha256": "89d7cd668c1dee8ffeeeac43460c0152fa0ad14f641c5f6eba9d86bd25873c04",
+      "bytes": 10466,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "844fe6124c19104085864bbc7e728197442ecc315f9de25a49f0e90dcc7b53ed",
+        "bytes": 10281
+      },
+      "object": "objects/844fe6124c19104085864bbc7e728197442ecc315f9de25a49f0e90dcc7b53ed.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_35.ogg": {
+      "sha256": "90b46b237d7c596a610a369bd36370b090d5cdc3e6986356dddbd569b33aae07",
+      "bytes": 5954,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f5636401ad40c8bc8f8dbb5297a5aef06ef7ebba98c3bc6bc8fbbadc9c8c114c",
+        "bytes": 5946
+      },
+      "object": "objects/f5636401ad40c8bc8f8dbb5297a5aef06ef7ebba98c3bc6bc8fbbadc9c8c114c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_36.ogg": {
+      "sha256": "ecca66705ba1fe40efab8773b657599f5879a26217efdb69522fe1921ae08293",
+      "bytes": 5205,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "81557cfc0c9f1522be9e1cf86abd3eefbf07f602a214a98814277082d6774939",
+        "bytes": 5143
+      },
+      "object": "objects/81557cfc0c9f1522be9e1cf86abd3eefbf07f602a214a98814277082d6774939.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_37.ogg": {
+      "sha256": "8ad6cd6aaf4d2445d5eb1b4bc751605768770ceeb91acbfe37777cf6bbf66369",
+      "bytes": 5409,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e4aea697c4419784f5461870b57b48649f1ee613fe6a7a572390f9a47293e064",
+        "bytes": 5346
+      },
+      "object": "objects/e4aea697c4419784f5461870b57b48649f1ee613fe6a7a572390f9a47293e064.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_38.ogg": {
+      "sha256": "81cba45a1adca61bba3f241d743a4740df8dca66a9a35f2fe741c1afbf83b80f",
+      "bytes": 5001,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "88a42bbf149b3d17b2cdd9a029f91145f528c3da2eedbf83ae40404499892d5c",
+        "bytes": 4770
+      },
+      "object": "objects/88a42bbf149b3d17b2cdd9a029f91145f528c3da2eedbf83ae40404499892d5c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_39.ogg": {
+      "sha256": "920f682297b44e9a44f8f0f5243582d72ff4fdb6fb2219276931173dc111141b",
+      "bytes": 5848,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "03f7022c9434f0dccc4f8c5613fbcbd99ba337c442d40d54b453b7bffa445a12",
+        "bytes": 5704
+      },
+      "object": "objects/03f7022c9434f0dccc4f8c5613fbcbd99ba337c442d40d54b453b7bffa445a12.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_40.ogg": {
+      "sha256": "85255808d1cd2481c017002b0b908324378640e034191f845863a98a0a3af510",
+      "bytes": 7003,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8a5b775eb1ee84aacd718416eaf36cca98bf27248e385a2f4008dd41d1510005",
+        "bytes": 6846
+      },
+      "object": "objects/8a5b775eb1ee84aacd718416eaf36cca98bf27248e385a2f4008dd41d1510005.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_41.ogg": {
+      "sha256": "347df3511d590a5ed7c968cf86d88d54518fc1e2c9cd6a1fc3d8c5776dab76ae",
+      "bytes": 7222,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "91112f99767152c392d05b4ecbed0222c7dede6f66be0a0cb7624c6315d8c2da",
+        "bytes": 7137
+      },
+      "object": "objects/91112f99767152c392d05b4ecbed0222c7dede6f66be0a0cb7624c6315d8c2da.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_42.ogg": {
+      "sha256": "be37b7a3e5e34a78c8f16ab2104dae83227ea80a612156eadde8f6e51c4ea38f",
+      "bytes": 7263,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5207b714c5cf3eba8ef6c6d7a50be3f46138f276712788725393a450398848bf",
+        "bytes": 7058
+      },
+      "object": "objects/5207b714c5cf3eba8ef6c6d7a50be3f46138f276712788725393a450398848bf.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_43.ogg": {
+      "sha256": "52bb25ca7d7352e6f4bcdb4d1aad65893afd13705167620133790f4767916312",
+      "bytes": 6282,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "76e8ff2133bafd56efb4b56efda9f5b8775c3a335ab8d91fd51bc857efa4a296",
+        "bytes": 6268
+      },
+      "object": "objects/76e8ff2133bafd56efb4b56efda9f5b8775c3a335ab8d91fd51bc857efa4a296.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_44.ogg": {
+      "sha256": "d07dd38b335bd41a24a100cef19334491dfc5ddfdbd1169fcfebe4315f7ffb1d",
+      "bytes": 6834,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "494353b86538483688c337f0c8d54c449345603e5c3484a189cfa42af83b54ea",
+        "bytes": 6814
+      },
+      "object": "objects/494353b86538483688c337f0c8d54c449345603e5c3484a189cfa42af83b54ea.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_45.ogg": {
+      "sha256": "85506f2bcdce9c3c5e00cd4a6fe013a82e1f94bbdb179197356b8952b9e614f1",
+      "bytes": 5999,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c9e3cd473af33c4d183f8678eab5119d11cf6f3fa0a03b0099bfb85359482af5",
+        "bytes": 5973
+      },
+      "object": "objects/c9e3cd473af33c4d183f8678eab5119d11cf6f3fa0a03b0099bfb85359482af5.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_46.ogg": {
+      "sha256": "98c48ccd0123c4318cdc83ff8ef09e377e8f667fd5e2111374a6d4e342151b64",
+      "bytes": 6413,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8e354321070ffc9b8d9befe85643795ab07ed0d34cf13e7a4dda4a45d026273a",
+        "bytes": 6361
+      },
+      "object": "objects/8e354321070ffc9b8d9befe85643795ab07ed0d34cf13e7a4dda4a45d026273a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_47.ogg": {
+      "sha256": "701e5c3e71febb510f86651d045f8b137f265a4cf85e58c9ac8a0f0d3502a129",
+      "bytes": 6402,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ee7ab0c0d6cb3ac9e361928b7ebde3f3efbd0a610a2453598a89635f36ebc6a6",
+        "bytes": 6382
+      },
+      "object": "objects/ee7ab0c0d6cb3ac9e361928b7ebde3f3efbd0a610a2453598a89635f36ebc6a6.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_48.ogg": {
+      "sha256": "5fef198615c15ac7170e6ec4f790ddca9f4fbfeab68f50b33b557a39f800ca4c",
+      "bytes": 7972,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d2e71a83c42ee0954e2eb01bbd1a213aa041078dedde2de560413cbe3e2140af",
+        "bytes": 7840
+      },
+      "object": "objects/d2e71a83c42ee0954e2eb01bbd1a213aa041078dedde2de560413cbe3e2140af.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_49.ogg": {
+      "sha256": "ed1e88dd9997fd0530311e10c1916d2fc1c52f044fc46c8068f3fee295c4ff1f",
+      "bytes": 6870,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "74e26280eb69dfd655ca65bf833e216c41cc70acc5e826a7f2a24f737cae7ae2",
+        "bytes": 6818
+      },
+      "object": "objects/74e26280eb69dfd655ca65bf833e216c41cc70acc5e826a7f2a24f737cae7ae2.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_solid_50.ogg": {
+      "sha256": "738c637304db26ea05803d1d1e19fdf08d18b9e1ba56faba7a79917b1c698e62",
+      "bytes": 7613,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5cc5097269973479b29dc64d4f363b0507c4b99a22b1250026336b8a874c7b93",
+        "bytes": 7511
+      },
+      "object": "objects/5cc5097269973479b29dc64d4f363b0507c4b99a22b1250026336b8a874c7b93.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_vent_01.ogg": {
+      "sha256": "9fc8578ccd0e1c646cdec2187a08a18172c5750be07bf32aed33c0e5aeeb84a9",
+      "bytes": 7505,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "b85dbff9b9b598249f9e0e6a0ba8c725a81e130987f3bf5921bdda0f3c468486",
+        "bytes": 7424
+      },
+      "object": "objects/b85dbff9b9b598249f9e0e6a0ba8c725a81e130987f3bf5921bdda0f3c468486.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_vent_02.ogg": {
+      "sha256": "e38c638f5f837eaecf12aaf966208e0235812340046395aaf7bd247203249c0d",
+      "bytes": 8310,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e06821ff4347f950326b828e5635d66847be2697c947cb4be0d57712416ccff8",
+        "bytes": 8251
+      },
+      "object": "objects/e06821ff4347f950326b828e5635d66847be2697c947cb4be0d57712416ccff8.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_vent_03.ogg": {
+      "sha256": "7c7dc11ccdc7070017327226e3c15cc0406bfcadb612f4e4c044a6e93ee38eb1",
+      "bytes": 12595,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d9c1273a38c69bfb6c78acedf275536fc12e69884cb1e7c34db092ccb3f7acd8",
+        "bytes": 12570
+      },
+      "object": "objects/d9c1273a38c69bfb6c78acedf275536fc12e69884cb1e7c34db092ccb3f7acd8.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_vent_04.ogg": {
+      "sha256": "0197c47bad55e1e69005f71063be543b4f7e9cd3207df8d9754ea03c0aabc5db",
+      "bytes": 9737,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e9aaf1fb64d7ed705544d110226cac50ee318ea49f94ddf56c0294cd1ae17cc9",
+        "bytes": 9709
+      },
+      "object": "objects/e9aaf1fb64d7ed705544d110226cac50ee318ea49f94ddf56c0294cd1ae17cc9.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_vent_05.ogg": {
+      "sha256": "96feabd1622a72d32e5927f08dceec284942cf990b3a04307309380594b042b2",
+      "bytes": 10094,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "541bd8a803e1a204bb82a7eaac0cafd443cb9b754d12adcfc44b11e5ae7e2c9e",
+        "bytes": 10054
+      },
+      "object": "objects/541bd8a803e1a204bb82a7eaac0cafd443cb9b754d12adcfc44b11e5ae7e2c9e.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/metal_vent_06.ogg": {
+      "sha256": "f6c7a14f9d191f177ad343ef21c36f117257fe9208e9c40deec2a0a7bcdcb084",
+      "bytes": 10698,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "47257deceb5317ad89c526e54839a23ee4d90a8f091ebb4c2faee50d6ae1850d",
+        "bytes": 10568
+      },
+      "object": "objects/47257deceb5317ad89c526e54839a23ee4d90a8f091ebb4c2faee50d6ae1850d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/plastic_barrel_01.ogg": {
+      "sha256": "42dcaac039401996a087a333394453dab81d36d3cd5ff496c106454506fa4957",
+      "bytes": 7421,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f83c6f01b1249441dd086b23ce4fc747d96df813aa4b56712e466454c55a9dd9",
+        "bytes": 7400
+      },
+      "object": "objects/f83c6f01b1249441dd086b23ce4fc747d96df813aa4b56712e466454c55a9dd9.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/plastic_barrel_02.ogg": {
+      "sha256": "b0e7b956884ef50c869416f6c36f8e89a40ccda6fabc629d612f68064c7418e1",
+      "bytes": 5976,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "3897b2cdde05cd45ec0306ed8b8edba881171502199fa395f008cc121321e3aa",
+        "bytes": 5960
+      },
+      "object": "objects/3897b2cdde05cd45ec0306ed8b8edba881171502199fa395f008cc121321e3aa.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/plastic_barrel_03.ogg": {
+      "sha256": "f80d769179d79aa4ddec1aca476634d3571a6669682689cf6667f0ff5f81888f",
+      "bytes": 8739,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "401e7b56bf6ce523da7c0e5c5081731f54fdedfcf9ec60d4c161e48e67e2b711",
+        "bytes": 8714
+      },
+      "object": "objects/401e7b56bf6ce523da7c0e5c5081731f54fdedfcf9ec60d4c161e48e67e2b711.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/plastic_barrel_04.ogg": {
+      "sha256": "1b13ad072bcc5a44ae223f2345d7ce3591c6165337673092fe31f60763eae9f8",
+      "bytes": 6336,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "755a86912680ba57854b6f6fce40cb70f199082344918846ce2637ec78d153dc",
+        "bytes": 6307
+      },
+      "object": "objects/755a86912680ba57854b6f6fce40cb70f199082344918846ce2637ec78d153dc.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/plastic_barrel_05.ogg": {
+      "sha256": "977f0ea4ff7f86cd21bd18b54ac563cbef9358f4624734cfa1ea0db39ce8f412",
+      "bytes": 7201,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "cdad84f173d91ce2eb371fd6c3d3110ce1822f418d5fe7eb454c5244b7aa0039",
+        "bytes": 7185
+      },
+      "object": "objects/cdad84f173d91ce2eb371fd6c3d3110ce1822f418d5fe7eb454c5244b7aa0039.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/rubber_03.ogg": {
+      "sha256": "c0fa620377fea3157fac3c4751aec9bfdd1d945744fffb52b09f9f8da2624df9",
+      "bytes": 5244,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "38721b79c71ec77f5cb7e1e482bbb35098cc1d2aae1d71016e7c74716cf5062e",
+        "bytes": 5223
+      },
+      "object": "objects/38721b79c71ec77f5cb7e1e482bbb35098cc1d2aae1d71016e7c74716cf5062e.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/rubber_04.ogg": {
+      "sha256": "5e4b2c5373692edaa2b4c7e6491f0d87df7d425d26f3c6f86da5efbacf0e4fa0",
+      "bytes": 5738,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "09c81cc61951e6aa9a7c4314cbbc7917f453db8648e597e65ee18c8b8ff18e7d",
+        "bytes": 5723
+      },
+      "object": "objects/09c81cc61951e6aa9a7c4314cbbc7917f453db8648e597e65ee18c8b8ff18e7d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/rubber_05.ogg": {
+      "sha256": "97242aeb61542d743bff1017a37f2886aeff99730691f6e5b9c5b0a064d420c3",
+      "bytes": 4818,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "fb73293d431ceafad90431960b27faeb90de01f4242d1597adf7550617400224",
+        "bytes": 4802
+      },
+      "object": "objects/fb73293d431ceafad90431960b27faeb90de01f4242d1597adf7550617400224.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/rubber_06.ogg": {
+      "sha256": "01a882b47cf17773bd7cbcd5e53eb138f1f7e9dfefb0e6dcb5c1db45872b6aa7",
+      "bytes": 4911,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8f79b60538a6d61e56de7ed7bf948ab845650e744894d2950d798be1340e7603",
+        "bytes": 4880
+      },
+      "object": "objects/8f79b60538a6d61e56de7ed7bf948ab845650e744894d2950d798be1340e7603.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/rubber_07.ogg": {
+      "sha256": "0ce6ed5ab68a4218be5daf730395cea15cec30e59520af8adf2a0cfba1462821",
+      "bytes": 5793,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a5cc573c2fbe3300f58dcd475dac4f9d2a8922ed882110811b3f89ece84b950a",
+        "bytes": 5772
+      },
+      "object": "objects/a5cc573c2fbe3300f58dcd475dac4f9d2a8922ed882110811b3f89ece84b950a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/rubber_08.ogg": {
+      "sha256": "7c1e3ad38fae7185ae901499033b84915fe2cccce15408c6870bce85ccf3ddbf",
+      "bytes": 4853,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "cb480d55bfd137e9268d91f9581feecd75cd6c1adf68adb0c8b56dcb17e8d897",
+        "bytes": 4840
+      },
+      "object": "objects/cb480d55bfd137e9268d91f9581feecd75cd6c1adf68adb0c8b56dcb17e8d897.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/rubber_11.ogg": {
+      "sha256": "1d7dd20a4a56bd403003ee120f536c0edcb5703ec737b04157aeb63a1fd206d5",
+      "bytes": 5148,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "42435b21498dae8a3bf94b3c0e0b8dd70edf0b857ad839f774dc95485d539d33",
+        "bytes": 5129
+      },
+      "object": "objects/42435b21498dae8a3bf94b3c0e0b8dd70edf0b857ad839f774dc95485d539d33.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/rubber_12.ogg": {
+      "sha256": "20967fa341acb362d3065d6cd5fea61760129cdb11db5d4cf28173826363c906",
+      "bytes": 5053,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "cee920866ea667f51065a6051414bf4255e9ec8d4fc074e7b0e986e12aa88477",
+        "bytes": 5042
+      },
+      "object": "objects/cee920866ea667f51065a6051414bf4255e9ec8d4fc074e7b0e986e12aa88477.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_01.ogg": {
+      "sha256": "6b20df88100f90ae71f241da558dd922afcfe5eee8a76cad7e9314fd937bc64c",
+      "bytes": 5848,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8eda5a66f24ff85d58d2ffa68841a69407cb12c01a16687a999b1ab1c6ec92b4",
+        "bytes": 5740
+      },
+      "object": "objects/8eda5a66f24ff85d58d2ffa68841a69407cb12c01a16687a999b1ab1c6ec92b4.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_02.ogg": {
+      "sha256": "a50c94cb44ae60de387b21d3a8723025977c3852b99ed3693a684721911bbd3c",
+      "bytes": 5821,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "456521d43234d8c53cd109007358482d1ec57832dd9febc42b7e3d7d7be873ab",
+        "bytes": 5722
+      },
+      "object": "objects/456521d43234d8c53cd109007358482d1ec57832dd9febc42b7e3d7d7be873ab.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_03.ogg": {
+      "sha256": "67931d8d0a5903f0f6debfe9ec7599e7e704664c8bca618a0e2528e55cbbe697",
+      "bytes": 8335,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "0e0afd83fd05f81f9c6777789d9fd9ebb55f8a109f9483410dfb5724b9a5d230",
+        "bytes": 8272
+      },
+      "object": "objects/0e0afd83fd05f81f9c6777789d9fd9ebb55f8a109f9483410dfb5724b9a5d230.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_04.ogg": {
+      "sha256": "65b2e4788b48c61840fcd8e3e124b28828c6a79fbf5c171ec08a3c3007e6fb73",
+      "bytes": 8819,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "7b51a82660def0a55b55862c5f535e7d78dcc2ecfa276ca5240297115f144363",
+        "bytes": 8579
+      },
+      "object": "objects/7b51a82660def0a55b55862c5f535e7d78dcc2ecfa276ca5240297115f144363.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_05.ogg": {
+      "sha256": "02bfccaa166e829ee354d8c1df67850b9e35d3c1b9cef3022de27dac2fb26e73",
+      "bytes": 6228,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "b1683bdfef9f8b4f5135b2a360b0f4af7d5357c0310938ff8fb5fa1cb2e3e4bf",
+        "bytes": 6119
+      },
+      "object": "objects/b1683bdfef9f8b4f5135b2a360b0f4af7d5357c0310938ff8fb5fa1cb2e3e4bf.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_06.ogg": {
+      "sha256": "5a3e487e6bfc654445cbd71a83db2e686de6cee9dd571a3860eeb003cf3e0b97",
+      "bytes": 6246,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e6fe677fa2a06dba6f783c868e321ed3e8ebc44306119452c689a49ba9981236",
+        "bytes": 6143
+      },
+      "object": "objects/e6fe677fa2a06dba6f783c868e321ed3e8ebc44306119452c689a49ba9981236.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_07.ogg": {
+      "sha256": "0ebff69ce510ee531c717567cbee726660a6a9ae7a557a40b84461f85ca673b1",
+      "bytes": 9295,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "eb749e2afac61f7084a69c8a20a25fe14591bd71493fdc4378d41cb14b6f29dc",
+        "bytes": 9231
+      },
+      "object": "objects/eb749e2afac61f7084a69c8a20a25fe14591bd71493fdc4378d41cb14b6f29dc.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_08.ogg": {
+      "sha256": "a8e8128547d730658b4b8211fbeecad581130f62eba1cbfcdde070f62b1fecae",
+      "bytes": 8834,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d81779f6860a2227e209eb5b55c5df7ccf8cf59e8d7827c5c23ac5f41915cc82",
+        "bytes": 8613
+      },
+      "object": "objects/d81779f6860a2227e209eb5b55c5df7ccf8cf59e8d7827c5c23ac5f41915cc82.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_09.ogg": {
+      "sha256": "44239bf084b12c2e726d5cb541e0842aa57fa308c057a9bcd85692b769bd35fb",
+      "bytes": 8309,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "50965712426578ba730520315eeae749d36812784f291257f74c124cb2e160a7",
+        "bytes": 8265
+      },
+      "object": "objects/50965712426578ba730520315eeae749d36812784f291257f74c124cb2e160a7.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_10.ogg": {
+      "sha256": "c39f2418f7f5c8a6b8257eec709469dc1d27091dc5da4f856a5fcddc9d28b383",
+      "bytes": 11754,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "531c28b8d66e5d5ea752c4c5f0d3a009024d70248ac0698d57d303753d3c4a39",
+        "bytes": 11578
+      },
+      "object": "objects/531c28b8d66e5d5ea752c4c5f0d3a009024d70248ac0698d57d303753d3c4a39.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_11.ogg": {
+      "sha256": "b130a92bcf269d1742124c99b281a07e821f70c5c8a761b4f3fde63b8c045883",
+      "bytes": 9456,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "1ed065b916630ce801c4e4b3159bddfb1818fb2c58e7d6c757aa45ad1f478f15",
+        "bytes": 9399
+      },
+      "object": "objects/1ed065b916630ce801c4e4b3159bddfb1818fb2c58e7d6c757aa45ad1f478f15.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/sand_12.ogg": {
+      "sha256": "9c4609bb3461ecd7d9d229f59f67351516a7a6c6693264025ab4a43135a409d0",
+      "bytes": 9318,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "06160b97a1af731a7552983d8a76252245eed6cd026553d66e68c6c96faef459",
+        "bytes": 9193
+      },
+      "object": "objects/06160b97a1af731a7552983d8a76252245eed6cd026553d66e68c6c96faef459.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_01.ogg": {
+      "sha256": "3d2146571be03f8c2b489cdb1537f473cc02094f812fc5a4154f5ae0fbc0f0f8",
+      "bytes": 5328,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5b05897ff8bdd4ada1e68543dd3d61f55f1141544c76b80eb45307e6949453e0",
+        "bytes": 5285
+      },
+      "object": "objects/5b05897ff8bdd4ada1e68543dd3d61f55f1141544c76b80eb45307e6949453e0.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_02.ogg": {
+      "sha256": "d809bddc6f9b6cc9c39015d0aa3dea962cfe44d67a5f2eef5ab8dcafbb11d21a",
+      "bytes": 5532,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "59d493d8f3c04f15fc992bb3d801f71c8137b176b694e9ebb33defc831ab438c",
+        "bytes": 5488
+      },
+      "object": "objects/59d493d8f3c04f15fc992bb3d801f71c8137b176b694e9ebb33defc831ab438c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_03.ogg": {
+      "sha256": "95a71663301976225b6497451ea1e023a5c2b12cfe4b5fd9a8a4fd6c2262dd8c",
+      "bytes": 5342,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "fc6156447dcb2a972dc8319247e2c3f0422a15504ce0524a8b9616aedd55db5d",
+        "bytes": 5303
+      },
+      "object": "objects/fc6156447dcb2a972dc8319247e2c3f0422a15504ce0524a8b9616aedd55db5d.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_04.ogg": {
+      "sha256": "2795d9237ad36bcc31f5b38641e1156d42127eefaaedc104cfe629ac3e46ee50",
+      "bytes": 4202,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "372c1e2ad3f6a381e3451854409bd3d2d77e05c59f86d929ffa3535d4c5da71b",
+        "bytes": 4165
+      },
+      "object": "objects/372c1e2ad3f6a381e3451854409bd3d2d77e05c59f86d929ffa3535d4c5da71b.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_05.ogg": {
+      "sha256": "93c24a0e4ff8ddaf8ebd0c9c960122c0ea75ca5f9f2b98fb64ba91a1baa342f8",
+      "bytes": 4841,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "cb133c8790402ab0c6b200df394c17f9f367ebe42881813a7628c2004af9adba",
+        "bytes": 4798
+      },
+      "object": "objects/cb133c8790402ab0c6b200df394c17f9f367ebe42881813a7628c2004af9adba.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_06.ogg": {
+      "sha256": "a4d0e8769ea848797750594d4465bca12cf0863a16b2a301addecb25a06edcf6",
+      "bytes": 4540,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "da0762410a706333f5a05889f6df3c85b02a6a9eab143993eb15f9d8bc5c12a4",
+        "bytes": 4491
+      },
+      "object": "objects/da0762410a706333f5a05889f6df3c85b02a6a9eab143993eb15f9d8bc5c12a4.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_07.ogg": {
+      "sha256": "211b8fca18f704c5444c892243807be5394c7979f9539a24d541a79c11989df5",
+      "bytes": 4884,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "3d1a7fab5d9af0fcf0f4827db887227a64dfd3209d46d9281b9c7d23fe853f7c",
+        "bytes": 4794
+      },
+      "object": "objects/3d1a7fab5d9af0fcf0f4827db887227a64dfd3209d46d9281b9c7d23fe853f7c.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_08.ogg": {
+      "sha256": "f06bd20d1100d8c5b60e72bdd21e2b879cc74f91cea78f511f8bf6ffb8acd281",
+      "bytes": 4980,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ccd4b21eeab9dbdfd36aef4023eeacaae14f2d2a189065cbffaa6c2dab69b4ab",
+        "bytes": 4947
+      },
+      "object": "objects/ccd4b21eeab9dbdfd36aef4023eeacaae14f2d2a189065cbffaa6c2dab69b4ab.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_09.ogg": {
+      "sha256": "9a366a9573e5212a08d9d8adb34353827a2bf3af826c2d277557a34cc0a4cb03",
+      "bytes": 5133,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "518a297b72ab3fb57807cb611003835f73352dda43bba5323b7d35f0558f070a",
+        "bytes": 5092
+      },
+      "object": "objects/518a297b72ab3fb57807cb611003835f73352dda43bba5323b7d35f0558f070a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_10.ogg": {
+      "sha256": "409135fcad28d866c70926cbcb7ae20020f3397622d948cc04e6ca49142277bb",
+      "bytes": 4646,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d899dc34de113fdc1c900bd90ad5cccc26437367da85d7598e7d77ebcd9300b3",
+        "bytes": 4606
+      },
+      "object": "objects/d899dc34de113fdc1c900bd90ad5cccc26437367da85d7598e7d77ebcd9300b3.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_11.ogg": {
+      "sha256": "de34e9f277968fe9506768c3fb2dfad03fde2ac0bcd31236bc1e53aa5b8eeeb7",
+      "bytes": 4839,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "965cc506b680092865b8179603334fa730517a0a9c1b0b5d5e3b1562717c9d02",
+        "bytes": 4823
+      },
+      "object": "objects/965cc506b680092865b8179603334fa730517a0a9c1b0b5d5e3b1562717c9d02.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_12.ogg": {
+      "sha256": "5bfbc917b33ccfe987c4ca85d3f231e571927460897d64c50e72d59e7e157145",
+      "bytes": 5092,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a799498385b3f7c0a5c9f3c37549518a18e046b71cacc3af1caae753c8adf6de",
+        "bytes": 5049
+      },
+      "object": "objects/a799498385b3f7c0a5c9f3c37549518a18e046b71cacc3af1caae753c8adf6de.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_13.ogg": {
+      "sha256": "d62dd8fa6d3aef88de6da465a94b78efc1b5aa3ee2cdde92dcd232f2471e61d9",
+      "bytes": 4926,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "405d1a11d8dcf57c78bd2c7a86da11a9c8dee2e52340546ec88f8fc5521e2bf7",
+        "bytes": 4891
+      },
+      "object": "objects/405d1a11d8dcf57c78bd2c7a86da11a9c8dee2e52340546ec88f8fc5521e2bf7.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/tile_14.ogg": {
+      "sha256": "790cb28e516778f6cf075aca63330224e8668abb3ed13e6b68b6f278abedba06",
+      "bytes": 4670,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8caaed5058b7b211a5ab1e393c631eee4a39c3127e0cc466a3f87c8a4acb1e7a",
+        "bytes": 4634
+      },
+      "object": "objects/8caaed5058b7b211a5ab1e393c631eee4a39c3127e0cc466a3f87c8a4acb1e7a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_01.ogg": {
+      "sha256": "ff2ce2b57930a07e463a4d90c61c361407c018e05cc759f86bde95a2ce5d0454",
+      "bytes": 5691,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "adcf2e19255476a454d75e8cc649438bffbc59f19a4927906da75ae179276127",
+        "bytes": 5646
+      },
+      "object": "objects/adcf2e19255476a454d75e8cc649438bffbc59f19a4927906da75ae179276127.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_02.ogg": {
+      "sha256": "bb5636b0eaa6f4725b715adccab6129f073600c4361ae40d0856dafa4204ce48",
+      "bytes": 5433,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "89c5fa296bbe87545cb394bda3c235c13e083c9b32a4de590fefb9c2fe7be568",
+        "bytes": 5393
+      },
+      "object": "objects/89c5fa296bbe87545cb394bda3c235c13e083c9b32a4de590fefb9c2fe7be568.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_03.ogg": {
+      "sha256": "40430476e9152eaa7e4a0e65f5c60261c9312862011c3543c916bcaf02601e52",
+      "bytes": 6195,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d33dab437638d6439f9623562c9abce54598f89ba808f42dfafb373465091730",
+        "bytes": 6091
+      },
+      "object": "objects/d33dab437638d6439f9623562c9abce54598f89ba808f42dfafb373465091730.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_04.ogg": {
+      "sha256": "ac0972921990eea63db044246a73cbb978171b5451b65aba82ef86a20cf10ab4",
+      "bytes": 6086,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "97542ae0b4e9973b19138c1d4351b7303268f383ff13ebf12712a685c520c734",
+        "bytes": 5927
+      },
+      "object": "objects/97542ae0b4e9973b19138c1d4351b7303268f383ff13ebf12712a685c520c734.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_05.ogg": {
+      "sha256": "daf444c42cb73464a290cc6001d1064f68148adab9aee6f92702eab6e70b3e50",
+      "bytes": 6142,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "47d1700d6cab82a77e4407af3827466113bc308f0b2cb2877f28db1ca1c99507",
+        "bytes": 5964
+      },
+      "object": "objects/47d1700d6cab82a77e4407af3827466113bc308f0b2cb2877f28db1ca1c99507.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_06.ogg": {
+      "sha256": "b26008a05719da3f706fc34f625fd0cfb5951ce38875b1585fc26c772d792ab7",
+      "bytes": 5397,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ae22a59bb2ec8a4365f9f8c860a18cbcebd188b02fb83099445f69acf6df46c5",
+        "bytes": 5365
+      },
+      "object": "objects/ae22a59bb2ec8a4365f9f8c860a18cbcebd188b02fb83099445f69acf6df46c5.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_07.ogg": {
+      "sha256": "54a2544546c6eeba8d73c082dc6b108384828dbc258040e0b84a713186ed02d2",
+      "bytes": 6081,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "b42c831adbc3df37b8717c1224fa943de2fe4d264891b3e3a393080d2740a530",
+        "bytes": 6019
+      },
+      "object": "objects/b42c831adbc3df37b8717c1224fa943de2fe4d264891b3e3a393080d2740a530.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_08.ogg": {
+      "sha256": "a8225381441ac25d680fc7ac05c707b8b6db448a25716279b235ab661280395c",
+      "bytes": 5995,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "fb4a92efc797144c686a1e9d33639fd6cb40a6b03ab2f07bfe516a8ce4f950d0",
+        "bytes": 5968
+      },
+      "object": "objects/fb4a92efc797144c686a1e9d33639fd6cb40a6b03ab2f07bfe516a8ce4f950d0.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_09.ogg": {
+      "sha256": "b06dafb00966fb765069d27622e58125fc502e46228ca1820563abf48a1d09ec",
+      "bytes": 6074,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "71ca8f01d0f6df08542b3c81ac96e30da2cc72763bb4f20cbf2373593272c394",
+        "bytes": 6014
+      },
+      "object": "objects/71ca8f01d0f6df08542b3c81ac96e30da2cc72763bb4f20cbf2373593272c394.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_10.ogg": {
+      "sha256": "e4a75cd03f3cdcc1880981a92a29b1f68afa1583115a7c24ed084a9dc4493a3a",
+      "bytes": 5871,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5b9853da0712a27b7bcab6885e51e14df6f679a58cfb1c4b40a89b313f05d145",
+        "bytes": 5845
+      },
+      "object": "objects/5b9853da0712a27b7bcab6885e51e14df6f679a58cfb1c4b40a89b313f05d145.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_11.ogg": {
+      "sha256": "4a31166c0501901f687a4e3525f771279f953a5db1aa40b8bbeadb69c753cd54",
+      "bytes": 5381,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e03b0370b0091cbfc10dfa3a588506742c13103083b595ac5b1211eb745e3af6",
+        "bytes": 5351
+      },
+      "object": "objects/e03b0370b0091cbfc10dfa3a588506742c13103083b595ac5b1211eb745e3af6.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_12.ogg": {
+      "sha256": "943ec7be47aeaa4d303b0a2555958d80762ff5032ce0dd08f35a9828372b0bbd",
+      "bytes": 6847,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f65afa1150629d3eef5b8653553c85cba31d7b46e4daaaa2258fc810de7e5d66",
+        "bytes": 6824
+      },
+      "object": "objects/f65afa1150629d3eef5b8653553c85cba31d7b46e4daaaa2258fc810de7e5d66.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_13.ogg": {
+      "sha256": "2734dff448479fab6efe021caabe56f81332f6ea22b5d2a0c7bd18f197ac1c88",
+      "bytes": 6148,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "3c21a8a79ceafd57d7e00c69a21b4879831f542df1015f9c95d5730f7179115a",
+        "bytes": 6104
+      },
+      "object": "objects/3c21a8a79ceafd57d7e00c69a21b4879831f542df1015f9c95d5730f7179115a.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_14.ogg": {
+      "sha256": "a7bf0852a07704646cf9eb0464b70cc164dd36471a67045ebab44afdf0225648",
+      "bytes": 5403,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "4abc85674b5b89956a37d57ed5ae2023f2fd1347f61234dfa893e35a122efc86",
+        "bytes": 5376
+      },
+      "object": "objects/4abc85674b5b89956a37d57ed5ae2023f2fd1347f61234dfa893e35a122efc86.ogg.br"
+    },
+    "audio/footsteps/player/footsteps/wood_15.ogg": {
+      "sha256": "0f8f214244e31d1f80b6b5e409bd53d1f4055f85a2fc7e37b16979da007251af",
+      "bytes": 6023,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d6ba8e97f427f8a5585c560559d880a280617515e6327fdb1d0f6cee8b60cfe5",
+        "bytes": 5968
+      },
+      "object": "objects/d6ba8e97f427f8a5585c560559d880a280617515e6327fdb1d0f6cee8b60cfe5.ogg.br"
+    },
+    "audio/footsteps/README.md": {
+      "sha256": "a32795e023cdf9287eb134c05c2229432833cfeda3c90729c4efb76eec60553a",
+      "bytes": 2941,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "cb63e8b63a357b755de0ff1a828934c19166389c5f43caa042df7ccd66a0b374",
+        "bytes": 1196
+      },
+      "object": "objects/cb63e8b63a357b755de0ff1a828934c19166389c5f43caa042df7ccd66a0b374.md.br"
+    },
+    "audio/footsteps/source.json": {
+      "sha256": "822ecfa523d93a925be090dae75497a7038bb5c0a9022f2b97847eea4ff77c42",
+      "bytes": 63482,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c699ef2111be7d02e7639ffe9ff9eb02d3c765d1aa994a1ee71db20ccc8d2a18",
+        "bytes": 14498
+      },
+      "object": "objects/c699ef2111be7d02e7639ffe9ff9eb02d3c765d1aa994a1ee71db20ccc8d2a18.json.br"
     },
     "audio/g3sg1_clipin.ogg": {
       "sha256": "b2935ad765c17515344073bf1a5f26c026d37174f20fd26870fe1034120b9613",
@@ -12833,26 +15044,26 @@
       "object": "objects/ee9652bea41be4db9f7d1f273433a2fdaa31422dde7ebdc65f04af25401a9e21.ogg.br"
     },
     "audio/startup-source.json": {
-      "sha256": "a88feacfbf62392fb6ab47a7a9186fe4425060e23123f63ac7181f0c0defc47c",
-      "bytes": 67250,
+      "sha256": "b82640dd991f33ced83fc964a2a66e6e9a74e70391a6492580ec35c98c2135b1",
+      "bytes": 108894,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "de91fd420fa2c4e0c0ec7f1a2a0e367f492cf710f87cf3d4d5542add8d461f76",
-        "bytes": 16276
+        "sha256": "1e6678309e93af0f813413790c05a8d6d15c591a1228294c89e2d854663f71d6",
+        "bytes": 24608
       },
-      "object": "objects/de91fd420fa2c4e0c0ec7f1a2a0e367f492cf710f87cf3d4d5542add8d461f76.json.br"
+      "object": "objects/1e6678309e93af0f813413790c05a8d6d15c591a1228294c89e2d854663f71d6.json.br"
     },
     "audio/startup.bin": {
-      "sha256": "bb05c696605705ed0fd5af93db4946a8df602bf48a921debd9e6efd16e60f610",
-      "bytes": 5945445,
+      "sha256": "3afb6d4ae27d3b18ba1dd1c7c107a9f388f4dcf48dd6283162e4852b30f6d3ac",
+      "bytes": 7441705,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "516ce0e39bbc48675709f356fb8e19a16f436000377352b70167dc1ca402713e",
-        "bytes": 4828306
+        "sha256": "0b6d5eb36a2507bf8ad95f37f38d01738312dd6d41670b91f1a2b7530ac22452",
+        "bytes": 6209101
       },
-      "object": "objects/516ce0e39bbc48675709f356fb8e19a16f436000377352b70167dc1ca402713e.bin.br"
+      "object": "objects/0b6d5eb36a2507bf8ad95f37f38d01738312dd6d41670b91f1a2b7530ac22452.bin.br"
     },
     "audio/suppressor-1-silencerscrew1.ogg": {
       "sha256": "df6fd216b22f0869285152774ba9150b772eda491c4ac7e0ddc4e1c1f511a771",

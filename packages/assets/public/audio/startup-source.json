@@ -1,9 +1,9 @@
 {
   "format": 1,
   "generator": "python3 packages/assets/prepare-audio-pack.py",
-  "description": "Lossless concatenation of existing encoded Ogg effects and native PCM WAV effects. Original payloads and curated firearm/utility URLs are preserved byte-for-byte. Effect provenance remains in source/manifest.json and source/map-door-sounds.json and source/prop-break-sounds.json; music streams separately.",
-  "bytes": 5945445,
-  "sha256": "bb05c696605705ed0fd5af93db4946a8df602bf48a921debd9e6efd16e60f610",
+  "description": "Lossless concatenation of existing encoded Ogg effects and native PCM WAV effects. Original payloads and curated firearm/utility URLs are preserved byte-for-byte. Effect provenance remains in source/manifest.json and source/map-door-sounds.json and source/prop-break-sounds.json; footstep provenance is in footsteps/source.json; music streams separately.",
+  "bytes": 7441705,
+  "sha256": "3afb6d4ae27d3b18ba1dd1c7c107a9f388f4dcf48dd6283162e4852b30f6d3ac",
   "clips": [
     {
       "url": "/audio/ak47-1.ogg",
@@ -2134,6 +2134,1194 @@
       "offset": 5888961,
       "length": 4656,
       "sha256": "83e9bdbb3513692a52f76794470fab5ec44e5b0eb81963464030178eb6171f75"
+    },
+    {
+      "url": "/audio/footsteps/physics/cardboard/cardboard_box_impact_soft1.ogg",
+      "offset": 5893617,
+      "length": 4550,
+      "sha256": "30cb21ab3a5efef5c2dbe8a2c6f91e5c6da0221088ffd3a004afa1da88543038"
+    },
+    {
+      "url": "/audio/footsteps/physics/cardboard/cardboard_box_impact_soft2.ogg",
+      "offset": 5898167,
+      "length": 3815,
+      "sha256": "05cc6bb1093aa3c5cd73fd2eb6fddceb5a9b73d0c6ae874a36dbe3654e925199"
+    },
+    {
+      "url": "/audio/footsteps/physics/cardboard/cardboard_box_impact_soft3.ogg",
+      "offset": 5901982,
+      "length": 3778,
+      "sha256": "f33f6ad87186814637d071cfdc02050ef408fe1567e58bac010fbf736d0f16cd"
+    },
+    {
+      "url": "/audio/footsteps/physics/cardboard/cardboard_box_impact_soft4.ogg",
+      "offset": 5905760,
+      "length": 3605,
+      "sha256": "b172f91a3ef37e251c7b1cfdfde0392089bcfa483ec4695d526abd122aeea965"
+    },
+    {
+      "url": "/audio/footsteps/physics/cardboard/cardboard_box_impact_soft5.ogg",
+      "offset": 5909365,
+      "length": 6314,
+      "sha256": "6ddbd0467f534ac4b710ed24d255278828e26fe15880f14624617c3ee55a2362"
+    },
+    {
+      "url": "/audio/footsteps/physics/cardboard/cardboard_box_impact_soft6.ogg",
+      "offset": 5915679,
+      "length": 7263,
+      "sha256": "a2f920d1efb83e552cbb432b7021503880a12328e3a753ce562fe94c5eca41af"
+    },
+    {
+      "url": "/audio/footsteps/physics/cardboard/cardboard_box_impact_soft7.ogg",
+      "offset": 5922942,
+      "length": 3977,
+      "sha256": "bc8d180ac54dc68a3b54e835d4434bd67cfa5b2ad366e4df46e2755e71120374"
+    },
+    {
+      "url": "/audio/footsteps/physics/glass/glass_bottle_impact_hard1.ogg",
+      "offset": 5926919,
+      "length": 8199,
+      "sha256": "973ea78e68584bb5cc1516120f56d2ad08090363aa70711531df27dfdb523c7f"
+    },
+    {
+      "url": "/audio/footsteps/physics/glass/glass_bottle_impact_hard2.ogg",
+      "offset": 5935118,
+      "length": 9249,
+      "sha256": "db4a368dbbbcf320fb464299b1165ad83960ecc4d708b3a9f5a8f57c00e0c941"
+    },
+    {
+      "url": "/audio/footsteps/physics/glass/glass_bottle_impact_hard3.ogg",
+      "offset": 5944367,
+      "length": 9781,
+      "sha256": "cfef91ee9ca343c5d8f4a680b7dec6fe374e305ea389496de683038223684a3b"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_01.ogg",
+      "offset": 5954148,
+      "length": 4009,
+      "sha256": "5df642e47e600cfe5e41ae32f654fe3a3704cdd7a698ab7d22b317b0352a9c03"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_03.ogg",
+      "offset": 5958157,
+      "length": 4084,
+      "sha256": "a4743b81bdc7f3f40facfc062557a7dd471b03e82c6fa8f108315a5bcabfdf54"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_04.ogg",
+      "offset": 5962241,
+      "length": 4307,
+      "sha256": "9efb8712caaf661cce275f95cb296c202bfd4ad51ba3643914a9bb23d3cfefa1"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_08.ogg",
+      "offset": 5966548,
+      "length": 4465,
+      "sha256": "5fbcad5b29df92cc4e57d7c4c8a583c60b6dc0bedbf44f44a93d264658a5e450"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_09.ogg",
+      "offset": 5971013,
+      "length": 4271,
+      "sha256": "b607f26f389ef92efb1a45e9585673b6f4d293a9e4083934e0630fddba6851e1"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_11.ogg",
+      "offset": 5975284,
+      "length": 4366,
+      "sha256": "b8b17dc6c2cadbbf4b47fc9894718a0dd8e76fb685dd468426c3df8b829a97fb"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_14.ogg",
+      "offset": 5979650,
+      "length": 4236,
+      "sha256": "9b060f1abee7b22a0a925efbc95c8739f25edd464d2ad1db218aedf3b774ef3f"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_15.ogg",
+      "offset": 5983886,
+      "length": 4370,
+      "sha256": "a8ac991c450b92103d0c0baaea67ea607287a36409b5deb7aa5623628fc25496"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_17.ogg",
+      "offset": 5988256,
+      "length": 4344,
+      "sha256": "1cd17ab66df0063a6d78eb9c81ecac064d33304ea795448732cb3180ebe9d180"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_18.ogg",
+      "offset": 5992600,
+      "length": 4562,
+      "sha256": "cb8638bf30d5a8974db9045c8c89f297cc109f3be535ae6236f862a75af62e31"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_19.ogg",
+      "offset": 5997162,
+      "length": 4382,
+      "sha256": "2f495726d2cd38398921b6ef01e9fbcf9b2ce4b9995c8cbfa40852a900bb7dbe"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/carpet_20.ogg",
+      "offset": 6001544,
+      "length": 4241,
+      "sha256": "d3160d1a826f398848a123376c31758fdbbeadfbf7c7b70eedcbf918470f51d9"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_01.ogg",
+      "offset": 6005785,
+      "length": 6299,
+      "sha256": "55df725374f4c136000dcaba04e31f7624c797c225b7f4b1ec1a13f16af20d1b"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_02.ogg",
+      "offset": 6012084,
+      "length": 5694,
+      "sha256": "67ce37f7b395a58aab9d9904c893dd954d2294343b37175ff3c2d8f792e913b9"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_03.ogg",
+      "offset": 6017778,
+      "length": 6122,
+      "sha256": "f34e53bf201391d3cb33b672391196bab0f4cc3b3d8bcd4e91fe5a93f5e4b8ef"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_04.ogg",
+      "offset": 6023900,
+      "length": 5980,
+      "sha256": "8e6d6829ea6c30b5e9f955f0c2aaca17f6daa648219dfe38809e752a83964206"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_05.ogg",
+      "offset": 6029880,
+      "length": 5423,
+      "sha256": "4d17431d12f70b190d5c8ffbfd39fc3c0b243ea1e2d6f8fdf2a2733c05aafc4f"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_06.ogg",
+      "offset": 6035303,
+      "length": 6931,
+      "sha256": "53c11b10ecae57cfe52c855d5fca393dee09ef6ba435287da6edea61e1f82c0e"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_07.ogg",
+      "offset": 6042234,
+      "length": 6309,
+      "sha256": "57b0ec90fa50da2a25bcaadedd0f9482c485529c7edd11250f9bbbda1eb4cdde"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_08.ogg",
+      "offset": 6048543,
+      "length": 6392,
+      "sha256": "884edec88fe82cd173b2fa0361f00eae1a577b54d5e4bc178c835da4cde13e08"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_09.ogg",
+      "offset": 6054935,
+      "length": 5517,
+      "sha256": "78f4d1b3be939d6e14c7326f14d6a2822385eccdf481e547f8f68650a16a4e9f"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_10.ogg",
+      "offset": 6060452,
+      "length": 5602,
+      "sha256": "a32b820216118c02e11d2b77846b9e7b413b1ef417a505df790e4aebaf8f6c32"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_11.ogg",
+      "offset": 6066054,
+      "length": 6592,
+      "sha256": "fd2ed34accd13d0c4742c35db558cfd49d72165d4fcb8e89e08678c3ed2e4300"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_12.ogg",
+      "offset": 6072646,
+      "length": 6566,
+      "sha256": "cb8e4c216fae892df4f07cbb0f435bbeea432ef084afaf31e3b1df38daec7ae2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_13.ogg",
+      "offset": 6079212,
+      "length": 5587,
+      "sha256": "c6b4a9a29e2b753cd54f777f2f65e16bc83d990fe14ebd738332d7128d8c0a3b"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_14.ogg",
+      "offset": 6084799,
+      "length": 6904,
+      "sha256": "1daa827818146b86a38260ec9208331ceccf014b8834535fae5a734f303095fa"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_15.ogg",
+      "offset": 6091703,
+      "length": 5841,
+      "sha256": "dcc97ad4faae09adb2c04c9a96e8ddf7f6e966400f6dc51319c2595e9e094f57"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_16.ogg",
+      "offset": 6097544,
+      "length": 6304,
+      "sha256": "e8afe78ec23837a994d84e339241dc2fd1d6f8ad29b0a18b2b2bdfc2c28ce343"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/concrete_ct_17.ogg",
+      "offset": 6103848,
+      "length": 4816,
+      "sha256": "ab1ad671e7d07416ed4c2c3afffb532e7954466d261fa16fe2b3bda80ba2f14e"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_01.ogg",
+      "offset": 6108664,
+      "length": 9383,
+      "sha256": "d091f77a042a257cb033c4b30edad13f0ca02af3d1e59f22ba0f4052f0446c20"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_02.ogg",
+      "offset": 6118047,
+      "length": 9143,
+      "sha256": "8e8344c1ae43a355c2d6c4d03cd912034b4b32c2886fd651e3dce441e1e295f5"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_03.ogg",
+      "offset": 6127190,
+      "length": 7437,
+      "sha256": "8b4a12f57e14512f78198bc685feb5e01932d5a7c4928df55f88ab90db9aed9b"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_04.ogg",
+      "offset": 6134627,
+      "length": 6826,
+      "sha256": "f85e792d729e034e8ccc6a12034f3cd4cd53ff7970023c955767077225ff0b20"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_05.ogg",
+      "offset": 6141453,
+      "length": 9671,
+      "sha256": "46ac69e4842f5d5bfbaed098507f9e6222efd6fd4c4d8b867ebed42f04baad73"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_06.ogg",
+      "offset": 6151124,
+      "length": 9619,
+      "sha256": "54e4e2ace4ee772bf3b70c4d34e30b357d499b4e722c3d51e5e81fd8bb2aa408"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_07.ogg",
+      "offset": 6160743,
+      "length": 8351,
+      "sha256": "9e68734cd1456ec8322b41e0db6fab82d566d8ff27ad07e961de7c48f87ca0f5"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_08.ogg",
+      "offset": 6169094,
+      "length": 8173,
+      "sha256": "ac2fb495eaab505d0c36a8d86972be1ee3c115e99d08cf03a1c929402f7eaa4a"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_09.ogg",
+      "offset": 6177267,
+      "length": 7797,
+      "sha256": "5368018cd4dbb3c78df71596b4c83bd446bacca5d905bd6f5a16ac2647564cd2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_10.ogg",
+      "offset": 6185064,
+      "length": 8294,
+      "sha256": "2b703b0c12c54bb8fa3ba6a1ed949bf7fb11db18ef254bc3e0567fd0ac30f839"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_11.ogg",
+      "offset": 6193358,
+      "length": 8966,
+      "sha256": "459aa58116a7b1b5b13091a1d5474e23810b266144edbdef61ff8f57f3dcbb33"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_12.ogg",
+      "offset": 6202324,
+      "length": 7871,
+      "sha256": "dc1bcc694c59d4ebf904eae52f2639209d30fafe2804cc913cb7a266ebc65a56"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_13.ogg",
+      "offset": 6210195,
+      "length": 7777,
+      "sha256": "b1b5177ff54c94f2486a591ae60e304b4321076c9fee3cbdc88de68036595251"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/dirt_14.ogg",
+      "offset": 6217972,
+      "length": 8568,
+      "sha256": "ae33392833ccedebdb0f2a2126878e4609c3e7c320a8b2b758950a48b2d617c2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/glass_01.ogg",
+      "offset": 6226540,
+      "length": 4124,
+      "sha256": "763e25ea31b975c1592e49041eb0e3493826c1a4e450bd92ebbf73cda484e646"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/glass_07.ogg",
+      "offset": 6230664,
+      "length": 4744,
+      "sha256": "5531a0829818a08355a57ae62de4bed858bffad8adc85050ebe9b88df9a65efb"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/glass_08.ogg",
+      "offset": 6235408,
+      "length": 4581,
+      "sha256": "bd4b6b1a8466f71b9077f76b87c5be78c17beec160e48f8e21997a22229f7ce3"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/glass_09.ogg",
+      "offset": 6239989,
+      "length": 4478,
+      "sha256": "af78cb0f2f0025f88dfd18cbfa7b745be2965c63964cf7b8e0f865a45345436b"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/glass_10.ogg",
+      "offset": 6244467,
+      "length": 4815,
+      "sha256": "a52491aa6bfd66896bf8063fc41eb8be7c69a9334431d4faaf1e921188872f8e"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/glass_11.ogg",
+      "offset": 6249282,
+      "length": 4469,
+      "sha256": "5bd641958072d12035c27cd0f135c3b643a45d6b8a09be2a247305f922622bf9"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/glass_12.ogg",
+      "offset": 6253751,
+      "length": 4238,
+      "sha256": "2971d95b60784fa8d8f53052b40175f25b77b21d908eb6c0868f034896e2972d"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/glass_13.ogg",
+      "offset": 6257989,
+      "length": 4421,
+      "sha256": "8f30d96f7a25e0cfc9974cf2cbb69ec4fe05e13b4708134abc34a4649df4b2b0"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_01.ogg",
+      "offset": 6262410,
+      "length": 8411,
+      "sha256": "d94dc24cdc18c2ac58f2e6e6e24e1d62e5218bc1d02e1527e02b0d7063492af0"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_02.ogg",
+      "offset": 6270821,
+      "length": 10665,
+      "sha256": "b6979180a0c39f1c477db5cca7f5132e6e5e0dad28eabc560e7abee97d3e7bb8"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_03.ogg",
+      "offset": 6281486,
+      "length": 7581,
+      "sha256": "7348f2e4e633f26b1d5bb32a21afee5bef972f6b2933be669b677e2ea1c448f5"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_04.ogg",
+      "offset": 6289067,
+      "length": 7881,
+      "sha256": "40afe4296309cc2297e18fed9f150d056cc87689dcd6eb31e635b9038acabcb8"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_05.ogg",
+      "offset": 6296948,
+      "length": 10245,
+      "sha256": "737b76f1ccd428980a3c4cad8ee1b9554d2a2df4860103b89e402ed9036aa777"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_06.ogg",
+      "offset": 6307193,
+      "length": 7569,
+      "sha256": "06712aacd9525431455888229c7a160650966ae7697ade03c969fc6fc0dad522"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_08.ogg",
+      "offset": 6314762,
+      "length": 7863,
+      "sha256": "74f3e3bbd07656c16634b35fe79d2369b3870fb333a2d872b8c380fabdcc2c96"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_09.ogg",
+      "offset": 6322625,
+      "length": 10801,
+      "sha256": "29287145985bfa91cd3f3da150e0eef06ca3471cba40806074f263f03c410967"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_10.ogg",
+      "offset": 6333426,
+      "length": 8966,
+      "sha256": "9d3ca6f248e58c6d27794877b9b3e5679749bba89d807e403e96fe4591f769b1"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_11.ogg",
+      "offset": 6342392,
+      "length": 7743,
+      "sha256": "3cab920e10e47e8a91ef0756b04235b95d9d049352e3ce1797784a9a27863b48"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_12.ogg",
+      "offset": 6350135,
+      "length": 9597,
+      "sha256": "bc9598ae0d83845cec0e195b574d8543145e5dc7d765a1dff7d3cb0fe8690229"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_01.ogg",
+      "offset": 6359732,
+      "length": 6796,
+      "sha256": "e94f7f93b3bbe54cd2c5addd9181f50238ceac40491e7efdd23da6e165a68ea7"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_02.ogg",
+      "offset": 6366528,
+      "length": 6143,
+      "sha256": "cd0f8a59cd0bd131fb5326bd7a994dc90c04e5983cccf3d2f308b7f121865c45"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_03.ogg",
+      "offset": 6372671,
+      "length": 6657,
+      "sha256": "f43c6d12e04c8d76ee07f25f9a95fe3b5ca07c4c2313e90fee2c93e8fdf63273"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_04.ogg",
+      "offset": 6379328,
+      "length": 10120,
+      "sha256": "eaff3fd143daea01da77ada98ea9e2958788e2ba1556c28c3a60049f2ae990fe"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_05.ogg",
+      "offset": 6389448,
+      "length": 6828,
+      "sha256": "b09663f991011b81a2b4d4f945b30280295986d66dbd9dde37f9660394afd565"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_06.ogg",
+      "offset": 6396276,
+      "length": 3858,
+      "sha256": "3e9d7c25ede81eb50d59d4ff1776d9a06830d291a77bed9a5cb83df101efa284"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_07.ogg",
+      "offset": 6400134,
+      "length": 5471,
+      "sha256": "964a4811ea5bca5363b8e5798321adc297dffcd6572854143eeb93f771768438"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_08.ogg",
+      "offset": 6405605,
+      "length": 6504,
+      "sha256": "94aa6a2c4b9fc135a6813d15ba2d37384d545a8ffaea157719e8e62fe5f1389c"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_09.ogg",
+      "offset": 6412109,
+      "length": 8093,
+      "sha256": "a69cb699357c9b7d4f4eddf92c721c0cb74668e737dd251ed5aba322d0811499"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_10.ogg",
+      "offset": 6420202,
+      "length": 6553,
+      "sha256": "92ecc34e19a3aadbccda23c746fec288eee50db0653d1fe50806e0e061513fd6"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_11.ogg",
+      "offset": 6426755,
+      "length": 7171,
+      "sha256": "6736c99bcce395fd5d0065cf0a9640ec0cb8df2fba777a13047ac71046c18a9b"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_12.ogg",
+      "offset": 6433926,
+      "length": 6975,
+      "sha256": "02518fe2e0f42658a855e99eedd31590d95c6325eed3fd0c6c62a67739d3cc16"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_13.ogg",
+      "offset": 6440901,
+      "length": 6302,
+      "sha256": "ff86fb999d74b9b6984b8ac29414eb8b3bf60a5943a203ffd2a8297659b8fd3e"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/ladder_wood_14.ogg",
+      "offset": 6447203,
+      "length": 6556,
+      "sha256": "20160d4dcc137ccc3ef96760fb707bb630f411dfc66700413e0bfcca531c9274"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_auto_01.ogg",
+      "offset": 6453759,
+      "length": 7522,
+      "sha256": "d49ff7650f7404de28c83419dd735ef49eb186658fcb92482c2996511f8317f3"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_auto_02.ogg",
+      "offset": 6461281,
+      "length": 6052,
+      "sha256": "bf0bdc28dc57d5c4db2f4020a5b99ca2a14964bc83bdadcd3b5863ef9176685b"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_auto_03.ogg",
+      "offset": 6467333,
+      "length": 9827,
+      "sha256": "795e6b595e93eb1181ed164b330f4335c510ab86d259c3fef0ed0bc52b271755"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_auto_04.ogg",
+      "offset": 6477160,
+      "length": 7745,
+      "sha256": "f162b69b0a0f67d1d18f673bf28ef0a125a50c1fa34753b3eb48851e0dae06ab"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_auto_05.ogg",
+      "offset": 6484905,
+      "length": 6739,
+      "sha256": "8d48d7b791daaa20f6b6904769c0927c67466cc4ed5303d68a316d12de681a25"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_auto_06.ogg",
+      "offset": 6491644,
+      "length": 9241,
+      "sha256": "4f1bd9a59516b6bdb0826eee88bff5a00d1e151a611c0d2dc45aa1ff5be10a83"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_chainlink_01.ogg",
+      "offset": 6500885,
+      "length": 12637,
+      "sha256": "e33453e46b1aa285596dcbd0482385c3743f87d735c20526ca0af7f2ce730a81"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_chainlink_02.ogg",
+      "offset": 6513522,
+      "length": 13986,
+      "sha256": "5eb906940ab1947ed0bac26cb75a5e9ebc88841682208bcd40daf319a7b4c8c2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_chainlink_03.ogg",
+      "offset": 6527508,
+      "length": 12415,
+      "sha256": "134e7ef844e4dbb80c1380b9b08c42976d4a5024501e2557971b1c1be957e54f"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_chainlink_04.ogg",
+      "offset": 6539923,
+      "length": 12087,
+      "sha256": "eef0eb1139ce63d9945664bb48a2eb712bdad33243321c9d9ea7e55f78e2682c"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_chainlink_05.ogg",
+      "offset": 6552010,
+      "length": 16171,
+      "sha256": "d262d30ed03b884d924d7e58ce41e8945c1530791226a616358dc7e68119ea28"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_chainlink_06.ogg",
+      "offset": 6568181,
+      "length": 14363,
+      "sha256": "caf61d588921cba4d9f06dd22754a05314989626731f48d2420183e08b86a8c3"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_chainlink_07.ogg",
+      "offset": 6582544,
+      "length": 12736,
+      "sha256": "372cc78664f2a997edf487bcb9493bcc82d7933f6646da95cc303bee04aaea85"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_chainlink_09.ogg",
+      "offset": 6595280,
+      "length": 11512,
+      "sha256": "7d6103611791f9aacef0f0f0c7ccbfc3592d5197d63076db32fa31eb856c306d"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_01.ogg",
+      "offset": 6606792,
+      "length": 10989,
+      "sha256": "ce2a3050ddac6a9b097f4b80dfed2734fba3c9e41637e242a76e1e467dc3bca0"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_02.ogg",
+      "offset": 6617781,
+      "length": 9613,
+      "sha256": "9d820fc80e86ee38bf90d5da1d6333f06188fc2df39f7eaa99a428db7ac47462"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_03.ogg",
+      "offset": 6627394,
+      "length": 10582,
+      "sha256": "53602350e22f52cc0463e63609fea9cc09685554f907a1596f1269337382f626"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_04.ogg",
+      "offset": 6637976,
+      "length": 9317,
+      "sha256": "153a2776b9f3c3ef905aab167089f2d057594f6dfced805e0b2549ba42507c59"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_05.ogg",
+      "offset": 6647293,
+      "length": 9175,
+      "sha256": "d445700dc2279e88afa3db5cedb2b98e3d0dba51150b5fcfa3fe24d6f2f31083"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_06.ogg",
+      "offset": 6656468,
+      "length": 10632,
+      "sha256": "9c8573e7dd8a27ff627978d44ab7037f353b6345e80a8262b4a8047018e41f1e"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_07.ogg",
+      "offset": 6667100,
+      "length": 10036,
+      "sha256": "4c061de49fa63852da06f01f76107cda1c2abc0132a1c382b31188a3fe42d183"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_08.ogg",
+      "offset": 6677136,
+      "length": 9371,
+      "sha256": "e95e107e4f21810fa71424cc549c9ce0e56d6149ff38ecaf84714e77cd1c283a"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_09.ogg",
+      "offset": 6686507,
+      "length": 9435,
+      "sha256": "048fdd8d8de663c25610982c3d7ae684afd1a88b2224e72c0715e0a1fbcd6d74"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_10.ogg",
+      "offset": 6695942,
+      "length": 10021,
+      "sha256": "7df44c2350abd6097906b246f1c2dd9afef594633ca39b61b81304bc50355d83"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_11.ogg",
+      "offset": 6705963,
+      "length": 8687,
+      "sha256": "87710732465d5778d4d1dc10bf34bfea553b2ee38af67fa2d9a92b3218f4570d"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_12.ogg",
+      "offset": 6714650,
+      "length": 10091,
+      "sha256": "af4026659b095a7f7895f0464e289f77c2af4a14d4aa3de4d94ab6d187356ee8"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_13.ogg",
+      "offset": 6724741,
+      "length": 8823,
+      "sha256": "39696d6797be4aa571708db901133e9f78f6fb4a4627e2de944fb578b155e446"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_14.ogg",
+      "offset": 6733564,
+      "length": 9198,
+      "sha256": "d3506b82b1361c0f3431c10d32a7156b9b40978c17d3c59b0279104acfa7d2f4"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_grate_15.ogg",
+      "offset": 6742762,
+      "length": 10274,
+      "sha256": "90a89235e4b59b4a082dbadc113f8a3e46df5d86b7597898b4437bd18ce72799"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_railing_a_02.ogg",
+      "offset": 6753036,
+      "length": 21151,
+      "sha256": "1e2e9a1b2ca91908317e6a5f4f905fea37f396a9b1b14866f842f6a8fe39afca"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_railing_a_03.ogg",
+      "offset": 6774187,
+      "length": 7257,
+      "sha256": "1094be2fa8b836164860b03bd570d2fee788040008c25eafa321833a5c701c31"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_railing_a_05.ogg",
+      "offset": 6781444,
+      "length": 13728,
+      "sha256": "cef97db8348c456cc2916f381a9ff3f221cf00864df561d4f8e3a7c291adf8f2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_railing_a_06.ogg",
+      "offset": 6795172,
+      "length": 11096,
+      "sha256": "a5cbee66ae2c4840e72f625bb9c710a9140a758f811a1a7c1c9aab55fdf1e247"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_railing_a_07.ogg",
+      "offset": 6806268,
+      "length": 17417,
+      "sha256": "88349fc4c24a85f9cef417349e6b2450f7ce6d44ca6bacd23ce602bcf8288ca5"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_railing_a_08.ogg",
+      "offset": 6823685,
+      "length": 27002,
+      "sha256": "64eed2a211ce8cd79037bbe1c7b6201204e33378deacbd122fa6118bc1287fde"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_railing_a_09.ogg",
+      "offset": 6850687,
+      "length": 10466,
+      "sha256": "89d7cd668c1dee8ffeeeac43460c0152fa0ad14f641c5f6eba9d86bd25873c04"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_35.ogg",
+      "offset": 6861153,
+      "length": 5954,
+      "sha256": "90b46b237d7c596a610a369bd36370b090d5cdc3e6986356dddbd569b33aae07"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_36.ogg",
+      "offset": 6867107,
+      "length": 5205,
+      "sha256": "ecca66705ba1fe40efab8773b657599f5879a26217efdb69522fe1921ae08293"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_37.ogg",
+      "offset": 6872312,
+      "length": 5409,
+      "sha256": "8ad6cd6aaf4d2445d5eb1b4bc751605768770ceeb91acbfe37777cf6bbf66369"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_38.ogg",
+      "offset": 6877721,
+      "length": 5001,
+      "sha256": "81cba45a1adca61bba3f241d743a4740df8dca66a9a35f2fe741c1afbf83b80f"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_39.ogg",
+      "offset": 6882722,
+      "length": 5848,
+      "sha256": "920f682297b44e9a44f8f0f5243582d72ff4fdb6fb2219276931173dc111141b"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_40.ogg",
+      "offset": 6888570,
+      "length": 7003,
+      "sha256": "85255808d1cd2481c017002b0b908324378640e034191f845863a98a0a3af510"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_41.ogg",
+      "offset": 6895573,
+      "length": 7222,
+      "sha256": "347df3511d590a5ed7c968cf86d88d54518fc1e2c9cd6a1fc3d8c5776dab76ae"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_42.ogg",
+      "offset": 6902795,
+      "length": 7263,
+      "sha256": "be37b7a3e5e34a78c8f16ab2104dae83227ea80a612156eadde8f6e51c4ea38f"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_43.ogg",
+      "offset": 6910058,
+      "length": 6282,
+      "sha256": "52bb25ca7d7352e6f4bcdb4d1aad65893afd13705167620133790f4767916312"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_44.ogg",
+      "offset": 6916340,
+      "length": 6834,
+      "sha256": "d07dd38b335bd41a24a100cef19334491dfc5ddfdbd1169fcfebe4315f7ffb1d"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_45.ogg",
+      "offset": 6923174,
+      "length": 5999,
+      "sha256": "85506f2bcdce9c3c5e00cd4a6fe013a82e1f94bbdb179197356b8952b9e614f1"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_46.ogg",
+      "offset": 6929173,
+      "length": 6413,
+      "sha256": "98c48ccd0123c4318cdc83ff8ef09e377e8f667fd5e2111374a6d4e342151b64"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_47.ogg",
+      "offset": 6935586,
+      "length": 6402,
+      "sha256": "701e5c3e71febb510f86651d045f8b137f265a4cf85e58c9ac8a0f0d3502a129"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_48.ogg",
+      "offset": 6941988,
+      "length": 7972,
+      "sha256": "5fef198615c15ac7170e6ec4f790ddca9f4fbfeab68f50b33b557a39f800ca4c"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_49.ogg",
+      "offset": 6949960,
+      "length": 6870,
+      "sha256": "ed1e88dd9997fd0530311e10c1916d2fc1c52f044fc46c8068f3fee295c4ff1f"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_solid_50.ogg",
+      "offset": 6956830,
+      "length": 7613,
+      "sha256": "738c637304db26ea05803d1d1e19fdf08d18b9e1ba56faba7a79917b1c698e62"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_vent_01.ogg",
+      "offset": 6964443,
+      "length": 7505,
+      "sha256": "9fc8578ccd0e1c646cdec2187a08a18172c5750be07bf32aed33c0e5aeeb84a9"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_vent_02.ogg",
+      "offset": 6971948,
+      "length": 8310,
+      "sha256": "e38c638f5f837eaecf12aaf966208e0235812340046395aaf7bd247203249c0d"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_vent_03.ogg",
+      "offset": 6980258,
+      "length": 12595,
+      "sha256": "7c7dc11ccdc7070017327226e3c15cc0406bfcadb612f4e4c044a6e93ee38eb1"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_vent_04.ogg",
+      "offset": 6992853,
+      "length": 9737,
+      "sha256": "0197c47bad55e1e69005f71063be543b4f7e9cd3207df8d9754ea03c0aabc5db"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_vent_05.ogg",
+      "offset": 7002590,
+      "length": 10094,
+      "sha256": "96feabd1622a72d32e5927f08dceec284942cf990b3a04307309380594b042b2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/metal_vent_06.ogg",
+      "offset": 7012684,
+      "length": 10698,
+      "sha256": "f6c7a14f9d191f177ad343ef21c36f117257fe9208e9c40deec2a0a7bcdcb084"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/plastic_barrel_01.ogg",
+      "offset": 7023382,
+      "length": 7421,
+      "sha256": "42dcaac039401996a087a333394453dab81d36d3cd5ff496c106454506fa4957"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/plastic_barrel_02.ogg",
+      "offset": 7030803,
+      "length": 5976,
+      "sha256": "b0e7b956884ef50c869416f6c36f8e89a40ccda6fabc629d612f68064c7418e1"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/plastic_barrel_03.ogg",
+      "offset": 7036779,
+      "length": 8739,
+      "sha256": "f80d769179d79aa4ddec1aca476634d3571a6669682689cf6667f0ff5f81888f"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/plastic_barrel_04.ogg",
+      "offset": 7045518,
+      "length": 6336,
+      "sha256": "1b13ad072bcc5a44ae223f2345d7ce3591c6165337673092fe31f60763eae9f8"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/plastic_barrel_05.ogg",
+      "offset": 7051854,
+      "length": 7201,
+      "sha256": "977f0ea4ff7f86cd21bd18b54ac563cbef9358f4624734cfa1ea0db39ce8f412"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/rubber_03.ogg",
+      "offset": 7059055,
+      "length": 5244,
+      "sha256": "c0fa620377fea3157fac3c4751aec9bfdd1d945744fffb52b09f9f8da2624df9"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/rubber_04.ogg",
+      "offset": 7064299,
+      "length": 5738,
+      "sha256": "5e4b2c5373692edaa2b4c7e6491f0d87df7d425d26f3c6f86da5efbacf0e4fa0"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/rubber_05.ogg",
+      "offset": 7070037,
+      "length": 4818,
+      "sha256": "97242aeb61542d743bff1017a37f2886aeff99730691f6e5b9c5b0a064d420c3"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/rubber_06.ogg",
+      "offset": 7074855,
+      "length": 4911,
+      "sha256": "01a882b47cf17773bd7cbcd5e53eb138f1f7e9dfefb0e6dcb5c1db45872b6aa7"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/rubber_07.ogg",
+      "offset": 7079766,
+      "length": 5793,
+      "sha256": "0ce6ed5ab68a4218be5daf730395cea15cec30e59520af8adf2a0cfba1462821"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/rubber_08.ogg",
+      "offset": 7085559,
+      "length": 4853,
+      "sha256": "7c1e3ad38fae7185ae901499033b84915fe2cccce15408c6870bce85ccf3ddbf"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/rubber_11.ogg",
+      "offset": 7090412,
+      "length": 5148,
+      "sha256": "1d7dd20a4a56bd403003ee120f536c0edcb5703ec737b04157aeb63a1fd206d5"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/rubber_12.ogg",
+      "offset": 7095560,
+      "length": 5053,
+      "sha256": "20967fa341acb362d3065d6cd5fea61760129cdb11db5d4cf28173826363c906"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_01.ogg",
+      "offset": 7100613,
+      "length": 5848,
+      "sha256": "6b20df88100f90ae71f241da558dd922afcfe5eee8a76cad7e9314fd937bc64c"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_02.ogg",
+      "offset": 7106461,
+      "length": 5821,
+      "sha256": "a50c94cb44ae60de387b21d3a8723025977c3852b99ed3693a684721911bbd3c"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_03.ogg",
+      "offset": 7112282,
+      "length": 8335,
+      "sha256": "67931d8d0a5903f0f6debfe9ec7599e7e704664c8bca618a0e2528e55cbbe697"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_04.ogg",
+      "offset": 7120617,
+      "length": 8819,
+      "sha256": "65b2e4788b48c61840fcd8e3e124b28828c6a79fbf5c171ec08a3c3007e6fb73"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_05.ogg",
+      "offset": 7129436,
+      "length": 6228,
+      "sha256": "02bfccaa166e829ee354d8c1df67850b9e35d3c1b9cef3022de27dac2fb26e73"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_06.ogg",
+      "offset": 7135664,
+      "length": 6246,
+      "sha256": "5a3e487e6bfc654445cbd71a83db2e686de6cee9dd571a3860eeb003cf3e0b97"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_07.ogg",
+      "offset": 7141910,
+      "length": 9295,
+      "sha256": "0ebff69ce510ee531c717567cbee726660a6a9ae7a557a40b84461f85ca673b1"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_08.ogg",
+      "offset": 7151205,
+      "length": 8834,
+      "sha256": "a8e8128547d730658b4b8211fbeecad581130f62eba1cbfcdde070f62b1fecae"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_09.ogg",
+      "offset": 7160039,
+      "length": 8309,
+      "sha256": "44239bf084b12c2e726d5cb541e0842aa57fa308c057a9bcd85692b769bd35fb"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_10.ogg",
+      "offset": 7168348,
+      "length": 11754,
+      "sha256": "c39f2418f7f5c8a6b8257eec709469dc1d27091dc5da4f856a5fcddc9d28b383"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_11.ogg",
+      "offset": 7180102,
+      "length": 9456,
+      "sha256": "b130a92bcf269d1742124c99b281a07e821f70c5c8a761b4f3fde63b8c045883"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/sand_12.ogg",
+      "offset": 7189558,
+      "length": 9318,
+      "sha256": "9c4609bb3461ecd7d9d229f59f67351516a7a6c6693264025ab4a43135a409d0"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_01.ogg",
+      "offset": 7198876,
+      "length": 5328,
+      "sha256": "3d2146571be03f8c2b489cdb1537f473cc02094f812fc5a4154f5ae0fbc0f0f8"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_02.ogg",
+      "offset": 7204204,
+      "length": 5532,
+      "sha256": "d809bddc6f9b6cc9c39015d0aa3dea962cfe44d67a5f2eef5ab8dcafbb11d21a"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_03.ogg",
+      "offset": 7209736,
+      "length": 5342,
+      "sha256": "95a71663301976225b6497451ea1e023a5c2b12cfe4b5fd9a8a4fd6c2262dd8c"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_04.ogg",
+      "offset": 7215078,
+      "length": 4202,
+      "sha256": "2795d9237ad36bcc31f5b38641e1156d42127eefaaedc104cfe629ac3e46ee50"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_05.ogg",
+      "offset": 7219280,
+      "length": 4841,
+      "sha256": "93c24a0e4ff8ddaf8ebd0c9c960122c0ea75ca5f9f2b98fb64ba91a1baa342f8"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_06.ogg",
+      "offset": 7224121,
+      "length": 4540,
+      "sha256": "a4d0e8769ea848797750594d4465bca12cf0863a16b2a301addecb25a06edcf6"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_07.ogg",
+      "offset": 7228661,
+      "length": 4884,
+      "sha256": "211b8fca18f704c5444c892243807be5394c7979f9539a24d541a79c11989df5"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_08.ogg",
+      "offset": 7233545,
+      "length": 4980,
+      "sha256": "f06bd20d1100d8c5b60e72bdd21e2b879cc74f91cea78f511f8bf6ffb8acd281"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_09.ogg",
+      "offset": 7238525,
+      "length": 5133,
+      "sha256": "9a366a9573e5212a08d9d8adb34353827a2bf3af826c2d277557a34cc0a4cb03"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_10.ogg",
+      "offset": 7243658,
+      "length": 4646,
+      "sha256": "409135fcad28d866c70926cbcb7ae20020f3397622d948cc04e6ca49142277bb"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_11.ogg",
+      "offset": 7248304,
+      "length": 4839,
+      "sha256": "de34e9f277968fe9506768c3fb2dfad03fde2ac0bcd31236bc1e53aa5b8eeeb7"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_12.ogg",
+      "offset": 7253143,
+      "length": 5092,
+      "sha256": "5bfbc917b33ccfe987c4ca85d3f231e571927460897d64c50e72d59e7e157145"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_13.ogg",
+      "offset": 7258235,
+      "length": 4926,
+      "sha256": "d62dd8fa6d3aef88de6da465a94b78efc1b5aa3ee2cdde92dcd232f2471e61d9"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/tile_14.ogg",
+      "offset": 7263161,
+      "length": 4670,
+      "sha256": "790cb28e516778f6cf075aca63330224e8668abb3ed13e6b68b6f278abedba06"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_01.ogg",
+      "offset": 7267831,
+      "length": 5691,
+      "sha256": "ff2ce2b57930a07e463a4d90c61c361407c018e05cc759f86bde95a2ce5d0454"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_02.ogg",
+      "offset": 7273522,
+      "length": 5433,
+      "sha256": "bb5636b0eaa6f4725b715adccab6129f073600c4361ae40d0856dafa4204ce48"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_03.ogg",
+      "offset": 7278955,
+      "length": 6195,
+      "sha256": "40430476e9152eaa7e4a0e65f5c60261c9312862011c3543c916bcaf02601e52"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_04.ogg",
+      "offset": 7285150,
+      "length": 6086,
+      "sha256": "ac0972921990eea63db044246a73cbb978171b5451b65aba82ef86a20cf10ab4"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_05.ogg",
+      "offset": 7291236,
+      "length": 6142,
+      "sha256": "daf444c42cb73464a290cc6001d1064f68148adab9aee6f92702eab6e70b3e50"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_06.ogg",
+      "offset": 7297378,
+      "length": 5397,
+      "sha256": "b26008a05719da3f706fc34f625fd0cfb5951ce38875b1585fc26c772d792ab7"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_07.ogg",
+      "offset": 7302775,
+      "length": 6081,
+      "sha256": "54a2544546c6eeba8d73c082dc6b108384828dbc258040e0b84a713186ed02d2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_08.ogg",
+      "offset": 7308856,
+      "length": 5995,
+      "sha256": "a8225381441ac25d680fc7ac05c707b8b6db448a25716279b235ab661280395c"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_09.ogg",
+      "offset": 7314851,
+      "length": 6074,
+      "sha256": "b06dafb00966fb765069d27622e58125fc502e46228ca1820563abf48a1d09ec"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_10.ogg",
+      "offset": 7320925,
+      "length": 5871,
+      "sha256": "e4a75cd03f3cdcc1880981a92a29b1f68afa1583115a7c24ed084a9dc4493a3a"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_11.ogg",
+      "offset": 7326796,
+      "length": 5381,
+      "sha256": "4a31166c0501901f687a4e3525f771279f953a5db1aa40b8bbeadb69c753cd54"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_12.ogg",
+      "offset": 7332177,
+      "length": 6847,
+      "sha256": "943ec7be47aeaa4d303b0a2555958d80762ff5032ce0dd08f35a9828372b0bbd"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_13.ogg",
+      "offset": 7339024,
+      "length": 6148,
+      "sha256": "2734dff448479fab6efe021caabe56f81332f6ea22b5d2a0c7bd18f197ac1c88"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_14.ogg",
+      "offset": 7345172,
+      "length": 5403,
+      "sha256": "a7bf0852a07704646cf9eb0464b70cc164dd36471a67045ebab44afdf0225648"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/wood_15.ogg",
+      "offset": 7350575,
+      "length": 6023,
+      "sha256": "0f8f214244e31d1f80b6b5e409bd53d1f4055f85a2fc7e37b16979da007251af"
     }
   ]
 }

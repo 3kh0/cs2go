@@ -126,6 +126,14 @@ it("every packed effect has verified native CS2 or pinned supplemental C4 proven
       manifest: effects.manifest,
     });
   }
+  const footsteps = JSON.parse(
+    readFileSync("../../packages/assets/public/audio/footsteps/source.json", "utf8"),
+  );
+  expect(footsteps.source).toContain("1194238290806285559");
+  for (const clip of footsteps.clips) {
+    expect(clip.resource).toMatch(/^sounds\/.+\.vsnd_c$/);
+    sources.set(`/audio/${clip.clip}.ogg`, clip.outputSha256);
+  }
   const c4Names = ["bomb-draw"];
   for (const name of c4Names) {
     const clip = manifest.clips.find((entry: { name: string }) => entry.name === name);

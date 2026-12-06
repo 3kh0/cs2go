@@ -897,7 +897,8 @@ export class MultiplayerMatch {
       },
       dt,
     );
-    if (foot) g.emitFootstep(new T.Vector3(local.x, local.y, local.z), local.team, foot, true);
+    if (foot)
+      g.emitFootstep(local.id, new T.Vector3(local.x, local.y, local.z), local.team, foot, true);
     g.position.set(local.x, local.y, local.z);
     g.velocity.x = local.vx;
     g.velocity.z = local.vz;

@@ -2952,28 +2952,22 @@ export class Game {
     if (position.distanceToSquared(this.camera.position) > range * range) return;
     this.weaponAudio.play(this.audio, kind, weapon, 100, 0, 0, position, suppressed);
   }
-  // Legacy bank has only concrete/sand CT-left clips. The actual support
-  // surface travels end to end; unimported native bindings retain this explicit
-  // compatibility fallback instead of guessing material families from height.
-  playFootstep(
-    cue: Omit<Extract<MatchEvent, { kind: "footstep" }>, "kind" | "actor">,
+  playFootstep(cue: Omit<Extract<MatchEvent, { kind: "footstep" }>, "kind">, firstPerson = false) {
+    if (!this.audio || !this.settings.volume || !this.settings.effectsVolume) return;
+    this.soundscape.footsteps?.play(this.soundscape, cue, firstPerson);
+  }
+  emitFootstep(
+    actor: string,
+    position: T.Vector3,
+    team: AgentTeam,
+    side: FootstepSide,
     firstPerson = false,
   ) {
-    if (!this.audio || !this.settings.volume || !this.settings.effectsVolume) return;
-    const point = new T.Vector3(cue.point.x, cue.point.y + 0.15, cue.point.z);
-    if (!firstPerson && point.distanceToSquared(this.camera.position) > 35 * 35) return;
-    this.soundscape.play(
-      "step",
-      false,
-      cue.surface === "sand" ? "sand" : "concrete",
-      firstPerson ? undefined : point,
-    );
-  }
-  emitFootstep(position: T.Vector3, team: AgentTeam, side: FootstepSide, firstPerson = false) {
     const support = this.world.collision?.supportingSurface(position.x, position.z, position.y);
     if (support)
       this.playFootstep(
         {
+          actor,
           team,
           side,
           point: { x: position.x, y: support.height, z: position.z },
@@ -4542,7 +4536,7 @@ export class Game {
       },
       dt,
     );
-    if (foot) this.emitFootstep(this.position, this.team, foot, true);
+    if (foot) this.emitFootstep("player", this.position, this.team, foot, true);
     if (this.grounded && wasFalling) this.soundscape.play("land");
     this.tick++;
     this.updateBots(dt * 8, this.tick % 8);
@@ -6618,6 +6612,7 @@ export class Game {
       );
       if (foot)
         this.emitFootstep(
+          `bot:${index}`,
           pos,
           b.team,
           foot,

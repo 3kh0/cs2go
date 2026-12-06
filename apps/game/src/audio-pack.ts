@@ -23,7 +23,9 @@ function parseIndex(bytes: Uint8Array): Entry[] {
     const entry = row as Record<string, unknown>;
     if (
       typeof entry.url !== "string" ||
-      !/^\/audio\/(?:[a-z0-9_-]+\.ogg|source\/[a-z0-9_-]+\.(?:ogg|wav))$/.test(entry.url) ||
+      !/^\/audio\/(?:[a-z0-9_-]+\.ogg|source\/[a-z0-9_-]+\.(?:ogg|wav)|footsteps\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.ogg)$/.test(
+        entry.url,
+      ) ||
       urls.has(entry.url) ||
       entry.offset !== offset ||
       typeof entry.length !== "number" ||
