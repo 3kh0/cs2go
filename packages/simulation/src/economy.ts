@@ -46,6 +46,7 @@ function modeRules(mode: MatchMode, teamSize: number, maxRounds = cvar(mode, "mp
     grenadeLimit: cvar(mode, "ammo_grenade_limit_total"),
     flashLimit: cvar(mode, "ammo_grenade_limit_flashbang"),
     respawnImmunity: Math.max(0, cvar(mode, "mp_respawn_immunitytime")),
+    spectatorFreezeTime: cvar(mode, "spec_freeze_time"),
   };
 }
 const rules = {

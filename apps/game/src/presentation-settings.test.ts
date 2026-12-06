@@ -13,13 +13,13 @@ describe("saved presentation settings", () => {
       resolutionScale: -50,
       crosshairColor: "red; opacity:0",
       crosshairLength: Infinity,
-      crosshairDot: "false",
+      crosshairDot: "true",
     });
     expect(saved.fpsCap).toBe(30);
     expect(saved.resolutionScale).toBe(50);
-    expect(saved.crosshairColor).toBe("#a8ff80");
-    expect(saved.crosshairLength).toBe(7);
-    expect(saved.crosshairDot).toBe(true);
+    expect(saved.crosshairColor).toBe("#00ff00");
+    expect(saved.crosshairLength).toBe(8);
+    expect(saved.crosshairDot).toBe(false);
   });
 });
 it("reduces compressed upload levels and reversibly restores their source data", () => {

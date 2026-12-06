@@ -755,9 +755,9 @@ footer button {
 #crosshair i,
 .crosshair-shape i {
   position: absolute;
-  background: var(--crosshair-color, #a8ff80);
+  background: var(--crosshair-color, #00ff00);
   box-shadow: var(--crosshair-outline, 0 0 1px 1px #000);
-  width: var(--crosshair-length, 7px);
+  width: var(--crosshair-length, 8px);
   height: var(--crosshair-thickness, 2px);
 }
 #crosshair i:nth-child(1),
@@ -775,14 +775,14 @@ footer button {
   bottom: var(--gap);
   left: calc(var(--crosshair-thickness, 2px) / -2);
   width: var(--crosshair-thickness, 2px);
-  height: var(--crosshair-length, 7px);
+  height: var(--crosshair-length, 8px);
 }
 #crosshair i:nth-child(4),
 .crosshair-shape i:nth-child(4) {
   top: var(--gap);
   left: calc(var(--crosshair-thickness, 2px) / -2);
   width: var(--crosshair-thickness, 2px);
-  height: var(--crosshair-length, 7px);
+  height: var(--crosshair-length, 8px);
 }
 #crosshair b,
 .crosshair-shape b {
@@ -790,7 +790,7 @@ footer button {
   position: absolute;
   width: var(--crosshair-thickness, 2px);
   height: var(--crosshair-thickness, 2px);
-  background: var(--crosshair-color, #a8ff80);
+  background: var(--crosshair-color, #00ff00);
   box-shadow: var(--crosshair-outline, 0 0 1px 1px #000);
   left: calc(var(--crosshair-thickness, 2px) / -2);
   top: calc(var(--crosshair-thickness, 2px) / -2);
@@ -1178,7 +1178,7 @@ kbd {
     calc(12 * var(--game-vmin, 1vmin))
   );
   aspect-ratio: 1;
-  background: var(--crosshair-color, #a8ff80);
+  background: var(--crosshair-color, #00ff00);
   mask: center / contain no-repeat;
   transform: translate(-50%, -50%);
   opacity: calc(0.45 * var(--ironsight, 0) * var(--ironsight, 0) * var(--ironsight, 0));

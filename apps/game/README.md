@@ -34,3 +34,13 @@ The deployment request runs only after the client image passes its smoke test an
 Vercel is no longer used by the repository deployment workflow. Its old GitHub credentials can be removed, and any remaining Vercel project or external deployment integration can be retired after verifying Coolify.
 
 Turborepo remote caching is disabled in the root configuration so builds do not contact the previously linked Vercel cache. Local task caching and GitHub Actions Docker layer caching remain available.
+
+## Input and HUD defaults
+
+Mouse sensitivity uses CS2 units: each mouse count turns the view by `m_yaw`/`m_pitch` (0.022 degrees) times the sensitivity, which defaults to 1.25 and ranges up to 8 like the `sensitivity` convar. Pointer lock requests `unadjustedMovement` so Chromium skips OS pointer acceleration, as CS2's raw input does, and falls back to a plain lock where the browser refuses it. Settings saved before the change (0.002 radians per count) are multiplied by 5.2087 on load, and values above 1.54 in the old scale clamp at 8.
+
+The crosshair defaults to CS2's `cl_crosshair_length` 8, `cl_crosshair_gap` 4, `cl_crosshair_thickness` 2, green (`cl_crosshaircolor_r/g/b` 0, 255, 0) at full alpha, no center dot and a black outline. The values are CSS pixels; CS2 references them to a 1080-pixel screen (`cl_crosshair_screen_height`), which is not applied here. The dynamic gap is not CS2's: it widens with speed, shots fired and air time rather than projecting the weapon's inaccuracy.
+
+The death banner stays up for the mode's `spec_freeze_time`: 2 seconds in competitive and deathmatch, 3 in casual and practice. The 0.8-second death animation and 0.3-second freeze-cam travel (`spec_freeze_deathanim_time`, `spec_freeze_traveltime`) are not modeled.
+
+Every value above comes from the convar dump pinned in `packages/simulation/README.md` and the mode cfgs in `packages/simulation/src/data/game-modes.json`.

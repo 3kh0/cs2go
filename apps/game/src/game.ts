@@ -306,6 +306,8 @@ function botEye(b: Bot) {
 }
 // nav v36 crouch attribute: flagged areas on every shipped map measure under 72u of headroom
 const NAV_CROUCH = 0x10000;
+// cs2 m_yaw and m_pitch default to 0.022 degrees per mouse count
+const MOUSE_RADIANS = T.MathUtils.degToRad(0.022);
 type BulletImpactData = {
   point: T.Vector3;
   normal?: T.Vector3;
@@ -789,7 +791,8 @@ export class Game {
   invulnerable = 0;
   settings = {
     ...presentationDefaults,
-    sensitivity: 1,
+    sensitivity: 1.25,
+    sensitivityUnits: "cs2" as const,
     hudHue: 110,
     fov: 90,
     volume: 60,
@@ -835,6 +838,9 @@ export class Game {
   constructor(onLoad: LoadProgress = () => {}) {
     try {
       const saved = JSON.parse(localStorage.getItem("cs2go-settings") || "{}");
+      // settings saved before cs2 units turned 0.002 rad per count
+      if (saved.sensitivityUnits !== "cs2" && Number.isFinite(saved.sensitivity))
+        saved.sensitivity *= 0.002 / MOUSE_RADIANS;
       for (const k of [
         "sensitivity",
         "fov",
@@ -846,8 +852,8 @@ export class Game {
         if (Number.isFinite(saved[k]))
           this.settings[k] = clamp(
             saved[k],
-            k === "fov" ? 75 : k === "sensitivity" ? 0.2 : 0,
-            k === "fov" ? 110 : k === "sensitivity" ? 3 : k === "hudHue" ? 360 : 100,
+            k === "fov" ? 75 : k === "sensitivity" ? 0.1 : 0,
+            k === "fov" ? 110 : k === "sensitivity" ? 8 : k === "hudHue" ? 360 : 100,
           );
       if (typeof saved.autoBunnyhop === "boolean") this.settings.autoBunnyhop = saved.autoBunnyhop;
       this.settings.bindings = readBindings(saved.bindings);
@@ -1141,14 +1147,14 @@ export class Game {
       if (this.dead) {
         if (this.teamMode && this.competitive && !this.spectated) {
           this.spectatorPitch = clamp(
-            this.spectatorPitch - e.movementY * 0.002 * this.settings.sensitivity,
+            this.spectatorPitch - e.movementY * MOUSE_RADIANS * this.settings.sensitivity,
             0.35,
             1.55,
           );
         } else if (this.teamMode && !this.competitive && this.spectatorMode !== "first") {
-          this.spectatorYaw -= e.movementX * 0.002 * this.settings.sensitivity;
+          this.spectatorYaw -= e.movementX * MOUSE_RADIANS * this.settings.sensitivity;
           this.spectatorPitch = clamp(
-            this.spectatorPitch - e.movementY * 0.002 * this.settings.sensitivity,
+            this.spectatorPitch - e.movementY * MOUSE_RADIANS * this.settings.sensitivity,
             -1.45,
             1.45,
           );
@@ -1156,9 +1162,9 @@ export class Game {
         return;
       }
       const zoomRatio = sourceZoomRatio(this.camera.fov, this.settings.fov);
-      this.yaw -= e.movementX * 0.002 * this.settings.sensitivity * zoomRatio;
+      this.yaw -= e.movementX * MOUSE_RADIANS * this.settings.sensitivity * zoomRatio;
       this.pitch = clamp(
-        this.pitch - e.movementY * 0.002 * this.settings.sensitivity * zoomRatio,
+        this.pitch - e.movementY * MOUSE_RADIANS * this.settings.sensitivity * zoomRatio,
         -1.45,
         1.45,
       );
@@ -1403,7 +1409,11 @@ export class Game {
   async lock() {
     if (!this.active) return;
     try {
-      await this.canvas.requestPointerLock();
+      // cs2 reads raw input; chromium otherwise applies os pointer acceleration
+      await this.canvas.requestPointerLock({ unadjustedMovement: true }).catch((error: unknown) => {
+        if ((error as DOMException).name !== "NotSupportedError") throw error;
+        return this.canvas.requestPointerLock();
+      });
     } catch {
       toggle("pause", true);
     }
@@ -3637,7 +3647,11 @@ export class Game {
       if (!environmentDeath)
         setDeathcamWeaponArtwork(label ? -1 : weapon, killerInstance, weaponIcon);
       toggle("death-banner", !environmentDeath);
-      this.deathBannerUntil = performance.now() + 3000;
+      this.deathBannerUntil =
+        performance.now() +
+        rulesFor(this.mode === "competitive" || this.mode === "deathmatch" ? this.mode : "casual")
+          .spectatorFreezeTime *
+          1000;
     }
     const container = el("killfeed");
     // Rows only shift when the oldest is trimmed; measure layout just then.
