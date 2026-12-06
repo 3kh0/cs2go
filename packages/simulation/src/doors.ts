@@ -145,14 +145,7 @@ export function bindDoorPhysics(root: T.Object3D, definitions: readonly NativeDo
             }
             let metadata: T.Object3D = child;
             while (metadata.parent && !metadata.userData.InteractAs) metadata = metadata.parent;
-            const surface = String(metadata.userData.SurfaceProperty || "concrete");
-            child.userData.bulletMaterial = /glass|chainlink/.test(surface)
-              ? "glass"
-              : /wood/.test(surface)
-                ? "wood"
-                : /metal/.test(surface)
-                  ? "metal"
-                  : "concrete";
+            child.userData.bulletMaterial = String(metadata.userData.SurfaceProperty || "default");
             meshes.add(child);
           });
       }

@@ -250,7 +250,7 @@ test("shot feedback distinguishes wall impacts, sky misses and confirmed player 
   live(match);
   Object.assign(ct, { x: 4, z: -61, y: 0, yaw: 0, pitch: 0, cooldown: 0 });
   Object.assign(t, { x: 4, z: -65, y: 0 });
-  const wall = new T.Mesh(new T.BoxGeometry(4, 4, 0.2), new T.MeshBasicMaterial());
+  const wall = new T.Mesh(new T.BoxGeometry(4, 4, 0.5), new T.MeshBasicMaterial());
   wall.position.set(4, 2, -63);
   wall.updateMatrixWorld();
   match.map.collision = new MapCollision([wall]);

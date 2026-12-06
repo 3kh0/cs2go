@@ -277,7 +277,7 @@ export function shoot(
             ? `door:${match.doors.idForImpact(impact)}`
             : undefined,
         thickness: () => match.map.collision.thickness(impact, direction),
-        material: impact.object.userData.bulletMaterial ?? "concrete",
+        material: impact.object.userData.bulletMaterial ?? "default",
         exit: impact.face ? impact.face.normal.dot(direction) > 0 : false,
         data: {
           point: impact.point,

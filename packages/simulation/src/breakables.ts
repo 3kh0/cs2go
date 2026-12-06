@@ -1,6 +1,5 @@
 import * as T from "three";
 import type { BreakableState } from "@cs2go/protocol";
-import type { BulletMaterial } from "./ballistics";
 import type { MapCollision } from "./map-collision";
 
 export type BreakableDamageKind = "bullet" | "melee" | "explosion" | "fire";
@@ -8,7 +7,7 @@ export type NativeBreakableDefinition = {
   id: string;
   health: number;
   /** Physical debris family, separate from the bullet penetration model. */
-  material: BulletMaterial | "plastic" | "paper" | "fruit";
+  material: "flesh" | "wood" | "metal" | "concrete" | "glass" | "plastic" | "paper" | "fruit";
   bounds: [[number, number, number], [number, number, number]];
   physicsNames: string[];
   renderNames: string[];

@@ -1,0 +1,993 @@
+{
+  "source": "CS2 1.42.0.1, depot 2347770 manifest 1194238290806285559",
+  "files": {
+    "surfaceproperties/surfaceproperties.vsurf": "40212500c5aa7392558cb125ad7642c1242bb66689c5813860891c77d3476797",
+    "scripts/surfaceproperties_game.txt": "c66a59952bfdeda1df4b49b6b332510f6ac4fdbd95e2fda49b76a03f49188f40"
+  },
+  "surfaces": {
+    "alienflesh": {
+      "base": "flesh",
+      "material": "H",
+      "penetration": 0.9,
+      "damage": 0.5
+    },
+    "armorflesh": {
+      "base": "flesh",
+      "material": "M",
+      "penetration": 0.5,
+      "damage": 0.3
+    },
+    "asphalt": {
+      "base": "concrete",
+      "material": "Q",
+      "penetration": 0.55,
+      "damage": 0.3
+    },
+    "audioblocker": {
+      "base": null,
+      "material": "X",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "audioblocker_inneredge": {
+      "base": "audioblocker",
+      "material": "X",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "audioblocker_middleedge": {
+      "base": "audioblocker",
+      "material": "X",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "audioblocker_outeredge": {
+      "base": "audioblocker",
+      "material": "X",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "Balloon": {
+      "base": "default",
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "beans": {
+      "base": "mud",
+      "material": "11",
+      "penetration": 0.6,
+      "damage": 0.3
+    },
+    "blockbullets": {
+      "base": null,
+      "material": "X",
+      "penetration": 0.01,
+      "damage": 0.001
+    },
+    "bloodyflesh": {
+      "base": "flesh",
+      "material": "B",
+      "penetration": 0.9,
+      "damage": 0.5
+    },
+    "boulder": {
+      "base": "rock",
+      "material": "3",
+      "penetration": 0.5,
+      "damage": 0.25
+    },
+    "brakingrubbertire": {
+      "base": "rubber",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "brass_bell_large": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "brass_bell_medium": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "brass_bell_small": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "brass_bell_smallest": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "brass_bell_smallest_g": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "brick": {
+      "base": "rock",
+      "material": "R",
+      "penetration": 0.47,
+      "damage": 0.3
+    },
+    "canister": {
+      "base": "metalpanel",
+      "material": "V",
+      "penetration": 0.5,
+      "damage": 0.45
+    },
+    "cardboard": {
+      "base": "dirt",
+      "material": "U",
+      "penetration": 0.95,
+      "damage": 0.99
+    },
+    "cardboard_smallbox": {
+      "base": "cardboard",
+      "material": "U",
+      "penetration": 0.95,
+      "damage": 0.99
+    },
+    "carpet": {
+      "base": "dirt",
+      "material": "7",
+      "penetration": 0.75,
+      "damage": 0.3
+    },
+    "ceiling_tile": {
+      "base": "cardboard",
+      "material": "U",
+      "penetration": 0.95,
+      "damage": 0.99
+    },
+    "chain": {
+      "base": "chainlink",
+      "material": "G",
+      "penetration": 0.99,
+      "damage": 0.99
+    },
+    "chainlink": {
+      "base": null,
+      "material": "G",
+      "penetration": 0.99,
+      "damage": 0.99
+    },
+    "clay": {
+      "base": "tile",
+      "material": "1",
+      "penetration": 0.95,
+      "damage": 0.6
+    },
+    "Cloth": {
+      "base": "carpet",
+      "material": "7",
+      "penetration": 0.75,
+      "damage": 0.3
+    },
+    "computer": {
+      "base": "Metal_Box",
+      "material": "P",
+      "penetration": 0.4,
+      "damage": 0.45
+    },
+    "concrete": {
+      "base": "no_decal",
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.25
+    },
+    "concrete_block": {
+      "base": "concrete",
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.25
+    },
+    "concrete_polished": {
+      "base": "concrete",
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.25
+    },
+    "default": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "default_silent": {
+      "base": null,
+      "material": "X",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "Defuser": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "dirt": {
+      "base": null,
+      "material": "D",
+      "penetration": 0.6,
+      "damage": 0.3
+    },
+    "dufflebag_survivalCase": {
+      "base": "carpet",
+      "material": "7",
+      "penetration": 0.75,
+      "damage": 0.3
+    },
+    "flesh": {
+      "base": null,
+      "material": "F",
+      "penetration": 0.9,
+      "damage": 0.5
+    },
+    "floating_metal_barrel": {
+      "base": "metal_barrel",
+      "material": "12",
+      "penetration": 0.01,
+      "damage": 0.01
+    },
+    "floatingstandable": {
+      "base": "dirt",
+      "material": "D",
+      "penetration": 0.6,
+      "damage": 0.3
+    },
+    "foliage": {
+      "base": "Wood_Solid",
+      "material": "O",
+      "penetration": 0.95,
+      "damage": 0.6
+    },
+    "fruit": {
+      "base": "player",
+      "material": "F",
+      "penetration": 0.9,
+      "damage": 0.5
+    },
+    "glass": {
+      "base": null,
+      "material": "Y",
+      "penetration": 0.99,
+      "damage": 0.5
+    },
+    "glassbottle": {
+      "base": "glass",
+      "material": "Y",
+      "penetration": 0.99,
+      "damage": 0.0
+    },
+    "glassfloor": {
+      "base": null,
+      "material": "Y",
+      "penetration": 0.99,
+      "damage": 0.5
+    },
+    "grass": {
+      "base": "dirt",
+      "material": "J",
+      "penetration": 0.6,
+      "damage": 0.3
+    },
+    "grate": {
+      "base": "metalgrate",
+      "material": "G",
+      "penetration": 0.95,
+      "damage": 0.99
+    },
+    "gravel": {
+      "base": "rock",
+      "material": "3",
+      "penetration": 0.4,
+      "damage": 0.25
+    },
+    "grenade": {
+      "base": "metalpanel",
+      "material": "V",
+      "penetration": 0.5,
+      "damage": 0.45
+    },
+    "ice": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "item": {
+      "base": "Plastic_Box",
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "jalopy": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "jalopytire": {
+      "base": "jeeptire",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "jeeptire": {
+      "base": "rubber",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "ladder": {
+      "base": "metal",
+      "material": "X",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal": {
+      "base": "solidmetal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal_barrel": {
+      "base": "metal",
+      "material": "12",
+      "penetration": 0.01,
+      "damage": 0.01
+    },
+    "metal_barrel_explodingSurvival": {
+      "base": "metal_barrel",
+      "material": "12",
+      "penetration": 0.01,
+      "damage": 0.01
+    },
+    "metal_barrelSoundOverride": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal_bouncy": {
+      "base": "solidmetal",
+      "material": "M",
+      "penetration": 0.27,
+      "damage": 0.3
+    },
+    "Metal_Box": {
+      "base": "solidmetal",
+      "material": "M",
+      "penetration": 0.5,
+      "damage": 0.3
+    },
+    "metal_dumpster": {
+      "base": "metal_barrel",
+      "material": "12",
+      "penetration": 0.01,
+      "damage": 0.01
+    },
+    "metal_sand_barrel": {
+      "base": "solidmetal",
+      "material": "12",
+      "penetration": 0.01,
+      "damage": 0.01
+    },
+    "metal_sheet_corrugated": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal_sheetmetal": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal_shield": {
+      "base": "metal",
+      "material": "14",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal_survivalCase": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal_survivalCase_unpunchable": {
+      "base": "metal_survivalCase",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal_vehicleSoundOverride": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metal_ventslat": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metaldogtags": {
+      "base": "solidmetal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metalgrate": {
+      "base": null,
+      "material": "G",
+      "penetration": 0.95,
+      "damage": 0.99
+    },
+    "metalpanel": {
+      "base": "metal",
+      "material": "V",
+      "penetration": 0.5,
+      "damage": 0.45
+    },
+    "metalrailing": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "metalvehicle": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.5,
+      "damage": 0.3
+    },
+    "metalvent": {
+      "base": "Metal_Box",
+      "material": "V",
+      "penetration": 0.6,
+      "damage": 0.45
+    },
+    "mud": {
+      "base": "dirt",
+      "material": "11",
+      "penetration": 0.6,
+      "damage": 0.3
+    },
+    "no_decal": {
+      "base": null,
+      "material": "-",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "paintcan": {
+      "base": "popcan",
+      "material": "M",
+      "penetration": 0.5,
+      "damage": 0.3
+    },
+    "paper": {
+      "base": "cardboard",
+      "material": "U",
+      "penetration": 0.95,
+      "damage": 0.99
+    },
+    "papercup": {
+      "base": "paper",
+      "material": "U",
+      "penetration": 0.95,
+      "damage": 0.99
+    },
+    "papertowel": {
+      "base": "paper",
+      "material": "U",
+      "penetration": 0.95,
+      "damage": 0.99
+    },
+    "plaster": {
+      "base": "dirt",
+      "material": "2",
+      "penetration": 0.7,
+      "damage": 0.6
+    },
+    "plaster_drywall": {
+      "base": "plaster",
+      "material": "2",
+      "penetration": 0.7,
+      "damage": 0.6
+    },
+    "plastic": {
+      "base": "Plastic_Box",
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "plastic_autoCover": {
+      "base": "plastic",
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "plastic_barrel": {
+      "base": null,
+      "material": "L",
+      "penetration": 0.7,
+      "damage": 0.5
+    },
+    "plastic_barrel_buoyant": {
+      "base": "plastic_barrel",
+      "material": "L",
+      "penetration": 0.7,
+      "damage": 0.5
+    },
+    "Plastic_Box": {
+      "base": null,
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "plastic_dumpster": {
+      "base": "Plastic_Box",
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "plastic_milkCrate": {
+      "base": "plastic",
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "plastic_solid": {
+      "base": "plastic",
+      "material": "L",
+      "penetration": 0.0,
+      "damage": 0.5
+    },
+    "plastic_survivalCase": {
+      "base": "plastic",
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "plastic_tape": {
+      "base": "plastic",
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "plasticbottle": {
+      "base": "plastic",
+      "material": "L",
+      "penetration": 0.75,
+      "damage": 0.5
+    },
+    "player": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "player_control_clip": {
+      "base": null,
+      "material": "I",
+      "penetration": 0.5,
+      "damage": 1.0
+    },
+    "playerflesh": {
+      "base": "flesh",
+      "material": "F",
+      "penetration": 0.9,
+      "damage": 0.5
+    },
+    "popcan": {
+      "base": "Metal_Box",
+      "material": "M",
+      "penetration": 0.5,
+      "damage": 0.3
+    },
+    "porcelain": {
+      "base": "rock",
+      "material": "3",
+      "penetration": 0.95,
+      "damage": 0.25
+    },
+    "pottery": {
+      "base": "glassbottle",
+      "material": "1",
+      "penetration": 0.95,
+      "damage": 0.6
+    },
+    "potterylarge": {
+      "base": "glassbottle",
+      "material": "1",
+      "penetration": 0.95,
+      "damage": 0.6
+    },
+    "puddle": {
+      "base": null,
+      "material": "10",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "quicksand": {
+      "base": null,
+      "material": "C",
+      "penetration": 0.2,
+      "damage": 0.5
+    },
+    "rock": {
+      "base": "concrete",
+      "material": "3",
+      "penetration": 0.5,
+      "damage": 0.25
+    },
+    "roller": {
+      "base": "metalpanel",
+      "material": "V",
+      "penetration": 0.5,
+      "damage": 0.45
+    },
+    "rubber": {
+      "base": "dirt",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "rubbertire": {
+      "base": "rubber",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "sand": {
+      "base": "dirt",
+      "material": "N",
+      "penetration": 0.3,
+      "damage": 0.25
+    },
+    "sheetrock": {
+      "base": "dirt",
+      "material": "5",
+      "penetration": 0.85,
+      "damage": 0.6
+    },
+    "slidingrubbertire": {
+      "base": "rubber",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "slidingrubbertire_front": {
+      "base": "rubber",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "slidingrubbertire_jalopyfront": {
+      "base": "jalopytire",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "slidingrubbertire_jalopyrear": {
+      "base": "jalopytire",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "slidingrubbertire_rear": {
+      "base": "rubber",
+      "material": "4",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "slime": {
+      "base": null,
+      "material": "S",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "slipperymetal": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "slipperyslide": {
+      "base": "solidmetal",
+      "material": "M",
+      "penetration": 0.27,
+      "damage": 0.3
+    },
+    "slipperyslime": {
+      "base": "dirt",
+      "material": "D",
+      "penetration": 0.6,
+      "damage": 0.3
+    },
+    "slowgrass": {
+      "base": "dirt",
+      "material": "J",
+      "penetration": 0.6,
+      "damage": 0.3
+    },
+    "snow": {
+      "base": null,
+      "material": "K",
+      "penetration": 0.85,
+      "damage": 0.5
+    },
+    "soccerball": {
+      "base": null,
+      "material": "-",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "solidmetal": {
+      "base": null,
+      "material": "M",
+      "penetration": 0.27,
+      "damage": 0.3
+    },
+    "strongman_bell": {
+      "base": "solidmetal",
+      "material": "M",
+      "penetration": 0.27,
+      "damage": 0.3
+    },
+    "stucco": {
+      "base": "concrete",
+      "material": "2",
+      "penetration": 0.5,
+      "damage": 0.25
+    },
+    "sugarcane": {
+      "base": "dirt",
+      "material": "J",
+      "penetration": 0.6,
+      "damage": 0.3
+    },
+    "tile": {
+      "base": null,
+      "material": "T",
+      "penetration": 0.7,
+      "damage": 0.3
+    },
+    "tile_survivalCase": {
+      "base": "tile",
+      "material": "T",
+      "penetration": 0.7,
+      "damage": 0.3
+    },
+    "tile_survivalCase_GIB": {
+      "base": "tile",
+      "material": "T",
+      "penetration": 0.7,
+      "damage": 0.3
+    },
+    "upholstery": {
+      "base": "dirt",
+      "material": "9",
+      "penetration": 0.75,
+      "damage": 0.3
+    },
+    "wade": {
+      "base": "water",
+      "material": "X",
+      "penetration": 0.3,
+      "damage": 0.5
+    },
+    "water": {
+      "base": null,
+      "material": "S",
+      "penetration": 0.3,
+      "damage": 0.5
+    },
+    "watermelon": {
+      "base": "wet",
+      "material": "S",
+      "penetration": 0.95,
+      "damage": 0.6
+    },
+    "weapon": {
+      "base": "metal",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "weapon_magazine": {
+      "base": "computer",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.45
+    },
+    "WeaponC4": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponFlashbang": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponHeavy": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponHEGrenade": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponIncendiary": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponKnife": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponMagazine": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponMolotov": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponPistol": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponRifle": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponShotgun": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponSMG": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "WeaponSniper": {
+      "base": "weapon",
+      "material": "M",
+      "penetration": 0.4,
+      "damage": 0.3
+    },
+    "wet": {
+      "base": null,
+      "material": "S",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "wet_concrete": {
+      "base": "wet",
+      "material": "S",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "wet_mud": {
+      "base": "wet",
+      "material": "S",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "wet_sand": {
+      "base": "wet",
+      "material": "S",
+      "penetration": 0.5,
+      "damage": 0.5
+    },
+    "Wood": {
+      "base": null,
+      "material": "W",
+      "penetration": 0.9,
+      "damage": 0.6
+    },
+    "Wood_Basket": {
+      "base": "Wood",
+      "material": "W",
+      "penetration": 0.9,
+      "damage": 0.6
+    },
+    "Wood_Box": {
+      "base": "Wood",
+      "material": "W",
+      "penetration": 0.9,
+      "damage": 0.6
+    },
+    "Wood_Crate": {
+      "base": "Wood",
+      "material": "W",
+      "penetration": 0.9,
+      "damage": 0.6
+    },
+    "Wood_Dense": {
+      "base": "Wood",
+      "material": "13",
+      "penetration": 0.5,
+      "damage": 0.3
+    },
+    "Wood_Furniture": {
+      "base": "Wood_Box",
+      "material": "W",
+      "penetration": 0.9,
+      "damage": 0.6
+    },
+    "Wood_Ladder": {
+      "base": "Wood",
+      "material": "X",
+      "penetration": 0.9,
+      "damage": 0.6
+    },
+    "Wood_lowdensity": {
+      "base": "Wood",
+      "material": "W",
+      "penetration": 0.9,
+      "damage": 0.6
+    },
+    "Wood_Panel": {
+      "base": "Wood_Crate",
+      "material": "W",
+      "penetration": 0.9,
+      "damage": 0.6
+    },
+    "Wood_Plank": {
+      "base": "Wood_Box",
+      "material": "W",
+      "penetration": 0.85,
+      "damage": 0.6
+    },
+    "Wood_Solid": {
+      "base": "Wood",
+      "material": "W",
+      "penetration": 0.8,
+      "damage": 0.6
+    },
+    "Wood_Tree": {
+      "base": "Wood_Dense",
+      "material": "13",
+      "penetration": 0.5,
+      "damage": 0.3
+    }
+  }
+}

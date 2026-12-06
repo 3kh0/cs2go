@@ -32,6 +32,12 @@ To regenerate, download the cfgs with `DepotDownloader -app 730 -depot 2347770 -
 
 To regenerate, download that revision's `convars.txt`, take each listed name's first value, store numbers as numbers and record the file's SHA-256.
 
+## Surface properties
+
+`data/surface-properties.json` resolves all 164 surface properties in CS2 1.42.0.1 (depot 2347770, manifest `1194238290806285559`): each one's base from `surfaceproperties/surfaceproperties.vsurf` (`m_baseNameHash`, with `default` under any root) and its game material letter and `bulletPenetrationDistanceModifier`/`bulletPenetrationDamageModifier` from `scripts/surfaceproperties_game.txt`, inherited down the base chain. The file records both inputs' SHA-256 hashes. Map collision, doors and breakables pass their native `SurfaceProperty` name to the bullet solver, compared without regard to case; meshes without one, and names the file lacks, use `default`. Players are `flesh`.
+
+To regenerate, decompile both files from `pak01_dir.vpk` with Source2Viewer CLI (`-f surfaceproperties/surfaceproperties.vsurf_c -d` and `-f scripts/surfaceproperties_game.txt_c -d`), map each name hash to its name, walk every surface's base chain from `default` down, and keep the three game keys.
+
 ## Reference implementation
 
 Where shipped data stops, behavior follows the leaked CS:GO source at [cstrike15_src f82112a](https://github.com/perilouswithadollarsign/cstrike15_src/tree/f82112a2388b841d72cb62ca48ab1846dfcc11c8). It is the closest available reference, not CS2's implementation, and every value below that cites it is an assumption about CS2.
@@ -42,18 +48,19 @@ Where shipped data stops, behavior follows the leaked CS:GO source at [cstrike15
 - Hit groups: arms and the stomach take armor like the chest; arms take 1x, the stomach 1.25x and legs 0.75x. The neck (hit group 8) counts as chest, which the SDK does not settle for CS2.
 - Stamina (`cs_gamemovement.cpp`): a jump adds `sv_staminajumpcost` times the jump's vertical speed in units per second, a landing adds `sv_staminalandcost` times the fall speed, capped at `sv_staminamax` and recovering at `sv_staminarecoveryrate` per second. While positive, it scales jump speed by `1 - stamina / 100` and the target speed by its square, so an immediate second jump reaches about 72% of the first one's height. The bunny-hop takeoff limit still uses the unscaled weapon speed.
 - Fall damage (`gamemovement.cpp` `CheckFalling`, `CCSGameRules::FlPlayerFallDamage`): landing faster than 580 units per second deals `(speed - 580) * 100 / 420` times `sv_falldamage_scale`, so 1000 units per second is lethal. It is world damage that armor does not absorb. The fall speed is the vertical speed before the landing tick; leaving a ladder never counts as a fall. Offline bots take neither stamina nor fall damage.
+- Penetration (`cs_player_shared.cpp`, `HandleBulletPenetration` with `sv_penetration_type` 1): the surface's distance modifier sets the loss, glass and grate materials (`Y`, `G`) use 3 and lose 5% instead of 16%, and wood and cardboard (`W`, `U`) use 3 and plastic (`L`) 2 when the exit material matches. The SDK averages the entry and exit modifiers and never applies the damage modifier; here the exit surface is assumed to be the entry surface, so a bullet crossing two materials uses the first one's values.
 - Ladders (`gamemovement.cpp` `LadderMove`): climbing runs at the SDK's 200 units per second scaled by `sv_ladder_scale_speed`.
 
 ## Reconstruction boundaries
 
-| System          | Verified inputs                                                                         | Remaining approximations                                                                                |
-| --------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Firearms        | Damage, armor ratio, ranges, penetration, pellet count, cycles, ammo and action markers | Damage dispatch, material and body thickness, current native timing                                     |
-| Recoil/accuracy | Per-weapon and per-mode seeds, angles, magnitudes, stance and recovery coefficients     | The Source-style random stream, spread and punch integration, and CS2's fixed shotgun patterns          |
-| Movement        | Native map triangles, hulls, triggers and movement convar defaults                      | Stamina, fall damage and ladder formulas from the CS:GO SDK; fixed 128 Hz instead of subtick            |
-| Utility         | Prices, armor ratios, HE damage and range, fire parameters, native models and sounds    | Launch and bounce solver, flash falloff, fire spread, and coarse smoke cells instead of Source 2 fluids |
-| Animation/audio | Pinned models, clip tracks, recordings and markers                                      | Retargeting, graph blends, procedural constraints and the spatial mix                                   |
-| World props     | Native ball origin, sphere radius and surface data                                      | Contact impulses, rolling, sleep and rigid-body filtering                                               |
+| System          | Verified inputs                                                                                            | Remaining approximations                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Firearms        | Damage, armor ratio, ranges, penetration, pellet count, cycles, ammo, action markers and surface modifiers | Damage dispatch, exit surfaces, body thickness and current native timing                                |
+| Recoil/accuracy | Per-weapon and per-mode seeds, angles, magnitudes, stance and recovery coefficients                        | The Source-style random stream, spread and punch integration, and CS2's fixed shotgun patterns          |
+| Movement        | Native map triangles, hulls, triggers and movement convar defaults                                         | Stamina, fall damage and ladder formulas from the CS:GO SDK; fixed 128 Hz instead of subtick            |
+| Utility         | Prices, armor ratios, HE damage and range, fire parameters, native models and sounds                       | Launch and bounce solver, flash falloff, fire spread, and coarse smoke cells instead of Source 2 fluids |
+| Animation/audio | Pinned models, clip tracks, recordings and markers                                                         | Retargeting, graph blends, procedural constraints and the spatial mix                                   |
+| World props     | Native ball origin, sphere radius and surface data                                                         | Contact impulses, rolling, sleep and rigid-body filtering                                               |
 
 `recoil.ts` follows the reference's legacy formulas; CS2's current constants and trajectories are not verified. Unit and browser tests establish deterministic behavior, not equivalence with the engine.
 

@@ -3322,7 +3322,7 @@ export class Game {
         this.world.collision
           ? this.world.collision.thickness(impact, ray.direction)
           : meshThickness(impact, ray),
-      material: impact.object.userData.bulletMaterial || "concrete",
+      material: impact.object.userData.bulletMaterial || "default",
       id: breakableId
         ? `breakable:${breakableId}`
         : doorId

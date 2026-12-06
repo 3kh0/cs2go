@@ -54,14 +54,8 @@ export function dustCollision(scene: T.Object3D) {
       return;
     }
     if (interactions?.includes("sky")) return;
-    const surface = String(metadata.userData.SurfaceProperty || "concrete");
-    object.userData.bulletMaterial = /glass|chainlink/.test(surface)
-      ? "glass"
-      : /wood/.test(surface)
-        ? "wood"
-        : /metal/.test(surface)
-          ? "metal"
-          : "concrete";
+    const surface = String(metadata.userData.SurfaceProperty || "default");
+    object.userData.bulletMaterial = surface;
     if (interactions?.some((flag) => ["playerclip", "npcclip", "passbullets"].includes(flag)))
       movementOnly.push(object);
     else meshes.push(object);
