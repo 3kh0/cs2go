@@ -1,12 +1,17 @@
 import modes from "./data/game-modes.json";
+import defaults from "./data/convars.json";
 import { weapons } from "./physics";
 export type MatchMode = "casual" | "competitive" | "deathmatch";
 export type Team = "ct" | "t";
 export type RoundReason = "elimination" | "bomb" | "defuse" | "timeout";
 const cfg = modes.modes;
-function cvar(mode: MatchMode, name: string, fallback?: number) {
-  const value = (cfg[mode] as Record<string, unknown>)[name] ?? fallback;
-  if (typeof value !== "number") throw new Error(`${name} missing from gamemode_${mode}.cfg`);
+// a cfg that omits a convar leaves the engine default
+function cvar(mode: MatchMode, name: string) {
+  const value =
+    (cfg[mode] as Record<string, unknown>)[name] ??
+    (defaults.convars as Record<string, unknown>)[name];
+  if (typeof value !== "number")
+    throw new Error(`${name} missing from gamemode_${mode}.cfg and convar defaults`);
   return value;
 }
 function modeRules(mode: MatchMode, teamSize: number, maxRounds = cvar(mode, "mp_maxrounds")) {
@@ -19,13 +24,13 @@ function modeRules(mode: MatchMode, teamSize: number, maxRounds = cvar(mode, "mp
     freezeTime: cvar(mode, "mp_freezetime"),
     buyTime: cvar(mode, "mp_buytime"),
     roundTime: roundMinutes * 60,
-    // mp_round_restart_delay and mp_starting_losses fall back to convar defaults when a cfg omits them
-    roundEndTime: cvar(mode, "mp_round_restart_delay", 7),
+    roundEndTime: cvar(mode, "mp_round_restart_delay"),
+    bombTimer: cvar(mode, "mp_c4timer"),
     teamSize,
     plantReward: cvar(mode, "cash_player_bomb_planted"),
     defuseReward: cvar(mode, "cash_player_bomb_defused"),
     teamKillPenalty: cvar(mode, "cash_player_killed_teammate"),
-    startingLossLevel: cvar(mode, "mp_starting_losses", 0),
+    startingLossLevel: cvar(mode, "mp_starting_losses"),
     maxRounds,
     killDefault: cvar(mode, "cash_player_killed_enemy_default"),
     killFactor: cvar(mode, "cash_player_killed_enemy_factor"),

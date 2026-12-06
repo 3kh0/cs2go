@@ -26,6 +26,12 @@ The cfgs do not set competitive and deathmatch `mp_round_restart_delay` or casua
 
 To regenerate, download the cfgs with `DepotDownloader -app 730 -depot 2347770 -manifest <id> -filelist <list>`, where the list holds `regex:game/csgo/cfg/.*`. Read each layer in order: every line outside a `//` comment is a convar name and value, later layers override earlier ones, and numeric values are stored as numbers. Record each file's SHA-256 and the manifest.
 
+## Convar defaults
+
+`data/convars.json` holds the defaults of the engine convars the simulation reads, taken from the `DumpSource2/convars.txt` of [GameTracking-CS2 revision bc3f7a3218fa441ee1daf0e1f041a897c8aaf02d](https://github.com/SteamTracking/GameTracking-CS2/tree/bc3f7a3218fa441ee1daf0e1f041a897c8aaf02d), which matches CS2 build 2000951 (1.42.0.1). Spot checks against the float constants that `libserver.so` from depot 2347773 passes when registering `sv_jump_impulse`, `sv_accelerate`, `sv_friction`, `sv_ladder_scale_speed`, `sv_staminamax`, `sv_timebetweenducks` and `sv_falldamage_scale` agree with the dump. `physics.ts` reads acceleration, friction, stop speed, gravity, jump impulse, step height, the ladder speed scale, the duck interval and the stamina and fall damage settings from it; `economy.ts` falls back to it when a mode cfg omits a convar, which is how the bomb timer (`mp_c4timer`, 40 seconds), `mp_round_restart_delay` and `mp_starting_losses` are set.
+
+To regenerate, download that revision's `convars.txt`, take each listed name's first value, store numbers as numbers and record the file's SHA-256.
+
 ## Reference implementation
 
 Where shipped data stops, behavior follows the leaked CS:GO source at [cstrike15_src f82112a](https://github.com/perilouswithadollarsign/cstrike15_src/tree/f82112a2388b841d72cb62ca48ab1846dfcc11c8). It is the closest available reference, not CS2's implementation, and every value below that cites it is an assumption about CS2.
@@ -34,6 +40,9 @@ Where shipped data stops, behavior follows the leaked CS:GO source at [cstrike15
 - Blast armor (`cs_player.cpp`, `OnTakeDamage`): a grenade uses its own vdata armor ratio (HE 1.2), halved like a bullet's. Fire is `DMG_BURN`, which armor never absorbs.
 - Knife timing (`weapon_knife.cpp`): the next attack is 0.4 s after a slash that misses and 0.5 s after one that hits anything, world included; a stab takes 1.0 or 1.1 s. The SDK lets a stab follow any slash after 0.5 s; the game keeps one shared cooldown. Damage is 40 for the first slash and 25 for repeats, 65 for a stab, and 90/180 from behind, with 48/32-unit reach.
 - Hit groups: arms and the stomach take armor like the chest; arms take 1x, the stomach 1.25x and legs 0.75x. The neck (hit group 8) counts as chest, which the SDK does not settle for CS2.
+- Stamina (`cs_gamemovement.cpp`): a jump adds `sv_staminajumpcost` times the jump's vertical speed in units per second, a landing adds `sv_staminalandcost` times the fall speed, capped at `sv_staminamax` and recovering at `sv_staminarecoveryrate` per second. While positive, it scales jump speed by `1 - stamina / 100` and the target speed by its square, so an immediate second jump reaches about 72% of the first one's height. The bunny-hop takeoff limit still uses the unscaled weapon speed.
+- Fall damage (`gamemovement.cpp` `CheckFalling`, `CCSGameRules::FlPlayerFallDamage`): landing faster than 580 units per second deals `(speed - 580) * 100 / 420` times `sv_falldamage_scale`, so 1000 units per second is lethal. It is world damage that armor does not absorb. The fall speed is the vertical speed before the landing tick; leaving a ladder never counts as a fall. Offline bots take neither stamina nor fall damage.
+- Ladders (`gamemovement.cpp` `LadderMove`): climbing runs at the SDK's 200 units per second scaled by `sv_ladder_scale_speed`.
 
 ## Reconstruction boundaries
 
@@ -41,7 +50,7 @@ Where shipped data stops, behavior follows the leaked CS:GO source at [cstrike15
 | --------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Firearms        | Damage, armor ratio, ranges, penetration, pellet count, cycles, ammo and action markers | Damage dispatch, material and body thickness, current native timing                                     |
 | Recoil/accuracy | Per-weapon and per-mode seeds, angles, magnitudes, stance and recovery coefficients     | The Source-style random stream, spread and punch integration, and CS2's fixed shotgun patterns          |
-| Movement        | Native map triangles, hulls and triggers                                                | Movement convars are hand-entered, not imported; fixed 128 Hz instead of subtick                        |
+| Movement        | Native map triangles, hulls, triggers and movement convar defaults                      | Stamina, fall damage and ladder formulas from the CS:GO SDK; fixed 128 Hz instead of subtick            |
 | Utility         | Prices, armor ratios, HE damage and range, fire parameters, native models and sounds    | Launch and bounce solver, flash falloff, fire spread, and coarse smoke cells instead of Source 2 fluids |
 | Animation/audio | Pinned models, clip tracks, recordings and markers                                      | Retargeting, graph blends, procedural constraints and the spatial mix                                   |
 | World props     | Native ball origin, sphere radius and surface data                                      | Contact impulses, rolling, sleep and rigid-body filtering                                               |

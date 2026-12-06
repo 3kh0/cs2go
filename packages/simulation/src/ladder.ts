@@ -113,7 +113,8 @@ export function stepLadder(
   }
   state.id = selected.id;
   const normal = ladderNormal(selected);
-  const speed = 200 * SOURCE_UNIT;
+  // MAX_CLIMB_SPEED scaled by sv_ladder_scale_speed (sdk gamemovement.cpp LadderMove); the jump-off push is not scaled
+  const speed = 200 * SOURCE_UNIT * movement.ladderSpeedScale;
   let velocity: T.Vector3;
   if (input.jump) {
     velocity = normal.multiplyScalar(270 * SOURCE_UNIT);

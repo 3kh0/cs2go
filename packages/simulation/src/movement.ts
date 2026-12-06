@@ -1,5 +1,15 @@
 import type { Input, PlayerState } from "@cs2go/protocol";
-import { accelerate, fallStep, limitJumpSpeed, movement, weapons } from "./physics";
+import {
+  accelerate,
+  fallStep,
+  jumpStamina,
+  landStamina,
+  limitJumpSpeed,
+  movement,
+  recoverStamina,
+  staminaScale,
+  weapons,
+} from "./physics";
 import type { DustMap } from "./dust-map";
 import * as T from "three";
 import { actorLanding, actorSupport, slideActors } from "./actor-collision";
@@ -50,7 +60,7 @@ function updatePosture(player: PlayerState, input: Input, dt: number, map: DustM
   player.z = position.z;
 }
 
-/** The same native Dust II hull queries run in prediction and authority. */
+/** The same native Dust II hull queries run in prediction and authority; returns the landing speed. */
 export function movePlayer(
   player: PlayerState,
   input: Input,
@@ -58,8 +68,11 @@ export function movePlayer(
   map: DustMap,
   others: readonly PlayerState[] = [],
 ) {
-  if (player.health <= 0 || player.waiting) return;
+  if (player.health <= 0 || player.waiting) return 0;
   const collision = map.collision;
+  player.stamina = recoverStamina(player.stamina ?? 0, dt);
+  const fallSpeed =
+    player.grounded || player.ladder?.id != null ? 0 : Math.max(0, -player.vertical);
   position.set(player.x, player.y, player.z);
   player.yaw = input.yaw;
   player.pitch = input.pitch;
@@ -90,7 +103,7 @@ export function movePlayer(
     player.grounded = ladder.grounded;
     player.scope = Math.min(weapons[player.weapon].zoomLevels, input.scope);
     updatePosture(player, input, dt, map);
-    return;
+    return 0;
   }
   if (
     collision.recoverGround(
@@ -112,12 +125,15 @@ export function movePlayer(
   player.scope = Math.min(weapons[player.weapon].zoomLevels, input.scope);
   const maxSpeed =
     (player.scope && weapons[player.weapon].scopedSpeed) || weapons[player.weapon].speed;
+  const tired = staminaScale(player.stamina) ** 2;
   const speed =
     maxSpeed *
+    tired *
     (player.eye < 1.4 ? movement.crouchModifier : input.walk ? movement.walkModifier : 1);
   if (input.jump && player.grounded) {
     limitJumpSpeed(velocity, maxSpeed);
-    player.vertical = movement.jumpImpulse;
+    player.vertical = movement.jumpImpulse * staminaScale(player.stamina);
+    player.stamina = jumpStamina(player.stamina, player.vertical);
     player.grounded = false;
   }
   const follow = player.grounded;
@@ -128,7 +144,7 @@ export function movePlayer(
     speed,
     dt,
     player.grounded,
-    player.grounded ? maxSpeed : speed,
+    player.grounded ? maxSpeed * tired : speed,
   );
   const oldY = player.y,
     falling = fallStep(player.vertical, dt);
@@ -182,4 +198,7 @@ export function movePlayer(
   updatePosture(player, input, dt, map);
   player.vx = velocity.x;
   player.vz = velocity.z;
+  if (!player.grounded || !fallSpeed) return 0;
+  player.stamina = landStamina(player.stamina, fallSpeed);
+  return fallSpeed;
 }

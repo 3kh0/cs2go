@@ -1,5 +1,6 @@
 import * as T from "three";
 import { sweepSphereTriangle } from "./sphere-sweep";
+import { movement } from "./physics";
 
 const baseCellSize = 1.5,
   heightBlockShift = 5,
@@ -823,12 +824,11 @@ export class MapCollision {
   // descending a ramp repeatedly enters free fall and bypasses ground friction.
   // Call only for grounded/landing movement, never during jump ascent.
   followGround(position: T.Vector3, radius = 0.3, height = 1.65) {
-    const stepHeight = 18 * 0.0254;
     const floor = this.support(
       position.x,
       position.z,
-      position.y + stepHeight,
-      position.y - stepHeight,
+      position.y + movement.stepHeight,
+      position.y - movement.stepHeight,
       radius,
     );
     if (!Number.isFinite(floor) || this.blocked(position.x, position.z, floor, radius, height))
@@ -1066,7 +1066,8 @@ export class MapCollision {
             continue;
           if (visit[k] === query) continue;
           visit[k] = query;
-          if (maxY[k] <= position.y + 18 * 0.0254 || minY[k] >= position.y + height) continue;
+          if (maxY[k] <= position.y + movement.stepHeight || minY[k] >= position.y + height)
+            continue;
           // Cull coarse cell candidates before clipping and SAT.
           if (outside(vertices, k * 9, queryX, queryZ, queryRadius)) continue;
           if (
@@ -1124,7 +1125,7 @@ export class MapCollision {
     const count = grounded ? Math.min(64, Math.max(1, Math.ceil(distance / (radius * 0.4)))) : 1;
     const segment = dt / count;
     for (let i = 0; i < count; i++) {
-      const stepCeiling = position.y + 18 * 0.0254;
+      const stepCeiling = position.y + movement.stepHeight;
       let remaining = segment;
       for (let contact = 0; contact < 4 && remaining > 1e-10; contact++) {
         const dx = velocity.x * remaining,
@@ -1177,7 +1178,7 @@ export class MapCollision {
   ) {
     const { entries, normals, minY, maxY, vertices, visit, offsets, cellSize } = this,
       query = this.stamp(),
-      step = feet + 18 * 0.0254,
+      step = feet + movement.stepHeight,
       top = feet + height;
     let hit = false;
     if (this.dynamic.size)

@@ -1,0 +1,28 @@
+{
+  "source": "https://raw.githubusercontent.com/SteamTracking/GameTracking-CS2/bc3f7a3218fa441ee1daf0e1f041a897c8aaf02d/DumpSource2/convars.txt",
+  "build": 2000951,
+  "sha256": "f0c05b28fe4cace1233a8d47bdac82a6a35f1027416471db975f77cdb6089be5",
+  "convars": {
+    "mp_c4timer": 40,
+    "mp_round_restart_delay": 7,
+    "mp_starting_losses": 0,
+    "sv_accelerate": 5.5,
+    "sv_air_max_wishspeed": 30,
+    "sv_airaccelerate": 12,
+    "sv_falldamage_scale": 1,
+    "sv_friction": 5.2,
+    "sv_gravity": 800,
+    "sv_jump_impulse": 301.99338,
+    "sv_ladder_scale_speed": 0.78,
+    "sv_maxunlag": 1,
+    "sv_staminajumpcost": 0.08,
+    "sv_staminalandcost": 0.05,
+    "sv_staminamax": 80,
+    "sv_staminarecoveryrate": 60,
+    "sv_standable_normal": 0.7,
+    "sv_stepsize": 18,
+    "sv_stopspeed": 80,
+    "sv_timebetweenducks": 0.4,
+    "sv_walkable_normal": 0.7
+  }
+}

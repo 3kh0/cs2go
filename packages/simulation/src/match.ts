@@ -46,7 +46,7 @@ import { WorldBallPhysics } from "./world-ball";
 import ballOrigin from "./data/world-ball-origin.json";
 import { movePlayer } from "./movement";
 import { groundSpawn } from "./spawn-position";
-import { isKnife, knifeDefinitions, movement, weaponSlot, weapons } from "./physics";
+import { fallDamage, isKnife, knifeDefinitions, movement, weaponSlot, weapons } from "./physics";
 import {
   rulesFor,
   addMoney,
@@ -171,7 +171,7 @@ export function createMatch(mode: MatchMode, map: DustMap): Match {
         z: 0,
         carrier: null,
         planted: false,
-        timer: 40,
+        timer: rulesFor(mode).bombTimer,
         plantProgress: 0,
         defuser: null,
         progress: 0,
@@ -192,6 +192,7 @@ export function createPlayer(id: string, name: string, team: Team): PlayerState 
     vx: 0,
     vz: 0,
     vertical: 0,
+    stamina: 0,
     eye: movement.standingEye,
     grounded: true,
     ladder: createLadderState(),
@@ -355,6 +356,7 @@ export function respawn(player: PlayerState, match: Match, preserve = false) {
     vx: 0,
     vz: 0,
     vertical: 0,
+    stamina: 0,
     eye: movement.standingEye,
     yaw: deathmatch
       ? Math.random() * Math.PI * 2 - Math.PI
@@ -592,7 +594,7 @@ export function startRound(match: Match) {
     z: carrier?.z ?? 0,
     carrier: carrier?.id ?? null,
     planted: false,
-    timer: 40,
+    timer: rules.bombTimer,
     plantProgress: 0,
     defuser: null,
     progress: 0,
@@ -612,7 +614,7 @@ function startDeathmatch(match: Match) {
     z: 0,
     carrier: null,
     planted: false,
-    timer: 40,
+    timer: rulesFor(state.mode).bombTimer,
     plantProgress: 0,
     defuser: null,
     progress: 0,
@@ -1059,6 +1061,7 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     }
   }
   const actors = [...match.players.values()];
+  const falls: { actor: string; damage: number }[] = [];
   if (match.doors.states.length) match.doors.step(STEP, actors);
   for (const player of actors) {
     const input = inputs.get(player.id) ?? {
@@ -1129,9 +1132,17 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     const wasGrounded = player.grounded,
       fallingSpeed = Math.max(0, -player.vertical);
     const planting = state.bomb.carrier === player.id && state.bomb.plantProgress > 0 && input.use;
-    if (!frozen)
-      movePlayer(player, planting ? { ...input, duck: true } : input, STEP, match.map, actors);
-    else {
+    if (!frozen) {
+      const landing = movePlayer(
+        player,
+        planting ? { ...input, duck: true } : input,
+        STEP,
+        match.map,
+        actors,
+      );
+      const damage = fallDamage(landing);
+      if (damage > 0) falls.push({ actor: player.id, damage });
+    } else {
       player.vx = player.vz = player.vertical = 0;
     }
     let stride = match.footsteps.get(player.id);
@@ -1246,7 +1257,7 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
           })),
       )
     : [];
-  for (const hit of hazards) {
+  for (const hit of [...falls, ...hazards]) {
     const player = match.players.get(hit.actor);
     if (!player || player.health <= 0) continue;
     const damage = damagePlayer(match, undefined, player, hit.damage, false, -1, 1, true);
@@ -1357,7 +1368,7 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
         bomb.planter = carrier.id;
         bomb.carrier = null;
         bomb.plantProgress = 0;
-        bomb.timer = 40;
+        bomb.timer = rules.bombTimer;
         if (!postRound) carrier.money = addMoney(carrier.money, rules.plantReward, state.mode);
         events.push({ kind: "plant", actor: carrier.id });
       }

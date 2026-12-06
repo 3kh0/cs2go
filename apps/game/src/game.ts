@@ -181,9 +181,14 @@ import type { WeaponSound } from "./audio";
 import {
   accelerate,
   blocked,
+  fallDamage,
   fallStep,
+  jumpStamina,
+  landStamina,
   limitJumpSpeed,
   movement,
+  recoverStamina,
+  staminaScale,
   weapons,
   reloadMagazine,
   isKnife,
@@ -542,6 +547,7 @@ export class Game {
     return this.ladderState.id !== null;
   }
   vertical = 0;
+  stamina = 0;
   grounded = true;
   yaw = -0.12;
   pitch = 0;
@@ -2021,6 +2027,7 @@ export class Game {
     this.ladderState = createLadderState();
     this.footstepStride.reset();
     this.vertical = 0;
+    this.stamina = 0;
     this.grounded = true;
     this.jumpQueued = false;
     this.duckCooldown = 0;
@@ -3774,11 +3781,11 @@ export class Game {
     const pressed =
       this.keys.has("ControlLeft") || this.keys.has("ControlRight") || this.keys.has("KeyC");
     // Repeated taps slow the transition; never discard a held crouch input.
-    // The pinned 0.4s interval controls recovery, rather than a binary gate.
+    // The sv_timebetweenducks interval controls recovery, rather than a binary gate.
     if (pressed && !this.duckHeld) {
       this.duckTransitionRate =
         this.duckCooldown > 0 ? Math.max(5, this.duckTransitionRate * 0.65) : 15;
-      this.duckCooldown = 0.4;
+      this.duckCooldown = movement.duckCooldown;
     }
     if (!pressed && this.duckCooldown === 0) this.duckTransitionRate = 15;
     this.duckAccepted = pressed;
@@ -4190,6 +4197,10 @@ export class Game {
       }
     this.actorHulls.length = actorCount;
     const wasFalling = this.vertical < -2;
+    const fallSpeed =
+      this.grounded || this.ladderState.id != null ? 0 : Math.max(0, -this.vertical);
+    this.stamina = recoverStamina(this.stamina, dt);
+    const tired = staminaScale(this.stamina) ** 2;
     const ladderStep = this.world.collision
       ? stepLadder(
           this.position,
@@ -4249,7 +4260,8 @@ export class Game {
         this.grounded
       ) {
         limitJumpSpeed(this.velocity, maxSpeed);
-        this.vertical = movement.jumpImpulse;
+        this.vertical = movement.jumpImpulse * staminaScale(this.stamina);
+        this.stamina = jumpStamina(this.stamina, this.vertical);
         this.grounded = false;
         this.soundscape.play("jump");
       }
@@ -4264,7 +4276,15 @@ export class Game {
       this.actorStart.copy(this.position);
       // Walking/ducking limit the target speed, while ground acceleration keeps
       // weapon-speed strength against stopspeed friction (especially in a crouch).
-      accelerate(this.velocity, dx, dz, speed, dt, this.grounded, this.grounded ? maxSpeed : speed);
+      accelerate(
+        this.velocity,
+        dx,
+        dz,
+        speed * tired,
+        dt,
+        this.grounded,
+        (this.grounded ? maxSpeed : speed) * tired,
+      );
       const previousY = this.position.y;
       const falling = fallStep(this.vertical, dt);
       this.position.y += falling.distance;
@@ -4435,6 +4455,9 @@ export class Game {
           this.playerAccuracyPose().mode,
           Math.max(0, -falling.vertical),
         );
+        this.stamina = landStamina(this.stamina, fallSpeed);
+        const damage = fallDamage(fallSpeed);
+        if (damage > 0) this.worldDamage("player", damage);
       }
     }
     const nextEye = T.MathUtils.damp(
@@ -4623,7 +4646,7 @@ export class Game {
     this.bomb = {
       position: new T.Vector3(),
       planted: false,
-      timer: 40,
+      timer: this.rules.bombTimer,
       progress: 0,
       defuser: null,
       carrier,
@@ -4855,44 +4878,45 @@ export class Game {
             hull: { halfWidth: movement.hullRadius, height: this.botHullHeight(bot) },
           });
       });
-      for (const hit of this.mapHazards.update(dt, actors)) {
-        const actor = hit.actor === "player" ? this : this.bots[hit.actor];
-        if (!actor || actor.health <= 0) continue;
-        actor.health = Math.max(0, actor.health - Math.floor(hit.damage));
-        if (hit.actor === "player") {
-          this.groundInventory.invalidateEquipment();
-          this.damage = 0.25;
-        }
-        if (actor.health > 0) continue;
-        actor.deaths++;
-        if (hit.actor === "player") {
-          this.dead = this.teamMode ? Infinity : 2.5;
-          this.firing = this.knifePending = this.lastShot = this.emptyReload = false;
-          this.revolverCharge = this.reload = this.knifeTime = this.inspectTime = this.shotTime = 0;
-          this.rescope = this.boltTime = this.burstRemaining = 0;
-          this.suppressors[this.selected].cancel();
-          this.utility.cancelThrow();
-          this.healthshotAction.cancel();
-          this.healthshotHealing.clear();
-          this.setScope(0);
-          this.soundscape.play("death");
-        } else {
-          const bot = this.bots[hit.actor];
-          bot.speed = 0;
-          bot.moving = false;
-          bot.reloadTime = 0;
-          bot.respawn = this.teamMode ? Infinity : this.mode === "practice" ? 1.8 : 3;
-        }
-        if (this.teamMode) this.dropBomb(hit.actor);
-        if (this.bomb?.defuser === hit.actor) {
-          this.bomb.defuser = null;
-          this.bomb.progress = 0;
-        }
-        this.feed("World", hit.actor === "player" ? "YOU" : this.bots[hit.actor].name, false, -1);
-        this.updateUI();
-      }
+      for (const hit of this.mapHazards.update(dt, actors)) this.worldDamage(hit.actor, hit.damage);
     }
     this.restoreMapBomb(dt);
+  }
+  worldDamage(id: number | "player", damage: number) {
+    const actor = id === "player" ? this : this.bots[id];
+    if (!actor || actor.health <= 0) return;
+    actor.health = Math.max(0, actor.health - Math.floor(damage));
+    if (id === "player") {
+      this.groundInventory.invalidateEquipment();
+      this.damage = 0.25;
+    }
+    if (actor.health > 0) return;
+    actor.deaths++;
+    if (id === "player") {
+      this.dead = this.teamMode ? Infinity : 2.5;
+      this.firing = this.knifePending = this.lastShot = this.emptyReload = false;
+      this.revolverCharge = this.reload = this.knifeTime = this.inspectTime = this.shotTime = 0;
+      this.rescope = this.boltTime = this.burstRemaining = 0;
+      this.suppressors[this.selected].cancel();
+      this.utility.cancelThrow();
+      this.healthshotAction.cancel();
+      this.healthshotHealing.clear();
+      this.setScope(0);
+      this.soundscape.play("death");
+    } else {
+      const bot = this.bots[id];
+      bot.speed = 0;
+      bot.moving = false;
+      bot.reloadTime = 0;
+      bot.respawn = this.teamMode ? Infinity : this.mode === "practice" ? 1.8 : 3;
+    }
+    if (this.teamMode) this.dropBomb(id);
+    if (this.bomb?.defuser === id) {
+      this.bomb.defuser = null;
+      this.bomb.progress = 0;
+    }
+    this.feed("World", id === "player" ? "YOU" : this.bots[id].name, false, -1);
+    this.updateUI();
   }
   dropBomb(carrier: number | "player") {
     if (!this.bomb || this.bomb.planted || this.bomb.carrier !== carrier) return;
@@ -5109,7 +5133,7 @@ export class Game {
         bomb.carrier = -1;
         this.updateBombSelection(0);
         bomb.plantProgress = 0;
-        bomb.timer = 40;
+        bomb.timer = this.rules.bombTimer;
         this.bombMesh.position.copy(position).y += 0.005;
         this.bombMesh.visible = true;
         this.notices.completeAction("plant");

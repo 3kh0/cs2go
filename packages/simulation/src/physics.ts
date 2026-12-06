@@ -2,19 +2,24 @@ import stats from "./data/weapon-stats.json" with { type: "json" };
 import { isKnife, knifeDefinitions } from "@cs2go/protocol";
 export { isKnife, knifeDefinitions } from "@cs2go/protocol";
 import { knifeCooldown } from "./melee";
-// CS2 console defaults, converted from Source inches to the scene's meters.
+import convarData from "./data/convars.json" with { type: "json" };
+const convars = convarData.convars;
+// CS2 convar defaults, converted from Source inches to the scene's meters.
 // Source SDK movement order/formulas and pinned data references: README.md.
 export const SOURCE_UNIT = 0.0254;
 // Shared by animation phases and gameplay events so hands, audio and ammo agree.
 export const WEAPON_ANIMATION_RATE = 0.9;
 export const movement = {
-  groundAcceleration: 5.5,
-  airAcceleration: 12,
-  airWishSpeed: 30 * SOURCE_UNIT,
-  friction: 5.2,
-  stopSpeed: 80 * SOURCE_UNIT,
-  gravity: 800 * SOURCE_UNIT,
-  jumpImpulse: 301.99338 * SOURCE_UNIT,
+  groundAcceleration: convars.sv_accelerate,
+  airAcceleration: convars.sv_airaccelerate,
+  airWishSpeed: convars.sv_air_max_wishspeed * SOURCE_UNIT,
+  friction: convars.sv_friction,
+  stopSpeed: convars.sv_stopspeed * SOURCE_UNIT,
+  gravity: convars.sv_gravity * SOURCE_UNIT,
+  jumpImpulse: convars.sv_jump_impulse * SOURCE_UNIT,
+  stepHeight: convars.sv_stepsize * SOURCE_UNIT,
+  ladderSpeedScale: convars.sv_ladder_scale_speed,
+  duckCooldown: convars.sv_timebetweenducks,
   walkModifier: 0.52,
   crouchModifier: 0.34,
   jumpSpeedLimit: 1.1,
@@ -24,6 +29,35 @@ export const movement = {
   standingEye: 64 * SOURCE_UNIT,
   duckEye: 46 * SOURCE_UNIT,
 } as const;
+
+// cs:go sdk cs_gamemovement.cpp: stamina rises with jump impulse and landing speed, then
+// recovers; while positive it scales max speed by its square and jump velocity linearly
+const STAMINA_RANGE = 100;
+export function recoverStamina(stamina: number, dt: number) {
+  return Math.max(0, stamina - convars.sv_staminarecoveryrate * dt);
+}
+export function staminaScale(stamina: number) {
+  return Math.min(1, Math.max(0, 1 - stamina / STAMINA_RANGE));
+}
+export function jumpStamina(stamina: number, impulse: number) {
+  return Math.min(
+    convars.sv_staminamax,
+    Math.max(0, stamina + (convars.sv_staminajumpcost * impulse) / SOURCE_UNIT),
+  );
+}
+export function landStamina(stamina: number, fallSpeed: number) {
+  return Math.min(
+    convars.sv_staminamax,
+    Math.max(0, stamina + (convars.sv_staminalandcost * fallSpeed) / SOURCE_UNIT),
+  );
+}
+// cs:go sdk CCSGameRules::FlPlayerFallDamage: 580 u/s is safe, 1000 u/s deals 100
+export function fallDamage(fallSpeed: number) {
+  return Math.max(
+    0,
+    ((fallSpeed / SOURCE_UNIT - 580) * 100 * convars.sv_falldamage_scale) / (1000 - 580),
+  );
+}
 
 export function limitJumpSpeed(v: { x: number; z: number }, speed: number) {
   // sv_autobunnyhopping only repeats jumps; sv_enablebunnyhopping is a
