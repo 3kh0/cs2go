@@ -41,10 +41,14 @@ test("suppressed player and bot shots deal damage without emitting tracers", asy
       });
     const live = () =>
       game.tracers.filter((tracer) => tracer.life > 0 && tracer.mesh.visible).length;
+    const mags: Record<number, number> = {};
     const player = [1, 2, 0, 9].map((weapon) => {
       resetTracers();
       game.buy(weapon);
       game.drawTime = game.cooldown = game.shots = game.pitch = game.yaw = 0;
+      // the third bullet of a magazine draws for frequency 1 and 3 weapons
+      mags[weapon] = game.ammo;
+      game.ammo -= 2;
       const health = target.health,
         ammo = game.ammo;
       game.fire();
@@ -69,14 +73,19 @@ test("suppressed player and bot shots deal damage without emitting tracers", asy
       resetTracers();
       target.rig.weaponIndex = weapon;
       target.shot = target.reloadTime = target.reaction = target.speed = target.burst = 0;
-      target.ammo = 2;
+      target.ammo = mags[weapon] - 2;
       const health = game.health;
       game.botCombat(
         target,
         { id: "player", position: game.position, distance: 8, score: 8 },
         1 / 16,
       );
-      return { weapon, tracers: live(), damage: health - game.health, spent: 2 - target.ammo };
+      return {
+        weapon,
+        tracers: live(),
+        damage: health - game.health,
+        spent: mags[weapon] - 2 - target.ammo,
+      };
     });
     Math.random = random;
     return { player, bot };

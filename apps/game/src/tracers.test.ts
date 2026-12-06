@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { Vector3 } from "three";
-import { createTracer, launchTracer, updateTracer } from "./tracers";
+import { accuracyParameters } from "./accuracy";
+import tracerData from "./data/tracers.json";
+import { createTracer, drawsTracer, launchTracer, tracerProfile, updateTracer } from "./tracers";
 
 it("travels toward the hit without extending behind the muzzle or through the endpoint", () => {
   const tracer = createTracer();
@@ -60,4 +62,30 @@ it("uses each native trail family's configured fade-in endpoints", () => {
     expect(opacity(weapon, 0.25)).toBeCloseTo(0.33);
     expect(opacity(weapon, 0.3)).toBeCloseTo(0.66);
   }
+});
+
+const index = (slug: string) => accuracyParameters.findIndex((weapon) => weapon.slug === slug);
+
+it("draws tracers on the native per-mode cadence of the magazine's bullet number", () => {
+  const drawn = (slug: string, suppressed: boolean) =>
+    [1, 2, 3, 4, 5, 6].filter((bullet) => drawsTracer(index(slug), suppressed, bullet));
+  expect(drawn("ak47", false)).toEqual([3, 6]);
+  expect(drawn("mp9", false)).toEqual([3, 6]);
+  expect(drawn("m4a1_silencer", false)).toEqual([3, 6]);
+  expect(drawn("m4a1_silencer", true)).toEqual([]);
+  expect(drawn("usp_silencer", false)).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(drawn("usp_silencer", true)).toEqual([]);
+  expect(drawn("mp5sd", false)).toEqual([]);
+  expect(drawn("awp", false)).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(drawn("negev", false)).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(drawsTracer(index("knife"), false, 1)).toBe(false);
+});
+
+it("uses the vdata tracer system of every firearm", () => {
+  const firearms = accuracyParameters.filter((weapon) => weapon.slug !== "knife");
+  expect(Object.keys(tracerData.weapons).sort()).toEqual(firearms.map((w) => w.slug).sort());
+  expect(tracerProfile(index("deagle")).speed).toBe(tracerProfile(index("glock")).speed);
+  expect(tracerProfile(index("g3sg1"))).toEqual(tracerProfile(index("awp")));
+  expect(tracerProfile(index("xm1014")).fadeIn).toEqual([0.15, 0.25]);
+  expect(tracerProfile(index("p90"))).toEqual(tracerProfile(index("ak47")));
 });

@@ -41,7 +41,7 @@ test("native textured tracers travel, stay bounded, and render without external 
     // Fixed particle ages make the side-on core/soft edge inspectable.
     const from = g.position.clone().add({ x: -2, y: 1.4, z: -4 });
     const to = from.clone().add({ x: 4, y: 0.2, z: -18 });
-    g.trace(from, to, 0, false);
+    g.trace(from, to, 0, false, 3);
   });
   await page.waitForTimeout(250);
   expect(await page.evaluate(() => window.__game.tracers.every((t) => !t.mesh.visible))).toBe(true);
@@ -51,7 +51,7 @@ test("native textured tracers travel, stay bounded, and render without external 
     const g = window.__game;
     const from = g.position.clone().add({ x: -2, y: 1.4, z: -4 });
     const to = from.clone().add({ x: 4, y: 0.2, z: -18 });
-    g.trace(from, to, 0, false);
+    g.trace(from, to, 0, false, 3);
     const tracer = g.tracers.find((t) => t.life > 0)!;
     updateTracer(tracer, tracer.flight);
     // Freeze only this fixture's render clock; production stays real-time.
@@ -68,6 +68,7 @@ test("native textured tracers travel, stay bounded, and render without external 
         g.position.clone().add({ x: 0, y: 1.4, z: -50 }),
         0,
         false,
+        3,
       );
     return g.tracers.length;
   });

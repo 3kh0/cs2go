@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "6ee4c6f6ab85e660fe216c4b128af8d3c43aec399678a691d1688b2468ff0d79",
+  "release": "5600843ab481e8048a73426966ac60c151049ac9f7d8c405d6182887a9431f86",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -15897,15 +15897,15 @@
       "object": "objects/ed617060791678259c685e5d9b0a5d4dbea50f76693ce76ee8396ca6c0299583.png"
     },
     "effects/tracer-source.json": {
-      "sha256": "45b8ab02c2ad7be1cac5ed3addbc12fb78d82bc2d594fb8be9c87a71cd860419",
-      "bytes": 2580,
+      "sha256": "6692223d2c11deca81c8cd7236eb5577579a164f3ddbb4965ae72b7385a9680b",
+      "bytes": 2503,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "3d6ae8c4f9ea64bf8da5bdd29483b27da40b34895b1fe09b6e4be1208592c6e7",
-        "bytes": 1118
+        "sha256": "391a60f3646cb54eb51060c91b977a8175bc83f8db631e4b2b23de2e77eb0685",
+        "bytes": 1094
       },
-      "object": "objects/3d6ae8c4f9ea64bf8da5bdd29483b27da40b34895b1fe09b6e4be1208592c6e7.json.br"
+      "object": "objects/391a60f3646cb54eb51060c91b977a8175bc83f8db631e4b2b23de2e77eb0685.json.br"
     },
     "fonts/cs2/source.json": {
       "sha256": "8b902a5746b01cd9c529c8711e3163670c4598e3fa96bd5b5c0c43c4602134a0",

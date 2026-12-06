@@ -225,6 +225,7 @@ export type MatchEvent =
       weapon: number;
       alternate?: boolean;
       suppressed?: boolean;
+      bullet: number;
       pellet?: number;
       impacts?: { point: Vec3; normal: Vec3 }[];
       hits?: { victim: string; headshot: boolean; passed: boolean }[];

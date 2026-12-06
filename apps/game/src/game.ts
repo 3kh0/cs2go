@@ -62,6 +62,7 @@ import { playerName, playerAvatar } from "./player-profile";
 import {
   createTracer,
   launchTracer,
+  drawsTracer,
   updateTracer,
   loadTracerTextures,
   type Tracer,
@@ -3176,14 +3177,9 @@ export class Game {
     if (!this.visible(this.camera.position, muzzle)) muzzle.copy(this.camera.position);
     return muzzle;
   }
-  trace(
-    from: T.Vector3,
-    to: T.Vector3,
-    weapon: number,
-    suppressed = weapon === this.selected ? this.isSuppressed(weapon) : weapons[weapon].suppressed,
-  ) {
+  trace(from: T.Vector3, to: T.Vector3, weapon: number, suppressed: boolean, bullet: number) {
     this.utility.bullet(from, to);
-    if (suppressed) return;
+    if (!drawsTracer(weapon, suppressed, bullet)) return;
     const distance = from.distanceTo(to);
     if (distance < 0.01) return;
     let tracer = this.tracers.find((t) => t.life <= 0);
@@ -3560,7 +3556,13 @@ export class Game {
         }
       }
       const muzzle = this.muzzlePosition();
-      this.trace(muzzle, end, this.selected);
+      this.trace(
+        muzzle,
+        end,
+        this.selected,
+        this.isSuppressed(this.selected),
+        weapons[this.selected].mag - this.ammo,
+      );
     }
     applyFiringInaccuracy(
       this.weaponAccuracy[this.selected],
@@ -5711,6 +5713,7 @@ export class Game {
         from.clone().addScaledVector(shot, result.endDistance),
         b.rig.weaponIndex,
         weapons[b.rig.weaponIndex].suppressed && b.rig.suppressed,
+        weapons[b.rig.weaponIndex].mag - b.ammo,
       );
       const damagedBreakables = new Set<string>();
       for (const { surface, damage: rawDamage, passed } of result.contacts) {
@@ -6260,7 +6263,13 @@ export class Game {
     applyFiringInaccuracy(b.weaponAccuracy, b.rig.weaponIndex, mode, this.botAccuracyPose(b));
     applyWeaponRecoil(b.aimPunch, b.weaponRecoil, b.rig.weaponIndex, mode);
     this.worldSound("bot", from, b.rig.weaponIndex, b.rig.suppressed);
-    this.trace(from, impact.point, b.rig.weaponIndex, b.rig.suppressed);
+    this.trace(
+      from,
+      impact.point,
+      b.rig.weaponIndex,
+      weapons[b.rig.weaponIndex].suppressed && b.rig.suppressed,
+      weapons[b.rig.weaponIndex].mag - b.ammo,
+    );
     return this.damageMapBreakable(
       id,
       ballistics[b.rig.weaponIndex].damage,

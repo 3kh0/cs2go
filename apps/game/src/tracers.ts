@@ -1,41 +1,40 @@
 import { assetUrl } from "./asset-url";
 import * as T from "three";
-import { SOURCE_UNIT, weapons, weaponSlot } from "./physics";
+import { accuracyParameters } from "./accuracy";
+import { SOURCE_UNIT } from "./physics";
+import tracerData from "./data/tracers.json";
 
-// Native CS2 particle speeds, maximum trail lengths and length fade-in times.
-// See public/effects/tracer-source.json for the pinned resources and limitations.
+const trail = (
+  speed: number,
+  length: number,
+  grow: number,
+  trail: number,
+  fadeIn: [number, number],
+) => ({ speed: speed * SOURCE_UNIT, length: length * SOURCE_UNIT, grow, trail, fadeIn });
+const assrifle = trail(20500, 1200, 0.08, 0.0925, [0.2, 0.3]);
+const rifle = trail(30000, 900, 0.1, 0.1, [0.2, 0.3]);
+// see public/effects/tracer-source.json; smg, mach and assrifle_aug are rope systems drawn as assrifle
+const profiles: Record<string, ReturnType<typeof trail>> = {
+  pistol: trail(18000, 900, 0.05, 0.05, [0.2, 0.35]),
+  shot: trail(24250, 900, 0.05, 0.04, [0.15, 0.25]),
+  assrifle,
+  assrifle_aug: assrifle,
+  smg: assrifle,
+  mach: assrifle,
+  rifle,
+  rifle_ssg: rifle,
+  rifle_scar: rifle,
+};
+const native = (weapon: number) =>
+  (tracerData.weapons as Record<string, { system: string; frequency: number[] }>)[
+    accuracyParameters[weapon]?.slug ?? ""
+  ];
 export function tracerProfile(weapon: number) {
-  if (weapons[weapon]?.pellets > 1)
-    return {
-      speed: 24250 * SOURCE_UNIT,
-      length: 900 * SOURCE_UNIT,
-      grow: 0.05,
-      trail: 0.04,
-      fadeIn: [0.15, 0.25],
-    };
-  if (weaponSlot(weapon) === 2)
-    return {
-      speed: 18000 * SOURCE_UNIT,
-      length: 900 * SOURCE_UNIT,
-      grow: 0.05,
-      trail: 0.05,
-      fadeIn: [0.2, 0.35],
-    };
-  if (weapons[weapon]?.zoomLevels > 1)
-    return {
-      speed: 30000 * SOURCE_UNIT,
-      length: 900 * SOURCE_UNIT,
-      grow: 0.1,
-      trail: 0.1,
-      fadeIn: [0.2, 0.3],
-    };
-  return {
-    speed: 20500 * SOURCE_UNIT,
-    length: 1200 * SOURCE_UNIT,
-    grow: 0.08,
-    trail: 0.0925,
-    fadeIn: [0.2, 0.3],
-  };
+  return profiles[native(weapon)?.system ?? ""] ?? assrifle;
+}
+export function drawsTracer(weapon: number, suppressed: boolean, bullet: number) {
+  const frequency = native(weapon)?.frequency[suppressed ? 1 : 0] ?? 0;
+  return frequency > 0 && bullet % frequency === 0;
 }
 const geometry = new T.PlaneGeometry(1, 1);
 const material = new T.ShaderMaterial({

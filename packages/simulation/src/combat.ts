@@ -382,6 +382,7 @@ export function shoot(
         weapon: shooter.weapon,
         alternate,
         suppressed: shooter.suppressed,
+        bullet: weapon.mag - shooter.ammo,
         pellet,
         impacts,
         hits,

@@ -1,0 +1,143 @@
+{
+  "source": "CS2 1.42.0.1 build 2000951, scripts/weapons.vdata (m_szTracerParticle, m_nTracerFrequency), decompiled with Source2Viewer CLI",
+  "decompiledVdataSha256": "cc04aa26fd8d4a34119df7c4b7f4f29c7ebe0c7862ce78e0a2a753642502ba0a",
+  "rule": "cstrike15_src f82112a CCSPlayer::CreateWeaponTracer: draw when frequency != 0 and bullet % frequency == 0, bullet = mag - clip + 1 before the decrement; frequency index 1 is the secondary weapon mode, which silenced weapons use",
+  "weapons": {
+    "ak47": {
+      "system": "assrifle",
+      "frequency": [3, 3]
+    },
+    "m4a1_silencer": {
+      "system": "assrifle",
+      "frequency": [3, 0]
+    },
+    "usp_silencer": {
+      "system": "pistol",
+      "frequency": [1, 0]
+    },
+    "awp": {
+      "system": "rifle",
+      "frequency": [1, 1]
+    },
+    "glock": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "deagle": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "m4a1": {
+      "system": "assrifle",
+      "frequency": [3, 3]
+    },
+    "nova": {
+      "system": "shot",
+      "frequency": [1, 1]
+    },
+    "mp9": {
+      "system": "smg",
+      "frequency": [3, 3]
+    },
+    "hkp2000": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "p250": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "fiveseven": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "tec9": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "cz75a": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "revolver": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "elite": {
+      "system": "pistol",
+      "frequency": [1, 1]
+    },
+    "famas": {
+      "system": "assrifle",
+      "frequency": [3, 3]
+    },
+    "galilar": {
+      "system": "assrifle",
+      "frequency": [3, 3]
+    },
+    "aug": {
+      "system": "assrifle_aug",
+      "frequency": [3, 3]
+    },
+    "sg556": {
+      "system": "assrifle_aug",
+      "frequency": [3, 3]
+    },
+    "ssg08": {
+      "system": "rifle_ssg",
+      "frequency": [1, 1]
+    },
+    "scar20": {
+      "system": "rifle_scar",
+      "frequency": [1, 1]
+    },
+    "g3sg1": {
+      "system": "rifle_ssg",
+      "frequency": [1, 1]
+    },
+    "mac10": {
+      "system": "smg",
+      "frequency": [3, 3]
+    },
+    "mp7": {
+      "system": "smg",
+      "frequency": [3, 3]
+    },
+    "mp5sd": {
+      "system": "smg",
+      "frequency": [0, 0]
+    },
+    "ump45": {
+      "system": "smg",
+      "frequency": [3, 3]
+    },
+    "p90": {
+      "system": "smg",
+      "frequency": [3, 3]
+    },
+    "bizon": {
+      "system": "smg",
+      "frequency": [3, 3]
+    },
+    "xm1014": {
+      "system": "shot",
+      "frequency": [1, 1]
+    },
+    "mag7": {
+      "system": "shot",
+      "frequency": [1, 1]
+    },
+    "sawedoff": {
+      "system": "shot",
+      "frequency": [1, 1]
+    },
+    "m249": {
+      "system": "mach",
+      "frequency": [1, 1]
+    },
+    "negev": {
+      "system": "mach",
+      "frequency": [1, 1]
+    }
+  }
+}

@@ -206,7 +206,7 @@ test("both sidearms fire in waiting; knives emit melee events and never bullet t
     player.cooldown = 0;
     const ammo = player.ammo;
     const events = stepMatch(match, new Map([[player.id, { ...neutralInput(), fire: true }]]));
-    expect(events.some((event) => event.kind === "shot")).toBe(true);
+    expect(events.find((event) => event.kind === "shot")).toMatchObject({ bullet: 1 });
     expect(player.ammo).toBe(ammo - 1);
     stepMatch(match, new Map([[player.id, { ...neutralInput(), select: player.knife }]]));
     advance(match, 2);

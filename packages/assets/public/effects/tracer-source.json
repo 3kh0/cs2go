@@ -28,5 +28,5 @@
     }
   },
   "reference": "Native C_INIT_MoveBetweenPoints, C_OP_FadeAndKillForTracers and C_OP_RenderTrails; spark core plus sparks sequence 4 glow. Source2Viewer CLI 20.1.",
-  "limits": "Browser reconstruction: two texture layers combined in one additive shader; no Source 2 bloom/gradient LUT graph or sniper smoke wisp. SMGs, machine guns, AUG and SG 553 use the assault-rifle trail approximation instead of their native rope/noise graphs. Every non-suppressed shot emits a trail; native per-mode frequency is not applied because cadence phase/reset and view overrides are unverified. Short flights receive one sub-frame sample; hitscan damage is unchanged."
+  "limits": "Browser reconstruction: two texture layers combined in one additive shader; no Source 2 bloom/gradient LUT graph or sniper smoke wisp. SMG, machine gun and AUG/SG 553 systems are rope/noise graphs and are drawn with the assault-rifle trail. Per-weapon system and tracer frequency come from apps/game/src/data/tracers.json. Short flights receive one sub-frame sample; hitscan damage is unchanged."
 }

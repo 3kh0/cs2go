@@ -613,7 +613,7 @@ export class MultiplayerMatch {
         const remote = this.peers.get(event.shooter);
         const remoteMuzzle = remote?.rig.weapon.userData.muzzle as T.Vector3 | undefined;
         if (remote && remoteMuzzle) remote.rig.weapon.localToWorld(muzzle.copy(remoteMuzzle));
-        g.trace(muzzle, end, event.weapon, event.suppressed);
+        g.trace(muzzle, end, event.weapon, !!event.suppressed, event.bullet);
         if (remote && !(g.dead && g.spectatorMode === "first" && g.spectated?.rig === remote.rig))
           g.worldMuzzleFlash(
             remote.rig.weapon,
