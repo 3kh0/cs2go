@@ -70,12 +70,23 @@ Add `?renderWorker` to the URL to draw the native map in a module worker (`src/w
 
 `src/world-render-host.ts` posts the camera, door states, breakable changes and water contacts for frame N. It then draws frame N-1 at the camera pose the worker used. The map scenery and skybox are hidden on the main thread. Through the smoke compositor's `beforeOpaque` seam, one fullscreen pass writes the color and a `gl_FragDepth` rebuilt for the current pass's projection, so smoke, actors, decals and the viewmodel depth-test against the map. Display frames are copied unchanged. HDR frames take the map's output transform, which the HDR composite target disables. Static sun shadows that actors receive still refresh on the main thread, through a 1x1 pass with no color writes.
 
-Start-up: the worker loads the map right away but compiles only after the main thread's shader warm-up (`assetsReady`). Display-mode programs then reuse the GPU process's compiled binaries instead of compiling a second variant. On the Windows test rig with a fresh profile, the worker was ready about 7 s after `assetsReady`, against 50–85 s when it compiled linear variants concurrently. Most of that time is one hidden 1x1 frame that compiles shadow and depth programs.
+Start-up: the worker loads the map right away but compiles only after the main thread's shader warm-up (`assetsReady`). Display-mode programs then reuse the GPU process's compiled binaries instead of compiling a second variant. On the Windows test rig with a fresh profile, the worker was ready about 7 s after `assetsReady`, against 50–85 s when it compiled linear variants concurrently. Most of that time is one hidden 1x1 frame that compiles shadow and depth programs. Like `Game.warmUp`, the worker also prepares the native effects and coverage roots and the 3D skybox (`warmSourceSky`). Without those, the first frame of a match took 3.8 s in the worker, and the shared GPU process stalled the main thread for 1.6 s. With them, that frame takes about 60 ms.
+
+After `ready`, the worker compiles the water and effects scene-capture variants (linear, untoned color and depth-only) in parallel in the background (`SmokeComposite.compileCaptures`). It then draws one hidden frame with both captures forced on, for the few passes `compileAsync` does not visit. The first look at water or an effect therefore does not stall it.
+
+Moving-sun shadows: each request also carries the main thread's moving-sun casters (bots, bodies, dropped items: meshes with `sourceSunDynamic` on the moving-sun layer, outside the map root). Geometry (position, index, skin attributes) is sent once per `BufferGeometry`. After that, each frame sends world and bind matrices plus each skeleton's bone matrices. The worker mirrors them as shadow-only meshes on the moving-sun layer, so their shadows fall on its map. Alpha-tested cutouts cast solid shadows there.
+
+Fallbacks:
+
+- Until the worker is ready, the main thread draws the map.
+- A request outstanding for more than 120 ms counts as stale, and the main thread draws the map until the next frame. That late frame is dropped rather than shown at its old pose.
+- More than 20 late frames within 10 s disable the worker for the session.
+- After a resize, the previous frame stretches to the new size until the worker answers at the new size.
+- A lost worker WebGL context starts a replacement worker, up to 3 times; the main thread draws the map meanwhile. Calls on a lost context can throw before `webglcontextlost` fires, so errors on a lost context also count as a loss. In testing, the replacement was ready and rendering within about 2.5 s.
+- Any other worker error disables the worker.
 
 Limitations:
 
-- The view lags one frame.
-- Actors' moving-sun shadows and world muzzle-flash light do not reach the worker's map.
+- The view lags one frame (accepted).
 - The map is resident on both threads.
-- Water and effects compile their linear scene-capture variants in the worker the first time they come into view. That stalls only the worker. Until its next frame arrives, the main thread redraws the last one at that pose, so the view holds still briefly.
-- Until the worker is ready, after a resize, and on any worker error, the main thread draws the map as before.
+- The muzzle-flash point light lives in the viewmodel scene and lights only the viewmodel, in both paths.

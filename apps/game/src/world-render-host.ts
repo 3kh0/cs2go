@@ -5,8 +5,11 @@ import type {
   WorldRenderReply,
   WorldRenderRequest,
   WorldRenderSettings,
+  WorldShadowCasters,
+  WorldShadowGeometry,
 } from "./world-render-worker";
 import { applySourceColorCorrection } from "./map-color";
+import { movingSunLayer } from "./source-sun";
 import {
   applyWorldFrameCamera,
   worldFrameDecodeGlsl,
@@ -28,6 +31,26 @@ export function renderWorkerRequested() {
 
 type Breakables = NonNullable<WorldRenderFrame["breakables"]>[number];
 
+/** A worker frame this late lets the main thread draw the map itself. */
+const staleMs = 120;
+/** This many late frames within lateWindowMs disable the worker. */
+const lateLimit = 20,
+  lateWindowMs = 10_000;
+
+function attributeArray<A extends Float32Array | Uint16Array>(
+  attribute: T.BufferAttribute | T.InterleavedBufferAttribute,
+  out: A,
+) {
+  const size = attribute.itemSize;
+  for (let i = 0; i < attribute.count; i++) {
+    out[i * size] = attribute.getX(i);
+    if (size > 1) out[i * size + 1] = attribute.getY(i);
+    if (size > 2) out[i * size + 2] = attribute.getZ(i);
+    if (size > 3) out[i * size + 3] = attribute.getW(i);
+  }
+  return out;
+}
+
 export class WorldRenderHost {
   readonly map: MapId;
   ready = false;
@@ -43,7 +66,15 @@ export class WorldRenderHost {
   private texture?: T.Texture<ImageBitmap>;
   private pendingBitmap?: ImageBitmap;
   private inFlight = false;
+  private requestedAt = 0;
+  private late: number[] = [];
   private nextId = 0;
+  /** The worker lost its WebGL context; a replacement worker may recover. */
+  lost = false;
+  private geometryIds = new WeakMap<T.BufferGeometry, number>();
+  private nextGeometry = 0;
+  private casterMeshes: T.Mesh[] = [];
+  private casterSkeletons = new Map<T.Skeleton, number>();
   private breakables: Breakables[] = [];
   private readonly worker: Worker;
   private readonly blitScene = new T.Scene();
@@ -54,6 +85,8 @@ export class WorldRenderHost {
   stats = {
     renderMs: 0,
     frames: 0,
+    /** Main-thread frames drawn while the worker frame was stale. */
+    staleFrames: 0,
     loadMs: 0,
     waitMs: 0,
     compileMs: 0,
@@ -135,6 +168,10 @@ void main(){
   }
   private receive(data: WorldRenderReply) {
     if (data.type === "error") return this.fail(data.message);
+    if (data.type === "lost") {
+      this.lost = true;
+      return this.fail("WebGL context lost");
+    }
     if (data.type === "ready") {
       this.ready = true;
       this.stats.loadMs = data.loadMs;
@@ -149,6 +186,17 @@ void main(){
       return;
     }
     this.inFlight = false;
+    const now = performance.now();
+    if (now - this.requestedAt > staleMs) {
+      this.late.push(now);
+      while (this.late[0] < now - lateWindowMs) this.late.shift();
+      if (this.late.length > lateLimit) return this.fail("frames arrive too late");
+      // The main thread drew the map meanwhile; going back to this old pose
+      // would jump the view backwards. Draw on until the next frame arrives.
+      data.bitmap.close();
+      this.frame = undefined;
+      return;
+    }
     this.stats.renderMs = data.renderMs;
     this.stats.frames++;
     this.pendingBitmap?.close();
@@ -182,30 +230,139 @@ void main(){
     settings: WorldRenderSettings,
     doors: WorldRenderFrame["doors"],
     contacts: WorldRenderFrame["contacts"],
+    casters?: WorldShadowCasters,
   ) {
     if (!this.ready || this.failed || this.inFlight) return;
     this.inFlight = true;
+    this.requestedAt = performance.now();
     const breakables = this.breakables;
     this.breakables = [];
-    this.post({
-      type: "frame",
-      id: this.nextId++,
-      width: size.x,
-      height: size.y,
-      camera: writeWorldFrameCamera(camera),
-      toneExposure,
-      settings,
-      doors,
-      breakables: breakables.length ? breakables : undefined,
-      contacts,
-    });
+    this.post(
+      {
+        type: "frame",
+        id: this.nextId++,
+        width: size.x,
+        height: size.y,
+        camera: writeWorldFrameCamera(camera),
+        toneExposure,
+        settings,
+        doors,
+        breakables: breakables.length ? breakables : undefined,
+        contacts,
+        casters,
+      },
+      casters ? this.casterTransfer(casters) : [],
+    );
   }
 
-  /** A worker frame matching this drawing-buffer size, or undefined. */
-  current(size: T.Vector2) {
+  private casterTransfer(casters: WorldShadowCasters) {
+    const transfer: Transferable[] = [casters.meshes.buffer, casters.matrices.buffer];
+    for (const g of casters.geometries)
+      for (const array of [g.position, g.index, g.skinIndex, g.skinWeight])
+        if (array) transfer.push(array.buffer);
+    return transfer;
+  }
+
+  private collectCaster = (object: T.Object3D) => {
+    const mesh = object as T.Mesh;
+    if (
+      !mesh.isMesh ||
+      (mesh as T.InstancedMesh).isInstancedMesh ||
+      !mesh.castShadow ||
+      mesh.userData.sourceSunDynamic !== true ||
+      !mesh.layers.isEnabled(movingSunLayer)
+    )
+      return;
+    const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    if (!material?.visible) return;
+    if (
+      (mesh as T.SkinnedMesh).isSkinnedMesh &&
+      !(mesh.geometry.attributes.skinIndex && mesh.geometry.attributes.skinWeight)
+    )
+      return;
+    this.casterMeshes.push(mesh);
+  };
+
+  private geometryId(geometry: T.BufferGeometry, added: WorldShadowGeometry[], skinned: boolean) {
+    let id = this.geometryIds.get(geometry);
+    if (id !== undefined) return id;
+    id = this.nextGeometry++;
+    this.geometryIds.set(geometry, id);
+    const position = geometry.attributes.position;
+    const { skinIndex, skinWeight } = geometry.attributes;
+    added.push({
+      id,
+      position: attributeArray(position, new Float32Array(position.count * 3)),
+      index: geometry.index ? Uint32Array.from(geometry.index.array) : undefined,
+      skinIndex: skinned
+        ? attributeArray(skinIndex, new Uint16Array(skinIndex.count * 4))
+        : undefined,
+      skinWeight: skinned
+        ? attributeArray(skinWeight, new Float32Array(skinWeight.count * 4))
+        : undefined,
+      start: geometry.drawRange.start,
+      count: geometry.drawRange.count,
+    });
+    return id;
+  }
+
+  /** Moving-sun casters under these roots (map excluded), posed this frame:
+   * bots, bodies and dropped items keep their shadows on the worker's map. */
+  collectCasters(roots: readonly T.Object3D[], map: T.Object3D): WorldShadowCasters | undefined {
+    if (!this.ready || this.failed || this.inFlight) return;
+    const meshes = this.casterMeshes,
+      skeletons = this.casterSkeletons;
+    meshes.length = 0;
+    skeletons.clear();
+    for (const root of roots) {
+      if (root === map || !root.visible) continue;
+      root.updateMatrixWorld();
+      root.traverseVisible(this.collectCaster);
+    }
+    let floats = meshes.length * 48;
+    for (const mesh of meshes) {
+      const skeleton = (mesh as T.SkinnedMesh).skeleton;
+      if (!(mesh as T.SkinnedMesh).isSkinnedMesh || skeletons.has(skeleton)) continue;
+      skeletons.set(skeleton, floats);
+      floats += skeleton.bones.length * 16;
+    }
+    const matrices = new Float32Array(floats),
+      ints = new Int32Array(meshes.length * 6),
+      geometries: WorldShadowGeometry[] = [];
+    for (const [skeleton, offset] of skeletons) {
+      skeleton.update();
+      matrices.set(skeleton.boneMatrices!.subarray(0, skeleton.bones.length * 16), offset);
+    }
+    for (let i = 0; i < meshes.length; i++) {
+      const mesh = meshes[i] as T.SkinnedMesh,
+        skinned = !!mesh.isSkinnedMesh,
+        material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      mesh.matrixWorld.toArray(matrices, i * 48);
+      if (skinned) {
+        mesh.bindMatrix.toArray(matrices, i * 48 + 16);
+        mesh.bindMatrixInverse.toArray(matrices, i * 48 + 32);
+      }
+      ints[i * 6] = this.geometryId(mesh.geometry, geometries, skinned);
+      ints[i * 6 + 1] = material.side;
+      ints[i * 6 + 2] = material.shadowSide ?? -1;
+      ints[i * 6 + 3] = i * 48;
+      ints[i * 6 + 4] = skinned ? skeletons.get(mesh.skeleton)! : -1;
+      ints[i * 6 + 5] = skinned ? mesh.skeleton.bones.length : 0;
+    }
+    meshes.length = 0;
+    skeletons.clear();
+    return { geometries, meshes: ints, matrices };
+  }
+
+  /** The latest worker frame, unless the worker has stalled past staleMs.
+   * After a resize the previous frame stretches until a new size arrives. */
+  current() {
     const frame = this.frame;
     if (!this.ready || this.failed || !frame) return;
-    if (frame.width !== size.x || frame.height !== size.y) return;
+    if (this.inFlight && performance.now() - this.requestedAt > staleMs) {
+      this.stats.staleFrames++;
+      return;
+    }
     return frame;
   }
 

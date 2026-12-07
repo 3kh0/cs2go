@@ -72,7 +72,7 @@ const configured = new WeakSet<T.Mesh>();
 // Layer 31 belongs to smoke composition. Keep layer 0 for ordinary rendering;
 // the moving sun uses this additional layer to reject static meshes before
 // Three prepares their shadow geometry and materials.
-const movingSunLayer = 30;
+export const movingSunLayer = 30;
 /** Keep static silhouettes cached while drawing moving casters in a separate map. */
 export function sourceSunCaster(root: T.Object3D, dynamic: boolean) {
   root.traverse((object) => {

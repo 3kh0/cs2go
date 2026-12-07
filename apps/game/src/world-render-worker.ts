@@ -9,7 +9,9 @@ import { applyShadowDetail, type GraphicsSettings } from "./graphics-settings";
 import { gradeMapColors, withoutSourceColorCorrection } from "./map-color";
 import { activateNativeMapGrade, withoutNativeMapGrade } from "./native-map-color";
 import { SmokeComposite, type SceneDepthConsumer } from "./smoke-renderer";
+import { warmSourceSky } from "./source-sky";
 import { withSourceSkyFrame } from "./source-sky-clock";
+import { movingSunLayer } from "./source-sun";
 import {
   applyWorldFrameCamera,
   worldFrameEncodeGlsl,
@@ -44,6 +46,26 @@ export type WorldRenderFrame = {
   }[];
   /** Water contacts: id, x, y, z, height. */
   contacts: [string, number, number, number, number][];
+  casters?: WorldShadowCasters;
+};
+/** Main-thread geometry cast by the moving sun (bots, bodies, dropped items). */
+export type WorldShadowGeometry = {
+  id: number;
+  position: Float32Array;
+  index?: Uint32Array;
+  skinIndex?: Uint16Array;
+  skinWeight?: Float32Array;
+  start: number;
+  count: number;
+};
+/** Moving-sun casters for one frame. `meshes` holds six integers per caster:
+ * geometry id, side, shadow side (-1 for none), matrix offset, bone offset
+ * (-1 when rigid) and bone count. Each caster's matrices are its matrixWorld,
+ * bindMatrix and bindMatrixInverse; bone blocks are skeleton boneMatrices. */
+export type WorldShadowCasters = {
+  geometries: WorldShadowGeometry[];
+  meshes: Int32Array;
+  matrices: Float32Array;
 };
 /** Sent once the main thread has compiled its own map programs. */
 export type WorldRenderPrepare = { type: "prepare" };
@@ -70,7 +92,9 @@ export type WorldRenderReply =
       display: boolean;
       renderMs: number;
     }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  /** The worker's WebGL context was lost; the host may start a new worker. */
+  | { type: "lost" };
 
 const reply = (message: WorldRenderReply, transfer: Transferable[] = []) =>
   self.postMessage(message, transfer);
@@ -130,6 +154,99 @@ const depthConsumer: SceneDepthConsumer = {
   },
 };
 
+// Moving-sun casters mirror main-thread actors on the moving-sun layer only:
+// the view camera never draws them, the static sun never caches them.
+const casterRoot = new T.Group();
+casterRoot.name = "Main-thread moving-sun casters";
+const casterGeometries = new Map<number, T.BufferGeometry>();
+const casterPools = new Map<number, T.Mesh[]>();
+const casterUse = new Map<number, number>();
+const casterMaterials = new Map<number, T.MeshBasicMaterial>();
+const casterMatrix = new T.Matrix4();
+const casterBind = new T.Matrix4();
+function casterMaterial(side: number, shadowSide: number) {
+  const key = side * 4 + shadowSide + 1;
+  let material = casterMaterials.get(key);
+  if (!material) {
+    material = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    material.side = side as T.Side;
+    material.shadowSide = shadowSide < 0 ? null : (shadowSide as T.Side);
+    casterMaterials.set(key, material);
+  }
+  return material;
+}
+function casterSkeleton(bones: number) {
+  const skeleton = new T.Skeleton(Array.from({ length: bones }, () => new T.Bone()));
+  skeleton.computeBoneTexture();
+  // Bone matrices arrive final; only the texture upload remains per frame.
+  skeleton.update = function () {
+    if (this.boneTexture) this.boneTexture.needsUpdate = true;
+  };
+  return skeleton;
+}
+function syncCasters(casters: WorldShadowCasters | undefined) {
+  for (const pool of casterPools.values()) for (const mesh of pool) mesh.visible = false;
+  if (!casters) return;
+  for (const source of casters.geometries) {
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.BufferAttribute(source.position, 3));
+    if (source.index) geometry.setIndex(new T.BufferAttribute(source.index, 1));
+    if (source.skinIndex && source.skinWeight) {
+      geometry.setAttribute("skinIndex", new T.BufferAttribute(source.skinIndex, 4));
+      geometry.setAttribute("skinWeight", new T.BufferAttribute(source.skinWeight, 4));
+    }
+    geometry.setDrawRange(source.start, source.count);
+    casterGeometries.get(source.id)?.dispose();
+    casterGeometries.set(source.id, geometry);
+  }
+  casterUse.clear();
+  const { meshes, matrices } = casters;
+  for (let i = 0; i < meshes.length; i += 6) {
+    const id = meshes[i],
+      matrixOffset = meshes[i + 3],
+      boneOffset = meshes[i + 4],
+      bones = meshes[i + 5];
+    const geometry = casterGeometries.get(id);
+    if (!geometry) continue;
+    let pool = casterPools.get(id);
+    if (!pool) casterPools.set(id, (pool = []));
+    const slot = casterUse.get(id) ?? 0;
+    casterUse.set(id, slot + 1);
+    let mesh = pool[slot];
+    if (!mesh || (mesh as T.SkinnedMesh).isSkinnedMesh !== bones > 0) {
+      if (mesh) casterRoot.remove(mesh);
+      mesh = bones > 0 ? new T.SkinnedMesh(geometry) : new T.Mesh(geometry);
+      if (mesh instanceof T.SkinnedMesh) mesh.bindMode = T.DetachedBindMode;
+      mesh.matrixAutoUpdate = false;
+      mesh.frustumCulled = false;
+      mesh.castShadow = true;
+      mesh.layers.set(movingSunLayer);
+      pool[slot] = mesh;
+      casterRoot.add(mesh);
+    }
+    mesh.material = casterMaterial(meshes[i + 1], meshes[i + 2]);
+    mesh.matrix.fromArray(matrices, matrixOffset);
+    if (mesh instanceof T.SkinnedMesh) {
+      // Fold the main mesh's bind matrices into its pose so this mesh keeps
+      // identity binds: world = matrixWorld * bindInverse * Σ bone * bind * p.
+      casterBind.fromArray(matrices, matrixOffset + 16);
+      mesh.matrix.multiply(casterMatrix.fromArray(matrices, matrixOffset + 32));
+      if (mesh.skeleton?.bones.length !== bones) {
+        mesh.skeleton?.dispose();
+        mesh.bind(casterSkeleton(bones), new T.Matrix4());
+      }
+      const out = mesh.skeleton.boneMatrices!;
+      for (let bone = 0; bone < bones; bone++)
+        casterMatrix
+          .fromArray(matrices, boneOffset + bone * 16)
+          .multiply(casterBind)
+          .toArray(out, bone * 16);
+    }
+    mesh.matrixWorldNeedsUpdate = true;
+    mesh.visible = true;
+  }
+}
+
 let display = false;
 let prepare!: () => void;
 const prepared = new Promise<void>((resolve) => (prepare = resolve));
@@ -159,6 +276,12 @@ async function init({ map, antialias, settings }: WorldRenderInit) {
     powerPreference: "high-performance",
   });
   renderer.autoClear = false;
+  // A lost context cannot be rebuilt in place (every map upload is gone);
+  // the host restarts the worker and draws the map itself meanwhile.
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    contextLost();
+  });
   enableTextureTranscoding(renderer);
   world = await loadNativeMap(scene, renderer, map);
   if (world.sourceLighting || map === "dust2") gradeMapColors(world.root);
@@ -170,6 +293,7 @@ async function init({ map, antialias, settings }: WorldRenderInit) {
   scene.backgroundIntensity = world.config.backgroundIntensity ?? 1;
   scene.environmentIntensity = world.config.environmentIntensity ?? 0.35;
   world.root.visible = true;
+  scene.add(casterRoot);
   applySettings(settings);
   // Without an HDR frame composite, map materials tone map, encode and grade
   // in their own shaders. Render those exact programs (as on the main canvas)
@@ -206,15 +330,22 @@ async function init({ map, antialias, settings }: WorldRenderInit) {
   let pending!: Promise<unknown>;
   const compile = () => {
     renderer.setRenderTarget(target);
+    // As Game.warmUp: effects and coverage compile their own roots, which
+    // the scene pass does not reach in their drawn state.
     worldOutput(() => {
-      pending = renderer.compileAsync(scene, camera);
+      pending = Promise.all([
+        renderer.compileAsync(scene, camera),
+        world.nativeEffects?.prepare(camera),
+        world.nativeCoverage?.prepare(camera),
+      ]);
     });
     renderer.setRenderTarget(null);
   };
   withSourceSkyFrame(() =>
     world.nativeLocalLights ? world.nativeLocalLights.render(renderer, compile) : compile(),
   );
-  await pending;
+  // The 3D skybox renders its own scene into its own target.
+  await Promise.all([pending, warmSourceSky(world.skybox)]);
   const compiled = performance.now();
   const compiledPrograms = renderer.info.programs?.length ?? 0;
   const textures = new Set<T.Texture>();
@@ -231,19 +362,7 @@ async function init({ map, antialias, settings }: WorldRenderInit) {
   const uploaded = performance.now();
   // compileAsync skips shadow depth and smoke depth variants; one hidden frame
   // at a 1x1 size compiles those before the first visible request.
-  frame(
-    {
-      type: "frame",
-      id: -1,
-      width: 1,
-      height: 1,
-      camera: [0, 10, 0, 0, 0, 0, 1, 75, 1, 0.1, 250, 1],
-      toneExposure: 1,
-      settings: { ...settings, occlusionCulling: "off" },
-      contacts: [],
-    },
-    false,
-  );
+  frame({ ...warmRequest(settings), casters: warmCasters() }, false);
   reply({
     type: "ready",
     loadMs: loaded - started,
@@ -256,9 +375,74 @@ async function init({ map, antialias, settings }: WorldRenderInit) {
     programs: renderer.info.programs?.length ?? 0,
     parallel: renderer.extensions.has("KHR_parallel_shader_compile"),
   });
+  // Water and effects capture the map into linear depth/color targets with
+  // their own program variants. Compile those now, in parallel and off the
+  // frame path, instead of stalling the first frame that looks at water.
+  withSourceSkyFrame(() => {
+    const compile = () => {
+      captures = smoke.compileCaptures(renderer, scene, camera);
+    };
+    if (world.nativeLocalLights) world.nativeLocalLights.render(renderer, compile);
+    else compile();
+  });
+  await captures;
+  // A few capture programs belong to passes compileAsync does not visit (the
+  // sky frame's effects and 3D skybox). One hidden frame with both captures
+  // forced compiles those now rather than on the first frame of a match.
+  forceCaptures = true;
+  try {
+    frame({ ...warmRequest(settings), id: -2 }, false);
+  } finally {
+    forceCaptures = false;
+  }
+}
+let forceCaptures = false;
+function warmRequest(settings: WorldRenderSettings): WorldRenderFrame {
+  return {
+    type: "frame",
+    id: -1,
+    width: 1,
+    height: 1,
+    camera: [0, 10, 0, 0, 0, 0, 1, 75, 1, 0.1, 250, 1],
+    toneExposure: 1,
+    settings: { ...settings, occlusionCulling: "off" },
+    contacts: [],
+  };
+}
+let captures: Promise<unknown> | undefined;
+/** One rigid and one skinned triangle compile both moving-sun depth programs. */
+function warmCasters(): WorldShadowCasters {
+  const triangle = () => new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 0.1, 0]);
+  const identity = new T.Matrix4().toArray();
+  return {
+    geometries: [
+      { id: -1, position: triangle(), start: 0, count: Infinity },
+      {
+        id: -2,
+        position: triangle(),
+        skinIndex: new Uint16Array(12),
+        skinWeight: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]),
+        start: 0,
+        count: Infinity,
+      },
+    ],
+    meshes: new Int32Array([-1, T.FrontSide, -1, 0, -1, 0, -2, T.FrontSide, -1, 0, 48, 1]),
+    matrices: new Float32Array([...identity, ...identity, ...identity, ...identity]),
+  };
+}
+let lost = false;
+/** Report a lost context once; calls on a lost context may throw before the
+ * webglcontextlost event arrives. */
+function contextLost() {
+  if (lost) return true;
+  if (!renderer?.getContext().isContextLost()) return false;
+  lost = true;
+  reply({ type: "lost" });
+  return true;
 }
 
 function frame(request: WorldRenderFrame, send = true) {
+  if (contextLost()) return;
   const started = performance.now();
   const width = Math.max(1, request.width),
     height = Math.max(1, request.height);
@@ -268,6 +452,7 @@ function frame(request: WorldRenderFrame, send = true) {
   }
   applySettings(request.settings);
   applyWorldFrameCamera(camera, request.camera);
+  syncCasters(request.casters);
   if (request.doors && world.doorView?.sync(request.doors)) world.sun.shadow.needsUpdate = true;
   for (const change of request.breakables ?? []) {
     world.breakableView.sync(
@@ -324,13 +509,14 @@ function frame(request: WorldRenderFrame, send = true) {
 /** GameUtility.renderWorld without smoke: water, effects and coverage depth. */
 function drawWorld(request: WorldRenderFrame, time: number) {
   const water = world.nativeWater;
-  const waterVisible = water?.needsDepth(camera) ?? false;
+  const waterVisible = !!water && (forceCaptures || water.needsDepth(camera));
   if (water)
     for (const [id, x, y, z, height] of request.contacts)
       water.contact(id, contact.set(x, y, z), time, height);
   if (waterVisible) water!.prepareFrame(camera, time, world.sun);
   depthConsumer.color = waterVisible ? water!.color : undefined;
-  const effectsVisible = world.nativeEffects?.needsDepth(camera) ?? false;
+  const effectsVisible =
+    !!world.nativeEffects && (forceCaptures || world.nativeEffects.needsDepth(camera));
   const draw = () =>
     smoke.render(
       renderer,
@@ -356,6 +542,7 @@ self.onmessage = async ({ data }: MessageEvent<WorldRenderRequest>) => {
     else if (data.type === "prepare") prepare();
     else frame(data);
   } catch (error) {
+    if (contextLost()) return;
     reply({ type: "error", message: String((error as Error)?.stack ?? error) });
   }
 };

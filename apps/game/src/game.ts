@@ -1787,14 +1787,19 @@ export class Game {
   private renderHost?: WorldRenderHost;
   private renderHostSize = new T.Vector2();
   private shadowRefresh?: { target: T.WebGLRenderTarget; material: T.Material };
+  /** Set when the worker failed for a reason a new worker would repeat. */
+  private renderHostDisabled = false;
+  /** Replacement workers left after lost WebGL contexts. */
+  private renderHostRestarts = 3;
   /** Opt-in render worker for the selected native map (see world-render-host). */
   private syncRenderHost() {
     const world = this.dust;
     if (this.renderHost && (this.renderHost.failed || this.renderHost.map !== this.mapId)) {
+      if (this.renderHost.failed && !this.renderHost.lost) this.renderHostDisabled = true;
       this.renderHost.dispose();
       this.renderHost = undefined;
     }
-    if (this.renderHost || !world || !renderWorkerRequested()) return;
+    if (this.renderHost || this.renderHostDisabled || !world || !renderWorkerRequested()) return;
     this.renderHost = new WorldRenderHost(
       this.mapId,
       !!this.renderer.getContext().getContextAttributes()?.antialias,
@@ -1808,8 +1813,13 @@ export class Game {
   }
   /** Request the next worker frame; returns the current one when it can be used. */
   private renderHostFrame() {
-    const host = this.renderHost,
-      world = this.world;
+    let host = this.renderHost;
+    const world = this.world;
+    if (host?.failed && host.lost && this.renderHostRestarts > 0) {
+      this.renderHostRestarts--;
+      this.syncRenderHost();
+      host = this.renderHost;
+    }
     if (!host || host.failed || world !== this.dust) return false;
     if (this.assetsReady) host.prepare();
     const size = this.renderer.getDrawingBufferSize(this.renderHostSize);
@@ -1830,8 +1840,9 @@ export class Game {
       this.renderHostSettings(),
       world.doors?.states,
       contacts,
+      host.collectCasters(this.scene.children, world.root),
     );
-    return !!host.current(size);
+    return !!host.current();
   }
   /** Map casters still shade actors on this thread. Refresh the static sun
    * without drawing map color: a 1x1 target and a color-less override. */
