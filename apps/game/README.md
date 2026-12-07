@@ -60,3 +60,22 @@ The trail look comes from the matching native system, with the values pinned in 
 ## Ragdoll worker
 
 Corpse ragdolls are solved in a module worker (`src/ragdoll-worker.ts`) so a burst of deaths does not stall the 128 Hz simulation. `src/ragdoll-host.ts` sends each new ragdoll's solver state, a query-only copy of the map collision (`MapCollision.snapshot`), and later door/breakable changes (`syncState`, keyed by `MapCollision.revision`), then batches one step message per frame. Bones are posed from the latest returned state, so a body trails its solver by about one frame. Where workers are unavailable or the worker errors, ragdolls continue on the main thread from their last returned state.
+
+## Render worker (opt-in)
+
+Add `?renderWorker` to the URL to draw the native map in a module worker (`src/world-render-worker.ts`) with its own `WebGLRenderer` on an `OffscreenCanvas`. It loads the same map through `loadNativeMap` (`src/worker-shims.ts` swaps `TextureLoader` for `ImageBitmapLoader`) and renders it with water, effects, coverage, local lights, cables, sky and PVS culling. Each frame it returns one opaque RGBA8 `ImageBitmap` twice the frame width (`src/world-frame-codec.ts`). The right half holds linear view depth in 24-bit fixed point. The left half holds color in one of two forms:
+
+- Display (maps without an HDR frame composite, such as Dust II): the map's own tone-mapped, sRGB-encoded and graded output, exactly as the main canvas path draws it. The worker renders into an RGBA8 target that three.js treats as display-referred (`isXRRenderTarget`, explicit `RGBA8` internal format), so its programs have the same sources as the main thread's.
+- HDR (maps with a frame composite): exposure-scaled linear color through an invertible Reinhard/gamma curve.
+
+`src/world-render-host.ts` posts the camera, door states, breakable changes and water contacts for frame N. It then draws frame N-1 at the camera pose the worker used. The map scenery and skybox are hidden on the main thread. Through the smoke compositor's `beforeOpaque` seam, one fullscreen pass writes the color and a `gl_FragDepth` rebuilt for the current pass's projection, so smoke, actors, decals and the viewmodel depth-test against the map. Display frames are copied unchanged. HDR frames take the map's output transform, which the HDR composite target disables. Static sun shadows that actors receive still refresh on the main thread, through a 1x1 pass with no color writes.
+
+Start-up: the worker loads the map right away but compiles only after the main thread's shader warm-up (`assetsReady`). Display-mode programs then reuse the GPU process's compiled binaries instead of compiling a second variant. On the Windows test rig with a fresh profile, the worker was ready about 7 s after `assetsReady`, against 50–85 s when it compiled linear variants concurrently. Most of that time is one hidden 1x1 frame that compiles shadow and depth programs.
+
+Limitations:
+
+- The view lags one frame.
+- Actors' moving-sun shadows and world muzzle-flash light do not reach the worker's map.
+- The map is resident on both threads.
+- Water and effects compile their linear scene-capture variants in the worker the first time they come into view. That stalls only the worker. Until its next frame arrives, the main thread redraws the last one at that pose, so the view holds still briefly.
+- Until the worker is ready, after a resize, and on any worker error, the main thread draws the map as before.

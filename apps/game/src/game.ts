@@ -249,6 +249,7 @@ import {
   agentBounds,
 } from "./soldier";
 import type { AgentTeam, Soldier } from "./soldier";
+import { renderWorkerRequested, WorldRenderHost } from "./world-render-host";
 type Mode = "competitive" | "casual" | "deathmatch" | "practice";
 const spectatorModes = ["first", "third", "free"] as const;
 type SpectatorMode = (typeof spectatorModes)[number];
@@ -979,6 +980,7 @@ export class Game {
       await Promise.all([this.warmUp(), this.groundInventory.preparePreviews(this.renderer)]);
       await this.finishPrograms();
       this.assetsReady = true;
+      this.renderHost?.prepare();
       this.updateGraphics();
       play.disabled = false;
       play.querySelector("span")!.textContent = "GO";
@@ -1782,6 +1784,75 @@ export class Game {
     });
   }
   private cableResolution = new T.Vector2();
+  private renderHost?: WorldRenderHost;
+  private renderHostSize = new T.Vector2();
+  private shadowRefresh?: { target: T.WebGLRenderTarget; material: T.Material };
+  /** Opt-in render worker for the selected native map (see world-render-host). */
+  private syncRenderHost() {
+    const world = this.dust;
+    if (this.renderHost && (this.renderHost.failed || this.renderHost.map !== this.mapId)) {
+      this.renderHost.dispose();
+      this.renderHost = undefined;
+    }
+    if (this.renderHost || !world || !renderWorkerRequested()) return;
+    this.renderHost = new WorldRenderHost(
+      this.mapId,
+      !!this.renderer.getContext().getContextAttributes()?.antialias,
+      this.renderHostSettings(),
+    );
+    if (this.assetsReady) this.renderHost.prepare();
+  }
+  private renderHostSettings() {
+    const { shadowDetail, shadowFilter, effectsDetail, occlusionCulling } = this.settings;
+    return { shadowDetail, shadowFilter, effectsDetail, occlusionCulling };
+  }
+  /** Request the next worker frame; returns the current one when it can be used. */
+  private renderHostFrame() {
+    const host = this.renderHost,
+      world = this.world;
+    if (!host || host.failed || world !== this.dust) return false;
+    if (this.assetsReady) host.prepare();
+    const size = this.renderer.getDrawingBufferSize(this.renderHostSize);
+    const contacts: [string, number, number, number, number][] = [];
+    if (world.nativeWater && this.active) {
+      const p = this.position;
+      if (this.health > 0) contacts.push(["player", p.x, p.y, p.z, this.hullHeight]);
+      this.bots.forEach((bot, index) => {
+        const b = bot.group.position;
+        if (bot.health > 0 && bot.group.visible)
+          contacts.push([`bot:${index}`, b.x, b.y, b.z, bot.navCrouch ? 1.3716 : 1.8288]);
+      });
+    }
+    host.request(
+      this.camera,
+      size,
+      this.renderer.toneMappingExposure,
+      this.renderHostSettings(),
+      world.doors?.states,
+      contacts,
+    );
+    return !!host.current(size);
+  }
+  /** Map casters still shade actors on this thread. Refresh the static sun
+   * without drawing map color: a 1x1 target and a color-less override. */
+  private refreshStaticShadows() {
+    const world = this.world;
+    if (!world.sun.shadow.needsUpdate) return;
+    this.shadowRefresh ??= {
+      target: new T.WebGLRenderTarget(1, 1),
+      material: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+    };
+    const destination = this.renderer.getRenderTarget(),
+      override = this.scene.overrideMaterial;
+    try {
+      this.scene.overrideMaterial = this.shadowRefresh.material;
+      this.renderer.setRenderTarget(this.shadowRefresh.target);
+      this.renderer.render(this.scene, this.camera);
+    } finally {
+      this.scene.overrideMaterial = override;
+      this.renderer.setRenderTarget(destination);
+    }
+  }
   private updateMapCables(camera = this.camera) {
     const cables = this.world.nativeCables;
     if (!cables) return;
@@ -3268,6 +3339,12 @@ export class Game {
     const world = this.world;
     if (!world) return;
     const broken = world.breakableView.sync(world.breakables.states, animate, point, direction);
+    this.renderHost?.queueBreakables({
+      states: structuredClone(world.breakables.states),
+      animate,
+      point: point && [point.x, point.y, point.z],
+      direction: direction && [direction.x, direction.y, direction.z],
+    });
     if (world.breakableView.visibilityChanged) world.sun.shadow.needsUpdate = true;
     for (const definition of broken) {
       const position =
@@ -4599,6 +4676,7 @@ export class Game {
     // Retain the bounded global specular fallback; actors use local native probes.
     this.scene.backgroundIntensity = this.dust.config.backgroundIntensity ?? 1;
     this.scene.environmentIntensity = this.dust.config.environmentIntensity ?? 0.35;
+    this.syncRenderHost();
     this.scene.fog = this.dust.skybox
       ? null
       : this.dust.config.fog
@@ -7620,41 +7698,65 @@ export class Game {
     this.world.nativeEnvironment?.update(now / 1000);
     this.world.nativeCoverage?.update(now / 1000);
     this.worldFlashes.update(renderDt, this.camera);
-    this.renderMapFrame(() => {
-      this.renderer.clear();
-      try {
-        this.utility.renderWorld();
-      } finally {
-        if (followed && hideFollowed) followed.visible = wasVisible!;
+    // Render worker: the map arrives one frame behind with its camera pose, so
+    // actors and the viewmodel draw at that same pose over its color/depth.
+    const workerFrame = this.renderHostFrame(),
+      scenery = this.world.scenery,
+      skybox = this.world.skybox,
+      sceneryVisible = scenery.visible,
+      skyboxVisible = skybox?.visible;
+    let restoreCamera: (() => void) | undefined;
+    if (workerFrame) {
+      this.refreshStaticShadows();
+      restoreCamera = this.renderHost!.poseCamera(this.camera);
+      scenery.visible = false;
+      if (skybox) skybox.visible = false;
+      this.utility.workerWorld = (camera) => this.renderHost!.beforeOpaque(camera, this.renderer);
+    }
+    try {
+      this.renderMapFrame(() => {
+        this.renderer.clear();
+        try {
+          this.utility.renderWorld();
+        } finally {
+          if (followed && hideFollowed) followed.visible = wasVisible!;
+        }
+        this.ironsightView = undefined;
+        if (this.previewingViewmodel) {
+          this.applyIronsightView(0);
+          this.renderViewmodelPreview(now / 1000);
+        } else if (
+          !buying &&
+          this.active &&
+          !this.dead &&
+          (!this.scopeLevel || weapons[this.selected].zoomLevels === 1)
+        ) {
+          if (this.ironsight > 0)
+            this.ironsightView = {
+              gun: this.gun,
+              amount: this.ironsight,
+              weapon: this.selected,
+              inaccuracy: weaponInaccuracy(
+                this.selected,
+                this.weaponAccuracy[this.selected],
+                this.playerAccuracyPose(this.selected, 1),
+              ),
+              punch: this.aimPunch,
+            };
+          this.applyIronsightView(this.ironsight);
+          this.viewFlashes.update(this.flashDt, this.viewCamera);
+          this.renderer.clearDepth();
+          this.renderer.render(this.view, this.viewCamera);
+        } else if (firstPerson && !buying) this.renderSpectatorWeapon(firstPerson);
+      });
+    } finally {
+      if (workerFrame) {
+        this.utility.workerWorld = undefined;
+        scenery.visible = sceneryVisible;
+        if (skybox) skybox.visible = skyboxVisible!;
+        restoreCamera?.();
       }
-      this.ironsightView = undefined;
-      if (this.previewingViewmodel) {
-        this.applyIronsightView(0);
-        this.renderViewmodelPreview(now / 1000);
-      } else if (
-        !buying &&
-        this.active &&
-        !this.dead &&
-        (!this.scopeLevel || weapons[this.selected].zoomLevels === 1)
-      ) {
-        if (this.ironsight > 0)
-          this.ironsightView = {
-            gun: this.gun,
-            amount: this.ironsight,
-            weapon: this.selected,
-            inaccuracy: weaponInaccuracy(
-              this.selected,
-              this.weaponAccuracy[this.selected],
-              this.playerAccuracyPose(this.selected, 1),
-            ),
-            punch: this.aimPunch,
-          };
-        this.applyIronsightView(this.ironsight);
-        this.viewFlashes.update(this.flashDt, this.viewCamera);
-        this.renderer.clearDepth();
-        this.renderer.render(this.view, this.viewCamera);
-      } else if (firstPerson && !buying) this.renderSpectatorWeapon(firstPerson);
-    });
+    }
     const ironsightView = this.ironsightView;
     const lens =
       ironsightView && nativeScopeLens(ironsightView.gun, this.viewCamera, this.scopeLens)

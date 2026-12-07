@@ -222,6 +222,8 @@ export class GameUtility {
     this.handling.press(button);
   }
 
+  /** Set while a render-worker frame supplies the map: seeds its color/depth. */
+  workerWorld?: (camera: T.PerspectiveCamera) => void;
   renderWorld() {
     this.visibleSmoke.length = 0;
     const camera = this.game.camera;
@@ -234,7 +236,8 @@ export class GameUtility {
       if (this.smokeFrustum.intersectsObject(effect.smoke.batch))
         this.visibleSmoke.push(effect.smoke);
     }
-    const water = this.game.world.nativeWater;
+    const workerWorld = this.workerWorld;
+    const water = workerWorld ? undefined : this.game.world.nativeWater;
     const waterVisible = water?.needsDepth(camera) ?? false;
     const waterTime = performance.now() / 1000;
     if (water && this.game.active) {
@@ -252,7 +255,8 @@ export class GameUtility {
     }
     if (waterVisible) water!.prepareFrame(camera, waterTime, this.game.world.sun);
     this.nativeDepth.color = waterVisible ? water!.color : undefined;
-    const effectsVisible = this.game.world.nativeEffects?.needsDepth(camera) ?? false;
+    const effectsVisible =
+      !workerWorld && (this.game.world.nativeEffects?.needsDepth(camera) ?? false);
     const draw = () =>
       this.smokeComposite.render(
         this.game.renderer,
@@ -261,12 +265,14 @@ export class GameUtility {
         this.visibleSmoke,
         this.game.settings.effectsDetail === "low",
         waterVisible || effectsVisible ? this.nativeDepth : undefined,
-        this.game.world.nativeCoverage?.renderDepth,
+        workerWorld ?? this.game.world.nativeCoverage?.renderDepth,
         !!this.game.world.frameComposite,
       );
     // A pending static sun refresh renders every caster, so it must see the whole map.
     const visibility =
-      this.game.settings.occlusionCulling === "off" || this.game.world.sun.shadow.needsUpdate
+      workerWorld ||
+      this.game.settings.occlusionCulling === "off" ||
+      this.game.world.sun.shadow.needsUpdate
         ? undefined
         : this.game.world.visibility;
     if (visibility) visibility.render(camera.getWorldPosition(this.eye), draw);
