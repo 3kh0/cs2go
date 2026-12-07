@@ -1,7 +1,7 @@
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile, mkdir, rename, stat } from "node:fs/promises";
-import { join, relative, extname } from "node:path";
+import { dirname, join, relative, extname } from "node:path";
 import { gzipSync, gunzipSync, brotliCompress, brotliDecompressSync, constants } from "node:zlib";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -79,6 +79,8 @@ async function identities(directory, reuse) {
     async save(keep = false) {
       const temporary = `${path}.tmp-${process.pid}-${Date.now()}`;
       const entries = keep ? { ...saved, ...next } : next;
+      // A fresh clone has no cache folder yet; check runs before any prepare.
+      await mkdir(dirname(path), { recursive: true });
       await writeFile(temporary, JSON.stringify({ version: 1, entries }));
       await rename(temporary, path);
     },
