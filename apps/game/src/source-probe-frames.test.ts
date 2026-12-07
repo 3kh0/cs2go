@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import * as T from "three";
 import {
+  packAxisAlignedProbeFrames,
   packSourceProbeFrames,
   probeFrameKeys,
   sourceProbeUniformVectors,
@@ -81,4 +82,21 @@ test("legacy probe frames retain their shader path and invalid new transforms fa
   expect(() => packSourceProbeFrames([volume(new T.Matrix4().toArray()), volume()])).toThrow(
     /missing/,
   );
+});
+
+test("axis-aligned probe frames pack every frame float in the native six-vec4 layout", () => {
+  const volumes = [volume(), volume()];
+  volumes[1].normalizedOffset = [1, 2, 3];
+  const frames = probeFrameKeys.map(
+    (key) => new Float32Array(volumes.flatMap((entry) => entry[key])),
+  );
+  const packed = packAxisAlignedProbeFrames(frames);
+  expect(packed.rotations).toHaveLength(0);
+  expect(packed.values).toHaveLength(48);
+  for (const [index, entry] of volumes.entries())
+    for (const [frame, key] of probeFrameKeys.entries())
+      expect(
+        Array.from(packed.values.slice(index * 24 + frame * 3, index * 24 + frame * 3 + 3)),
+      ).toEqual(Array.from(new Float32Array(entry[key])));
+  expect(() => packAxisAlignedProbeFrames(frames.slice(1))).toThrow(/dimensions/);
 });

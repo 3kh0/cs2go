@@ -11,6 +11,7 @@ import {
 } from "./source-gpu-probes";
 import { loadSourceColorCorrection } from "./map-color";
 import { applySourceFog } from "./source-fog";
+import { bindSourceProbeField } from "./source-probe-field";
 import { loadSourceLayers, loadSourceMaterialBundle, applySourceLayers } from "./source-layers";
 import { registerSurfaceTextures } from "./presentation-settings";
 import { applySourceBarns, loadSourceBarns } from "./source-barn";
@@ -240,6 +241,7 @@ export function applySourceMapLighting(root: T.Object3D, data: SourceMapLighting
       patched.add(material);
       const lightingPath = materialPaths.get(material)!;
       const gpuProbes = lightingPath.probe ? availableGpuProbes : undefined;
+      bindSourceProbeField(material, gpuProbes);
       const nativeMaterial = materialLighting.materials.find(
         (entry) => entry.name === material.name,
       );
@@ -494,7 +496,7 @@ if(sourceCoverage<0.5) sourceFragmentProbe=sourceGpuSample(cameraPosition+transp
         "-native-source-lighting-v13" +
         (data.skySpace ? ":sky" : "") +
         (gpuProbes
-          ? `:lpv-${gpuProbes.count}-${gpuProbes.depth}-${gpuProbes.irradianceBanks ?? 1}-${gpuProbes.textures.map((texture) => texture.image.depth).join(",")}`
+          ? `:lpv-${gpuProbes.uniformsGroup ? "field-" : ""}${gpuProbes.count}-${gpuProbes.depth}-${gpuProbes.irradianceBanks ?? 1}-${gpuProbes.textures.map((texture) => texture.image.depth).join(",")}`
           : "") +
         (gpuProbes ? ":fragment-probes" : "") +
         `:barns-${barnMask}` +
