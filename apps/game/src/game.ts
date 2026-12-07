@@ -85,7 +85,7 @@ import {
   type ActorHull,
 } from "./actor-collision";
 import { SuppressorState, removableSuppressor } from "./suppressor";
-import { advanceRenderClock } from "./render-clock";
+import { advanceRenderClock, DisplayRefresh } from "./render-clock";
 import { GameInventory } from "./game-inventory";
 import {
   type AccuracyPose,
@@ -7365,9 +7365,11 @@ export class Game {
   }
   teamPreview?: (dt: number) => void;
   lastRender = 0;
+  private readonly displayRefresh = new DisplayRefresh();
   private lastPresentation?: number;
   frame(now: number) {
     requestAnimationFrame((t) => this.frame(t));
+    this.displayRefresh.sample(now);
     // No scene work behind the loading overlay or in a background tab. Menus
     // keep their camera animation at 30 Hz without burning gameplay-level GPU.
     if (
@@ -7449,6 +7451,7 @@ export class Game {
       this.lastRender,
       now,
       this.active && this.locked ? this.settings.fpsCap : this.settings.menuFpsCap,
+      this.displayRefresh.interval,
     );
     if (renderClock === null) return;
     // The cap clock is an ideal deadline, not the preceding displayed frame.
