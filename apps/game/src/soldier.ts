@@ -37,6 +37,7 @@ import {
 } from "@cs2go/simulation/character-layers";
 import * as T from "three";
 import { Ragdoll } from "./ragdoll";
+import { ragdollHost } from "./ragdoll-host";
 import type { RagdollWorld } from "./ragdoll";
 import { loadModel } from "./gltf";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
@@ -491,7 +492,10 @@ export function setSoldierWeapon(
 export function resetSoldier(soldier: Soldier) {
   invalidateCharacterLayers(soldier.mixer);
   soldier.dying = false;
-  soldier.ragdoll?.reset();
+  if (soldier.ragdoll) {
+    ragdollHost.remove(soldier.ragdoll);
+    soldier.ragdoll.reset();
+  }
   soldier.ragdoll = undefined;
   soldier.stride = soldier.recoil = soldier.moveX = soldier.moveZ = 0;
   soldier.group.rotation.x = soldier.group.rotation.z = 0;
@@ -686,5 +690,5 @@ export function stepSoldierRagdoll(
     );
     soldier.ragdoll = new Ragdoll(soldier.ragdollBones, motion, yaw, soldier.team);
   }
-  soldier.ragdoll.step(dt, world);
+  ragdollHost.step(soldier.ragdoll, dt, world);
 }

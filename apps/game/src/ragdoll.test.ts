@@ -131,3 +131,27 @@ it("fast12m falls cannot tunnel the native small foot capsules through a thin fl
   floor.geometry.dispose();
   (floor.material as T.Material).dispose();
 });
+
+it("a detached solver on a cloned collision continues exactly like the original", () => {
+  const { bones } = body(2);
+  const floor = new T.Mesh(new T.PlaneGeometry(16, 16).rotateX(-Math.PI / 2));
+  floor.name = "floor";
+  const crate = new T.Mesh(new T.BoxGeometry(0.6, 0.6, 0.6).translate(0.3, 0.3, 0));
+  crate.name = "crate";
+  const collision = new MapCollision([floor, crate]);
+  // Structured cloning stands in for the worker boundary.
+  const copy = MapCollision.restore(structuredClone(collision.snapshot()));
+  const original = new Ragdoll(bones, new T.Vector3(1, -3, 0.5), 0);
+  const detached = Ragdoll.detached("ct");
+  detached.importState(structuredClone(original.exportState()));
+  for (let frame = 0; frame < 192; frame++) {
+    // Removing the crate mid-fall must reach the copy through syncState.
+    if (frame === 40) {
+      collision.setMeshEnabled("crate", false);
+      copy.applySyncState(structuredClone(collision.syncState()));
+    }
+    original.step(1 / 128, { collision, walls: [] });
+    detached.step(1 / 128, { collision: copy, walls: [] });
+  }
+  expect([...detached.exportState()]).toEqual([...original.exportState()]);
+});

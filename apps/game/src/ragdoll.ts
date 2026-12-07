@@ -38,7 +38,8 @@ type Joint = {
   twist: number[];
 };
 const unit = 0.0254,
-  fixedStep = 1 / 128;
+  fixedStep = 1 / 128,
+  stateStride = 14;
 const identity = new T.Quaternion();
 const delta = new T.Vector3(),
   normal = new T.Vector3(),
@@ -125,7 +126,9 @@ export class Ragdoll {
   quiet = 0;
   accumulator = 0;
   dirty = true;
+  readonly team: "t" | "ct";
   constructor(bones: T.Object3D[], motion: T.Vector3, _yaw: number, team: "t" | "ct" = "ct") {
+    this.team = team;
     const profile = native.profiles[team];
     const byName = new Map(bones.map((bone) => [bone.name.toLowerCase(), bone]));
     const bodies = profile.bodies.map((data) => {
@@ -355,6 +358,41 @@ export class Ragdoll {
       this.sleeping = this.quiet > 0.6;
       if (this.sleeping) break;
     }
+  }
+
+  /** Solver state, for continuing this ragdoll in another thread. */
+  exportState(out = new Float64Array(3 + this.points.length * stateStride)) {
+    out[0] = this.sleeping ? 1 : 0;
+    out[1] = this.quiet;
+    out[2] = this.accumulator;
+    this.points.forEach((p, i) => {
+      const o = 3 + i * stateStride;
+      p.position.toArray(out, o);
+      p.previous.toArray(out, o + 3);
+      p.rotation.toArray(out, o + 6);
+      p.previousRotation.toArray(out, o + 10);
+    });
+    return out;
+  }
+  importState(state: Float64Array) {
+    this.sleeping = state[0] === 1;
+    this.quiet = state[1];
+    this.accumulator = state[2];
+    this.points.forEach((p, i) => {
+      const o = 3 + i * stateStride;
+      p.position.fromArray(state, o);
+      p.previous.fromArray(state, o + 3);
+      p.rotation.fromArray(state, o + 6);
+      p.previousRotation.fromArray(state, o + 10);
+    });
+    this.dirty = true;
+  }
+  /** A bone-free solver for a worker; `importState` supplies its pose. */
+  static detached(team: "t" | "ct") {
+    const bones = native.profiles[team].bodies.map((body) =>
+      Object.assign(new T.Object3D(), { name: body.bone }),
+    );
+    return new Ragdoll(bones, new T.Vector3(), 0, team);
   }
 
   apply() {

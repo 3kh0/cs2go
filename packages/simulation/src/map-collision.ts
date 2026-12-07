@@ -308,6 +308,16 @@ function outside(v: Float32Array, o: number, x: number, z: number, margin: numbe
   );
 }
 
+/** Query-only MapCollision state; see `MapCollision.snapshot`. */
+export type MapCollisionSnapshot = Record<string, unknown> & {
+  visit: Int32Array;
+  dynamic: [string, MapCollisionSnapshot][];
+};
+export type MapCollisionSync = {
+  disabledOwners: Uint8Array;
+  dynamic: [string, MapCollisionSnapshot][];
+};
+
 const Collect = 0,
   Blocked = 1,
   Exit = 2;
@@ -561,6 +571,45 @@ export class MapCollision {
       dynamicCandidates: [],
     });
   }
+  /** Bumped whenever obstruction state changes: disabled parts or moving islands. */
+  revision = 0;
+  /** Structured-clone data for a query-only copy in another thread. Meshes and
+   * key lookups stay behind: a restored copy serves sphere/ray/support queries
+   * and follows `syncState`, not mesh keys. */
+  snapshot(): MapCollisionSnapshot {
+    const { meshes: _m, meshKeys: _k, dynamic, supportReuse: _s, queryState: _q, ...rest } = this;
+    void [_m, _k, _s, _q];
+    return {
+      ...(rest as unknown as Pick<MapCollisionSnapshot, "visit">),
+      dynamic: [...dynamic].map(([id, collision]) => [id, collision.snapshot()]),
+    };
+  }
+  static restore(snapshot: MapCollisionSnapshot): MapCollision {
+    return Object.assign(Object.create(MapCollision.prototype) as MapCollision, snapshot, {
+      meshes: [],
+      meshKeys: new Map(),
+      queryState: { value: 0 },
+      visit: new Int32Array(snapshot.visit.length),
+      dynamic: new Map(snapshot.dynamic.map(([id, s]) => [id, MapCollision.restore(s)])),
+      dynamicContact: new T.Vector3(),
+      dynamicCandidates: [],
+      supportReuse: undefined,
+    });
+  }
+  /** The mutable part of a snapshot, for a restored copy to follow changes. */
+  syncState(): MapCollisionSync {
+    return {
+      disabledOwners: this.disabledOwners.slice(),
+      dynamic: [...this.dynamic].map(([id, collision]) => [id, collision.snapshot()]),
+    };
+  }
+  applySyncState(state: MapCollisionSync) {
+    this.disabledOwners.set(state.disabledOwners);
+    this.dynamic.clear();
+    for (const [id, snapshot] of state.dynamic)
+      this.dynamic.set(id, MapCollision.restore(snapshot));
+    this.revision++;
+  }
   /** Call only when a kinematic pose changes. Meshes must contain just the
    * moving leaf, never its static frame or already-flattened closed duplicate.
    * Geometry is sampled immediately; later Object3D changes cannot mutate a
@@ -568,6 +617,7 @@ export class MapCollision {
    */
   setDynamicMeshes(id: string, meshes: T.Mesh[], movementMeshes: T.Mesh[] = []) {
     if (!id) throw new Error("Dynamic collision identity is required");
+    this.revision++;
     if (!meshes.length && !movementMeshes.length) {
       this.dynamic.delete(id);
       return;
@@ -584,12 +634,14 @@ export class MapCollision {
     this.dynamic.set(id, next);
   }
   removeDynamicMeshes(id: string) {
+    this.revision++;
     return this.dynamic.delete(id);
   }
   dynamicBlocked(id: string, x: number, z: number, feet: number, radius = 0.3, height = 1.65) {
     return this.dynamic.get(id)?.blocked(x, z, feet, radius, height) ?? false;
   }
   setMeshEnabled(key: string, enabled: boolean) {
+    this.revision++;
     let found = this.setStaticMeshEnabled(key, enabled);
     if (this.dynamic.size)
       for (const collision of this.dynamic.values())
@@ -600,6 +652,7 @@ export class MapCollision {
   setStaticMeshEnabled(key: string, enabled: boolean) {
     const owners = this.meshKeys.get(key);
     if (!owners) return false;
+    this.revision++;
     for (const owner of owners) this.disabledOwners[owner] = enabled ? 0 : 1;
     return true;
   }
@@ -949,6 +1002,14 @@ export class MapCollision {
     const vertices = this.vertices,
       o = k * 9;
     if (outside(vertices, o, position.x, position.z, radius)) return;
+    // The triangle can be no nearer than its plane. The margin covers float32
+    // normals; degenerate triangles have zero normals and never skip here.
+    const normals = this.normals,
+      plane =
+        (position.x - vertices[o]) * normals[k * 3] +
+        (position.y - vertices[o + 1]) * normals[k * 3 + 1] +
+        (position.z - vertices[o + 2]) * normals[k * 3 + 2];
+    if (Math.abs(plane) >= radius + 1e-4) return;
     triangle.a.fromArray(vertices, o);
     triangle.b.fromArray(vertices, o + 3);
     triangle.c.fromArray(vertices, o + 6);
