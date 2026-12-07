@@ -65,6 +65,23 @@ export function packSourceProbeFrames(
   return { values, rotations: new Float32Array(rotations) };
 }
 
+/** Pack axis-aligned volumes (no native affine frame) in the same six-vec4
+ * layout, keeping the authored normalized scale/offset in frames 0 and 1. The
+ * shader computes the same values; they can then go in one shared uniform block
+ * instead of eight vec3 arrays uploaded again for every draw. */
+export function packAxisAlignedProbeFrames(frames: readonly Float32Array[]): PackedProbeFrames {
+  if (frames.length !== probeFrameKeys.length)
+    throw new Error("Native probe frame dimensions are invalid");
+  const count = frames[0].length / 3;
+  if (!Number.isInteger(count) || frames.some((frame) => frame.length !== count * 3))
+    throw new Error("Native probe frame dimensions are invalid");
+  const values = new Float32Array(count * 24);
+  for (let index = 0; index < count; index++)
+    for (let frame = 0; frame < frames.length; frame++)
+      values.set(frames[frame].subarray(index * 3, index * 3 + 3), index * 24 + frame * 3);
+  return { values, rotations: new Float32Array(0) };
+}
+
 export function sourceProbeUniformVectors(volumes: readonly SourceProbeFrame[]) {
   const packed = packSourceProbeFrames(volumes);
   return (

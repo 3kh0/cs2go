@@ -5,7 +5,9 @@ import { readAssetParts } from "./asset-stream";
 import { loadSourceLighting, sourceProbeMetadata } from "./source-lighting";
 import { nativeArrayLayerLimit } from "./native-array-texture";
 import type { SourceProbeSelection } from "./source-probe-selection";
+import { createSourceProbeField } from "./source-probe-field";
 import {
+  packAxisAlignedProbeFrames,
   packSourceProbeFrames,
   probeFrameKeys,
   type PackedProbeFrames,
@@ -62,6 +64,16 @@ export function loadSourceGpuProbes(renderer: T.WebGLRenderer) {
     if (metadata.volumes.length !== 43 || manifest.arrays.length !== 2)
       throw new Error("Invalid native GPU probe scope");
     const result = await createSourceGpuProbes(directory, manifest.arrays, metadata);
+    // Every Dust II map and actor material shares these constant frames. As
+    // default uniforms they were uploaded again for every draw (~1k floats
+    // each, which cost several ms of CPU time per frame through ANGLE/D3D11);
+    // one uniform block is uploaded once and bound per program.
+    result.packedFrames ??= packAxisAlignedProbeFrames(result.frames);
+    if (
+      result.packedFrames.values.byteLength + result.packedFrames.rotations.byteLength + 48 <=
+      gl.getParameter(gl.MAX_UNIFORM_BLOCK_SIZE)
+    )
+      result.uniformsGroup = createSourceProbeField(result);
     states.set(renderer, result);
     return result;
   })();
