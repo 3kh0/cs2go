@@ -250,8 +250,11 @@ export async function loadAgentGameplayClips() {
     ].map(acquireAgentAnimationPack),
   );
   try {
-    const diagonal = await loadModel("/models/animations/locomotion/diagonal.glb", 1);
-    return loaded
+    const [diagonal, air] = await Promise.all([
+      loadModel("/models/animations/locomotion/diagonal.glb", 1),
+      loadModel("/models/animations/air/air.glb", 1),
+    ]);
+    const clips = loaded
       .flatMap((pack) =>
         [...pack.clips.values()]
           .filter(
@@ -260,7 +263,16 @@ export async function loadAgentGameplayClips() {
           )
           .map((clip) => clip.clone()),
       )
-      .concat(diagonal.animations.map((clip) => sourceAgentClip(clip)));
+      .concat([...diagonal.animations, ...air.animations].map((clip) => sourceAgentClip(clip)));
+    for (const clip of clips)
+      if (clip.name.startsWith("jump_additive_")) clip.blendMode = T.AdditiveAnimationBlendMode;
+    // in-air held poses sample the same clips as the looping blend at another time
+    for (const clip of clips.filter((clip) => clip.name.startsWith("inair_"))) {
+      const held = clip.clone();
+      held.name += "@held";
+      clips.push(held);
+    }
+    return clips;
   } finally {
     loaded.forEach((pack) => pack.release());
   }

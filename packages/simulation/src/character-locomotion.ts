@@ -1,13 +1,15 @@
 import graph from "./data/character-locomotion.json";
 
 export type CharacterMotion = { name: string; weight: number; duration: number };
-const stances = graph.stances.map((stance) => {
-  const points = stance.points.map(
-    ([x, y, name, duration]) => [Number(x), Number(y), String(name), Number(duration)] as const,
-  );
+type Point = readonly [number, number, string, number];
+export function createBlendSpace(
+  points: readonly Point[],
+  indices: readonly number[],
+  hull: number[],
+) {
   const triangles = [];
-  for (let i = 0; i < stance.triangles.length; i += 3) {
-    const [a, b, c] = stance.triangles.slice(i, i + 3);
+  for (let i = 0; i < indices.length; i += 3) {
+    const [a, b, c] = indices.slice(i, i + 3);
     const p = points[a],
       q = points[b],
       r = points[c];
@@ -24,14 +26,24 @@ const stances = graph.stances.map((stance) => {
       area: (q[1] - r[1]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[1] - r[1]),
     });
   }
-  return { points, triangles, hull: stance.hull };
-});
+  return { points, triangles, hull };
+}
+export type BlendSpace = ReturnType<typeof createBlendSpace>;
+const stances = graph.stances.map((stance) =>
+  createBlendSpace(
+    stance.points.map(
+      ([x, y, name, duration]) => [Number(x), Number(y), String(name), Number(duration)] as const,
+    ),
+    stance.triangles,
+    stance.hull,
+  ),
+);
 
 // Installed worldmodel_locomotion graph: Source units/s, authored triangulation,
 // idle DurationScale=1s, and original directional clip durations. Keep the
 // browser and authoritative capsule evaluator on the same blend/time inputs.
-function blend(
-  stance: (typeof stances)[number],
+export function blend(
+  stance: BlendSpace,
   x: number,
   y: number,
   stanceWeight: number,

@@ -2,13 +2,20 @@ import * as T from "three";
 import { orderCharacterLayers } from "./character-layers";
 import { TICK_RATE, type PlayerState, type PlayerAnimation } from "@cs2go/protocol";
 import source from "./data/player-hitboxes.json";
-import { movement, weaponSlot, isKnife } from "./physics";
+import { movement, weaponSlot, isKnife, SOURCE_UNIT } from "./physics";
 import { rayCapsuleInterval } from "./ray-capsule";
 import { hitgroupRegion } from "./damage";
 import { characterLocomotion, characterPhase } from "./character-locomotion";
+import { characterActionRelease, characterActionWeight } from "./character-actions";
+import {
+  characterAirPose,
+  createCharacterAir,
+  stepCharacterAir,
+  type CharacterAir,
+} from "./character-air";
 
 type Track = { name: string; times: number[]; values: number[] };
-type Clip = { name: string; duration: number; tracks: Track[] };
+type Clip = { name: string; duration: number; tracks: Track[]; additive?: boolean };
 const floats = new Float32Array(Uint8Array.from(atob(source.data), (c) => c.charCodeAt(0)).buffer);
 function clip(data: Clip) {
   return new T.AnimationClip(
@@ -21,6 +28,7 @@ function clip(data: Clip) {
         ? new T.QuaternionKeyframeTrack(t.name, times, values)
         : new T.VectorKeyframeTrack(t.name, times, values);
     }),
+    data.additive ? T.AdditiveAnimationBlendMode : T.NormalAnimationBlendMode,
   );
 }
 function complete(data: T.AnimationClip) {
@@ -35,8 +43,18 @@ function complete(data: T.AnimationClip) {
   return new T.AnimationClip(data.name, data.duration, tracks, data.blendMode);
 }
 
+// in-air held poses sample the same clips as the looping blend at another time
 const clips = Object.fromEntries(
-  Object.entries(source.clips).map(([name, data]) => [name, complete(clip(data))]),
+  Object.entries(source.clips as Record<string, Clip>).flatMap(([name, data]) => {
+    const value = data.additive ? clip(data) : complete(clip(data));
+    if (!name.startsWith("inair_")) return [[name, value]];
+    const held = value.clone();
+    held.name += "@held";
+    return [
+      [name, value],
+      [held.name, held],
+    ];
+  }),
 );
 const weaponClips = Object.fromEntries(
   Object.entries(source.actions).map(([weapon, actions]) => [
@@ -138,7 +156,7 @@ export class PlayerHitboxes {
     bone: source.bones.findIndex((b) => b.name === s.bone),
   }));
   private phase = 0;
-  private air = 0;
+  private air: CharacterAir = createCharacterAir();
   private shot = Infinity;
   private draw = Infinity;
   private reload = Infinity;
@@ -150,7 +168,7 @@ export class PlayerHitboxes {
     for (const [name, data] of Object.entries(clips))
       this.actions.set(name, this.mixer.clipAction(data));
   }
-  advance(player: PlayerState, dt: number) {
+  advance(player: PlayerState, dt: number, height = 0) {
     const speed = Math.hypot(player.vx, player.vz),
       yaw = player.yaw + Math.PI;
     const x = player.vx * Math.cos(yaw) - player.vz * Math.sin(yaw),
@@ -159,11 +177,22 @@ export class PlayerHitboxes {
     this.version++;
     this.time += dt;
     this.phase = characterPhase(this.phase, dt, characterLocomotion(speed, x, z, c));
-    this.air = !player.grounded && player.ladder?.id == null ? this.air + dt : 0;
     this.shot += dt;
     this.draw += dt;
     this.reload += dt;
     this.sync(player, dt);
+    const clock = this.clock();
+    stepCharacterAir(
+      this.air,
+      dt,
+      !player.grounded && player.ladder?.id == null,
+      player.vertical > 0,
+      height,
+      speed <= 5 * SOURCE_UNIT &&
+        clock.shot === null &&
+        clock.draw === null &&
+        clock.reload === null,
+    );
   }
   sync(player: PlayerState, dt = 1 / TICK_RATE) {
     if (player.weapon !== this.previousWeapon) {
@@ -190,10 +219,15 @@ export class PlayerHitboxes {
         actions[name]?.duration ?? 0,
         actions[name + "_crouch"]?.duration ?? 0,
       );
-      return value < duration ? value : null;
+      return value < duration + characterActionRelease ? value : null;
     };
     out.phase = this.phase;
-    out.air = this.air;
+    out.air = this.air.air;
+    out.fall = this.air.fall;
+    out.land = this.air.land;
+    out.height = this.air.height;
+    out.spring = this.air.spring;
+    out.cut = this.air.cut;
     out.shot = age("shoot", this.shot);
     out.draw = age("draw", this.draw);
     out.reload = age("reload", this.reload);
@@ -276,14 +310,22 @@ export class PlayerHitboxes {
       return true;
     };
     if (plant > 0) pose("planting", 1, plant);
-    else if (!player.grounded && player.ladder?.id == null) {
-      const jumping = player.vertical > 0,
-        name = `${jumping ? "jump_n" : "inair_stand"}_${family}`;
-      const duration = this.actions.get(name)!.getClip().duration;
-      pose(name, 1, jumping ? Math.min(1, this.air / duration) : (this.air % duration) / duration);
-    } else
-      for (const sample of characterLocomotion(speed, x, z, c))
-        pose(`${sample.name}_${family}`, sample.weight, this.phase);
+    else {
+      const air = characterAirPose(
+        this.air,
+        speed,
+        x,
+        z,
+        c,
+        family,
+        (name) => this.actions.get(name)?.getClip().duration ?? 1,
+      );
+      if (air.ground > 0)
+        for (const sample of characterLocomotion(speed, x, z, c))
+          pose(`${sample.name}_${family}`, sample.weight * air.ground, this.phase);
+      for (const sample of air.samples) pose(sample.name, sample.weight, sample.progress);
+      for (const sample of air.additive) pose(sample.name, sample.weight, sample.progress);
+    }
     if (!plant) {
       pose("grip_stand", 1 - c, 0);
       pose("grip_crouch", c, 0);
@@ -294,10 +336,11 @@ export class PlayerHitboxes {
       ] as const) {
         const key = "action_" + name,
           action = this.actions.get(c > 0.5 ? key + "_crouch" : key) ?? this.actions.get(key);
-        if (action && elapsed < action.getClip().duration) {
+        const weight = action ? characterActionWeight(name, elapsed, action.getClip().duration) : 0;
+        if (action && weight > 0) {
           pose(
             [...this.actions].find(([, a]) => a === action)![0],
-            1,
+            weight,
             elapsed / action.getClip().duration,
           );
           break;
@@ -317,20 +360,30 @@ export class PlayerHitboxes {
   }
   capsules(player: HitboxPlayer, plant = 0, clock?: PlayerAnimation) {
     const override = clock
-      ? `${clock.phase}/${clock.air}/${clock.shot}/${clock.draw}/${clock.reload}`
+      ? `${clock.phase}/${clock.air}/${clock.fall}/${clock.land}/${clock.height}/${clock.spring}/${clock.cut}/${clock.shot}/${clock.draw}/${clock.reload}`
       : "current";
     const key = `${this.version}/${player.x}/${player.y}/${player.z}/${player.yaw}/${player.eye}/${player.weapon}/${player.vx}/${player.vz}/${player.grounded}/${plant}/${override}`;
     if (key !== this.evaluated) {
-      const previous = [this.phase, this.air, this.shot, this.draw, this.reload];
+      const previous = [this.phase, this.shot, this.draw, this.reload],
+        air = this.air;
       if (clock) {
         this.phase = clock.phase;
-        this.air = clock.air;
+        this.air = {
+          air: clock.air,
+          fall: clock.fall ?? false,
+          land: clock.land ?? null,
+          height: clock.height ?? 0,
+          spring: clock.spring ?? 50,
+          velocity: 0,
+          cut: clock.cut ?? false,
+        };
         this.shot = clock.shot ?? Infinity;
         this.draw = clock.draw ?? Infinity;
         this.reload = clock.reload ?? Infinity;
       }
       this.evaluate(player, plant);
-      [this.phase, this.air, this.shot, this.draw, this.reload] = previous;
+      [this.phase, this.shot, this.draw, this.reload] = previous;
+      this.air = air;
       shapes.forEach((shape, i) => {
         const capsule = this.bound[i],
           matrix = this.bones[capsule.bone].matrixWorld;

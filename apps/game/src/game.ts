@@ -126,6 +126,7 @@ import {
 import { mapTriggers } from "./buy-zones";
 import { activateNativeMapGrade, showNativeMapGrade } from "./native-map-color";
 import { FootstepStride, type FootstepSide } from "@cs2go/simulation/footsteps";
+import { characterAirHeight } from "@cs2go/simulation/character-air";
 import { applyTagging, recoverTagging, taggedSpeed, weaponFlinch } from "@cs2go/simulation/tagging";
 import { createLadderState, stepLadder, type LadderState } from "@cs2go/simulation/ladder";
 import {
@@ -6635,6 +6636,10 @@ export class Game {
       b.rig.moveZ = vx * Math.sin(b.group.rotation.y) + vz * Math.cos(b.group.rotation.y);
       b.rig.airborne = b.vertical !== 0 && b.ladderState.id === null;
       b.rig.jumping = b.vertical > 0 && b.ladderState.id === null;
+      b.rig.airHeight =
+        b.rig.airborne && this.world.collision
+          ? characterAirHeight(this.world.collision, pos.x, pos.y, pos.z, movement.hullRadius)
+          : 0;
       b.rig.plant =
         this.bomb?.carrier === index && !this.bomb.planted
           ? this.bomb.plantProgress / PLANT_DURATION

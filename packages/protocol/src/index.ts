@@ -134,6 +134,11 @@ export type PlayerAnimation = {
   plant?: number;
   phase: number;
   air: number;
+  fall?: boolean;
+  land?: number | null;
+  height?: number;
+  spring?: number;
+  cut?: boolean;
   shot: number | null;
   draw: number | null;
   reload: number | null;

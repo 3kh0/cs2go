@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "5600843ab481e8048a73426966ac60c151049ac9f7d8c405d6182887a9431f86",
+  "release": "c268f8cb86e4356191db83df9961abb93843f6b367957d4f30adcba19caedf57",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -20864,6 +20864,31 @@
       "input": "models/ak-47.glb",
       "inputSha256": "53c78ca6e3606b311a39aedca20363261abc91810efd71ba6019ed23ab427146",
       "object": "objects/03f97ee574b95ca7af57c7ff7cf837086e26ec0b378cdf41635bafe97dbfb40f.gz"
+    },
+    "models/animations/air/air.glb.gz": {
+      "sha256": "abd5458ec9d8c0d73ca8065f0216737dcb2171d7ecefe2438e26ad92ef1733b2",
+      "bytes": 453816,
+      "decodedSha256": "eb46c61f0a1ecdf47c1fc98d184444c6d63b0ff638dfbfde6eb46a15a296b08e",
+      "input": "models/animations/air/air.glb",
+      "inputSha256": "eb46c61f0a1ecdf47c1fc98d184444c6d63b0ff638dfbfde6eb46a15a296b08e",
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "fd428f030b5cc24ff470bda29060ad2f21cc7025b50ef7753dd43056717b1e8d",
+        "bytes": 396329
+      },
+      "object": "objects/fd428f030b5cc24ff470bda29060ad2f21cc7025b50ef7753dd43056717b1e8d.gz.br"
+    },
+    "models/animations/air/source.json": {
+      "sha256": "59ff4cbb7106f20bbe8422b644d66b30f2f99b78364e6d2e243ba8eae4ce98b2",
+      "bytes": 22551,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c527b93a767dfb755f428b10391d558de550cd289e903e6844cbd6c3411c9db7",
+        "bytes": 4946
+      },
+      "object": "objects/c527b93a767dfb755f428b10391d558de550cd289e903e6844cbd6c3411c9db7.json.br"
     },
     "models/animations/bayonet/draw.glb.gz": {
       "sha256": "d5ae9981c57dd009ecd4a8ca9c9995d8d7d3d79eb263e8d08c86057d199aab77",

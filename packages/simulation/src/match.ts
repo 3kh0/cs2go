@@ -46,6 +46,7 @@ import { WorldBallPhysics } from "./world-ball";
 import ballOrigin from "./data/world-ball-origin.json";
 import { movePlayer } from "./movement";
 import { groundSpawn } from "./spawn-position";
+import { characterAirHeight } from "./character-air";
 import { fallDamage, isKnife, knifeDefinitions, movement, weaponSlot, weapons } from "./physics";
 import {
   rulesFor,
@@ -1075,7 +1076,21 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     player.pitch = input.pitch;
     if (player.health <= 0) continue;
     const mode: 0 | 1 = input.scope || player.suppressed || input.burst || input.alternate ? 1 : 0;
-    advanceCombat(player, match.combat.get(player.id)!, STEP, mode);
+    advanceCombat(
+      player,
+      match.combat.get(player.id)!,
+      STEP,
+      mode,
+      player.grounded
+        ? 0
+        : characterAirHeight(
+            match.map.collision,
+            player.x,
+            player.y,
+            player.z,
+            movement.hullRadius,
+          ),
+    );
     const action = match.actions.get(player.id)!;
     const locks = match.weaponCooldowns.get(player.id) ?? {};
     for (const id of Object.keys(locks)) locks[Number(id)] = Math.max(0, locks[Number(id)] - STEP);

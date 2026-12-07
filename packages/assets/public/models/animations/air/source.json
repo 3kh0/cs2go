@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "tool": "Source2Viewer-CLI 21.1.7798",
+  "source": "CS2 1.42.0.1 build 2000951, depot 2347770 manifest 1194238290806285559, pak01_473.vpk",
+  "skeleton": {
+    "resource": "animation/skeletons/characters/worldmodel.vnmskel_c",
+    "sha256": "ed57c20e5636aa13c87e212b32ce0aa7dbd0268d8a2786f8ddab56673680b82f"
+  },
+  "conversion": "Native float samplers preserved without quantization/resampling; omit only constant tracks exactly equal to the skeleton bind transform (absolute clips) or to the identity (additive clips, which hold bind-pose-relative deltas), compact other constants to one key. Source2Viewer 21.1 omits keys that linear interpolation reproduces; against the 20.1 export in locomotion/diagonal.glb the control clip crouch_ne_rifle differs by at most 6.5e-5 per quaternion component (up to sign). Gameplay simulation owns world translation; root_motion translation is dropped.",
+  "clips": [
+    {
+      "name": "jump_e_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/jump_e_rifle.vnmclip_c",
+      "sha256": "9dfd972d2a90b25c75e1311662f0151eb83baa0e3c888bb7fa04158ef8b886f2",
+      "exportSha256": "e7d65a6d4d95c786ba411addb608ceacbb6fa2933c8a2f0732a2dc1ad20ee96a",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_s_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/jump_s_rifle.vnmclip_c",
+      "sha256": "18a7d51a1c31845463cad3b4c07223d867372c9e6c40e74c984a53bf43c83cff",
+      "exportSha256": "92a03b34bea7102c4e4c5024d08a4a22db77fbdeffdb49d8f13c33242a8e64dd",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_w_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/jump_w_rifle.vnmclip_c",
+      "sha256": "942c0c92d2346f393fc156f4a4d857a62d198199da30b299c7f75eca199b9fb1",
+      "exportSha256": "4036a803a9f13a5b50008dd54b817672918ad0ddf7105522e42fff10e27dacc3",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_n_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/jump_crouch_n_rifle.vnmclip_c",
+      "sha256": "d42d7ba853a1efc7ca80fc24c010c81fa216eb11c9de0e19aff6783adf929d52",
+      "exportSha256": "11b769275cf9a700f58ab6b8d7b65f35c94157cdde34b26cb5dbaadef5380707",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_e_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/jump_crouch_e_rifle.vnmclip_c",
+      "sha256": "f86a853b58e78d962102279e715e6cadc2df1b7d462eb8c5c43b9c685900848e",
+      "exportSha256": "f566fc84ee1bb80ffd8b019bfa6df8e38c2a16032f864c257a2f81951e02e0e6",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_s_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/jump_crouch_s_rifle.vnmclip_c",
+      "sha256": "31f9639424701083168540ac43abce69e1d78ddd0084bfe0f83f117d0e848d23",
+      "exportSha256": "7f801855150e2d41fe7fde1c8b0d28275d915c7352a087f7762be8feaf2b577c",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_w_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/jump_crouch_w_rifle.vnmclip_c",
+      "sha256": "9243626d3c128eb7f3ab4895c059e6aad9f648b26f94c696e8b75ce52963d78a",
+      "exportSha256": "084f03aeeb6468ec4d1fd4f5e7ed9e1a4608a2a2ea26f61c938daf0c2b879e51",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_n_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/inair_n_rifle.vnmclip_c",
+      "sha256": "01581f6eeb9b54a712f4bb3e96fe95bbdaa1ba7e1ac2053a7a7cc269cf995f20",
+      "exportSha256": "60541e7f287e4acfbb098e1c822dfdef9352ee6fbf0464464fad129d21a6116c",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_e_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/inair_e_rifle.vnmclip_c",
+      "sha256": "8232b6ef843f08b862a3bb5f55f75ba4e3c714f1093600a4ee949859ff11e22c",
+      "exportSha256": "bbfb4b802b859efa062d5b263dd98bd1b33637ce0167c26fbb5cc78a9c902ce7",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_s_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/inair_s_rifle.vnmclip_c",
+      "sha256": "d0233def85e34fc6746617b59b7b758bf8dff071a525156708c7b2c8a87d544e",
+      "exportSha256": "31e7b40a59927105ba7382e5a40c038791a38d592215e5b641844f63d1b45ee4",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_w_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/inair_w_rifle.vnmclip_c",
+      "sha256": "2c6e1aca7573e5019142e68fda98e50b496cd4317dbd559924295c11e9820148",
+      "exportSha256": "07381b68cf9a2748f9f649b48f3fc706a81bc0300d1767e06e348e3a6efb5230",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_n_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/inair_crouch_n_rifle.vnmclip_c",
+      "sha256": "ae1eb1bf4a634a29803b8469b5a38bfbb38556921cada734f685f0999ae935cc",
+      "exportSha256": "1edf7e2219deca5be54892dd74775f7cb4fd50bbd04de61b34f1a1ddb5c6941a",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_e_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/inair_crouch_e_rifle.vnmclip_c",
+      "sha256": "a3834fb8dd9620b3982aeb5d2887152a134eb1d6521354d056c8251f5c54a203",
+      "exportSha256": "009e9b4de3d63613c3c8bf5798d5e03daeb75302f81752866ad0385826a570c4",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_s_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/inair_crouch_s_rifle.vnmclip_c",
+      "sha256": "e945c5e9ab4074cf4fcffb6ae2c9174fbd03d7287a713f31af8af635e62c0f74",
+      "exportSha256": "dc59e41449c4b9b5a59bc0fe5ac5c40b1641723cf88b7085b0e6e9c0bac4b602",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_w_rifle",
+      "resource": "animation/anims/world/rifle/_default_rifle/inair_crouch_w_rifle.vnmclip_c",
+      "sha256": "f271695c819873e48d871ec869b160bfb7241105365981382d4648b218862d21",
+      "exportSha256": "efe7d2992e0e12ffc999a66c5207c09c047853e9be479f833e00a2d1227f069c",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_e_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/jump_e_pistol.vnmclip_c",
+      "sha256": "7a018f2daab527ccdf896a50a9a33e0a453beb0c6f38b98fc3d9cb64e44cc52f",
+      "exportSha256": "dba90b5df96bdb511448996ca95d4e708520ad72cafa3ebd5b60660ae78bd626",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_s_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/jump_s_pistol.vnmclip_c",
+      "sha256": "f9e5cd303db9001b597d7823ff667a0a6ad85ad784a4045312677a770ee4f55a",
+      "exportSha256": "e38229ceef2939312df873b955786e2047bce727573602f53296195881288ef8",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_w_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/jump_w_pistol.vnmclip_c",
+      "sha256": "38a1387a25c6b09a3516fd46739288f0b48b1e109d59f0248e135e7680b001e7",
+      "exportSha256": "b3700cf3ca980ea469db88b4dead2c183dcc7e05a0c392377e1057979262e16a",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_n_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/jump_crouch_n_pistol.vnmclip_c",
+      "sha256": "3b4bd7d93bca62bc8ff29552f4b9acb9a0875f57c59d435a45b1ca9f0abba1d5",
+      "exportSha256": "0f60a1fe93abb6989bcbab9eeea8f382ece91e920d8e99bc3f3292f347c13225",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_e_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/jump_crouch_e_pistol.vnmclip_c",
+      "sha256": "ab5954dc3a97693da5b4a7f6f0e2bc534033db2cd9a66cb96d3ca3476b572bf6",
+      "exportSha256": "012450768e3283ee852dc6e5be16edb02a038ffc36e959548760b8925df7b231",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_s_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/jump_crouch_s_pistol.vnmclip_c",
+      "sha256": "338e379be9e77ab6a6d0462dddc8b40f3e5a06f3074418bd388cf21db09c35b1",
+      "exportSha256": "44d45581df2d4e2a6ac2a632078e12304685b5d7ea2b5edb64e62a305490e015",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_w_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/jump_crouch_w_pistol.vnmclip_c",
+      "sha256": "28639fc0a914baed66a64c10e1fc011b03743db4d7017cf8b8bbceb1e27e872d",
+      "exportSha256": "7fa44ff53778550d8e5d931bc8bb02265e1f1583c449414860fe6766563b7ff7",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_n_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/inair_n_pistol.vnmclip_c",
+      "sha256": "485dfb568da0106687bc3c57803b002e2f3c0ebc1dd354988ac67c6a114a64ae",
+      "exportSha256": "e794b219d6946d5f9d8a5d7b42bc4faa4ae105a9d3bec244bde428e7ab9e1603",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_e_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/inair_e_pistol.vnmclip_c",
+      "sha256": "04f3e23d35959ece528d5e6dd7af14a8802182d5cf07ea4d43bbdea9c838339e",
+      "exportSha256": "ce8fefae3b7eb86a59795226c790d9cabc648add469903c7b2ef21369434789d",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_s_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/inair_s_pistol.vnmclip_c",
+      "sha256": "ead01fbc32d7215e19b716761ee0474de3939cfbcf2fbfb2a8f5e967034dff8c",
+      "exportSha256": "7e5d2fdb428bc25f47a768631e0c7cd3e74c0477675089064a1b9aab57dae490",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_w_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/inair_w_pistol.vnmclip_c",
+      "sha256": "25f9f6b6eecde80a0f2c822c7d788e8eea076fdd6cbc03b07273917366a9bff8",
+      "exportSha256": "bae87a093fb8d06fb94e434299b3020202053812bdb1309896122d98ce42baca",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_n_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/inair_crouch_n_pistol.vnmclip_c",
+      "sha256": "1b507a643a290c76b0347638ba5613db44ae8ef987113dff4c632caca687ec2f",
+      "exportSha256": "65ecd83f465cebb363cee37cff56af66d5d2b991cfca32c573fc8e7aee08b0b3",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_e_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/inair_crouch_e_pistol.vnmclip_c",
+      "sha256": "7773ae0e934403eaf837433d2a4ecbb887eb0701daa72d666b126cb449696062",
+      "exportSha256": "162d971d45bd9af25e0cc84042f58d7ec7b6b54ca228615a2fe127fed9f656a4",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_s_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/inair_crouch_s_pistol.vnmclip_c",
+      "sha256": "a30182277d0e5d4dd6a76dee60d0d403b8c17da6fe8a3cee620763d10e6e6a2b",
+      "exportSha256": "31c34ba4e187aad504e7b5423b73a8d7082c717e884aab95b5e791f05b37227a",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_w_pistol",
+      "resource": "animation/anims/world/pistol/_default_pistol/inair_crouch_w_pistol.vnmclip_c",
+      "sha256": "8d8548a7c5f76f7027a1b3b93fcf111c8abc0e1332c3b7998d36a99655970bce",
+      "exportSha256": "701dda210addec28a0e7d3d962b24a28d2af974f12e2ed73d0c336e8358e58bd",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_e_knife",
+      "resource": "animation/anims/world/knife/_default_knife/jump_e_knife.vnmclip_c",
+      "sha256": "9df17c4b5baed243651941c07f29d6d59913e9955983709f78d686bf3caf2d29",
+      "exportSha256": "eb672eaf0411cba0f9bfb81c2ef0ccb608757177b85885802b12d714f625f001",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_s_knife",
+      "resource": "animation/anims/world/knife/_default_knife/jump_s_knife.vnmclip_c",
+      "sha256": "30c750ee4d080cd3116527acbb399d5e20223d94cbfb3868ff1746566c17356b",
+      "exportSha256": "48ce18a77f6b55bbfd5885be2c5808b38adf4b6b4eaceb980ae019fc9ca6380e",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_w_knife",
+      "resource": "animation/anims/world/knife/_default_knife/jump_w_knife.vnmclip_c",
+      "sha256": "e668af191a4f3ad8b6b99bdc9d0699d1fb0df755bbc8018bc8a92d95cd1e10a8",
+      "exportSha256": "45ac42411e685eb29839785828e7e6710e09ee463450d6b776f95b33374bfb26",
+      "duration": 0.3999817967414856,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_n_knife",
+      "resource": "animation/anims/world/knife/_default_knife/jump_crouch_n_knife.vnmclip_c",
+      "sha256": "85f6056e25da3feedeebd1f5b94a5746beb8178189a0b831e6820fa249c8085b",
+      "exportSha256": "c5d39c482cf65ec5794a49aea8350eaf1b42778e329739fbb30ae2c666a32946",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_e_knife",
+      "resource": "animation/anims/world/knife/_default_knife/jump_crouch_e_knife.vnmclip_c",
+      "sha256": "cb0e7616174eb9ddc53090caabaf295baf6325f38c74c93a8813115f430d2961",
+      "exportSha256": "c040a9fee06ed5481e7e626b801a0ba11dc7e7bf5b20d029f4e1da8fb029d53c",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_s_knife",
+      "resource": "animation/anims/world/knife/_default_knife/jump_crouch_s_knife.vnmclip_c",
+      "sha256": "d1db3c0007148b452aa42b3bdd78c9176dade3df117c4cd1404f244674e5e98f",
+      "exportSha256": "9277f636e5e66f3ec2dc21ce58527d268cecfcbc4a0bd123d795da763f980621",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_crouch_w_knife",
+      "resource": "animation/anims/world/knife/_default_knife/jump_crouch_w_knife.vnmclip_c",
+      "sha256": "b9c4640b3380c913ec20331ce54a769a151fcedd2f99f6a83a889470d10be537",
+      "exportSha256": "66c0876d892a26f588a96c538c17b54c27702fdda43c6004856672b09ecfe132",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_n_knife",
+      "resource": "animation/anims/world/knife/_default_knife/inair_n_knife.vnmclip_c",
+      "sha256": "e37d56e5b36457956efbbf3f6da8902ca15b8cae990ef997ccf1f277331c006f",
+      "exportSha256": "52e401f0021d7d203a72b339fbbaea8f50fc8682a534b45dfafe3eadf556a6fe",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_e_knife",
+      "resource": "animation/anims/world/knife/_default_knife/inair_e_knife.vnmclip_c",
+      "sha256": "0856f28e08b0c02a4f9fdb892e2a5fcdd1e9a425f148dcf13588bad1d8460c1f",
+      "exportSha256": "d2e821f8d93ff032fdc77fb83b8a11dae6230aaa91543704c832cd8e0d3ddc8b",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_s_knife",
+      "resource": "animation/anims/world/knife/_default_knife/inair_s_knife.vnmclip_c",
+      "sha256": "697fd4581c40816429c72382336fca5098cf951d6e347045aa2b9d72129337b2",
+      "exportSha256": "3a0b37989e9019fa7942c5ef9a30ab484fcee133099c8c5b7b870b1e71170f99",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_w_knife",
+      "resource": "animation/anims/world/knife/_default_knife/inair_w_knife.vnmclip_c",
+      "sha256": "320bf8c3a58f28e7340693517fda027d52ece055e8c8d8c8894d6f1871f68014",
+      "exportSha256": "0989b5c71c19c7625b389f36555e05d6928ad950010d67b5d47d5f46965a31f4",
+      "duration": 0.33331817388534546,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_n_knife",
+      "resource": "animation/anims/world/knife/_default_knife/inair_crouch_n_knife.vnmclip_c",
+      "sha256": "7d7e13df9350e13bf278811d8eace6e5c1e7ff9279fde89b3130e95ffde47ab4",
+      "exportSha256": "186dffb4730543e7265c687e0233ed4b60904677917cfc628f838c341398d64b",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_e_knife",
+      "resource": "animation/anims/world/knife/_default_knife/inair_crouch_e_knife.vnmclip_c",
+      "sha256": "c090702c7bcf81d492ee04c9c6c589904ef5699d4761461d21f1430f35e33223",
+      "exportSha256": "cdfae23da367dd4281860ac2030bae0aed72f0130493ae526a06327e3a554aca",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_s_knife",
+      "resource": "animation/anims/world/knife/_default_knife/inair_crouch_s_knife.vnmclip_c",
+      "sha256": "557827c659f1ed92daf9fc9a918cd460b456c594ac94a2f45a888add9a730680",
+      "exportSha256": "1ff8fd34c0d1660cee38bf2dfd46d0b8a9c72e0f4cd45e1268626e0cdeb8f6b6",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "inair_crouch_w_knife",
+      "resource": "animation/anims/world/knife/_default_knife/inair_crouch_w_knife.vnmclip_c",
+      "sha256": "12bee44d144c059d893c4a28a2eb4426c444b1d640f8a367de09dedb8c2c6a87",
+      "exportSha256": "0c74d9de1e4c8a5ca99e3e6093c37ed0879d6c94f3ade092e36205059378eb35",
+      "duration": 0.3999999761581421,
+      "additive": false
+    },
+    {
+      "name": "jump_additive_start",
+      "resource": "animation/anims/world/shared/jump_additive_start.vnmclip_c",
+      "sha256": "da53e371191c85db5d8b0536ed6f9da88174af1417c718213711cfa2f57d68d6",
+      "exportSha256": "e762c92f107cf3a38ddaeb90af280d4b63cac2cbb18da701d0d166acf7af8cfd",
+      "duration": 0.599983811378479,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_start_pistol",
+      "resource": "animation/anims/world/shared/jump_additive_start_pistol.vnmclip_c",
+      "sha256": "591ce40a085619b1d7ac387276feb83f8b44e96649bee4277a5ee5925081d265",
+      "exportSha256": "a20b2316873466f72388b8afff456f910538aef5270a6b59c5024ccc154c0bd6",
+      "duration": 0.599983811378479,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_start_rifle",
+      "resource": "animation/anims/world/shared/jump_additive_start_rifle.vnmclip_c",
+      "sha256": "0f223139de35a38a23e34f1ca28d26f2b928391fe350805a4bdd4ae6df20b659",
+      "exportSha256": "707d75eebd061de872efe8bce8639f6ddd457a95c55a688fbb00d74298d17774",
+      "duration": 0.599983811378479,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_crouch_start",
+      "resource": "animation/anims/world/shared/jump_additive_crouch_start.vnmclip_c",
+      "sha256": "0618b6dbbf51c3df9829297492b128ae1fad624372eddc2517c6f04752998811",
+      "exportSha256": "060aa8df2de4b567eac73aec721204f0632d364a059fc364f8ab4eb6e6ade5dc",
+      "duration": 0.599983811378479,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_crouch_start_pistol",
+      "resource": "animation/anims/world/shared/jump_additive_crouch_start_pistol.vnmclip_c",
+      "sha256": "fa31f5333514439f613266c30c0279647b34f69cd362d481126a77c3f5f8c241",
+      "exportSha256": "0a344ea0b3b10e4e0562f31cd590e060a546ba1f392d23c8eeddd519a9c37f66",
+      "duration": 0.599983811378479,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_crouch_start_rifle",
+      "resource": "animation/anims/world/shared/jump_additive_crouch_start_rifle.vnmclip_c",
+      "sha256": "15c2af26bc5b547d86ac30398f705949560c4e0b97fba85959df316c179b66be",
+      "exportSha256": "d26b76099b3fe071c1fa62153a97adffde94945b785f8f60af267e5db1063455",
+      "duration": 0.599983811378479,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_land",
+      "resource": "animation/anims/world/shared/jump_additive_land.vnmclip_c",
+      "sha256": "35b25c2e4e0c7b98d2fc0444caaa6380a49115274de1dde277b764af87afee37",
+      "exportSha256": "f46a428bc2b93e69995230d2e5569eeec64dcad569730d76f34c5baacb18f761",
+      "duration": 0.6333162188529968,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_land_pistol",
+      "resource": "animation/anims/world/shared/jump_additive_land_pistol.vnmclip_c",
+      "sha256": "cc98d813a9e5e4da44a537e9d11a7276e1ffc569606ee17189306d39de4ef161",
+      "exportSha256": "41afca2b8ba090021d489900803d9fbee44bf841d9e117abeaa8da9f70cdecad",
+      "duration": 0.6333162188529968,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_land_rifle",
+      "resource": "animation/anims/world/shared/jump_additive_land_rifle.vnmclip_c",
+      "sha256": "c5f1bbd16da4879ba9158e658603afbe32a437b28d732ae05c5229f3348fb09f",
+      "exportSha256": "92e421e5b0569964b393f00d660205174c65b5da4518809d66cbcd28b342ce51",
+      "duration": 0.6333162188529968,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_crouch_land",
+      "resource": "animation/anims/world/shared/jump_additive_crouch_land.vnmclip_c",
+      "sha256": "bfeef0b226b1a7198c1d213416956539d7eb05fbf41570e0e26c4c96eadfb70b",
+      "exportSha256": "a61e6abc137518cfb26e144dc3ffcca98992b0fbcdab1b286d3197005f4c1dde",
+      "duration": 0.6333162188529968,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_crouch_land_pistol",
+      "resource": "animation/anims/world/shared/jump_additive_crouch_land_pistol.vnmclip_c",
+      "sha256": "6019952697b2c50f7a590576501f38974b1fd8ddba2f109e38cd362221d763f1",
+      "exportSha256": "051d7d5a22e067585221adcc7563b39e085b5cd10d5a778f9f900633e3324696",
+      "duration": 0.6333162188529968,
+      "additive": true
+    },
+    {
+      "name": "jump_additive_crouch_land_rifle",
+      "resource": "animation/anims/world/shared/jump_additive_crouch_land_rifle.vnmclip_c",
+      "sha256": "50c2d766ad51f8314c8069d78643b98a18a05c06bc44821394b71264189c1c08",
+      "exportSha256": "ac3d30a78c2cfd7a852265c0890861c1f85f7ee43eb02c42cac59e12f750dd82",
+      "duration": 0.6333162188529968,
+      "additive": true
+    }
+  ],
+  "output": {
+    "file": "air.glb",
+    "bytes": 3355440,
+    "sha256": "eb46c61f0a1ecdf47c1fc98d184444c6d63b0ff638dfbfde6eb46a15a296b08e"
+  }
+}

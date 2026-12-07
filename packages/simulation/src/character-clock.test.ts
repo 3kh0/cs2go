@@ -27,3 +27,18 @@ test("action ages start at the authoritative event time inside a snapshot interv
     JSON.stringify(interpolateCharacterClock(clock(0.1), clock(0.2), 0.5, 0.04)),
   ).not.toContain("Infinity");
 });
+test("touchdown and takeoff ages place air transitions inside a snapshot interval", () => {
+  const flying = { ...clock(0.1), air: 0.5, fall: false, land: null, height: 20, spring: 30 };
+  const landed = { ...clock(0.2), air: 0.52, fall: false, land: 0.01, height: 0, spring: 26 };
+  const before = interpolateCharacterClock(flying, landed, 0.5, 1 / 32);
+  expect(before.land).toBeNull();
+  expect(before.air).toBeCloseTo(0.52 + 0.01 - 1 / 64, 6);
+  expect(before.spring).toBeCloseTo(28, 6);
+  const after = interpolateCharacterClock(flying, landed, 0.9, 1 / 32);
+  expect(after.air).toBe(0.52);
+  expect(after.land).toBeCloseTo(0.01 - 0.1 / 32, 6);
+  const takeoff = interpolateCharacterClock(clock(0.1), { ...clock(0.2), air: 0.01 }, 0.25, 1 / 32);
+  expect(takeoff.air).toBe(0);
+  const settled = interpolateCharacterClock(landed, clock(0.3), 0.5, 1 / 32);
+  expect(settled.land).toBeCloseTo(0.01 + 1 / 64, 6);
+});

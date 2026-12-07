@@ -56,8 +56,9 @@ export function advanceCombat(
   state: CombatMemory,
   dt: number,
   mode: 0 | 1 = 0,
+  height = 0,
 ) {
-  state.hitboxes.advance(player, dt);
+  state.hitboxes.advance(player, dt, height);
   advanceAimPunch(state.punch, dt);
   state.knifeAge += dt;
   const pose = accuracyPose(player, mode);

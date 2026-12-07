@@ -50,6 +50,27 @@ test("native diagonal locomotion preserves authored poses instead of averaging c
   expect(foot.distanceTo(average)).toBeGreaterThan(0.01);
   expect(native.scene.getObjectByName("root_motion")!.scale.toArray()).toEqual([1, 1, 1]);
 });
+test("native air clips match their provenance and keep additive deltas small", async () => {
+  const bytes = read("models/animations/air/air.glb"),
+    source = json("models/animations/air/source.json");
+  expect(sha(bytes)).toBe(source.output.sha256);
+  const air = await new GLTFLoader().parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+    "",
+  );
+  expect(air.animations.map((clip) => clip.name).sort()).toEqual(
+    source.clips.map((clip: { name: string }) => clip.name).sort(),
+  );
+  const held = (name: string) => {
+    const clip = air.animations.find((clip) => clip.name === name)!;
+    const neck = clip.tracks.find((track) => track.name === "neck_0.quaternion")!;
+    const last = new T.Quaternion().fromArray(neck.values, neck.values.length - 4);
+    return (2 * Math.acos(Math.min(1, Math.abs(last.w))) * 180) / Math.PI;
+  };
+  expect(held("jump_additive_start_rifle")).toBeGreaterThan(1);
+  expect(held("jump_additive_start_rifle")).toBeLessThan(20);
+  expect(held("jump_additive_land_rifle")).toBeLessThan(0.1);
+});
 test("sparse native idles supply constant bind channels before additive grip rebasing", () => {
   const model = new T.Group(),
     finger = new T.Bone();

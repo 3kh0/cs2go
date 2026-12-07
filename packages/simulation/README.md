@@ -54,6 +54,21 @@ The look-angle spring constants, the per-part target choice and the `bot_autodif
 
 To regenerate, decompile both files from `pak01_dir.vpk` with Source2Viewer CLI (`-f surfaceproperties/surfaceproperties.vsurf_c -d` and `-f scripts/surfaceproperties_game.txt_c -d`), map each name hash to its name, walk every surface's base chain from `default` down, and keep the three game keys.
 
+## Third-person animation
+
+`character-air.ts` follows the `InAir` state of CS2 1.42.0.1's `animation/graphs/worldmodel/worldmodel_locomotion.vnmgraph` (with its rifle, pistol and knife overrides) and the `BodyAdditives` jump states of `worldmodel.vnmgraph`; `character-actions.ts` takes its blend times from that graph's `Weapon Shoot` layer and from `worldmodel_gun.vnmgraph`. The browser rig and the server's hitbox evaluator run the same code, and the server replicates the state in each player's `animation` clock (`air`, `fall`, `land`, `height`, `spring`, `cut`).
+
+- Leaving the ground blends into the air state over 0.1 s after a jump and 0.3 s after walking off a ledge. A jump plays the jump blend space (stand, n, e, s and w at 225 units/s standing and 96 crouched, mixed by crouch amount) once at clip rate, 0.4 s, then cuts to the in-air state.
+- The in-air state mixes the in-air blend space, looping at half speed, with held poses of the same clips. Height above the floor in inches passes through the graph's linear curve (10 to 0, 40 to 50) and a 5 Hz spring with damping ratio 1 that starts at 50; at 50 only the loop plays, at 10 or below only the held poses. Held poses sample their clips at a normalized time from two more curves of height: 1 up to 5.8 inches, falling to 0 at 50, when standing, and a five-key spline when crouched.
+- Landing blends back to locomotion over 0.05 s once the in-air state has run 0.3 s (its `MS_AIR_FINISHING` event) and over 0.2 s before that.
+- The additive layer blends `jump_additive_start` in over 0.2 s at takeoff and holds its last frame, then crossfades to `jump_additive_land` over 0.2 s at touchdown. Rifles and pistols use the `_rifle` and `_pistol` variants, knives the plain clips, and crouch amounts of 0.5 or more the crouch clips. On the ground the layer turns off at once when the player is not idle, meaning faster than 5 units/s or in a shot, reload or draw.
+
+Shots enter their additive layer at once, reloads blend in over 0.2 s and draws over 0.1 s, and each blends out over 0.2 s on its last frame once the clip ends.
+
+Some of this is interpretation. The spring's integrator is engine code; this uses the exact critically damped solution with an angular frequency of 2 pi times 5, and I'm guessing that matches. Curves evaluate as cubic Hermite segments with their stored slopes. Height comes from the map's floor support within 50 inches below the feet. The transitions' bone masks and the additive layer's synchronized 0.2 s stand/crouch switch are not modeled (the stance is picked by threshold), the priority between the additive layer's `Off` and `JumpAdditiveLand` transitions is unknown (`Off` wins here), and the shoot layer is assumed to leave when its clip ends because its condition reads an action parameter the engine sets. Body pitch and yaw come from the graph's `Aim IK` node, whose algorithm is not in the content files, so third-person bodies do not aim up or down.
+
+The clips are in `packages/assets/public/models/animations/air/air.glb`, whose `source.json` records each `.vnmclip_c` and export hash. Each was exported with `Source2Viewer-CLI -i pak01_dir.vpk --vpk_filepath <clip>.vnmclip_c --gltf_export_format glb` and its channels mapped by bone name onto the `locomotion/diagonal.glb` skeleton. `data/player-hitboxes.json` holds the same clips' hitbox bones in inches, appended after the existing data, with `additive` set on the bind-relative jump additives.
+
 ## Reference implementation
 
 Where shipped data stops, behavior follows the leaked CS:GO source at [cstrike15_src f82112a](https://github.com/perilouswithadollarsign/cstrike15_src/tree/f82112a2388b841d72cb62ca48ab1846dfcc11c8). It is the closest available reference, not CS2's implementation, and every value below that cites it is an assumption about CS2.

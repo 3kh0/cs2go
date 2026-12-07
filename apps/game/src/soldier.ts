@@ -23,6 +23,15 @@ import { updateGloveModel, unregisterGloveModel, type GloveChoice } from "./glov
 import { isKnife, weaponSlot } from "./physics";
 import { characterLocomotion, characterPhase } from "@cs2go/simulation/character-locomotion";
 import {
+  characterAirPose,
+  createCharacterAir,
+  resetCharacterAir,
+  stepCharacterAir,
+  type CharacterAir,
+} from "@cs2go/simulation/character-air";
+import { SOURCE_UNIT } from "@cs2go/simulation/physics";
+import { characterActionWeight, type CharacterAction } from "@cs2go/simulation/character-actions";
+import {
   orderCharacterLayers,
   invalidateCharacterLayers,
 } from "@cs2go/simulation/character-layers";
@@ -64,7 +73,9 @@ export async function loadSoldierModels() {
       ensureAgentAnimationBones(model.scene, binding.scene);
       binding.release();
       const animations = sourceAnimations.map((clip) =>
-        completeAgentClip(agentClipForModel(clip, model.scene), model.scene),
+        clip.blendMode === T.AdditiveAnimationBlendMode
+          ? agentClipForModel(clip, model.scene)
+          : completeAgentClip(agentClipForModel(clip, model.scene), model.scene),
       );
       await gripLoad;
       const gripClips = worldGripClips();
@@ -145,7 +156,9 @@ export type Soldier = {
   previousReloadTime: number;
   activeActions: Set<T.AnimationAction>;
   carriedBomb: T.Group;
-  airTime: number;
+  air: CharacterAir;
+  airHeight: number;
+  acting: boolean;
 };
 export function disposeSoldier(soldier: Soldier) {
   soldier.disposed = true;
@@ -286,7 +299,9 @@ export function createSoldier(
     previousReloadTime: 0,
     activeActions: new Set([actions.idle_rifle]),
     carriedBomb,
-    airTime: 0,
+    air: createCharacterAir(),
+    airHeight: 0,
+    acting: false,
     rightHand,
     leftHand,
     weaponGripInverse: weapon.userData.buyGrip
@@ -489,8 +504,9 @@ export function resetSoldier(soldier: Soldier) {
   soldier.reloadTime = 0;
   soldier.nativeShotElapsed = soldier.nativeDrawElapsed = soldier.nativeReloadElapsed = Infinity;
   soldier.previousShotTime = soldier.previousDrawTime = soldier.previousReloadTime = 0;
-  soldier.airborne = soldier.jumping = false;
-  soldier.airTime = 0;
+  soldier.airborne = soldier.jumping = soldier.acting = false;
+  soldier.airHeight = 0;
+  resetCharacterAir(soldier.air);
   soldier.mixer.update(0);
   poseWeapon(soldier);
 }
@@ -550,7 +566,25 @@ export function animateSoldier(soldier: Soldier, speed: number, dt: number, aliv
       ? "pistol"
       : "rifle";
   const crouch = T.MathUtils.clamp(soldier.crouch, 0, 1);
-  soldier.airTime = soldier.networkPose?.air ?? (soldier.airborne ? soldier.airTime + dt : 0);
+  const network = soldier.networkPose;
+  if (network)
+    Object.assign(soldier.air, {
+      air: network.air,
+      fall: network.fall ?? false,
+      land: network.land ?? null,
+      height: network.height ?? 0,
+      spring: network.spring ?? 50,
+      cut: network.cut ?? false,
+    });
+  else
+    stepCharacterAir(
+      soldier.air,
+      dt,
+      soldier.airborne,
+      soldier.jumping,
+      soldier.airHeight,
+      speed <= 5 * SOURCE_UNIT && !soldier.acting,
+    );
   const locomotion = characterLocomotion(speed, soldier.moveX, soldier.moveZ, crouch);
   soldier.phase = soldier.networkPose?.phase ?? characterPhase(soldier.phase, dt, locomotion);
   soldier.stride = locomotion.reduce(
@@ -558,18 +592,21 @@ export function animateSoldier(soldier: Soldier, speed: number, dt: number, aliv
     0,
   );
   if (soldier.plant > 0) pose("planting", 1, soldier.plant);
-  else if (soldier.airborne) {
-    const name = `${soldier.jumping ? "jump_n" : "inair_stand"}_${family}`;
-    const duration = soldier.actions[name]?.getClip().duration ?? 1;
-    pose(
-      name,
-      1,
-      soldier.jumping
-        ? Math.min(1, soldier.airTime / duration)
-        : (soldier.airTime % duration) / duration,
+  else {
+    const air = characterAirPose(
+      soldier.air,
+      speed,
+      soldier.moveX,
+      soldier.moveZ,
+      crouch,
+      family,
+      (name) => soldier.actions[name]?.getClip().duration ?? 1,
     );
-  } else {
-    for (const sample of locomotion) pose(`${sample.name}_${family}`, sample.weight, soldier.phase);
+    if (air.ground > 0)
+      for (const sample of locomotion)
+        pose(`${sample.name}_${family}`, sample.weight * air.ground, soldier.phase);
+    for (const sample of air.samples) pose(sample.name, sample.weight, sample.progress);
+    for (const sample of air.additive) pose(sample.name, sample.weight, sample.progress);
   }
   if (soldier.plant === 0 && worldGrip(soldier.weaponIndex)) {
     pose(`grip_stand_${soldier.weaponIndex}`, 1 - crouch, 0);
@@ -595,21 +632,21 @@ export function animateSoldier(soldier: Soldier, speed: number, dt: number, aliv
     soldier.nativeReloadElapsed = soldier.networkPose.reload ?? Infinity;
   }
   const native = soldier.nativeActions;
-  const nativePose = (name: string, elapsed: number) => {
+  const nativePose = (name: CharacterAction, elapsed: number) => {
     const action = native?.[crouch > 0.5 ? `${name}_crouch` : name] ?? native?.[name];
-    if (!action || elapsed >= action.getClip().duration) return false;
-    action.play().setEffectiveWeight(1);
-    action.time = elapsed;
+    const duration = action?.getClip().duration ?? 0,
+      weight = action ? characterActionWeight(name, elapsed, duration) : 0;
+    if (!action || weight <= 0) return false;
+    action.play().setEffectiveWeight(weight);
+    action.time = Math.min(elapsed, duration);
     soldier.activeActions.add(action);
     return true;
   };
-  if (soldier.plant === 0) {
-    if (
-      !nativePose("shoot", soldier.nativeShotElapsed) &&
-      !nativePose("reload", soldier.nativeReloadElapsed)
-    )
-      nativePose("draw", soldier.nativeDrawElapsed);
-  }
+  soldier.acting =
+    soldier.plant === 0 &&
+    (nativePose("shoot", soldier.nativeShotElapsed) ||
+      nativePose("reload", soldier.nativeReloadElapsed) ||
+      nativePose("draw", soldier.nativeDrawElapsed));
   if (!soldier.networkPose) {
     soldier.nativeShotElapsed += dt;
     soldier.nativeDrawElapsed += dt;

@@ -6,6 +6,7 @@ import native from "./data/native-ragdoll.json";
 import { updateGloveModel } from "./gloves";
 import { createWeaponInstance } from "./weapon-instance";
 import * as weapons from "./weapons";
+import { createCharacterAir } from "@cs2go/simulation/character-air";
 import { registerActorLighting, setActorReflection, disposeActorLighting } from "./actor-lighting";
 
 vi.mock("./gloves", () => ({ updateGloveModel: vi.fn() }));
@@ -66,7 +67,9 @@ function actor(): Soldier {
     moveX: 0,
     moveZ: 0,
     phase: 0,
-    airTime: 0,
+    air: createCharacterAir(),
+    airHeight: 0,
+    acting: false,
     airborne: false,
     jumping: false,
     shotTime: 0,
