@@ -281,7 +281,15 @@ export async function prepareShadersBounded(
   roots: readonly T.Object3D[],
   camera: T.Camera,
   target: T.Scene,
-  { signal, batchSize = 4, scope = (work) => work() }: PreparationOptions = {},
+  {
+    signal,
+    // With KHR_parallel_shader_compile the driver links a batch on worker
+    // threads, but each batch still waits for its own programs. Four objects
+    // per batch serialized ~160 world/weapon programs at ~1 s each through
+    // ANGLE/D3D11 (~110 s before Play). Larger batches overlap those compiles.
+    batchSize = renderer.extensions.has("KHR_parallel_shader_compile") ? 48 : 4,
+    scope = (work) => work(),
+  }: PreparationOptions = {},
 ) {
   if (!Number.isInteger(batchSize) || batchSize < 1)
     throw new Error("Shader preparation batch size must be a positive integer");
