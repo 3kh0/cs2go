@@ -1,3 +1,6 @@
+# Check text out with LF on every OS: Oxfmt and the asset manifest hash LF bytes.
+* text=auto eol=lf
+
 # Imported shader bytes are pinned by asset hashes; preserve upstream whitespace.
 packages/assets/public/skins/shaders/*.wgsl -whitespace
 
