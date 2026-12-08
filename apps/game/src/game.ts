@@ -373,6 +373,9 @@ const alternateFlash = (weapon: number, alternateShot: boolean) =>
 const forward = new T.Vector3(0, 0, 1);
 const unit = new T.Vector3(1, 1, 1);
 const decalPoint = new T.Vector3();
+/** Spare layer: lights only, for refreshing the static sun shadow (30 and 31 are taken). */
+const shadowRefreshLayer = 29;
+
 export class Game {
   chat = new MatchChat(this);
   utility = new GameUtility(this);
@@ -1786,7 +1789,7 @@ export class Game {
   private cableResolution = new T.Vector2();
   private renderHost?: WorldRenderHost;
   private renderHostSize = new T.Vector2();
-  private shadowRefresh?: { target: T.WebGLRenderTarget; material: T.Material };
+  private shadowRefresh?: T.WebGLRenderTarget;
   /** Set when the worker failed for a reason a new worker would repeat. */
   private renderHostDisabled = false;
   /** Replacement workers left after lost WebGL contexts. */
@@ -1845,22 +1848,27 @@ export class Game {
     return !!host.current();
   }
   /** Map casters still shade actors on this thread. Refresh the static sun
-   * without drawing map color: a 1x1 target and a color-less override. */
+   * shadow without drawing anything else: the view camera sees only a spare
+   * layer that holds just the shadow lights. An override material over the
+   * map instead compiled a program per map object type (a 21 s first frame). */
   private refreshStaticShadows() {
     const world = this.world;
     if (!world.sun.shadow.needsUpdate) return;
-    this.shadowRefresh ??= {
-      target: new T.WebGLRenderTarget(1, 1),
-      material: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
-    };
+    this.shadowRefresh ??= new T.WebGLRenderTarget(1, 1);
+    const lights: T.Light[] = [];
+    world.root.traverse((object) => {
+      if ((object as T.Light).isLight && object.castShadow) lights.push(object as T.Light);
+    });
     const destination = this.renderer.getRenderTarget(),
-      override = this.scene.overrideMaterial;
+      mask = this.camera.layers.mask;
     try {
-      this.scene.overrideMaterial = this.shadowRefresh.material;
-      this.renderer.setRenderTarget(this.shadowRefresh.target);
+      for (const light of lights) light.layers.enable(shadowRefreshLayer);
+      this.camera.layers.set(shadowRefreshLayer);
+      this.renderer.setRenderTarget(this.shadowRefresh);
       this.renderer.render(this.scene, this.camera);
     } finally {
-      this.scene.overrideMaterial = override;
+      for (const light of lights) light.layers.disable(shadowRefreshLayer);
+      this.camera.layers.mask = mask;
       this.renderer.setRenderTarget(destination);
     }
   }

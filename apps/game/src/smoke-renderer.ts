@@ -398,34 +398,6 @@ export class SmokeComposite {
       object.material = depth;
     } else object.material = this.depthVariant(object.material);
   };
-  /** Compile, without drawing, the programs a depth consumer's captures use:
-   * depth-only scene variants and the linear, untoned scene-color variants
-   * native water samples. The caller supplies sky-frame/local-light state. */
-  compileCaptures(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Camera) {
-    const target = new T.WebGLRenderTarget(1, 1, {
-      type: T.HalfFloatType,
-      depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
-    });
-    target.texture.colorSpace = T.LinearSRGBColorSpace;
-    const destination = renderer.getRenderTarget(),
-      toneMapping = renderer.toneMapping;
-    const pending: Promise<unknown>[] = [];
-    try {
-      renderer.setRenderTarget(target);
-      renderer.toneMapping = T.NoToneMapping;
-      withoutSourceColorCorrection(() =>
-        withoutNativeMapGrade(() => pending.push(renderer.compileAsync(scene, camera))),
-      );
-      scene.traverseVisible(this.replaceMaterial);
-      pending.push(renderer.compileAsync(scene, camera));
-    } finally {
-      for (let i = 0; i < this.objects.length; i++) this.objects[i].material = this.originals[i];
-      this.objects.length = this.originals.length = 0;
-      renderer.toneMapping = toneMapping;
-      renderer.setRenderTarget(destination);
-    }
-    return Promise.all(pending).finally(() => target.dispose());
-  }
   render(
     renderer: T.WebGLRenderer,
     scene: T.Scene,

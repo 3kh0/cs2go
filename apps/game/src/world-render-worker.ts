@@ -375,28 +375,10 @@ async function init({ map, antialias, settings }: WorldRenderInit) {
     programs: renderer.info.programs?.length ?? 0,
     parallel: renderer.extensions.has("KHR_parallel_shader_compile"),
   });
-  // Water and effects capture the map into linear depth/color targets with
-  // their own program variants. Compile those now, in parallel and off the
-  // frame path, instead of stalling the first frame that looks at water.
-  withSourceSkyFrame(() => {
-    const compile = () => {
-      captures = smoke.compileCaptures(renderer, scene, camera);
-    };
-    if (world.nativeLocalLights) world.nativeLocalLights.render(renderer, compile);
-    else compile();
-  });
-  await captures;
-  // A few capture programs belong to passes compileAsync does not visit (the
-  // sky frame's effects and 3D skybox). One hidden frame with both captures
-  // forced compiles those now rather than on the first frame of a match.
-  forceCaptures = true;
-  try {
-    frame({ ...warmRequest(settings), id: -2 }, false);
-  } finally {
-    forceCaptures = false;
-  }
+  // Water and effects capture variants still compile on first use. Compiling
+  // them ahead, even in small batches after a match had started, kept the
+  // shared GPU process busy and blocked the main thread's own draws for 20 s.
 }
-let forceCaptures = false;
 function warmRequest(settings: WorldRenderSettings): WorldRenderFrame {
   return {
     type: "frame",
@@ -409,7 +391,6 @@ function warmRequest(settings: WorldRenderSettings): WorldRenderFrame {
     contacts: [],
   };
 }
-let captures: Promise<unknown> | undefined;
 /** One rigid and one skinned triangle compile both moving-sun depth programs. */
 function warmCasters(): WorldShadowCasters {
   const triangle = () => new Float32Array([0, 0, 0, 0.1, 0, 0, 0, 0.1, 0]);
@@ -509,14 +490,13 @@ function frame(request: WorldRenderFrame, send = true) {
 /** GameUtility.renderWorld without smoke: water, effects and coverage depth. */
 function drawWorld(request: WorldRenderFrame, time: number) {
   const water = world.nativeWater;
-  const waterVisible = !!water && (forceCaptures || water.needsDepth(camera));
+  const waterVisible = water?.needsDepth(camera) ?? false;
   if (water)
     for (const [id, x, y, z, height] of request.contacts)
       water.contact(id, contact.set(x, y, z), time, height);
   if (waterVisible) water!.prepareFrame(camera, time, world.sun);
   depthConsumer.color = waterVisible ? water!.color : undefined;
-  const effectsVisible =
-    !!world.nativeEffects && (forceCaptures || world.nativeEffects.needsDepth(camera));
+  const effectsVisible = world.nativeEffects?.needsDepth(camera) ?? false;
   const draw = () =>
     smoke.render(
       renderer,
