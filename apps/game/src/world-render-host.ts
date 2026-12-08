@@ -198,6 +198,7 @@ void main(){
       return;
     }
     this.stats.renderMs = data.renderMs;
+    this.stats.programs = data.programs;
     this.stats.frames++;
     this.pendingBitmap?.close();
     this.pendingBitmap = data.bitmap;
@@ -401,13 +402,8 @@ void main(){
       this.texture.needsUpdate = true;
     }
     if (!this.texture) return;
-    const material = this.blitMaterial;
-    if ("WORLD_FRAME_DISPLAY" in material.defines !== frame.display) {
-      if (frame.display) material.defines.WORLD_FRAME_DISPLAY = "";
-      else delete material.defines.WORLD_FRAME_DISPLAY;
-      material.needsUpdate = true;
-    }
-    const uniforms = material.uniforms;
+    this.syncDisplay(frame.display);
+    const uniforms = this.blitMaterial.uniforms;
     uniforms.frame.value = this.texture;
     uniforms.scale.value = frame.scale;
     uniforms.far.value = frame.camera[10];
@@ -422,8 +418,39 @@ void main(){
     }
   };
 
+  private syncDisplay(display: boolean) {
+    const material = this.blitMaterial;
+    if ("WORLD_FRAME_DISPLAY" in material.defines === display) return;
+    if (display) material.defines.WORLD_FRAME_DISPLAY = "";
+    else delete material.defines.WORLD_FRAME_DISPLAY;
+    material.needsUpdate = true;
+  }
+
+  private blitWarm?: boolean;
+  private blitTarget?: T.WebGLRenderTarget;
+  /** Compile the blit for the canvas and for render targets (the smoke depth
+   * pass, frame composites) outside a frame: three keys its program on the
+   * output target, and a variant first compiled mid-frame stalls that frame. */
+  warmBlit(renderer: T.WebGLRenderer) {
+    const frame = this.frame;
+    if (!frame || this.blitWarm === frame.display) return;
+    this.blitWarm = frame.display;
+    this.syncDisplay(frame.display);
+    const destination = renderer.getRenderTarget();
+    this.blitTarget ??= new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType });
+    try {
+      for (const target of [null, this.blitTarget]) {
+        renderer.setRenderTarget(target);
+        renderer.compile(this.blitScene, this.blitCamera);
+      }
+    } finally {
+      renderer.setRenderTarget(destination);
+    }
+  }
+
   dispose() {
     this.ready = false;
+    this.blitTarget?.dispose();
     this.worker.terminate();
     this.pendingBitmap?.close();
     this.pendingBitmap = undefined;

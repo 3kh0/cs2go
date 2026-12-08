@@ -74,6 +74,8 @@ Start-up: the worker loads the map right away but compiles only after the main t
 
 Water and effects compile their linear scene-capture variants in the worker on first use; the stale-frame fallback below keeps the view moving meanwhile. Compiling them ahead (in the background, after a match had started, or in batches of 8) blocked the main thread's own draws for about 20 s through the shared GPU process, and made match loading 23 s slower.
 
+three.js keys the blit's program on its output target: the canvas gets the output transform, a render target stays linear. The smoke depth pass is the first blit into a target, so `warmBlit` compiles both variants outside a frame once the first worker frame arrives. Compiled mid-frame, the target variant doubled the first smoke's hitch (about 490 ms against 230 ms without the worker). Frame replies carry the worker's program count (`stats.programs`), so first-use compiles during play show up there.
+
 Moving-sun shadows: each request also carries the main thread's moving-sun casters (bots, bodies, dropped items: meshes with `sourceSunDynamic` on the moving-sun layer, outside the map root). Geometry (position, index, skin attributes) is sent once per `BufferGeometry`. After that, each frame sends world and bind matrices plus each skeleton's bone matrices. The worker mirrors them as shadow-only meshes on the moving-sun layer, so their shadows fall on its map. Alpha-tested cutouts cast solid shadows there.
 
 Fallbacks:
@@ -89,4 +91,7 @@ Limitations:
 
 - The view lags one frame (accepted).
 - The map is resident on both threads.
+- The main-thread fallback draw can hitch (about 250–500 ms in testing) when it first draws the map after a long stretch of worker frames.
+- Checked on the Windows rig: at a 3840×2160 drawing buffer, frames held the 128 FPS cap with no stale frames, and the bitmap upload plus blit took about 0.1 ms of main-thread time. Online play against a local match server also uses worker frames; remote players were not part of that test. The production build serves the worker chunk from the service worker's precache.
+- Door swings refresh the static sun shadow on both threads. Measured on Dust II with a refresh forced every frame: 6–8 ms median frames with the worker, 15–18 ms without.
 - The muzzle-flash point light lives in the viewmodel scene and lights only the viewmodel, in both paths.

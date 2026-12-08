@@ -1845,7 +1845,9 @@ export class Game {
       contacts,
       host.collectCasters(this.scene.children, world.root),
     );
-    return !!host.current();
+    if (!host.current()) return false;
+    host.warmBlit(this.renderer);
+    return true;
   }
   /** Map casters still shade actors on this thread. Refresh the static sun
    * shadow without drawing anything else: the view camera sees only a spare

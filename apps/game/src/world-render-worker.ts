@@ -91,6 +91,8 @@ export type WorldRenderReply =
       scale: number;
       display: boolean;
       renderMs: number;
+      /** Programs compiled so far; growth during play means first-use compiles. */
+      programs: number;
     }
   | { type: "error"; message: string }
   /** The worker's WebGL context was lost; the host may start a new worker. */
@@ -482,6 +484,7 @@ function frame(request: WorldRenderFrame, send = true) {
       scale,
       display,
       renderMs: performance.now() - started,
+      programs: renderer.info.programs?.length ?? 0,
     },
     [bitmap],
   );
