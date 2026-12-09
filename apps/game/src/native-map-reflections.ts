@@ -31,6 +31,8 @@ function* nativeMapReflectionSteps(
   preservedNames: readonly string[] = [],
   options: {
     sharedField?: boolean;
+    /** Total physical block size, including the optional trailing pad. */
+    fieldBlockBytes?: number;
     worldToNative?: T.Matrix4;
     /** Only audited foliage or detail-debris ENV instances are admitted.
      * Matrices remain static after this coverage proof. */
@@ -129,7 +131,7 @@ function* nativeMapReflectionSteps(
       material.defines = { ...source.defines };
       copySourceDepth(source, material);
       if (instanceCandidates || sharedField) {
-        instanceField ??= createSourceReflectionField(data);
+        instanceField ??= createSourceReflectionField(data, options.fieldBlockBytes);
         instanceField.attach(material);
       }
       const previous = source.onBeforeCompile.bind(source);
@@ -156,6 +158,7 @@ function* nativeMapReflectionSteps(
             instanceField: instanceCandidates,
             sharedField,
             packedUniforms: !instanceCandidates && !sharedField,
+            fieldBlockBytes: options.fieldBlockBytes,
             ...(frame
               ? {
                   worldPosition:
@@ -170,7 +173,11 @@ function* nativeMapReflectionSteps(
         );
       };
       material.customProgramCacheKey = () =>
-        `${key}:native-world-reflections:${data.cubeSize}:${data.arraySplit}:${data.combined}:${!!data.volumes[0]?.worldToLocal}:${binding.uniforms.length}:${!!options.worldToNative}:${nativeFamily ?? "legacy"}:${instanceCandidates}:${instanceCandidates || sharedField ? "ubo13-banked16k" : "packed-default-v1"}`;
+        `${key}:native-world-reflections:${data.cubeSize}:${data.arraySplit}:${data.combined}:${!!data.volumes[0]?.worldToLocal}:${binding.uniforms.length}:${!!options.worldToNative}:${nativeFamily ?? "legacy"}:${instanceCandidates}:${
+          instanceCandidates || sharedField
+            ? `ubo13-banked${options.fieldBlockBytes ?? 16384}`
+            : "packed-default-v1"
+        }`;
       material.needsUpdate = true;
       materials.set(selection, material);
       return material;

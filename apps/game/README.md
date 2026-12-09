@@ -61,6 +61,18 @@ The trail look comes from the matching native system, with the values pinned in 
 
 Corpse ragdolls are solved in a module worker (`src/ragdoll-worker.ts`) so a burst of deaths does not stall the 128 Hz simulation. `src/ragdoll-host.ts` sends each new ragdoll's solver state, a query-only copy of the map collision (`MapCollision.snapshot`), and later door/breakable changes (`syncState`, keyed by `MapCollision.revision`), then batches one step message per frame. Bones are posed from the latest returned state, so a body trails its solver by about one frame. Where workers are unavailable or the worker errors, ragdolls continue on the main thread from their last returned state.
 
+## Native uniform blocks on ANGLE D3D11
+
+On Windows, Chromium browsers run WebGL through ANGLE on D3D11. ANGLE turns a uniform block whose only member is a large array (50 or more elements) into a StructuredBuffer. Each StructuredBuffer takes a fragment texture (SRV) slot after the samplers. ANGLE sizes that slot table at 16 and doesn't check it, so a program with more than 16 samplers plus structured buffers crashes the GPU process. Before this workaround, Nuke and Inferno reached 17 and Cache 18; Mirage peaks at 15, Vertigo and Dust II at 16.
+
+The workaround applies only when the renderer reports D3D11, or hides its backend (`nativeAngleD3D11Guarded` in `src/native-angle-srv-budget.ts`). Vulkan, Metal, OpenGL and Firefox keep their existing declarations.
+
+- **Reflection field:** sized to the device's `MAX_UNIFORM_BLOCK_SIZE` (64 KiB on D3D11), so large maps keep one block instead of two. That alone keeps Nuke and Inferno at 16.
+- **Final compile hook:** a hook on map and sky materials preprocesses the fragment shader with three.js's feature macros and counts the samplers it actually references. If samplers plus single-array blocks would exceed 16, it adds a trailing `vec4` member to the fewest blocks needed, which makes them ordinary constant buffers. It pads the same blocks in the vertex shader, because a block shared by both stages must match. When a condition or array size can't be evaluated, it counts conservatively. The uploaded groups always carry the extra `vec4`, so padded and unpadded programs share buffers.
+- **Environment parameters:** on D3D11 these use one small block per distinct parameter set (`NativeEnvironmentParameterField` with `compactBlocks`), with individually named `vec4` members and constant accesses. The block has no array, so it never takes a slot. It also avoids padding the shared 4095-row bank, whose dynamic indexing makes FXC compile very slowly. three.js r187 binds each block at its program's own block index, so the number of these blocks isn't limited by `MAX_UNIFORM_BUFFER_BINDINGS`.
+
+Padding a reflection block costs FXC compile time, so only the programs that need it pay it; on Cache those are its 16-sampler materials. To check a map, count each linked program's active sampler units plus its active single-array native blocks (Vulkan ANGLE links them without crashing).
+
 ## Render worker (opt-in)
 
 Add `?renderWorker` to the URL to draw the native map in a module worker (`src/world-render-worker.ts`) with its own `WebGLRenderer` on an `OffscreenCanvas`. It loads the same map through `loadNativeMap` (`src/worker-shims.ts` swaps `TextureLoader` for `ImageBitmapLoader`) and renders it with water, effects, coverage, local lights, cables, sky and PVS culling. Each frame it returns one opaque RGBA8 `ImageBitmap` twice the frame width (`src/world-frame-codec.ts`). The right half holds linear view depth in 24-bit fixed point. The left half holds color in one of two forms:

@@ -46,6 +46,7 @@ import { bindNativeFoliageVisibility } from "./native-foliage-visibility";
 import { assertNativeEnvironmentBudget } from "./native-environment-budget";
 import { combineNativeCoverage, ownNativeCoverage } from "./native-coverage";
 import { loadNativeComplexPaint } from "./native-complex-paint";
+import { applyNativeAngleSRVBudget } from "./native-angle-srv-budget";
 
 export type NativeSkyManifest = {
   model: string;
@@ -394,6 +395,7 @@ async function buildNativeMapSky(
   // The imported wrapper already places sky geometry in main-world space.
   // Include converted HDR cloud/glow materials, before moving them to overlay.
   if (fog) applyNativeMapFog(asset.scene, fog);
+  applyNativeAngleSRVBudget(asset.scene, renderer);
   // Preserve displaced shadow materials before replacing them with variants
   // bound to the final atlas/probe/reflection material clones.
   resources.capture(asset.scene);

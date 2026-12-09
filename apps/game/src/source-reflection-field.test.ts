@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import {
   createSourceReflectionField,
   packSourceReflectionRecords,
+  sourceReflectionFieldGLSL,
   sourceReflectionFieldLayout,
 } from "./source-reflection-field";
 import type { SourceReflections } from "./source-reflections";
@@ -72,7 +73,7 @@ test("std140 retains the complete65 record Float32 values within16KiB", () => {
     expect(Array.from(p.slice(20, 36))).toEqual(v.worldToLocal!.elements.map(Math.fround));
     expect(Array.from(p.slice(36, 52))).toEqual(v.localToWorld!.elements.map(Math.fround));
   }
-  expect(field.group.uniforms).toHaveLength(1);
+  expect(field.group.uniforms).toHaveLength(2);
 });
 test("large map fields retain all records in independently owned 16KiB blocks", () => {
   const d = data();
@@ -87,7 +88,8 @@ test("large map fields retain all records in independently owned 16KiB blocks", 
   field.groups.forEach((group, bank) => {
     const width = layout[bank];
     const values = (group.uniforms[0] as T.Uniform<T.Vector4[]>).value;
-    expect(values.length * 16).toBeLessThanOrEqual(16384);
+    expect(group.uniforms).toHaveLength(2);
+    expect(values.length * 16 + 16).toBeLessThanOrEqual(16384);
     values.forEach((value, word) =>
       restored.set(value.toArray(), (Math.floor(word / width) * 13 + offset + (word % width)) * 4),
     );
@@ -106,6 +108,21 @@ test("large map fields retain all records in independently owned 16KiB blocks", 
   );
   material.dispose();
   for (const spy of disposed) expect(spy).toHaveBeenCalledTimes(1);
+});
+test("a larger device block keeps complete records in one padded-allocation field", () => {
+  const d = data();
+  d.uniforms = Array.from({ length: 116 }, (_, i) => ({ ...d.uniforms[i % 65], index: i }));
+  d.volumes = Array.from({ length: 116 }, () => ({})) as SourceReflections["volumes"];
+  const field = createSourceReflectionField(d, 65536);
+  expect(sourceReflectionFieldLayout(116, 65536)).toEqual([13]);
+  const glsl = sourceReflectionFieldGLSL(116, 65536);
+  expect(glsl.match(/layout\(std140\)/g)).toHaveLength(1);
+  expect(glsl).not.toContain("Pad");
+  expect(field.groups).toHaveLength(1);
+  const values = (field.group.uniforms[0] as T.Uniform<T.Vector4[]>).value;
+  expect(values).toHaveLength(116 * 13);
+  expect(values.length * 16 + 16).toBeLessThanOrEqual(65536);
+  expect(field.group.uniforms).toHaveLength(2);
 });
 test("shared block releases once after its last final material and rejects unproved coexisting groups", () => {
   const field = createSourceReflectionField(data()),

@@ -70,6 +70,7 @@ import { loadNativeMapLocalLights, applyNativeMapLocalLights } from "./native-ma
 import { retainImportedSceneryMatrices } from "./imported-scenery-matrices";
 import { bindSourceProbeField } from "./source-probe-field";
 import { NativeEnvironmentParameterField } from "./native-environment-parameter-field";
+import { applyNativeAngleSRVBudget, nativeAngleD3D11Guarded } from "./native-angle-srv-budget";
 import { loadMapVisibility, MapVisibility } from "./map-visibility";
 export type NativeMapConfig = {
   model?: string;
@@ -554,8 +555,9 @@ async function buildNativeMap(
     : undefined;
   const environmentParameterField = performanceMap
     ? new NativeEnvironmentParameterField(
-        gl.getParameter(gl.MAX_UNIFORM_BLOCK_SIZE) / 16,
+        gl.getParameter(gl.MAX_UNIFORM_BLOCK_SIZE) / 16 - 1,
         Math.max(1, Math.floor(gl.getParameter(gl.MAX_UNIFORM_BUFFER_BINDINGS) / 4)),
+        nativeAngleD3D11Guarded(renderer),
       )
     : undefined;
   if (environmentParameterField) resources.onDispose(() => environmentParameterField.dispose());
@@ -602,6 +604,7 @@ async function buildNativeMap(
       {
         instances: nativeClutter?.instances,
         sharedField: performanceMap,
+        fieldBlockBytes: gl.getParameter(gl.MAX_UNIFORM_BLOCK_SIZE),
       },
     );
   if (nativeFog) applyNativeMapFog(asset.scene, nativeFog);
@@ -618,6 +621,7 @@ async function buildNativeMap(
         environmentParameterField?.attach(material);
       }
     });
+  applyNativeAngleSRVBudget(asset.scene, renderer);
   // Lighting/reflection adapters clone color materials. Retain any earlier
   // shadow variants, then bind the final material's own instance/tint state.
   resources.capture(asset.scene);

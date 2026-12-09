@@ -3,12 +3,16 @@ import type { SourceReflections } from "./source-reflections";
 export const sourceReflectionFieldWords = 13;
 // WebGL2 guarantees 16KiB per block. Split record columns across blocks so
 // every record remains directly addressable without shader selection branches.
+// Reserve a trailing vec4 in the uploaded buffer. Programs at ANGLE D3D11's
+// SRV limit declare that member to disable StructuredBuffer translation; other
+// programs legally bind this larger buffer to the unpadded std140 declaration.
 export const sourceReflectionBlockBytes = 16384;
+export const nativeUniformBlockPadBytes = 16;
 export function sourceReflectionFieldLayout(
   count: number,
   blockBytes = sourceReflectionBlockBytes,
 ) {
-  const capacity = Math.floor(blockBytes / (count * 16));
+  const capacity = Math.floor((blockBytes - nativeUniformBlockPadBytes) / (count * 16));
   if (!Number.isInteger(count) || count < 1 || !Number.isFinite(capacity) || capacity < 1)
     throw new Error("Invalid native reflection block capacity");
   if (capacity >= 13) return [13];
@@ -81,7 +85,8 @@ export function createSourceReflectionField(
     offset += length;
     return new T.UniformsGroup()
       .setName(`NativeSourceReflectionField${i || ""}`)
-      .add(new T.Uniform(words));
+      .add(new T.Uniform(words))
+      .add(new T.Uniform(new T.Vector4()));
   });
   const users = new Set<T.Material>();
   let disposed = false;
