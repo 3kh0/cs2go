@@ -1,0 +1,85 @@
+{
+  "source": "Valve Counter-Strike 2 installed VPK content; read-only export",
+  "sourceBuild": [
+    "ClientVersion=2000952",
+    "ServerVersion=2000952",
+    "PatchVersion=1.42.0.1",
+    "ProductName=cs2",
+    "appID=730",
+    "ServerAppID=2347773",
+    "SourceRevision=11314713",
+    "VersionDate=Dec 07 2026",
+    "VersionTime=13:47:54"
+  ],
+  "vpkDirectory": {
+    "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\pak01_dir.vpk",
+    "bytes": 8181738,
+    "sha256": "40b7509fc7c784aa64d80532a3fd773323dbd881f484c572bb1326671eff7339"
+  },
+  "decoder": {
+    "path": "Source2Viewer-CLI 21.2.0.0",
+    "sha256": "13ab252b5d5ffa115a79396f077abf3cbeff6cf6712e7fad8e5953e9cd442f87"
+  },
+  "conversion": "Source2Viewer --decompile; decoded SVG and PNG bytes copied unchanged",
+  "resources": [
+    {
+      "resource": "panorama/images/icons/ui/buyzone.vsvg_c",
+      "sourceBytes": 3809,
+      "sourceSha256": "6602f90b04236017201feefa38cf99715ad2fa1455371f31f9d5f4baab7c6297",
+      "output": "buyzone.svg",
+      "outputBytes": 3003,
+      "outputSha256": "d95681455f21e6186193244b31278dad0f9a339c4049c3f1d558205437c8de2d"
+    },
+    {
+      "resource": "panorama/images/hud/gameinstructor/icon_key_generic_png.vtex_c",
+      "sourceBytes": 4181,
+      "sourceSha256": "9e48b09f250378b96604c621bf6e8fc27b1021a4e6635d3cb2387cbd5a9dd708",
+      "output": "key-generic.png",
+      "outputBytes": 2161,
+      "outputSha256": "98bca6f326a2e22c37f3b47d8044691ec26362037f5c0777351dad19770e9cf0"
+    },
+    {
+      "resource": "panorama/images/hud/gameinstructor/icon_key_wide_png.vtex_c",
+      "sourceBytes": 4454,
+      "sourceSha256": "20e95e5791a582b1be7c08d7d07c87d223cb9a0d61bb083d03f0ad59689bafa3",
+      "output": "key-wide.png",
+      "outputBytes": 2434,
+      "outputSha256": "c5fc9cf4cc9fc00acf4fccbcf9c7caee68d20c28e12e3fc77497629321ced2fa"
+    }
+  ],
+  "stateReferences": [
+    {
+      "resource": "panorama/layout/hud/hudmoney.vxml_c",
+      "decodedSha256": "6e8f99895012d51d1a9405036b498fabcd2b310baa68ea8dee75a59807f98e95",
+      "evidence": "buyzone.vsvg beside the money panel; CSGOMoneyPanel.money__in-buy-zone controls buy-zone icon visibility; buymenu suppresses it"
+    },
+    {
+      "resource": "panorama/styles/hud/hudmoney.vcss_c",
+      "decodedSha256": "5bca8bd6df161f5b67d41fd92d3fb5e946afa522fb8664ef90e6379756824926",
+      "evidence": "30px lightgreen buy-zone icon, transparent default icon, visible in money__in-buy-zone"
+    },
+    {
+      "resource": "panorama/layout/hud/hudinstructor.vxml_c",
+      "decodedSha256": "95ae36b3af97274f69be352bb339f3df970f5436c71f97adcdaa75a253edc25f",
+      "evidence": "LocatorIcon key binding and LocatorCaption beside the objective"
+    },
+    {
+      "resource": "panorama/styles/hud/hudinstructor.vcss_c",
+      "decodedSha256": "8d3b2d398b48ad796d9ba2ab23793a7f0df408feabde5ba9fd3308502a691b6f",
+      "evidence": "translucent #22222299 rounded caption background, 50px key icon, white caption and black key text"
+    },
+    {
+      "resource": "panorama/scripts/hud/hudinstructor.vts_c",
+      "decodedSha256": "3fba4f438cf5cbcee05269567d05bd6b93c5720bb5c306d0a9bc49f9866fa083",
+      "evidence": "gets the current binding with GetBinding; generic key icon for labels up to three characters and wide icon above three"
+    },
+    {
+      "resource": "resource/csgo_english.txt",
+      "tokens": {
+        "TabletHintBuy": "[{s:bind_buymenu}] Buy Menu",
+        "TR_UseToDefuseBomb": "Hold to Defuse Bomb"
+      }
+    }
+  ],
+  "limitations": "Decoded layouts and styles are reconstructed Source2Viewer output, not pre-compilation Valve source. CS2GO uses its own HUD state and keyLabel representation; it does not run Panorama or Steam Input."
+}

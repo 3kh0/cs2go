@@ -1,6 +1,47 @@
 #hud {
   --notice-unit: min(1px, 0.092593vh);
 }
+#defuse-hint {
+  position: absolute;
+  top: calc(50% + 70 * var(--notice-unit));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--notice-unit));
+  max-width: calc(100% - 32px);
+  padding: calc(4 * var(--notice-unit)) calc(16 * var(--notice-unit)) calc(4 * var(--notice-unit))
+    calc(4 * var(--notice-unit));
+  border-radius: calc(10 * var(--notice-unit));
+  background: #22222299;
+  color: white;
+  font-size: calc(22 * var(--notice-unit));
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 2px 2px 2px #000;
+}
+.hud-keycap {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: calc(44 * var(--notice-unit));
+  height: calc(44 * var(--notice-unit));
+  padding: 0 5px 3px;
+  border: 0;
+  border-radius: 0;
+  background: url("/icons/hud/key-generic.png") 0 0 / 100% 100% no-repeat;
+  color: #111;
+  font-family: "Stratum2", sans-serif;
+  font-size: calc(21 * var(--notice-unit));
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: none;
+}
+.hud-keycap[data-wide="true"] {
+  width: calc(88 * var(--notice-unit));
+  background-image: url("/icons/hud/key-wide.png");
+  font-size: calc(17 * var(--notice-unit));
+}
 #bomb-action,
 #match-waiting {
   position: absolute;
@@ -145,6 +186,7 @@ body:has(#scoreboard:not(.hidden)) #round-banner {
 }
 body:has(#scoreboard:not(.hidden)) #match-waiting,
 body:has(#scoreboard:not(.hidden)) #bomb-action,
+body:has(#scoreboard:not(.hidden)) #defuse-hint,
 body:has(#scoreboard:not(.hidden)) #hud-alert,
 body:has(#loadout:not(.hidden)) #hud-alert {
   visibility: hidden;

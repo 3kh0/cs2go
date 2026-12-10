@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "cb42543d4282edb93f499b8ddd5e35b14a117a3aefe86daf73d86ad209e81e87",
+  "release": "d19bd74e0812ccfc5f40b08787a1a73147d65d86627f634adcec4e72ae2a4898",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -17139,6 +17139,17 @@
       "bytes": 3617,
       "object": "objects/408501558b8ba1968eed31df0628b38574dc1a778afbff6c8170f50dbb30292e.png"
     },
+    "icons/hud/action-hints-source.json": {
+      "sha256": "63893acad60454d23e6e90bad8602fdbdf7b41846796e118d400f9d6c2d44800",
+      "bytes": 3773,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a4a28ccb6a6209f1058a33db1f774775e533de2bda4477eea9aca6cc0add9bad",
+        "bytes": 1438
+      },
+      "object": "objects/a4a28ccb6a6209f1058a33db1f774775e533de2bda4477eea9aca6cc0add9bad.json.br"
+    },
     "icons/hud/armor_helmet.svg": {
       "sha256": "56b49a4d60cc68527cdaf4d108bd20627bba87d2d7fe4d7aefaf625e7f6ffdd0",
       "bytes": 12850,
@@ -17160,6 +17171,39 @@
         "bytes": 2835
       },
       "object": "objects/87e36876d2e5ce7a9507b1409f38d6205fda5ac21a0a5b644b06b7e8e161440a.svg.br"
+    },
+    "icons/hud/buyzone.svg": {
+      "sha256": "d95681455f21e6186193244b31278dad0f9a339c4049c3f1d558205437c8de2d",
+      "bytes": 3003,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8c7a522aed900ce373260cb9241541a3149771c7786947581cd2493e8f47e1a4",
+        "bytes": 1090
+      },
+      "object": "objects/8c7a522aed900ce373260cb9241541a3149771c7786947581cd2493e8f47e1a4.svg.br"
+    },
+    "icons/hud/key-generic.png": {
+      "sha256": "98bca6f326a2e22c37f3b47d8044691ec26362037f5c0777351dad19770e9cf0",
+      "bytes": 2161,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "5d2bde50f1c52c072c60a61f09e300e929c70895f944b1cde88bb73523216261",
+        "bytes": 1958
+      },
+      "object": "objects/5d2bde50f1c52c072c60a61f09e300e929c70895f944b1cde88bb73523216261.png.br"
+    },
+    "icons/hud/key-wide.png": {
+      "sha256": "c5fc9cf4cc9fc00acf4fccbcf9c7caee68d20c28e12e3fc77497629321ced2fa",
+      "bytes": 2434,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "6dc34b55ee587cfe7607603573e54c43878f00cf1248b70e86d2d93b8d4e147c",
+        "bytes": 2116
+      },
+      "object": "objects/6dc34b55ee587cfe7607603573e54c43878f00cf1248b70e86d2d93b8d4e147c.png.br"
     },
     "icons/hud/source.json": {
       "sha256": "6521d2d31e3e088b85a1d985b798073803c0af52e98775c69f1b995735d3248f",

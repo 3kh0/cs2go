@@ -352,6 +352,14 @@ const setStyle = (id: string, property: string, value: string) => {
   el(id).style.setProperty(property, value);
 };
 const toggle = (id: string, show: boolean) => el(id).classList.toggle("hidden", !show);
+function updateKeyHint(id: "buy-hint" | "defuse-hint", visible: boolean, binding: string) {
+  toggle(id, visible);
+  if (!visible) return;
+  const label = keyLabel(binding);
+  setText(`${id}-key`, label);
+  // CSGOHudInstructor switches to its wide key texture above three characters.
+  el(`${id}-key`).dataset.wide = String(label.length > 3);
+}
 const clamp = T.MathUtils.clamp;
 const step = 1 / 128;
 const botDesired = new T.Vector2();
@@ -7026,6 +7034,26 @@ export class Game {
   }
 
   updateUI() {
+    updateKeyHint(
+      "buy-hint",
+      this.locked && el("loadout").classList.contains("hidden") && this.canBuy(),
+      this.settings.bindings.KeyB,
+    );
+    const bomb = this.bomb;
+    const defuseRange = this.network ? 1.8 : 2;
+    updateKeyHint(
+      "defuse-hint",
+      this.locked &&
+        this.active &&
+        !this.dead &&
+        this.team === "ct" &&
+        this.roundPause === 0 &&
+        !!bomb?.planted &&
+        bomb.timer > 0 &&
+        bomb.defuser !== "player" &&
+        this.position.distanceToSquared(bomb.position) < defuseRange * defuseRange,
+      this.settings.bindings.KeyE,
+    );
     updateDeathmatchHud(
       this.active && this.mode === "deathmatch",
       this.active && this.mode === "deathmatch" ? this.deathmatchStandings : [],

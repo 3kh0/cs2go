@@ -1754,6 +1754,22 @@ kbd {
 #money {
   font-size: 25px;
 }
+#buy-hint {
+  order: 4;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: white;
+  font-size: 15px;
+  text-shadow: 1px 1px 2px #000;
+}
+#buy-hint > img {
+  width: 28px;
+  height: 28px;
+  filter: url(#hud-icon-tint);
+}
 
 /* The match menu releases input while the world and scoreboard remain live. */
 #pause {
