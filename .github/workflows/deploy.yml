@@ -90,7 +90,8 @@ jobs:
           BASE: ${{ needs.changes.outputs.base }}
         run: |
           # Every path is checked; contents changed since the last successful
-          # release are hashed from their blobs. na1 still verifies wire bytes.
+          # release are hashed from their blobs. na1 still verifies source
+          # identities and any cached wire payloads before publishing.
           base=HEAD
           if [ "$BASE" != HEAD ]; then
             if git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE"; then

@@ -36,10 +36,12 @@ test("incremental preparation preserves cold output and rechecks changed and add
     await writeFile(join(root, "public", "tiny.bin"), Buffer.from([1]));
     await writeFile(join(root, "public", "removed.bin"), Buffer.from([2]));
     await writeFile(join(root, "public", "compressed.json"), "unchanged metadata".repeat(500));
+    await writeFile(join(root, "public", "model.glb"), "model bytes");
     const first = await prepare(root);
     await writeFile(join(root, "manifest.json"), JSON.stringify(first));
     const previous = await readManifest(root);
-    // A previous no-benefit decision survives a cleared compression cache.
+    // A previous no-benefit decision survives a cleared compression cache, and
+    // generation reuses manifest gzip identities without re-encoding GLBs.
     await rm(join(root, ".cache"), { recursive: true });
     assert.deepEqual(await prepare(root, previous.files, undefined, true), first);
     await assert.rejects(readFile(transportPath(root, first.files["tiny.bin"].sha256)), {
@@ -47,9 +49,13 @@ test("incremental preparation preserves cold output and rechecks changed and add
     });
     const compressedCache = transportPath(root, first.files["compressed.json"].sha256);
     await assert.rejects(readFile(compressedCache), { code: "ENOENT" });
+    const model = first.files["model.glb.gz"];
+    const modelCache = join(root, ".cache", `${model.inputSha256}.glb.gz`);
+    await assert.rejects(readFile(modelCache), { code: "ENOENT" });
     // Publishing/verification must recreate and validate missing wire bytes.
     assert.deepEqual(await prepare(root, previous.files), first);
     assert.ok((await readFile(compressedCache)).length > 0);
+    assert.ok((await readFile(modelCache)).length > 0);
     await writeFile(join(root, "public", "tiny.bin"), "new compressible data".repeat(500));
     await writeFile(join(root, "public", "added.json"), "new kit metadata".repeat(500));
     await rm(join(root, "public", "removed.bin"));
@@ -201,6 +207,39 @@ test("verification reuses unchanged no-transport decisions but generation and ch
     assert.notEqual(changed.release, original.release);
     assert.equal(changed.files["tiny.bin"].transport.quality, 11);
     assert.ok((await readFile(transportPath(root, changed.files["tiny.bin"].sha256))).length > 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("identity verification trusts unchanged wire identities but checks cached payloads", async () => {
+  const root = await mkdtemp(join(tmpdir(), "cs2go-verify-identity-"));
+  try {
+    await mkdir(join(root, "public"));
+    await writeFile(join(root, "public", "data.json"), "repeated metadata\n".repeat(1000));
+    const manifest = await prepare(root);
+    const entry = manifest.files["data.json"];
+    const cached = transportPath(root, entry.sha256);
+    assert.ok(entry.transport);
+    assert.ok((await readFile(cached)).length > 0);
+    // Verification must not rebuild missing wire merely to prove the manifest.
+    await rm(cached);
+    assert.deepEqual(
+      await prepare(root, manifest.files, undefined, false, { verifyWire: true }),
+      manifest,
+    );
+    await assert.rejects(readFile(cached), { code: "ENOENT" });
+    // A payload from another codec build is discarded, not treated as a stale
+    // manifest: unchanged source bytes remain pinned by the manifest identity.
+    await writeFile(cached, "corrupt");
+    assert.deepEqual(
+      await prepare(root, manifest.files, undefined, false, { verifyWire: true }),
+      manifest,
+    );
+    await assert.rejects(readFile(cached), { code: "ENOENT" });
+    // Full verification regenerates and validates the missing wire bytes.
+    assert.deepEqual(await prepare(root, manifest.files), manifest);
+    assert.ok((await readFile(cached)).length > 0);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

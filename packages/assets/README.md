@@ -4,11 +4,13 @@
 
 After changing anything under `public/`, run `bun run assets:prepare` and commit the updated `manifest.json` in the same push.
 
-| Command                  | Purpose                                                                                                                                 |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run assets:prepare` | Regenerates `manifest.json`, including Brotli transport encodings.                                                                      |
-| `bun run assets:check`   | Compares source paths and raw hashes with the manifest. It does no compression, so it finishes in seconds. `bun run check` includes it. |
-| `bun run assets:verify`  | Rebuilds every wire encoding and requires an identical manifest. The na1 sync service runs it before publishing.                        |
+| Command                  | Purpose                                                                                                                                                                                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run assets:prepare` | Regenerates `manifest.json` and re-encodes only new or changed sources.                                                                                                                                                                        |
+| `bun run assets:check`   | Compares source paths and raw hashes with the manifest. It does no compression, so it finishes in seconds. `bun run check` includes it.                                                                                                        |
+| `bun run assets:verify`  | Checks source identities and any cached wire payloads against the manifest without re-encoding unchanged assets. The na1 sync service runs it before publishing. Add `--full` to rebuild every Brotli/Gzip encoding and prove reproducibility. |
+
+Generation and verification reuse `.cache/identities.json` plus content-addressed payloads, so unchanged assets cost a hash or a stat rather than a re-compression. `--full` ignores those identities, inflates every `.gz` and re-encodes every wire payload; use it after changing compression code, Brotli parameters, or the manifest generator. Another zlib/Brotli build can emit a different valid stream for the same input, so verification discards a cached payload that does not match the pinned manifest and warns instead of failing an unchanged asset. Set `CS2GO_ASSET_WORKERS` to override concurrency (default: available CPUs, capped at 8).
 
 ## Publication
 

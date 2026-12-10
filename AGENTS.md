@@ -67,6 +67,14 @@ Install browser binaries when needed with `bun run --bun playwright install chro
 
 Read `README.md` and `packages/assets/public/audio/source/manifest.json` before modifying imported assets. Weapon OBJs and the first sound pack came from user-supplied Downloads folders. Those original source files are external inputs; leave them intact and keep converted runtime assets in `packages/assets/public/`.
 
+### Asset hashes are release-critical
+
+- Treat `packages/assets/manifest.json` as generated output. Never hand-edit `release`, `sha256`, `bytes`, or transport hashes to silence a failure; regenerate the file with `bun run assets:prepare`.
+- After any byte change under `packages/assets/public/`, regenerate the manifest in the same commit and push. That includes runtime files, source/catalog JSON, icons, and the READMEs inside `public/`; editing a `public/` file or README after preparing makes the recorded hashes stale.
+- Before every push that touches assets, run `bun run assets:verify`, not only `bun run check`. `assets:check` compares source paths and raw hashes and does no compression, so it can pass while transport encodings, the `release` hash, or the bytes production serves would differ. `verify` checks source identities and cached wire payloads without re-encoding unchanged assets; run `bun run assets:verify --full` when compression code, Brotli parameters, or the manifest generator change, or when auditing a release. `--full` re-encodes with the local zlib/Brotli build, so treat a cross-platform stream difference as informational when it still decodes to the same source bytes.
+- If an asset commit is amended, rebased, or merged, re-run `bun run assets:prepare` and `bun run assets:verify` and commit the resulting manifest. The `release` hash covers the exact file list and bytes, so any later `public/` change invalidates it.
+- Never upload to R2 or write `objects/`, `releases/`, or verification receipts by hand. The na1 `cs2go-assets-sync` service checks the `main` tip, publishes `manifest.release`, and records the receipt; a manually shifted release or unhashed upload is never verified or deployed.
+
 The additional historical sound library comes from pinned `sourcesounds/csgo` inputs. Kill-feed icons come from the user's Killfeed Generator reference. Provenance and licenses remain beside runtime assets; packages/assets/README.md covers maintained tools and historical converter recovery. Keep attribution and regeneration instructions accurate, and retain local assets for development/offline play; production may use the pinned R2 CDN and optional Steam API.
 
 The supplied OBJs are static meshes. Runtime combines imported native clips with reconstructed playback, retargeting and procedural behavior; imported samples do not establish complete native animation-graph parity. Ballistic and economy attributes use the documented pinned shipped-data snapshot, while body thickness and collision behavior retain approximations. Distinguish verified source values from approximations when changing or describing behavior.
@@ -79,7 +87,7 @@ The supplied OBJs are static meshes. Runtime combines imported native clips with
 
 ## Validation and delivery
 
-Run `bun run check` and `bun run build` for code/toolchain changes. Run relevant unit tests for movement, collision, or ballistics changes. Use browser tests for input, pointer lock, weapons, scopes, audio, menus, or gameplay integration.
+Run `bun run check` and `bun run build` for code/toolchain changes. Run relevant unit tests for movement, collision, or ballistics changes. Use browser tests for input, pointer lock, weapons, scopes, audio, menus, or gameplay integration. For any change under `packages/assets/public/`, also run `bun run assets:prepare` and `bun run assets:verify`, then commit the regenerated `manifest.json` in the same push; a stale manifest fails the deploy gate and the na1 publication. Use `--full` on the verification when the asset encoder changes.
 
 Visually inspect meaningful rendering and animation changes in Chromium; passing numeric checks alone does not establish a convincing animation. Screenshots go in the ignored `artifacts/` directory. Check browser errors and external requests when changing asset loading. Avoid adding tests that merely repeat implementation details.
 

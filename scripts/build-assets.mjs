@@ -113,7 +113,7 @@ export function buildAssets() {
         let progress;
         const report = () =>
           config.logger.info(
-            `[assets] ${progress ? `${progress.completed}/${progress.total} checked` : "Scanning local asset tree"} - ${((performance.now() - started) / 1000).toFixed(1)}s (hashes, gzip and Brotli quality 11)`,
+            `[assets] ${progress ? `${progress.completed}/${progress.total} checked` : "Scanning local asset tree"} - ${((performance.now() - started) / 1000).toFixed(1)}s (hashes and changed encodings)`,
           );
         report();
         const heartbeat = setInterval(report, 2000);

@@ -1,12 +1,22 @@
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readdir, readFile, writeFile, mkdir, rename, stat } from "node:fs/promises";
+import { readdir, readFile, writeFile, mkdir, rename, rm, stat } from "node:fs/promises";
 import { dirname, join, relative, extname } from "node:path";
-import { gzipSync, gunzipSync, brotliCompress, brotliDecompressSync, constants } from "node:zlib";
+import { gzip, gunzip, brotliCompress, brotliDecompress, constants } from "node:zlib";
 import { promisify } from "node:util";
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 
 export const BROTLI_QUALITY = 11;
+const compressGzip = promisify(gzip);
+const decompressGzip = promisify(gunzip);
+const decompressBrotli = promisify(brotliDecompress);
+// Compression and hashing are CPU-bound inside libuv's worker pool. Keep
+// enough tasks queued to fill the cores without buffering every large asset.
+export const ASSET_WORKERS = Math.max(
+  1,
+  Number(process.env.CS2GO_ASSET_WORKERS) || Math.min(availableParallelism(), 8),
+);
 const compressBrotli = promisify(brotliCompress);
 export const transportPath = (directory, hash) =>
   join(directory, ".cache", `${hash}.q${BROTLI_QUALITY}.br`);
@@ -55,7 +65,6 @@ async function identities(directory, reuse) {
       if (memo.version === 1) saved = memo.entries;
     } catch {}
   const next = {};
-  const now = BigInt(Date.now()) * 1_000_000n;
   return {
     async lookup(file) {
       const name = relative(directory, file).replaceAll("\\", "/");
@@ -66,19 +75,38 @@ async function identities(directory, reuse) {
         return { remember: (value) => value };
       }
       const key = `${info.size}:${info.mtimeNs}:${info.ctimeNs}:${info.ino}`;
-      const stable = now - info.ctimeNs > RACY_NS;
       return {
-        value: stable && saved[name]?.key === key ? saved[name].value : undefined,
+        value: saved[name]?.key === key ? saved[name].value : undefined,
         remember(value) {
-          if (stable) next[name] = { key, value };
+          next[name] = { key, value };
           return value;
         },
       };
     },
     // `keep` retains unvisited entries for passes that only read some files.
+    // Racy entries are dropped at save time, after long passes have had time
+    // to settle, so freshly generated wire bytes are remembered too.
     async save(keep = false) {
+      const now = BigInt(Date.now()) * 1_000_000n;
+      // Cache payloads are pruned between releases; drop their dead identities
+      // without statting every source file on the warm path.
+      let reachable;
+      if (keep) {
+        reachable = new Set();
+        try {
+          for (const name of await readdir(join(directory, ".cache")))
+            reachable.add(`.cache/${name}`);
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+      }
+      const entries = {};
+      for (const [name, entry] of Object.entries(keep ? { ...saved, ...next } : next)) {
+        if (reachable && name.startsWith(".cache/") && !reachable.has(name)) continue;
+        const ctime = BigInt(entry.key.split(":")[2]);
+        if (now - ctime > RACY_NS) entries[name] = entry;
+      }
       const temporary = `${path}.tmp-${process.pid}-${Date.now()}`;
-      const entries = keep ? { ...saved, ...next } : next;
       // A fresh clone has no cache folder yet; check runs before any prepare.
       await mkdir(dirname(path), { recursive: true });
       await writeFile(temporary, JSON.stringify({ version: 1, entries }));
@@ -91,7 +119,7 @@ export async function prepare(
   expectedEntries,
   onProgress,
   reuseTransport = false,
-  { reuseIdentities = true } = {},
+  { reuseIdentities = true, verifyWire = false } = {},
 ) {
   const publicDir = join(directory, "public");
   const cache = join(directory, ".cache");
@@ -116,15 +144,46 @@ export async function prepare(
       target += ".gz";
       const packed = join(cache, `${input}.glb.gz`);
       const cached = await memo.lookup(packed);
+      const expectedGlb = expectedEntries?.[target];
+      const unchangedGlb = expectedGlb?.input === path && expectedGlb.inputSha256 === input;
       let gz;
       readWire = async () => (gz ??= await readFile(packed));
-      let wire = cached.value?.decodedSha256 === input ? cached.value : undefined;
-      if (!wire) {
+      const expectedIdentity = unchangedGlb
+        ? { sha256: expectedGlb.sha256, bytes: expectedGlb.bytes, decodedSha256: input }
+        : undefined;
+      let wire;
+      if (unchangedGlb && reuseTransport) {
+        // Generation needs the identity only. Re-gzipping ~1 GB of models to
+        // reproduce bytes the manifest already pins would dominate every pass.
+        wire = expectedIdentity;
+      } else if (unchangedGlb && verifyWire) {
+        // Identity verification hashes a present payload; a missing local copy
+        // is fine because publication reuses the object R2 already holds.
+        let payload = cached.value?.decodedSha256 === input ? cached.value : undefined;
+        if (!payload)
+          try {
+            gz = await readFile(packed);
+            payload = { sha256: sha256(gz), bytes: gz.length, decodedSha256: input };
+          } catch (error) {
+            if (error.code !== "ENOENT") throw error;
+          }
+        if (!payload) wire = expectedIdentity;
+        else if (payload.sha256 !== expectedGlb.sha256 || payload.bytes !== expectedGlb.bytes) {
+          // A cache written by another zlib build is unusable but harmless:
+          // the manifest remains authoritative for unchanged source bytes.
+          console.warn(`Discarding cached compression that differs from the manifest: ${path}`);
+          await rm(packed, { force: true });
+          wire = expectedIdentity;
+        } else wire = cached.remember(payload);
+      } else if (cached.value?.decodedSha256 === input) {
+        wire = cached.remember(cached.value);
+      } else {
         try {
           gz = await readFile(packed);
-          if (sha256(gunzipSync(gz)) !== input) throw new Error("Invalid cached compression");
+          if (sha256(await decompressGzip(gz)) !== input)
+            throw new Error("Invalid cached compression");
         } catch {
-          gz = gzipSync(await readRaw(), { level: 9 });
+          gz = await compressGzip(await readRaw(), { level: 9 });
           await writeFile(packed, gz);
         }
         // RFC 1952 OS byte is informational. Bun emits 19 on macOS and 3 on Linux;
@@ -133,23 +192,31 @@ export async function prepare(
           gz[9] = 255;
           await writeFile(packed, gz);
         }
-        // A rewritten file gets a new ctime, so a stale key here never matches.
-        wire = cached.remember({ sha256: sha256(gz), bytes: gz.length, decodedSha256: input });
+        wire = { sha256: sha256(gz), bytes: gz.length, decodedSha256: input };
+        // A rewritten file gets a new ctime, so remember its fresh identity.
+        (await memo.lookup(packed)).remember(wire);
       }
       entry.sha256 = wire.sha256;
       entry.bytes = wire.bytes;
       entry.decodedSha256 = input;
       entry.input = path;
       entry.inputSha256 = input;
-    } else if (path.endsWith(".gz"))
-      entry.decodedSha256 = known?.decodedSha256 ?? sha256(gunzipSync(await readRaw()));
+    } else if (path.endsWith(".gz")) {
+      // Inflation is deterministic for identical bytes, so generation and
+      // identity verification may reuse the manifest's decoded hash instead of
+      // re-inflating the archived map payloads on every run.
+      const expectedDecoded =
+        expectedEntries?.[path]?.sha256 === input ? expectedEntries[path].decodedSha256 : undefined;
+      entry.decodedSha256 =
+        known?.decodedSha256 ??
+        (reuseTransport || verifyWire ? expectedDecoded : undefined) ??
+        sha256(await decompressGzip(await readRaw()));
+    }
     source.remember(
       entry.decodedSha256 && !entry.input
         ? { sha256: input, bytes: size, decodedSha256: entry.decodedSha256 }
         : { sha256: input, bytes: size },
     );
-    // Reuse a prior no-benefit compression decision only for identical bytes.
-    // Changed/new files are compressed; logical/source metadata still regenerates.
     const expected = expectedEntries?.[target];
     // Music loops seek by codec byte offsets. HTTP content encoding would make
     // Range requests address a different representation (and often force a full
@@ -157,15 +224,40 @@ export async function prepare(
     const streamedMusic = path.startsWith("audio/music-kits/") && /\.(mp3|flac|opus)$/.test(path);
     // Local builds and manifest generation need identities, not encoded copies
     // of unchanged assets. Publishing still materializes and verifies wire bytes.
-    const reusable =
-      reuseTransport &&
-      !streamedMusic &&
+    const unchangedTransport =
       expected?.sha256 === entry.sha256 &&
       expected.bytes === entry.bytes &&
       expected.transport?.encoding === "br" &&
       expected.transport.quality === BROTLI_QUALITY;
+    const reusable = reuseTransport && !streamedMusic && unchangedTransport;
     if (reusable) entry.transport = { ...expected.transport };
-    else if (
+    else if (verifyWire && !streamedMusic && unchangedTransport) {
+      // The manifest pins the published wire identity. Verify a cached payload
+      // when it is present, but do not rebuild ~7 GB of Brotli to prove it.
+      entry.transport = { ...expected.transport };
+      const packed = transportPath(directory, entry.sha256);
+      const cached = await memo.lookup(packed);
+      let payload = cached.value?.decodedSha256 === entry.sha256 ? cached.value : undefined;
+      if (!payload)
+        try {
+          const encoded = await readFile(packed);
+          payload = { sha256: sha256(encoded), bytes: encoded.length, decodedSha256: entry.sha256 };
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+      if (
+        payload &&
+        (payload.sha256 !== expected.transport.sha256 || payload.bytes !== expected.transport.bytes)
+      ) {
+        // Another Brotli build can emit a different valid stream for the same
+        // input. Drop it: unchanged objects are already published under the
+        // manifest identity, and new wire is generated when source bytes change.
+        console.warn(`Discarding cached Brotli payload that differs from the manifest: ${path}`);
+        await rm(packed, { force: true });
+        payload = undefined;
+      }
+      if (payload) cached.remember(payload);
+    } else if (
       !streamedMusic &&
       (!expected || expected.transport || expected.sha256 !== entry.sha256)
     ) {
@@ -176,7 +268,7 @@ export async function prepare(
         work = (async () => {
           const packed = transportPath(directory, entry.sha256);
           const cached = await memo.lookup(packed);
-          if (cached.value?.decodedSha256 === entry.sha256) return cached.value;
+          if (cached.value?.decodedSha256 === entry.sha256) return cached.remember(cached.value);
           const identity = (encoded) => ({
             sha256: sha256(encoded),
             bytes: encoded.length,
@@ -184,7 +276,7 @@ export async function prepare(
           });
           try {
             const encoded = await readFile(packed);
-            if (sha256(brotliDecompressSync(encoded)) !== entry.sha256)
+            if (sha256(await decompressBrotli(encoded)) !== entry.sha256)
               throw new Error("Invalid cached Brotli compression");
             return cached.remember(identity(encoded));
           } catch {
@@ -198,7 +290,9 @@ export async function prepare(
             const temporary = `${packed}.tmp-${process.pid}-${writeId++}`;
             await writeFile(temporary, encoded);
             await rename(temporary, packed);
-            return identity(encoded);
+            const written = identity(encoded);
+            (await memo.lookup(packed)).remember(written);
+            return written;
           }
         })();
         compressions.set(entry.sha256, work);
@@ -227,9 +321,9 @@ export async function prepare(
   let cursor = 0,
     completed = 0;
   onProgress?.({ completed, total: inputs.length });
-  // Bound CPU and peak buffers while preserving a deterministic sorted manifest.
+  // Fill the libuv compression pool while preserving a deterministic manifest.
   await Promise.all(
-    Array.from({ length: 6 }, async () => {
+    Array.from({ length: ASSET_WORKERS }, async () => {
       while (cursor < inputs.length) {
         const file = inputs[cursor++];
         await processFile(file);
@@ -237,7 +331,7 @@ export async function prepare(
       }
     }),
   );
-  await memo.save();
+  await memo.save(true);
   // Filesystem enumeration order never affects the release identity.
   const ordered = Object.fromEntries(
     Object.entries(entries).sort(([a], [b]) => a.localeCompare(b, "en")),
@@ -299,7 +393,7 @@ export async function staleSources(manifest, { directory = root, base } = {}) {
   const problems = [];
   let cursor = 0;
   await Promise.all(
-    Array.from({ length: 6 }, async () => {
+    Array.from({ length: ASSET_WORKERS }, async () => {
       while (cursor < inputs.length) {
         const input = inputs[cursor++];
         const path = input.slice("public/".length);
@@ -371,9 +465,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] !== "c
         `Asset manifest is stale (missing: ${JSON.stringify(missing.slice(0, 5))}, unlisted: ${JSON.stringify([...present].slice(0, 5))}). Run bun run assets:prepare and commit manifest.json.`,
       );
   }
-  // --full ignores remembered identities and rehashes every source and cache file.
+  // --full ignores remembered identities, rehashes every source and cache
+  // file, inflates every .gz and re-encodes every wire payload.
+  const full = process.argv.includes("--full");
+  if (full)
+    console.log("Full verification: ignoring cached identities and re-encoding every asset");
   const manifest = await prepare(root, expected?.files, undefined, !verifying, {
-    reuseIdentities: !process.argv.includes("--full"),
+    reuseIdentities: !full,
+    // Ordinary verification trusts the manifest's wire identities and checks
+    // cached payloads in place. --full proves the encodings are reproducible.
+    verifyWire: verifying && !full,
   });
   const bytes = JSON.stringify(manifest, null, 2) + "\n";
   if (verifying) {

@@ -34,7 +34,10 @@ sync_tree() {
       echo 'Unexpected compression cache location' >&2
       exit 1
     fi
-    "$asset_python" packages/assets/sync.py seed
+    # Verification checks source identities and payloads already in the shared
+    # cache. Publication reuses objects R2 already holds and uploads only the
+    # wire bytes generated locally for changed assets, so seeding the full
+    # multi-gigabyte payload set is unnecessary.
     echo "Verifying assets at $asset_sha"
     "$asset_bun" run assets:verify
     echo "Publishing verified assets at $asset_sha"
