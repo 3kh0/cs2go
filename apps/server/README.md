@@ -45,6 +45,14 @@ A failure requesting one server deployment does not cancel the other. A successf
 - 10 s spawn protection, ended by moving or attacking, which is also the buy window. Weapons are free and replace the slot's weapon, armor is granted, reserve ammo is unlimited, and nothing drops on death. Chosen guns persist across respawns.
 - Not online yet: the offline bonus-weapon windows, healthshots and assist points.
 
+## Load and tick budget
+
+One `setInterval` advances every room in the process on a single JavaScript thread, so all rooms share the 7.8 ms budget of a 128 Hz tick. Rooms are isolated in state but not in CPU: a slow room delays every other room, and the process uses one core. `bun run bench` (`tests/load.bench.ts`) measures whether that budget holds. It drives the real server end to end with a live socket in each persistent lobby and reports the per-tick cost through the same `onTick` budget production could observe, then runs every room the server can hold straight through the per-room loop body as a stress bound.
+
+Measured on a 12-core desktop (Bun 1.4.5, dust2): the deployed shape (three persistent lobbies at `BOT_FILL_*` defaults plus live input traffic) sustains 128 ticks/s using about a quarter of the tick budget, and even all 16 rooms full of 10 simulated players stay around 60–70%. Only 16 rooms full of 20 bots each exceed the single-thread budget — a state the public server cannot reach, because bots only top up the persistent lobbies (at most one per enabled mode) and `MAX_PLAYERS` plus the connection cap bound human rooms.
+
+The status log already reports `ticks/s` and `peak catch-up` every 30 s, so drift is visible in production without extra tooling. If that number falls below 128 on the deployment hosts, the escalation path is one Bun `Worker` per room (sockets and routing stay on the main thread; rooms already own their players, bots, state and snapshot encoder), not more processes or machines.
+
 ## Bots
 
 `src/bots.ts` produces ordinary inputs, so bots follow the same movement, weapon, economy and objective rules as people. They route with A\* over native NAV areas and portals, acquire visible enemies at 16 Hz, turn toward them and fire in bursts. Each bot takes an unused `botprofile.db` personality for the mode's `bot_difficulty` (see `packages/simulation/README.md`), which sets its name, reaction time, attack delay, aim focus and weapon preferences. They buy the first affordable preferred primary unless they hold less than `bot_eco_limit`, carry and plant the bomb on a chosen site, and defuse. This is simple original behaviour, not a reconstruction of Valve's bot AI: bots do not use utility, coordinate, or handle every ladder or jump route, and stuck bots pick a new route.
