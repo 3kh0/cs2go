@@ -71,13 +71,74 @@ Read `README.md` and `packages/assets/public/audio/source/manifest.json` before 
 
 - Treat `packages/assets/manifest.json` as generated output. Never hand-edit `release`, `sha256`, `bytes`, or transport hashes to silence a failure; regenerate the file with `bun run assets:prepare`.
 - After any byte change under `packages/assets/public/`, regenerate the manifest in the same commit and push. That includes runtime files, source/catalog JSON, icons, and the READMEs inside `public/`; editing a `public/` file or README after preparing makes the recorded hashes stale.
-- Before every push that touches assets, run `bun run assets:verify`, not only `bun run check`. `assets:check` compares source paths and raw hashes and does no compression, so it can pass while transport encodings, the `release` hash, or the bytes production serves would differ. `verify` checks source identities and cached wire payloads without re-encoding unchanged assets; run `bun run assets:verify --full` when compression code, Brotli parameters, or the manifest generator change, or when auditing a release. `--full` re-encodes with the local zlib/Brotli build, so treat a cross-platform stream difference as informational when it still decodes to the same source bytes.
+- Before every push that touches assets, run `bun run assets:verify`, not only `bun run check`. `assets:check` compares source paths and raw hashes and does no compression, so it can pass while transport encodings, the `release` hash, or the bytes production serves would differ. `verify` checks source identities and cached wire payloads without re-encoding unchanged assets; run `bun run assets:verify --full` when compression code, Brotli parameters, or the manifest generator change, or when auditing a release. `--full` re-encodes with the local zlib/Brotli build and fails on any byte difference from the manifest, even when the stream decodes to the same source bytes.
 - If an asset commit is amended, rebased, or merged, re-run `bun run assets:prepare` and `bun run assets:verify` and commit the resulting manifest. The `release` hash covers the exact file list and bytes, so any later `public/` change invalidates it.
+- `assets:prepare` keeps the manifest's wire identity for every unchanged input, so it cannot repair an identity that no encoder reproduces. If `assets:verify --full` fails on unchanged inputs on both a Mac and na1, the manifest pinned bytes from some other environment (26fe0fab did this for 680 GLB gzip payloads). Restore those entries with a script from the last published manifest (`git show <sha>:packages/assets/manifest.json`, where `<sha>` comes from na1's `last-sync.json` or the last successful deploy), recompute `release` with `releaseId` from `pipeline.mjs`, and require `assets:verify --full` to pass. Copy values only from a published manifest; never type them in.
 - Never upload to R2 or write `objects/`, `releases/`, or verification receipts by hand. The na1 `cs2go-assets-sync` service checks the `main` tip, publishes `manifest.release`, and records the receipt; a manually shifted release or unhashed upload is never verified or deployed.
 
 The additional historical sound library comes from pinned `sourcesounds/csgo` inputs. Kill-feed icons come from the user's Killfeed Generator reference. Provenance and licenses remain beside runtime assets; packages/assets/README.md covers maintained tools and historical converter recovery. Keep attribution and regeneration instructions accurate, and retain local assets for development/offline play; production may use the pinned R2 CDN and optional Steam API.
 
 The supplied OBJs are static meshes. Runtime combines imported native clips with reconstructed playback, retargeting and procedural behavior; imported samples do not establish complete native animation-graph parity. Ballistic and economy attributes use the documented pinned shipped-data snapshot, while body thickness and collision behavior retain approximations. Distinguish verified source values from approximations when changing or describing behavior.
+
+## Examining CS2 game files
+
+CS2 is Steam app 730 and its content is depot 2347770. Depot manifest `5999080774450858427` (CS2 1.42.0.1, December 7, 2026) holds 3035 files, about 68 GB. Nearly everything sits behind `game/csgo/pak01_dir.vpk`, an 8 MB directory of about 145,000 entries that point into numbered archives of about 100 MB each (`pak01_000.vpk` onward, always three digits). Each map is a standalone `game/csgo/maps/<map>.vpk` (Dust II is 262 MB), shaders are in `game/csgo/shaders_vulkan_dir.vpk` and its archives, and `game/csgo/steam.inf` names the build (`PatchVersion`).
+
+Game files are read-only external inputs. Keep tools, downloads and exports under the ignored `artifacts/` folder. Only converted runtime output goes in `packages/assets/public/`, with its provenance in that folder's README or `source.json`.
+
+### Tools
+
+Both tools ship as self-contained builds for macOS, Windows and Linux (arm64 and x64), so no .NET install is needed. Put each in its own folder:
+
+- Source2Viewer-CLI from the ValveResourceFormat releases: `gh release download -R ValveResourceFormat/ValveResourceFormat -p 'cli-<os>-<arch>.zip' -D artifacts/source2viewer`, where `<os>` is `macos`, `windows` or `linux`, then unzip it there. Version 21.2 is current; earlier imports recorded 20.1 or 21.1 in their READMEs. On Windows, the same release has the `Source2Viewer.exe` GUI, which is easier for browsing. The `vpk:` links it copies can be passed to the CLI's `-i`.
+- DepotDownloader from the SteamRE releases: `DepotDownloader-<os>-<arch>.zip` into `artifacts/depotdownloader/`. CS2 depot downloads work anonymously, without a Steam login.
+
+`gh release download` does not set macOS's quarantine flag. If Gatekeeper blocks a copy downloaded in a browser, run `xattr -d com.apple.quarantine <binary>`.
+
+### Getting the files
+
+With CS2 installed (a Windows gaming PC, for example), read the install directly. The default path is `C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\`, and other Steam libraries are listed in `steamapps\libraryfolders.vdf`. According to its `--help`, the CLI also resolves `steam:730/game/csgo` as an input path; this hasn't been tested from a Mac, because CS2 does not install on macOS. `steam.inf` gives the installed `PatchVersion`, and `steamapps\appmanifest_730.acf` gives its depot manifest under `InstalledDepots` -> `2347770` -> `manifest`. Steam updates the install in place, so record that manifest id for any import that has to be reproducible, or copy the archives you used into `artifacts/`.
+
+Without an install (macOS, Linux or a server), download only the files you need:
+
+```sh
+DD=artifacts/depotdownloader/DepotDownloader
+mkdir -p artifacts/cs2
+$DD -app 730 -depot 2347770 -manifest-only -dir artifacts/cs2/manifest   # file list with sizes, no download
+printf 'game/csgo/pak01_dir.vpk\ngame/csgo/steam.inf\n' > artifacts/cs2/filelist.txt
+$DD -app 730 -depot 2347770 -filelist artifacts/cs2/filelist.txt -dir artifacts/cs2/depot
+```
+
+Without `-manifest`, DepotDownloader takes the latest build, and its log line `Manifest <id> (<date>)` names it. Pass that `-manifest <id>` on every later download in the same import so the archives match the directory you listed. Filelist entries are depot paths, one per line. In PowerShell, use `artifacts\depotdownloader\DepotDownloader.exe`, and write the filelist with `Set-Content artifacts\cs2\filelist.txt 'game/csgo/pak01_dir.vpk','game/csgo/steam.inf'`.
+
+### Listing, extracting and decompiling
+
+```sh
+S2V=artifacts/source2viewer/Source2Viewer-CLI
+VPK=artifacts/cs2/depot/game/csgo/pak01_dir.vpk
+$S2V -i $VPK -l -f weapons/models/ak47/                  # list paths; needs only the _dir file
+$S2V -i $VPK --vpk_dir -f scripts/items/items_game.txt   # fnumber=544 -> game/csgo/pak01_544.vpk
+# after downloading the archives named by fnumber:
+$S2V -i $VPK -f scripts/items/items_game.txt -o artifacts/cs2/out/                # raw file
+$S2V -i $VPK -f soundevents/game_sounds_footsteps.vsndevts_c -d -o -              # decompile to stdout
+$S2V -i $VPK -f weapons/models/ak47/weapon_rif_ak47.vmdl_c --gltf_export_format glb --gltf_export_materials -o artifacts/cs2/out/
+$S2V -i $VPK -f soundevents/ --vpk_search "footsteps.grass"                       # search file contents
+```
+
+`-f` matches path prefixes, or whole paths with `*` and `?`. `-a` prints every resource block, which is how earlier imports read model attachments and animation events. `--help` lists the rest, including texture decode flags, animation export and `--kv_flatten` for line-diffing KeyValues between builds.
+
+Models, materials and maps load dependencies from other archives, and the CLI stops at the first missing one with `Could not find file '.../pak01_NNN.vpk'`. The error goes to the console or to `exceptions.txt` in the working directory. Download that archive and rerun until nothing is missing: the AK-47 with materials needed three more archives. Searches skip archives that aren't present and print a warning. Material export warns `Failed to find shader "csgo_weapon.vfx"` without the shader VPK, but still exports geometry and textures. A full install has none of these gaps.
+
+Record provenance next to the converted asset: the depot manifest id (or `appmanifest_730.acf`'s for an install), `PatchVersion`, tool name and version, VPK member paths, and SHA-256 of inputs and outputs. `packages/assets/public/audio/footsteps/README.md`, `effects/muzzle/README.md` and `audio/music-kits/README.md` are worked examples. The historical `import-*.py` scripts (recover with `git show 98ab4b7:scripts/<file>`) show the same pattern; some read VPKs with Python `srctools`.
+
+## Servers and asset publication
+
+The match servers na1 and na2 deploy through Coolify from `.github/workflows/deploy.yml` (see `apps/server/README.md`), and na1 also runs the asset publisher described in `packages/assets/README.md`. This repository is public and keeps no connection details; ask the user for SSH access.
+
+- `cs2go-assets-sync` is a systemd user unit of the `cs2go-assets` account, so root's `systemctl status cs2go-assets-sync` reports it as not found. Inspect it with `journalctl _UID=$(id -u cs2go-assets)` and `sudo -u cs2go-assets XDG_RUNTIME_DIR=/run/user/$(id -u cs2go-assets) systemctl --user status cs2go-assets-sync.service`. State lives in `/var/cache/cs2go-assets`: `last-sync.json`, `failures/<asset tree>`, and the shared `transport/` payload cache. The checkout in `/opt/cs2go-assets/work/` belongs to `cs2go-assets`, so run git there as that user.
+- The unit runs `/opt/cs2go-assets/sync-assets-server.sh`, a root-owned copy of `scripts/sync-assets-server.sh`, and its unit files are copies of `scripts/cs2go-assets-sync.*`. A push changes none of these on na1. Copy the new file next to its target, `mv` it into place, and compare `sha256sum` with the repo. `sync.py` and `pipeline.mjs` run from the checkout at the `main` tip, so they deploy on push. When the sync misbehaves, diff the deployed copies against the repo first.
+- Keep na1's Bun (`/home/cs2go-assets/.bun/bin/bun`) on the version pinned in `package.json`. After upgrading it, check that gzip and Brotli output for a sample of assets still matches the manifest hashes.
+- A deploy stuck on "Wait for server asset publication" is waiting for this service, and its journal says why.
 
 ## Documentation
 

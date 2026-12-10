@@ -14,7 +14,7 @@ Generation and verification reuse `.cache/identities.json` plus content-addresse
 
 ## Publication
 
-The na1 user service `cs2go-assets-sync` (`scripts/sync-assets-server.sh`, every 2 minutes) verifies the `main` tip and publishes it to R2. It then writes `releases/<release>/verified/<asset tree>.json`.
+The na1 user service `cs2go-assets-sync` (`scripts/sync-assets-server.sh`, every 2 minutes) verifies the `main` tip and publishes it to R2. It then writes `releases/<release>/verified/<asset tree>.json`. The unit runs a root-owned copy at `/opt/cs2go-assets/sync-assets-server.sh`, so changes to that script or the unit files take effect only after being copied to na1. `sync.py` and `pipeline.mjs` run from the checked-out tip and deploy on push.
 
 The deploy workflow diffs against the last successful deploy run, not the previous push, so the changes of a failed or superseded run still ship. It first runs `pipeline.mjs check --since <that commit>`, which checks every path in the tree and hashes the blobs changed since then, so a stale manifest fails within seconds. The workflow then waits for the verification receipt.
 
