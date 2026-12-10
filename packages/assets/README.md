@@ -21,3 +21,5 @@ The deploy workflow diffs against the last successful deploy run, not the previo
 When a sync attempt fails, na1 writes `releases/<release>/failed/<asset tree>.json` with the consecutive failure count and the first error line, and deletes it after a successful run. The workflow stops after three consecutive failures if at least one was recorded after the wait began.
 
 The service only verifies the current `main` tip. If two pushes change assets before na1 picks up the first, the earlier run's release is never published, and its wait times out after the later release deploys.
+
+Fast verification does not re-encode unchanged assets, so it cannot produce the wire bytes of an object that exists only under identities pinned after the last published release. When `sync.py publish` reports a missing local wire payload, the service rebuilds every payload once with `bun run assets:verify --full` (reproducibility is proven in `packages/assets/pipeline.test.mjs`), retries publication, and later runs return to the fast path because the pruned shared cache keeps every manifest-named payload.

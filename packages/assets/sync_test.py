@@ -331,6 +331,22 @@ class PublishTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     seed_cache(bucket, 'test', manifest, root)
 
+    def test_missing_local_wire_payload_names_the_rebuild_command(self):
+        bucket = Bucket()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / '.cache').mkdir()
+            wire = b'wire bytes nobody generated'
+            entry = {'sha256': 'a' * 64, 'bytes': 200, 'transport': {
+                'encoding': 'br', 'quality': 11, 'sha256': hashlib.sha256(wire).hexdigest(), 'bytes': len(wire)}}
+            manifest = shared('partial', {'asset.bin': entry})
+            (root / 'manifest.json').write_text(json.dumps(manifest))
+            with self.assertRaises(RuntimeError) as failure:
+                publish(bucket, 'test', manifest, root)
+            self.assertIn('Missing local wire payload', str(failure.exception))
+            self.assertIn('assets:verify --full', str(failure.exception))
+            self.assertNotIn('releases/partial/manifest.json', bucket.objects)
+
     def test_partial_shared_release_seeds_existing_objects_but_rejects_corruption(self):
         with tempfile.TemporaryDirectory() as directory:
             root, bucket = Path(directory), Bucket()

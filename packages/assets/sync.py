@@ -290,7 +290,16 @@ def publish(client, bucket, manifest, root=ROOT, pause=time.sleep, tree=None,
         encoding = wire.get('encoding')
         if encoding == 'br':
             source = root / '.cache' / f"{entry['sha256']}.q11.br"
-        payload = source.read_bytes()
+        try:
+            payload = source.read_bytes()
+        except FileNotFoundError as error:
+            # Fast verification tolerates a missing local payload for an object
+            # R2 already holds, but nobody generated the bytes when the wire
+            # identity changed since the last published release.
+            raise RuntimeError(
+                'Missing local wire payload for an object R2 does not hold: '
+                f'{source}; rebuild it with `bun run assets:verify --full` '
+                'before publishing') from error
         if hashlib.sha256(payload).hexdigest() != wire['sha256'] or len(payload) != wire['bytes']:
             raise ValueError(f'Local asset changed after verification: {source}')
         # Brotli is an HTTP wrapper; browser decoding yields the logical file bytes.

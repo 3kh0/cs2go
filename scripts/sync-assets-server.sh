@@ -24,7 +24,8 @@ sync_tree() {
   git checkout --detach FETCH_HEAD
   asset_sha=$(git rev-parse HEAD)
   asset_status=$(mktemp "$asset_state/status.XXXXXX")
-  trap 'rm -f "$asset_status"' EXIT
+  publish_log=$(mktemp "$asset_state/publish.XXXXXX")
+  trap 'rm -f "$asset_status" "$publish_log"' EXIT
   GITHUB_OUTPUT="$asset_status" "$asset_python" packages/assets/sync.py status
   if ! grep -qx 'complete=true' "$asset_status"; then
     if [ ! -e packages/assets/.cache ]; then
@@ -41,7 +42,21 @@ sync_tree() {
     echo "Verifying assets at $asset_sha"
     "$asset_bun" run assets:verify
     echo "Publishing verified assets at $asset_sha"
-    "$asset_python" packages/assets/sync.py publish
+    if ! "$asset_python" packages/assets/sync.py publish 2>&1 | tee "$publish_log"; then
+      # Fast verification tolerates a missing local payload for an object R2
+      # already holds, but nothing generates the wire bytes for an object
+      # whose identity changed since the last published release. Rebuild every
+      # payload once and retry publication; the pruned shared cache keeps
+      # later runs on the fast path.
+      if grep -qs 'Missing local wire payload' "$publish_log"; then
+        echo 'Rebuilding wire bytes with full verification before retrying publication' >&2
+        "$asset_bun" run assets:verify --full
+        echo "Publishing fully verified assets at $asset_sha"
+        "$asset_python" packages/assets/sync.py publish
+      else
+        exit 1
+      fi
+    fi
     "$asset_python" - "$asset_state" <<'PYTHON'
 import json, sys
 from pathlib import Path
