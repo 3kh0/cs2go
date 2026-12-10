@@ -323,6 +323,32 @@ const Collect = 0,
   Exit = 2;
 type Cast = typeof Collect | typeof Blocked | typeof Exit;
 
+type FootstepSurfaceData = { indices: Uint8Array; palette: readonly string[] };
+
+/** Source2Viewer's shape-level GLTF label flattens mixed-material meshes. Its
+ * DMX export retains those triangle labels; the packed asset carries them as
+ * an optional palette/index sidecar on the glTF mesh's extras. */
+function footstepSurfaceData(mesh: T.Mesh, triangles: number): FootstepSurfaceData | undefined {
+  const encoded = mesh.userData.FootstepSurfaceIndices;
+  const palette = mesh.userData.FootstepSurfacePalette;
+  if (encoded === undefined && palette === undefined) return undefined;
+  if (
+    typeof encoded !== "string" ||
+    !Array.isArray(palette) ||
+    palette.length < 1 ||
+    palette.length > 255 ||
+    !palette.every((name) => typeof name === "string" && name.length > 0)
+  )
+    throw new Error(`Invalid footstep surface metadata: ${mesh.name}`);
+  const indices = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+  if (
+    indices.length !== triangles ||
+    indices.some((index) => index !== 255 && index >= palette.length)
+  )
+    throw new Error(`Invalid footstep surface indices: ${mesh.name}`);
+  return { indices, palette };
+}
+
 // Static map triangles are stored in flat typed arrays and indexed by a dense
 // XZ grid in CSR form. A triangle is listed in every cell its bounding box
 // touches, so point queries read one cell and rays walk cells exactly.
@@ -334,6 +360,8 @@ export class MapCollision {
   private readonly minY: Float32Array;
   private readonly maxY: Float32Array;
   private readonly owner: Uint16Array | Uint32Array;
+  private readonly footstepSurfaceIndices?: Uint8Array;
+  private readonly footstepSurfacePalette: readonly string[];
   private readonly visit: Int32Array;
   private readonly offsets: Int32Array;
   private readonly entries: Int32Array;
@@ -394,11 +422,23 @@ export class MapCollision {
         this.meshKeys.set(key, owners);
       }
     let total = 0;
-    for (const mesh of meshes) {
+    const footstepData = meshes.map((mesh) => {
       const geometry = mesh.geometry;
-      total += Math.floor(
+      const triangles = Math.floor(
         (geometry.index ? geometry.index.count : geometry.getAttribute("position").count) / 3,
       );
+      total += triangles;
+      return footstepSurfaceData(mesh, triangles);
+    });
+    this.footstepSurfacePalette = [...new Set(footstepData.flatMap((data) => data?.palette ?? []))];
+    if (this.footstepSurfacePalette.length > 255) throw new Error("Too many footstep surfaces");
+    const footstepRemap = footstepData.map(
+      (data) =>
+        data && Uint8Array.from(data.palette, (name) => this.footstepSurfacePalette.indexOf(name)),
+    );
+    if (footstepData.some(Boolean)) {
+      this.footstepSurfaceIndices = new Uint8Array(total);
+      this.footstepSurfaceIndices.fill(255);
     }
     const v = (this.vertices = new Float32Array(total * 9));
     const normals = (this.normals = new Float32Array(total * 3));
@@ -456,6 +496,10 @@ export class MapCollision {
         normals[n * 3 + 2] = nz * scale;
         minY[n] = Math.min(v[o + 1], v[o + 4], v[o + 7]);
         maxY[n] = Math.max(v[o + 1], v[o + 4], v[o + 7]);
+        if (footstepData[m]) {
+          const index = footstepData[m]!.indices[i / 3];
+          this.footstepSurfaceIndices![n] = index === 255 ? 255 : footstepRemap[m]![index];
+        }
         owner[n] = m;
         minX = Math.min(minX, v[o], v[o + 3], v[o + 6]);
         maxX = Math.max(maxX, v[o], v[o + 3], v[o + 6]);
@@ -748,7 +792,8 @@ export class MapCollision {
     const stamp = this.stamp(),
       { cellSize, ground, groundOffsets, vertices } = this;
     let height = best?.height ?? -Infinity,
-      object: T.Mesh | undefined;
+      object: T.Mesh | undefined,
+      triangle = -1;
     for (
       let cz = Math.floor((z - radius) / cellSize);
       cz <= Math.floor((z + radius) / cellSize);
@@ -783,13 +828,16 @@ export class MapCollision {
           if (y <= ceiling && y >= bottom && y > height) {
             height = y;
             object = this.meshes[owner];
+            triangle = k;
           }
         }
       }
     if (!object) return best;
     let metadata: T.Object3D | null = object,
-      surface: string | undefined;
-    while (metadata) {
+      surface = this.footstepSurfaceIndices
+        ? this.footstepSurfacePalette[this.footstepSurfaceIndices[triangle]]
+        : undefined;
+    while (metadata && surface === undefined) {
       if (
         typeof metadata.userData.SurfaceProperty === "string" &&
         metadata.userData.SurfaceProperty

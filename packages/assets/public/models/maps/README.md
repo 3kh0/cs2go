@@ -13,6 +13,10 @@ bun run assets:prepare
 
 The script starts the Vite dev server (or uses `BAKE_URL`), loads each map in Chromium and renders unit IDs into 1024² cube faces. It samples each area's corners, edge points every 2.5 m, an interior grid and the centre, at eye heights of 1.17, 1.63, 2.35 and 3.05 m. Each area's set is then merged with those of its linked neighbours. The script finishes by rendering random in-area views at 1280×720 and reports any pixels the culling would have removed. `apps/game/src/map-visibility.test.ts` fails when a bake no longer matches the map models recorded in `packages/assets/manifest.json`.
 
+## Physics footstep metadata
+
+Cache and Vertigo's `*-physics.glb.gz` files retain their original geometry and shape-level `SurfaceProperty`, plus optional per-triangle `FootstepSurfacePalette`/`FootstepSurfaceIndices` mesh extras for mixed-material Source meshes. Only `MapCollision.supportingSurface` consumes these labels. Their DMX recovery method, coverage and limitations are documented in `audio/footsteps/README.md` and hashed in `audio/footsteps/source.json`; metadata-only repairs do not require a visibility rebake.
+
 ## Limitations
 
 - The sets are sampled, not exact. Validation can still find a few one-pixel slivers seen through narrow gaps from positions between samples.

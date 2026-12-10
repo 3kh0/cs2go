@@ -1,11 +1,11 @@
 {
-  "source": "CS2 1.42.0.1, depot 2347770 manifest 1194238290806285559",
+  "source": "CS2 1.42.0.1, depot 2347770 manifest 1194238290806285559; grass/gravel/wet events and Cache/Vertigo triangle metadata recovered from depot manifest 5999080774450858427",
   "inputs": {
     "scripts/surfaceproperties_footsteps.txt": "a78e76c87cf8a26bb2f8c471843cf74b7ca17cf0f8e337cf5449218a5f997534",
     "soundevents/game_sounds_footsteps.vsndevts": "a5e880fb7f55be614163bb9058b10dd39f318411e6891448f5bfb6cdb09dfccc",
     "surfaceproperties/surfaceproperties.vsurf": "40212500c5aa7392558cb125ad7642c1242bb66689c5813860891c77d3476797"
   },
-  "catalogSha256": "ef3d13ee973189f510840ced99c455bab602dc799327e00d5295be723f0fc063",
+  "catalogSha256": "11efff7dca2e824c59d5e6fc14522bc6d9b24d1b62415bc312abf04cf19fdde4",
   "clips": [
     {
       "clip": "footsteps/physics/cardboard/cardboard_box_impact_soft1",
@@ -372,6 +372,144 @@
       "resource": "sounds/player/footsteps/glass_13.vsnd_c",
       "decodedWavSha256": "879d70d19d425b1e1721eef598f44dde33ed6d1aab7ecfe5b038904f038d4906",
       "outputSha256": "8f30d96f7a25e0cfc9974cf2cbb69ec4fe05e13b4708134abc34a4649df4b2b0"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_01",
+      "resource": "sounds/player/footsteps/grass_01.vsnd_c",
+      "decodedWavSha256": "70a21df8d8105e201410f206a0ef16b747ced2cb6d6c87a30623f3f3439e168d",
+      "outputSha256": "0add18e959d656d3a4a925420df3f702f10ab569abd2ca103a972c8e82464d36"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_02",
+      "resource": "sounds/player/footsteps/grass_02.vsnd_c",
+      "decodedWavSha256": "72c6eafa2fdae907ed9859322ad700ca521620195187f508b736d6571e526109",
+      "outputSha256": "aa2708bbf7f10fe92468e899af883aff5e100a3900e6468a32cfbc33048bcde4"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_03",
+      "resource": "sounds/player/footsteps/grass_03.vsnd_c",
+      "decodedWavSha256": "a34050ce3f0e4fc9721d9b11bcf2002fcbfabf2760f7ad0643e14ef4637f9e61",
+      "outputSha256": "612559ce8a42b63ddc99d67594fac8f4e141007445aaa89b793b02fcb3c3edb3"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_04",
+      "resource": "sounds/player/footsteps/grass_04.vsnd_c",
+      "decodedWavSha256": "a50844898f0972982028f529bf5fa0eb778eb955675e19f871ff57fd43ad4932",
+      "outputSha256": "445982edddbc5e177912e2becedea7e88c01c35e85f60b25df0614e7866da979"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_05",
+      "resource": "sounds/player/footsteps/grass_05.vsnd_c",
+      "decodedWavSha256": "8d81b04af8f3b2a0bee855b3b08b164db9c564fbd84f0e135df9bb8b890ec82b",
+      "outputSha256": "6ac5c948e13be499dee094c4b295dec8df32442e59044a458d80409fcd16aab9"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_06",
+      "resource": "sounds/player/footsteps/grass_06.vsnd_c",
+      "decodedWavSha256": "3f6ae2d783a143ef0dff7d24cfd7e65b31c5259cbae53c3735266fcc60c762f3",
+      "outputSha256": "1bf70ce2f19e9ecd5fc50ed022c0b3a1f27ac0a2516daa874889b2d5b11022d6"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_07",
+      "resource": "sounds/player/footsteps/grass_07.vsnd_c",
+      "decodedWavSha256": "5333ae63cfec2fe1368dff9de40ea7f616f07f100ab0769d7a62440b835f257d",
+      "outputSha256": "13c5f12f215bba1d8d9cd64bd45820e8f824dc5ec6090a0d64510a0609b930f2"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_08",
+      "resource": "sounds/player/footsteps/grass_08.vsnd_c",
+      "decodedWavSha256": "33b7c37b43793668771cd8715b441015a50019285aec6b57216d22b518409540",
+      "outputSha256": "d19f3790fd5b6081d80ff20aa8679763dbfa7c1e75f5bb4b27b8a7869f417131"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_09",
+      "resource": "sounds/player/footsteps/grass_09.vsnd_c",
+      "decodedWavSha256": "90bdde977b45d76157d89492c422aba5c2af5a601f4320e0b96c1381fb20089a",
+      "outputSha256": "2786de8a27647a724a544466a6dcf73da11ed7905e16088f0fe566fbcfd68feb"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_10",
+      "resource": "sounds/player/footsteps/grass_10.vsnd_c",
+      "decodedWavSha256": "552163f1bcce0d9c5f2710ba68d50b869e0e7d004feb3f93e6753a49f2ee12d3",
+      "outputSha256": "d4dbe366cd8221352415dff794e7846ccf5d46f0a774083d04fd17d7cbc76879"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_11",
+      "resource": "sounds/player/footsteps/grass_11.vsnd_c",
+      "decodedWavSha256": "4224bac2d606a4f9290bf6dadb09d04193d425baf1c434621d4270cce9cfe4e6",
+      "outputSha256": "475cfada57206da7c260e6e6405c6d05e58673ff1919a37f24fa3a45cfbfd107"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_12",
+      "resource": "sounds/player/footsteps/grass_12.vsnd_c",
+      "decodedWavSha256": "7dabc50ed2dd4fd096bf77ce9c184134b749235bfdf3dbcc0f288869ce687cb2",
+      "outputSha256": "4017a5505a6ddde6c40df04ec311deec40371c4f803d6de1125222e2a4b310db"
+    },
+    {
+      "clip": "footsteps/player/footsteps/grass_13",
+      "resource": "sounds/player/footsteps/grass_13.vsnd_c",
+      "decodedWavSha256": "38057717403e8538c522aae8d1a41bc60a37818201ba82623aa1e1526290e3f4",
+      "outputSha256": "7a631b58fe1308e96f5b9e1fb1025bc12356d3bd4d980b2dce81de22a19c6aac"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_01",
+      "resource": "sounds/player/footsteps/gravel_01.vsnd_c",
+      "decodedWavSha256": "004df9e410367f0d830ee03ff38ebcf8f1101ce9b3c6e8cf4514715e97692a85",
+      "outputSha256": "fc7508faff57df3ca564b530c5e5ce381592ccfacb0746fa60c1357e4b1ec7ce"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_02",
+      "resource": "sounds/player/footsteps/gravel_02.vsnd_c",
+      "decodedWavSha256": "285594850938a9b66788dad91aad1228b4cf0f257da67ef662426edcfdaca43a",
+      "outputSha256": "ae6b56d4ef97661db924eef1360e0d80bf956624445a86ec0eb5ee7c685daa1c"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_03",
+      "resource": "sounds/player/footsteps/gravel_03.vsnd_c",
+      "decodedWavSha256": "dfad862a8aa51c83825c1d2d520b4522627835eda0d678a9767e0be226c9553b",
+      "outputSha256": "9577f845cca9e942796958a44401718ed5e4839551fe40c4784e7b5f32e2b4c2"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_04",
+      "resource": "sounds/player/footsteps/gravel_04.vsnd_c",
+      "decodedWavSha256": "8e778a91005a724e6c002022bb17ba36302b100cfe94865523eabc2042e61085",
+      "outputSha256": "650d8ea82631b759c5103a1649fe60e7f0a135d24311c4f812603e9b9588c332"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_05",
+      "resource": "sounds/player/footsteps/gravel_05.vsnd_c",
+      "decodedWavSha256": "710b7047b6e0acb4e6dfc135a195681cb2747776ad8e383d27c88b72e8fc59f8",
+      "outputSha256": "5228066d6c88a7feee30ca53fb9c01dd7423725c545f29e223d1cf6934800e8e"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_06",
+      "resource": "sounds/player/footsteps/gravel_06.vsnd_c",
+      "decodedWavSha256": "9ebd60a6022a3a5f6a853a70835c19da4d0adc6d9db042aac55b2c732968ba66",
+      "outputSha256": "9ec9238e9e0af73e4b270572436f4f16ebaafee5a57f79ec0a945705806289ad"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_07",
+      "resource": "sounds/player/footsteps/gravel_07.vsnd_c",
+      "decodedWavSha256": "b7e5e34e2009300c42950d11405ec7fba99d8bae8be741c97ada95ebeb08a1e8",
+      "outputSha256": "f09f4d5f6b780997298ba5e2812c8c3a144cae2f6c2212d047155fa72f5973f8"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_08",
+      "resource": "sounds/player/footsteps/gravel_08.vsnd_c",
+      "decodedWavSha256": "3192e6048bb385a4d7eccc8a649c31148368b5164f986a7318e7b9d2a03005be",
+      "outputSha256": "6c0466610d8b2b50dae907459510402fc5ca23faa59d447f73bc9f0fe5fec0dd"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_09",
+      "resource": "sounds/player/footsteps/gravel_09.vsnd_c",
+      "decodedWavSha256": "fdf9372ef4b8de349c3e56171d0cce82cbce7c56b9583a50fc807e694d89edf9",
+      "outputSha256": "b2946a80405de8728570b7950b82c96c83ecb89842b29cd368fe0d75cc424f01"
+    },
+    {
+      "clip": "footsteps/player/footsteps/gravel_10",
+      "resource": "sounds/player/footsteps/gravel_10.vsnd_c",
+      "decodedWavSha256": "17d4a8c8aafab7e349c8815c5bfc4d5d84a25981349e9700fe54e9157a3caeb8",
+      "outputSha256": "0ddbae5ce5017b15c23854516fb527051460402dcb86f7eab0afab9d46229a12"
     },
     {
       "clip": "footsteps/player/footsteps/ladder_01",
@@ -872,6 +1010,60 @@
       "outputSha256": "f6c7a14f9d191f177ad343ef21c36f117257fe9208e9c40deec2a0a7bcdcb084"
     },
     {
+      "clip": "footsteps/player/footsteps/mud_01",
+      "resource": "sounds/player/footsteps/mud_01.vsnd_c",
+      "decodedWavSha256": "ba547428d0aaa87c77865c45df3592a78a61b1f34750202b16435718b001f111",
+      "outputSha256": "bb95ecf1dda624c132110808533a2335e1855bcc498f1a95000fe6c31faf3948"
+    },
+    {
+      "clip": "footsteps/player/footsteps/mud_02",
+      "resource": "sounds/player/footsteps/mud_02.vsnd_c",
+      "decodedWavSha256": "c841d0ca795f9cb6e9b6e08a0c15f173cf0f9fc6aec19734363463d869d09b50",
+      "outputSha256": "b679c503f6e3a704061f3f45833b7ea9ced2513019f66cfdcb57dd4917e557fc"
+    },
+    {
+      "clip": "footsteps/player/footsteps/mud_03",
+      "resource": "sounds/player/footsteps/mud_03.vsnd_c",
+      "decodedWavSha256": "beb3cca6281eda277c0e73a32668f195718384321747456af224feb30dca91e0",
+      "outputSha256": "20dec818c6ee2767c54becafbb47d386e7698189f3a57fb192e4b8c3b2ca3719"
+    },
+    {
+      "clip": "footsteps/player/footsteps/mud_04",
+      "resource": "sounds/player/footsteps/mud_04.vsnd_c",
+      "decodedWavSha256": "e68d90e502bbedc44765dd1915c35bc05a8677758ba08432cdf09976a92eb4dd",
+      "outputSha256": "17d2380b377d4b34dcf19c2affe32cfa30e23c375e03301020770e7faff5743d"
+    },
+    {
+      "clip": "footsteps/player/footsteps/mud_05",
+      "resource": "sounds/player/footsteps/mud_05.vsnd_c",
+      "decodedWavSha256": "8ecab8414550c9ff7746fff841535318693fabd8c8b2a99abea6062b4e31ee8d",
+      "outputSha256": "8183b4453adc92729f275d40440c017963f752afaba4ccd50661ca19eabe83f9"
+    },
+    {
+      "clip": "footsteps/player/footsteps/mud_06",
+      "resource": "sounds/player/footsteps/mud_06.vsnd_c",
+      "decodedWavSha256": "41da6b8c1ad58ad38b00d742e16618e8245a6adf9e6283713469ff36cf411cd3",
+      "outputSha256": "622ef74a16d0f1383196d6609aa13e86bd1cdd68273fa6505aa2ca66e1ac77aa"
+    },
+    {
+      "clip": "footsteps/player/footsteps/mud_07",
+      "resource": "sounds/player/footsteps/mud_07.vsnd_c",
+      "decodedWavSha256": "fac9afe0497ade378fd250ae40ba35c9dbb093ecdcd8697d36d3c9ce9f5f86d3",
+      "outputSha256": "a93eaf077882f7d8159df102c1ec7c8011b9ae98ac0648fa9302cdb628f1077e"
+    },
+    {
+      "clip": "footsteps/player/footsteps/mud_08",
+      "resource": "sounds/player/footsteps/mud_08.vsnd_c",
+      "decodedWavSha256": "beb07332a2cd10f8ee5faf9d3eea97d3c50385651174af7227f59c4c5fe8615a",
+      "outputSha256": "37907ab870cd1cb489a074d07df920117514fa608eecb0ba7dfab77a0ac3ebe6"
+    },
+    {
+      "clip": "footsteps/player/footsteps/mud_09",
+      "resource": "sounds/player/footsteps/mud_09.vsnd_c",
+      "decodedWavSha256": "d5859da7e1ead91d599f67ea1057ec38fdeec25d0940535116ab850285307ca3",
+      "outputSha256": "29bcfbfa44ab5832102d17f7c9f1e22e8e2ba1b47cac1b0aef20cdddefa6d234"
+    },
+    {
       "clip": "footsteps/player/footsteps/plastic_barrel_01",
       "resource": "sounds/player/footsteps/plastic_barrel_01.vsnd_c",
       "decodedWavSha256": "87da6de309be2d35d946aff56c3bbc7058a71b81911e1e7134212d98e980f0d1",
@@ -1195,5 +1387,31 @@
       "decodedWavSha256": "311d4826d35a316966362f702c7b983690ce5af2d0e6ed3e57eb6a20117d4355",
       "outputSha256": "0f8f214244e31d1f80b6b5e409bd53d1f4055f85a2fc7e37b16979da007251af"
     }
-  ]
+  ],
+  "additionalInputs": {
+    "soundevents/game_sounds_footsteps.vsndevts@5999080774450858427": "a5e880fb7f55be614163bb9058b10dd39f318411e6891448f5bfb6cdb09dfccc",
+    "scripts/surfaceproperties_footsteps.txt@5999080774450858427": "a78e76c87cf8a26bb2f8c471843cf74b7ca17cf0f8e337cf5449218a5f997534",
+    "maps/de_cache.vpk@5999080774450858427": "a53d4294883fb2c51025cfa3d4208fa396494f9492ebd51ea7138e8a231aefcd",
+    "maps/de_vertigo.vpk@5999080774450858427": "77b0afd6d2f3332255cc5bceb9377e6ce8413ae0955106242ee2927e734cdac4"
+  },
+  "triangleSurfaceMetadata": {
+    "generator": "Source2Viewer 21.2.7894+b995fe6e71df4738b40a9b4e908f98195601400e DMX PhysicsMeshFile surface partitions",
+    "depotManifest": "5999080774450858427",
+    "method": "Original per-surface DMX triangles matched to the retained optimized GLB geometry; equal conflicting matches and unmatched triangles retain the previous label. Geometry and movement data are byte-identical.",
+    "maximumVertexDistanceMeters": 0.005,
+    "maps": {
+      "cache": {
+        "matchedTriangles": 1502808,
+        "ambiguousRetainedTriangles": 37402,
+        "totalCollisionTriangles": 1627807,
+        "physicsSha256": "0626d89e6c3e2fef24361f3ef6493aeb1f493b6f6e5bc482a3eeb654f843c0be"
+      },
+      "vertigo": {
+        "matchedTriangles": 35458,
+        "ambiguousRetainedTriangles": 148,
+        "totalCollisionTriangles": 212161,
+        "physicsSha256": "b66896bf717092a8b4345cbf285293ca8ec31fb99a7416d1018479982ce1dfb7"
+      }
+    }
+  }
 }

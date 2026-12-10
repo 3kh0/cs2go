@@ -55,6 +55,21 @@ test("moving islands retain exact support surface metadata and stay room indepen
   expect(collision.supportingSurface(0, 0, -10)).toBeUndefined();
   expect(other.supportingSurface(0, 0, -10)?.surface).toBe("metalgrate");
 });
+test("mixed native mesh triangles retain their own footstep surfaces", () => {
+  const ground = floor("metal", 0);
+  ground.geometry.setAttribute(
+    "position",
+    new T.Float32BufferAttribute([-2, 0, -1, 0, 0, -1, -2, 0, 1, 0, 0, -1, 2, 0, -1, 2, 0, 1], 3),
+  );
+  ground.geometry.setIndex(null);
+  ground.userData.FootstepSurfacePalette = ["concrete", "dirt"];
+  ground.userData.FootstepSurfaceIndices = "AAE=";
+  ground.updateMatrixWorld(true);
+  const collision = new MapCollision([ground]);
+  expect(collision.supportingSurface(-1.5, -0.5, 0, 0.01)?.surface).toBe("concrete");
+  expect(collision.supportingSurface(1.5, 0.5, 0, 0.01)?.surface).toBe("dirt");
+});
+
 test("support query keeps missing metadata explicit and rejects distant or invalid contacts", () => {
   const ground = floor("floor", 0);
   delete ground.userData.SurfaceProperty;

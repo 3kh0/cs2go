@@ -1,6 +1,56 @@
 {
   "bindings": {
+    "asphalt": {
+      "ct": [
+        "CT_Concrete.StepLeft",
+        "CT_Concrete.StepLeft"
+      ],
+      "t": [
+        "T_Concrete.StepLeft",
+        "T_Concrete.StepLeft"
+      ]
+    },
     "audioblocker": {
+      "ct": [
+        "CT_Default.StepLeft",
+        "CT_Default.StepLeft"
+      ],
+      "t": [
+        "T_Default.StepLeft",
+        "T_Default.StepLeft"
+      ]
+    },
+    "audioblocker_inneredge": {
+      "ct": [
+        "CT_Default.StepLeft",
+        "CT_Default.StepLeft"
+      ],
+      "t": [
+        "T_Default.StepLeft",
+        "T_Default.StepLeft"
+      ]
+    },
+    "audioblocker_middleedge": {
+      "ct": [
+        "CT_Default.StepLeft",
+        "CT_Default.StepLeft"
+      ],
+      "t": [
+        "T_Default.StepLeft",
+        "T_Default.StepLeft"
+      ]
+    },
+    "audioblocker_outeredge": {
+      "ct": [
+        "CT_Default.StepLeft",
+        "CT_Default.StepLeft"
+      ],
+      "t": [
+        "T_Default.StepLeft",
+        "T_Default.StepLeft"
+      ]
+    },
+    "blockbullets": {
       "ct": [
         "CT_Default.StepLeft",
         "CT_Default.StepLeft"
@@ -220,6 +270,26 @@
         "T_GlassBottle.StepLeft"
       ]
     },
+    "grass": {
+      "ct": [
+        "CT_Grass.StepLeft",
+        "CT_Grass.StepLeft"
+      ],
+      "t": [
+        "T_Grass.StepLeft",
+        "T_Grass.StepLeft"
+      ]
+    },
+    "gravel": {
+      "ct": [
+        "CT_Gravel.StepLeft",
+        "CT_Gravel.StepLeft"
+      ],
+      "t": [
+        "T_Gravel.StepLeft",
+        "T_Gravel.StepLeft"
+      ]
+    },
     "ladder": {
       "ct": [
         "CT_Ladder.StepLeft",
@@ -271,6 +341,16 @@
       ]
     },
     "metal_sand_barrel": {
+      "ct": [
+        "CT_MetalBarrel.StepLeft",
+        "CT_MetalBarrel.StepLeft"
+      ],
+      "t": [
+        "T_MetalBarrel.StepLeft",
+        "T_MetalBarrel.StepLeft"
+      ]
+    },
+    "metal_sheet_corrugated": {
       "ct": [
         "CT_MetalBarrel.StepLeft",
         "CT_MetalBarrel.StepLeft"
@@ -570,6 +650,16 @@
         "T_SolidMetal.StepLeft"
       ]
     },
+    "stucco": {
+      "ct": [
+        "CT_Concrete.StepLeft",
+        "CT_Concrete.StepLeft"
+      ],
+      "t": [
+        "T_Concrete.StepLeft",
+        "T_Concrete.StepLeft"
+      ]
+    },
     "tile": {
       "ct": [
         "CT_Tile.StepLeft",
@@ -588,6 +678,36 @@
       "t": [
         "T_Dirt.StepLeft",
         "T_Dirt.StepLeft"
+      ]
+    },
+    "wet": {
+      "ct": [
+        "CT_Default.StepLeft",
+        "CT_Default.StepLeft"
+      ],
+      "t": [
+        "T_Default.StepLeft",
+        "T_Default.StepLeft"
+      ]
+    },
+    "wet_concrete": {
+      "ct": [
+        "CT_WetConcrete.StepLeft",
+        "CT_WetConcrete.StepLeft"
+      ],
+      "t": [
+        "T_WetConcrete.StepLeft",
+        "T_WetConcrete.StepLeft"
+      ]
+    },
+    "wet_mud": {
+      "ct": [
+        "CT_WetMud.StepLeft",
+        "CT_WetMud.StepLeft"
+      ],
+      "t": [
+        "T_WetMud.StepLeft",
+        "CT_WetMud.StepLeft"
       ]
     },
     "wood": {
@@ -650,6 +770,16 @@
         "T_Wood_Ladder.StepLeft"
       ]
     },
+    "wood_lowdensity": {
+      "ct": [
+        "CT_Wood.StepLeft",
+        "CT_Wood.StepLeft"
+      ],
+      "t": [
+        "T_Wood.StepLeft",
+        "T_Wood.StepLeft"
+      ]
+    },
     "wood_panel": {
       "ct": [
         "CT_Wood_Panel.StepLeft",
@@ -702,10 +832,10 @@
         "footsteps/physics/cardboard/cardboard_box_impact_soft6",
         "footsteps/physics/cardboard/cardboard_box_impact_soft7"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -719,7 +849,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -731,7 +861,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -753,10 +883,10 @@
         "footsteps/player/footsteps/carpet_19",
         "footsteps/player/footsteps/carpet_20"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -770,7 +900,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -782,7 +912,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -806,10 +936,10 @@
         "footsteps/player/footsteps/tile_13",
         "footsteps/player/footsteps/tile_14"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -823,7 +953,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -835,7 +965,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -853,10 +983,10 @@
         "footsteps/player/footsteps/metal_chainlink_07",
         "footsteps/player/footsteps/metal_chainlink_09"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -870,7 +1000,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -882,7 +1012,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -911,13 +1041,13 @@
       ],
       "gain": 0.9,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "curve": [
         [
@@ -926,7 +1056,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -938,7 +1068,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -968,12 +1098,12 @@
       "gain": 0.9,
       "gainRandom": [
         -0.1,
-        0.0
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "curve": [
         [
@@ -982,7 +1112,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -994,7 +1124,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1020,10 +1150,10 @@
       ],
       "gain": 0.6,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -1035,7 +1165,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1047,7 +1177,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1076,13 +1206,13 @@
       ],
       "gain": 0.9,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "curve": [
         [
@@ -1091,7 +1221,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1103,7 +1233,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1130,10 +1260,10 @@
         "footsteps/player/footsteps/concrete_ct_16",
         "footsteps/player/footsteps/concrete_ct_17"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1147,7 +1277,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1159,7 +1289,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1179,8 +1309,8 @@
       ],
       "gain": 1.5,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1194,7 +1324,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1206,7 +1336,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1221,8 +1351,8 @@
       ],
       "gain": 1.5,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1236,7 +1366,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1248,7 +1378,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1271,8 +1401,8 @@
       ],
       "gain": 0.7,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1286,7 +1416,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1298,7 +1428,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.4,
@@ -1314,10 +1444,10 @@
         "footsteps/player/footsteps/metal_vent_05",
         "footsteps/player/footsteps/metal_vent_06"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1331,7 +1461,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1343,7 +1473,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1363,8 +1493,8 @@
       ],
       "gain": 0.9,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1378,7 +1508,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1390,7 +1520,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1409,10 +1539,10 @@
       ],
       "gain": 0.7,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.02,
         0.01
@@ -1424,7 +1554,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1436,7 +1566,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.35,
@@ -1452,10 +1582,10 @@
         "footsteps/player/footsteps/metal_auto_05",
         "footsteps/player/footsteps/metal_auto_06"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1469,7 +1599,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1481,7 +1611,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1497,10 +1627,10 @@
         "footsteps/player/footsteps/metal_auto_05",
         "footsteps/player/footsteps/metal_auto_06"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1514,7 +1644,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1526,7 +1656,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1541,10 +1671,10 @@
         "footsteps/player/footsteps/plastic_barrel_04",
         "footsteps/player/footsteps/plastic_barrel_05"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1558,7 +1688,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1570,7 +1700,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1587,8 +1717,8 @@
       ],
       "gain": 0.7,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1602,7 +1732,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1614,7 +1744,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1634,8 +1764,8 @@
       ],
       "gain": 0.7,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1649,7 +1779,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1661,7 +1791,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1675,10 +1805,10 @@
         "footsteps/player/footsteps/rubber_05",
         "footsteps/player/footsteps/rubber_06"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1692,7 +1822,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1704,7 +1834,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1726,15 +1856,15 @@
         "footsteps/player/footsteps/sand_11",
         "footsteps/player/footsteps/sand_12"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
-        0.0
+        0
       ],
       "curve": [
         [
@@ -1743,7 +1873,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1755,7 +1885,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1781,10 +1911,10 @@
         "footsteps/player/footsteps/metal_solid_49",
         "footsteps/player/footsteps/metal_solid_50"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1798,7 +1928,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1810,7 +1940,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1834,10 +1964,10 @@
         "footsteps/player/footsteps/tile_13",
         "footsteps/player/footsteps/tile_14"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1851,7 +1981,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1863,7 +1993,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1887,10 +2017,10 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1904,7 +2034,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1916,7 +2046,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1941,10 +2071,10 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -1958,7 +2088,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -1970,7 +2100,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -1995,10 +2125,10 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -2012,7 +2142,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2024,7 +2154,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2049,10 +2179,10 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -2066,7 +2196,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2078,7 +2208,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2102,10 +2232,10 @@
         "footsteps/player/footsteps/ladder_wood_13",
         "footsteps/player/footsteps/ladder_wood_14"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -2119,7 +2249,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2131,7 +2261,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2156,10 +2286,10 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -2173,7 +2303,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2185,7 +2315,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2210,10 +2340,10 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -2227,7 +2357,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2239,7 +2369,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2256,12 +2386,12 @@
         "footsteps/physics/cardboard/cardboard_box_impact_soft6",
         "footsteps/physics/cardboard/cardboard_box_impact_soft7"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2273,7 +2403,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2285,7 +2415,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2307,12 +2437,12 @@
         "footsteps/player/footsteps/carpet_19",
         "footsteps/player/footsteps/carpet_20"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2324,7 +2454,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2336,7 +2466,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2360,12 +2490,12 @@
         "footsteps/player/footsteps/tile_13",
         "footsteps/player/footsteps/tile_14"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2377,7 +2507,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2389,7 +2519,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2407,12 +2537,12 @@
         "footsteps/player/footsteps/metal_chainlink_07",
         "footsteps/player/footsteps/metal_chainlink_09"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2424,7 +2554,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2436,7 +2566,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2465,13 +2595,13 @@
       ],
       "gain": 0.9,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 1.1,
       "pitchRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "curve": [
         [
@@ -2480,7 +2610,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2492,7 +2622,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2522,12 +2652,12 @@
       "gain": 0.9,
       "gainRandom": [
         -0.1,
-        0.0
+        0
       ],
       "pitch": 1.02,
       "pitchRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "curve": [
         [
@@ -2536,7 +2666,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2548,7 +2678,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2574,10 +2704,10 @@
       ],
       "gain": 0.6,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2589,7 +2719,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2601,7 +2731,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2630,13 +2760,13 @@
       ],
       "gain": 0.9,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 1.06,
       "pitchRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "curve": [
         [
@@ -2645,7 +2775,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2657,7 +2787,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2684,12 +2814,12 @@
         "footsteps/player/footsteps/concrete_ct_16",
         "footsteps/player/footsteps/concrete_ct_17"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2701,7 +2831,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2713,7 +2843,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2733,10 +2863,10 @@
       ],
       "gain": 1.5,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2748,7 +2878,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2760,7 +2890,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2775,10 +2905,10 @@
       ],
       "gain": 1.5,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2790,7 +2920,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2802,7 +2932,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2825,10 +2955,10 @@
       ],
       "gain": 0.7,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2840,7 +2970,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2852,7 +2982,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.4,
@@ -2868,12 +2998,12 @@
         "footsteps/player/footsteps/metal_vent_05",
         "footsteps/player/footsteps/metal_vent_06"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2885,7 +3015,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2897,7 +3027,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2924,10 +3054,10 @@
       ],
       "gain": 0.9,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -2939,7 +3069,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2951,7 +3081,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -2969,10 +3099,10 @@
       ],
       "gain": 0.7,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.02,
         0.01
@@ -2984,7 +3114,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -2996,7 +3126,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.35,
@@ -3012,12 +3142,12 @@
         "footsteps/player/footsteps/metal_auto_05",
         "footsteps/player/footsteps/metal_auto_06"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3029,7 +3159,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3041,7 +3171,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3057,12 +3187,12 @@
         "footsteps/player/footsteps/metal_auto_05",
         "footsteps/player/footsteps/metal_auto_06"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3074,7 +3204,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3086,7 +3216,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3101,12 +3231,12 @@
         "footsteps/player/footsteps/plastic_barrel_04",
         "footsteps/player/footsteps/plastic_barrel_05"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3118,7 +3248,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3130,7 +3260,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3147,10 +3277,10 @@
       ],
       "gain": 0.7,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3162,7 +3292,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3174,7 +3304,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3194,8 +3324,8 @@
       ],
       "gain": 0.7,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
       "pitch": 0.98,
       "pitchRandom": [
@@ -3209,7 +3339,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3221,7 +3351,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3239,12 +3369,12 @@
         "footsteps/player/footsteps/rubber_11",
         "footsteps/player/footsteps/rubber_12"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3256,7 +3386,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3268,7 +3398,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3290,15 +3420,15 @@
         "footsteps/player/footsteps/sand_11",
         "footsteps/player/footsteps/sand_12"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
-        0.0
+        0
       ],
       "curve": [
         [
@@ -3307,7 +3437,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3319,7 +3449,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3345,12 +3475,12 @@
         "footsteps/player/footsteps/metal_solid_49",
         "footsteps/player/footsteps/metal_solid_50"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3362,7 +3492,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3374,7 +3504,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3398,12 +3528,12 @@
         "footsteps/player/footsteps/tile_13",
         "footsteps/player/footsteps/tile_14"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3415,7 +3545,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3427,7 +3557,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3452,12 +3582,12 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3469,7 +3599,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3481,7 +3611,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3506,12 +3636,12 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3523,7 +3653,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3535,7 +3665,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3560,12 +3690,12 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3577,7 +3707,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3589,7 +3719,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3614,12 +3744,12 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3631,7 +3761,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3643,7 +3773,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3667,12 +3797,12 @@
         "footsteps/player/footsteps/ladder_wood_13",
         "footsteps/player/footsteps/ladder_wood_14"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3684,7 +3814,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3696,7 +3826,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3721,12 +3851,12 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3738,7 +3868,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3750,7 +3880,7 @@
         ],
         [
           27.94,
-          0.0
+          0
         ]
       ],
       "occlusionMix": 0.375,
@@ -3775,12 +3905,12 @@
         "footsteps/player/footsteps/wood_14",
         "footsteps/player/footsteps/wood_15"
       ],
-      "gain": 1.0,
+      "gain": 1,
       "gainRandom": [
-        0.0,
-        0.0
+        0,
+        0
       ],
-      "pitch": 1.0,
+      "pitch": 1,
       "pitchRandom": [
         -0.07,
         0.01
@@ -3792,7 +3922,7 @@
         ],
         [
           2.960713,
-          1.0
+          1
         ],
         [
           10.218058,
@@ -3804,7 +3934,411 @@
         ],
         [
           27.94,
-          0.0
+          0
+        ]
+      ],
+      "occlusionMix": 0.375,
+      "height": 0.508,
+      "blockSeconds": 0.15
+    },
+    "CT_Grass.StepLeft": {
+      "clips": [
+        "footsteps/player/footsteps/grass_01",
+        "footsteps/player/footsteps/grass_02",
+        "footsteps/player/footsteps/grass_03",
+        "footsteps/player/footsteps/grass_04",
+        "footsteps/player/footsteps/grass_05",
+        "footsteps/player/footsteps/grass_06",
+        "footsteps/player/footsteps/grass_07"
+      ],
+      "gain": 1,
+      "gainRandom": [
+        0,
+        0
+      ],
+      "pitch": 1,
+      "pitchRandom": [
+        -0.07,
+        0.01
+      ],
+      "curve": [
+        [
+          1.2596222,
+          0.45
+        ],
+        [
+          2.9607127,
+          1
+        ],
+        [
+          10.218058,
+          0.488971
+        ],
+        [
+          27.813,
+          0.03
+        ],
+        [
+          27.94,
+          0
+        ]
+      ],
+      "occlusionMix": 0.375,
+      "height": 0.508,
+      "blockSeconds": 0.15
+    },
+    "T_Grass.StepLeft": {
+      "clips": [
+        "footsteps/player/footsteps/grass_01",
+        "footsteps/player/footsteps/grass_02",
+        "footsteps/player/footsteps/grass_03",
+        "footsteps/player/footsteps/grass_04",
+        "footsteps/player/footsteps/grass_05",
+        "footsteps/player/footsteps/grass_06",
+        "footsteps/player/footsteps/grass_07",
+        "footsteps/player/footsteps/grass_08",
+        "footsteps/player/footsteps/grass_09",
+        "footsteps/player/footsteps/grass_10",
+        "footsteps/player/footsteps/grass_11",
+        "footsteps/player/footsteps/grass_12",
+        "footsteps/player/footsteps/grass_13"
+      ],
+      "gain": 1,
+      "gainRandom": [
+        0,
+        0
+      ],
+      "pitch": 1,
+      "pitchRandom": [
+        -0.1,
+        0.1
+      ],
+      "curve": [
+        [
+          1.2596222,
+          0.45
+        ],
+        [
+          2.9607127,
+          1
+        ],
+        [
+          10.218058,
+          0.488971
+        ],
+        [
+          27.813,
+          0.03
+        ],
+        [
+          27.94,
+          0
+        ]
+      ],
+      "occlusionMix": 0.375,
+      "height": 0.508,
+      "blockSeconds": 0.15
+    },
+    "CT_Gravel.StepLeft": {
+      "clips": [
+        "footsteps/player/footsteps/gravel_01",
+        "footsteps/player/footsteps/gravel_02",
+        "footsteps/player/footsteps/gravel_03",
+        "footsteps/player/footsteps/gravel_04",
+        "footsteps/player/footsteps/gravel_05",
+        "footsteps/player/footsteps/gravel_06",
+        "footsteps/player/footsteps/gravel_07",
+        "footsteps/player/footsteps/gravel_08",
+        "footsteps/player/footsteps/gravel_09",
+        "footsteps/player/footsteps/gravel_10"
+      ],
+      "gain": 0.8,
+      "gainRandom": [
+        0,
+        0
+      ],
+      "pitch": 0.98,
+      "pitchRandom": [
+        -0.07,
+        0.07
+      ],
+      "curve": [
+        [
+          1.2596222,
+          0.45
+        ],
+        [
+          2.9607127,
+          1
+        ],
+        [
+          10.218058,
+          0.488971
+        ],
+        [
+          27.813,
+          0.03
+        ],
+        [
+          27.94,
+          0
+        ]
+      ],
+      "occlusionMix": 0.375,
+      "height": 0.508,
+      "blockSeconds": 0.15
+    },
+    "T_Gravel.StepLeft": {
+      "clips": [
+        "footsteps/player/footsteps/gravel_01",
+        "footsteps/player/footsteps/gravel_02",
+        "footsteps/player/footsteps/gravel_03",
+        "footsteps/player/footsteps/gravel_04",
+        "footsteps/player/footsteps/gravel_05",
+        "footsteps/player/footsteps/gravel_06",
+        "footsteps/player/footsteps/gravel_07",
+        "footsteps/player/footsteps/gravel_08",
+        "footsteps/player/footsteps/gravel_09",
+        "footsteps/player/footsteps/gravel_10"
+      ],
+      "gain": 0.8,
+      "gainRandom": [
+        0,
+        0
+      ],
+      "pitch": 1,
+      "pitchRandom": [
+        -0.07,
+        0.07
+      ],
+      "curve": [
+        [
+          1.2596222,
+          0.45
+        ],
+        [
+          2.9607127,
+          1
+        ],
+        [
+          10.218058,
+          0.488971
+        ],
+        [
+          27.813,
+          0.03
+        ],
+        [
+          27.94,
+          0
+        ]
+      ],
+      "occlusionMix": 0.375,
+      "height": 0.508,
+      "blockSeconds": 0.15
+    },
+    "CT_WetConcrete.StepLeft": {
+      "clips": [
+        "footsteps/player/footsteps/concrete_ct_01",
+        "footsteps/player/footsteps/concrete_ct_02",
+        "footsteps/player/footsteps/concrete_ct_03",
+        "footsteps/player/footsteps/concrete_ct_04",
+        "footsteps/player/footsteps/concrete_ct_05",
+        "footsteps/player/footsteps/concrete_ct_06",
+        "footsteps/player/footsteps/concrete_ct_07",
+        "footsteps/player/footsteps/concrete_ct_08",
+        "footsteps/player/footsteps/concrete_ct_09",
+        "footsteps/player/footsteps/concrete_ct_10",
+        "footsteps/player/footsteps/concrete_ct_11",
+        "footsteps/player/footsteps/concrete_ct_12",
+        "footsteps/player/footsteps/concrete_ct_13",
+        "footsteps/player/footsteps/concrete_ct_14",
+        "footsteps/player/footsteps/concrete_ct_15",
+        "footsteps/player/footsteps/concrete_ct_16",
+        "footsteps/player/footsteps/concrete_ct_17"
+      ],
+      "gain": 1,
+      "gainRandom": [
+        -0.1,
+        0
+      ],
+      "pitch": 1.1,
+      "pitchRandom": [
+        -0.07,
+        0.01
+      ],
+      "curve": [
+        [
+          1.2596222,
+          0.45
+        ],
+        [
+          2.9607127,
+          1
+        ],
+        [
+          10.218058,
+          0.488971
+        ],
+        [
+          27.813,
+          0.03
+        ],
+        [
+          27.94,
+          0
+        ]
+      ],
+      "occlusionMix": 0.375,
+      "height": 0.508,
+      "blockSeconds": 0.15
+    },
+    "T_WetConcrete.StepLeft": {
+      "clips": [
+        "footsteps/player/footsteps/concrete_ct_01",
+        "footsteps/player/footsteps/concrete_ct_02",
+        "footsteps/player/footsteps/concrete_ct_03",
+        "footsteps/player/footsteps/concrete_ct_04",
+        "footsteps/player/footsteps/concrete_ct_05",
+        "footsteps/player/footsteps/concrete_ct_06",
+        "footsteps/player/footsteps/concrete_ct_07",
+        "footsteps/player/footsteps/concrete_ct_08",
+        "footsteps/player/footsteps/concrete_ct_09",
+        "footsteps/player/footsteps/concrete_ct_10",
+        "footsteps/player/footsteps/concrete_ct_11",
+        "footsteps/player/footsteps/concrete_ct_12",
+        "footsteps/player/footsteps/concrete_ct_13",
+        "footsteps/player/footsteps/concrete_ct_14",
+        "footsteps/player/footsteps/concrete_ct_15",
+        "footsteps/player/footsteps/concrete_ct_16",
+        "footsteps/player/footsteps/concrete_ct_17"
+      ],
+      "gain": 1,
+      "gainRandom": [
+        -0.1,
+        0
+      ],
+      "pitch": 1.1,
+      "pitchRandom": [
+        -0.07,
+        0.01
+      ],
+      "curve": [
+        [
+          1.2596222,
+          0.45
+        ],
+        [
+          2.9607127,
+          1
+        ],
+        [
+          10.218058,
+          0.488971
+        ],
+        [
+          27.813,
+          0.03
+        ],
+        [
+          27.94,
+          0
+        ]
+      ],
+      "occlusionMix": 0.375,
+      "height": 0.508,
+      "blockSeconds": 0.15
+    },
+    "CT_WetMud.StepLeft": {
+      "clips": [
+        "footsteps/player/footsteps/mud_01",
+        "footsteps/player/footsteps/mud_02",
+        "footsteps/player/footsteps/mud_03",
+        "footsteps/player/footsteps/mud_04",
+        "footsteps/player/footsteps/mud_05",
+        "footsteps/player/footsteps/mud_06",
+        "footsteps/player/footsteps/mud_07",
+        "footsteps/player/footsteps/mud_08",
+        "footsteps/player/footsteps/mud_09"
+      ],
+      "gain": 1,
+      "gainRandom": [
+        -0.1,
+        0
+      ],
+      "pitch": 1.1,
+      "pitchRandom": [
+        -0.07,
+        0.01
+      ],
+      "curve": [
+        [
+          1.2596222,
+          0.45
+        ],
+        [
+          2.9607127,
+          1
+        ],
+        [
+          10.218058,
+          0.488971
+        ],
+        [
+          27.813,
+          0.03
+        ],
+        [
+          27.94,
+          0
+        ]
+      ],
+      "occlusionMix": 0.375,
+      "height": 0.508,
+      "blockSeconds": 0.15
+    },
+    "T_WetMud.StepLeft": {
+      "clips": [
+        "footsteps/player/footsteps/mud_01",
+        "footsteps/player/footsteps/mud_02",
+        "footsteps/player/footsteps/mud_03",
+        "footsteps/player/footsteps/mud_04",
+        "footsteps/player/footsteps/mud_05",
+        "footsteps/player/footsteps/mud_06",
+        "footsteps/player/footsteps/mud_07",
+        "footsteps/player/footsteps/mud_08",
+        "footsteps/player/footsteps/mud_09"
+      ],
+      "gain": 1,
+      "gainRandom": [
+        -0.1,
+        0
+      ],
+      "pitch": 1.1,
+      "pitchRandom": [
+        -0.07,
+        0.01
+      ],
+      "curve": [
+        [
+          1.2596222,
+          0.45
+        ],
+        [
+          2.9607127,
+          1
+        ],
+        [
+          10.218058,
+          0.488971
+        ],
+        [
+          27.813,
+          0.03
+        ],
+        [
+          27.94,
+          0
         ]
       ],
       "occlusionMix": 0.375,

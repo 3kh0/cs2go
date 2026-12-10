@@ -2,8 +2,8 @@
   "format": 1,
   "generator": "python3 packages/assets/prepare-audio-pack.py",
   "description": "Lossless concatenation of existing encoded Ogg effects and native PCM WAV effects. Original payloads and curated firearm/utility URLs are preserved byte-for-byte. Effect provenance remains in source/manifest.json and source/map-door-sounds.json and source/prop-break-sounds.json; footstep provenance is in footsteps/source.json; music streams separately.",
-  "bytes": 7441705,
-  "sha256": "3afb6d4ae27d3b18ba1dd1c7c107a9f388f4dcf48dd6283162e4852b30f6d3ac",
+  "bytes": 7656459,
+  "sha256": "4ba3b1efc3eb50983305ce06727d9007d95911a6f8594a75b5a5b78df9e5fd17",
   "clips": [
     {
       "url": "/audio/ak47-1.ogg",
@@ -3322,6 +3322,198 @@
       "offset": 7350575,
       "length": 6023,
       "sha256": "0f8f214244e31d1f80b6b5e409bd53d1f4055f85a2fc7e37b16979da007251af"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_01.ogg",
+      "offset": 7356598,
+      "length": 4517,
+      "sha256": "0add18e959d656d3a4a925420df3f702f10ab569abd2ca103a972c8e82464d36"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_02.ogg",
+      "offset": 7361115,
+      "length": 4301,
+      "sha256": "aa2708bbf7f10fe92468e899af883aff5e100a3900e6468a32cfbc33048bcde4"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_03.ogg",
+      "offset": 7365416,
+      "length": 3891,
+      "sha256": "612559ce8a42b63ddc99d67594fac8f4e141007445aaa89b793b02fcb3c3edb3"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_04.ogg",
+      "offset": 7369307,
+      "length": 4359,
+      "sha256": "445982edddbc5e177912e2becedea7e88c01c35e85f60b25df0614e7866da979"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_05.ogg",
+      "offset": 7373666,
+      "length": 3322,
+      "sha256": "6ac5c948e13be499dee094c4b295dec8df32442e59044a458d80409fcd16aab9"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_06.ogg",
+      "offset": 7376988,
+      "length": 3235,
+      "sha256": "1bf70ce2f19e9ecd5fc50ed022c0b3a1f27ac0a2516daa874889b2d5b11022d6"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_07.ogg",
+      "offset": 7380223,
+      "length": 4283,
+      "sha256": "13c5f12f215bba1d8d9cd64bd45820e8f824dc5ec6090a0d64510a0609b930f2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_08.ogg",
+      "offset": 7384506,
+      "length": 5212,
+      "sha256": "d19f3790fd5b6081d80ff20aa8679763dbfa7c1e75f5bb4b27b8a7869f417131"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_09.ogg",
+      "offset": 7389718,
+      "length": 3762,
+      "sha256": "2786de8a27647a724a544466a6dcf73da11ed7905e16088f0fe566fbcfd68feb"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_10.ogg",
+      "offset": 7393480,
+      "length": 3982,
+      "sha256": "d4dbe366cd8221352415dff794e7846ccf5d46f0a774083d04fd17d7cbc76879"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_11.ogg",
+      "offset": 7397462,
+      "length": 4583,
+      "sha256": "475cfada57206da7c260e6e6405c6d05e58673ff1919a37f24fa3a45cfbfd107"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_12.ogg",
+      "offset": 7402045,
+      "length": 3914,
+      "sha256": "4017a5505a6ddde6c40df04ec311deec40371c4f803d6de1125222e2a4b310db"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/grass_13.ogg",
+      "offset": 7405959,
+      "length": 3770,
+      "sha256": "7a631b58fe1308e96f5b9e1fb1025bc12356d3bd4d980b2dce81de22a19c6aac"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_01.ogg",
+      "offset": 7409729,
+      "length": 7496,
+      "sha256": "fc7508faff57df3ca564b530c5e5ce381592ccfacb0746fa60c1357e4b1ec7ce"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_02.ogg",
+      "offset": 7417225,
+      "length": 7046,
+      "sha256": "ae6b56d4ef97661db924eef1360e0d80bf956624445a86ec0eb5ee7c685daa1c"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_03.ogg",
+      "offset": 7424271,
+      "length": 10326,
+      "sha256": "9577f845cca9e942796958a44401718ed5e4839551fe40c4784e7b5f32e2b4c2"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_04.ogg",
+      "offset": 7434597,
+      "length": 7160,
+      "sha256": "650d8ea82631b759c5103a1649fe60e7f0a135d24311c4f812603e9b9588c332"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_05.ogg",
+      "offset": 7441757,
+      "length": 11481,
+      "sha256": "5228066d6c88a7feee30ca53fb9c01dd7423725c545f29e223d1cf6934800e8e"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_06.ogg",
+      "offset": 7453238,
+      "length": 7949,
+      "sha256": "9ec9238e9e0af73e4b270572436f4f16ebaafee5a57f79ec0a945705806289ad"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_07.ogg",
+      "offset": 7461187,
+      "length": 10158,
+      "sha256": "f09f4d5f6b780997298ba5e2812c8c3a144cae2f6c2212d047155fa72f5973f8"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_08.ogg",
+      "offset": 7471345,
+      "length": 7235,
+      "sha256": "6c0466610d8b2b50dae907459510402fc5ca23faa59d447f73bc9f0fe5fec0dd"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_09.ogg",
+      "offset": 7478580,
+      "length": 11577,
+      "sha256": "b2946a80405de8728570b7950b82c96c83ecb89842b29cd368fe0d75cc424f01"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/gravel_10.ogg",
+      "offset": 7490157,
+      "length": 7128,
+      "sha256": "0ddbae5ce5017b15c23854516fb527051460402dcb86f7eab0afab9d46229a12"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_01.ogg",
+      "offset": 7497285,
+      "length": 11656,
+      "sha256": "bb95ecf1dda624c132110808533a2335e1855bcc498f1a95000fe6c31faf3948"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_02.ogg",
+      "offset": 7508941,
+      "length": 6174,
+      "sha256": "b679c503f6e3a704061f3f45833b7ea9ced2513019f66cfdcb57dd4917e557fc"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_03.ogg",
+      "offset": 7515115,
+      "length": 11075,
+      "sha256": "20dec818c6ee2767c54becafbb47d386e7698189f3a57fb192e4b8c3b2ca3719"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_04.ogg",
+      "offset": 7526190,
+      "length": 7629,
+      "sha256": "17d2380b377d4b34dcf19c2affe32cfa30e23c375e03301020770e7faff5743d"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_05.ogg",
+      "offset": 7533819,
+      "length": 4699,
+      "sha256": "8183b4453adc92729f275d40440c017963f752afaba4ccd50661ca19eabe83f9"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_06.ogg",
+      "offset": 7538518,
+      "length": 5752,
+      "sha256": "622ef74a16d0f1383196d6609aa13e86bd1cdd68273fa6505aa2ca66e1ac77aa"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_07.ogg",
+      "offset": 7544270,
+      "length": 6269,
+      "sha256": "a93eaf077882f7d8159df102c1ec7c8011b9ae98ac0648fa9302cdb628f1077e"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_08.ogg",
+      "offset": 7550539,
+      "length": 8324,
+      "sha256": "37907ab870cd1cb489a074d07df920117514fa608eecb0ba7dfab77a0ac3ebe6"
+    },
+    {
+      "url": "/audio/footsteps/player/footsteps/mud_09.ogg",
+      "offset": 7558863,
+      "length": 7243,
+      "sha256": "29bcfbfa44ab5832102d17f7c9f1e22e8e2ba1b47cac1b0aef20cdddefa6d234"
     }
   ]
 }
