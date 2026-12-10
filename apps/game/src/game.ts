@@ -877,6 +877,10 @@ export class Game {
     }
     // Driver log queries can synchronously stall compilation; keep diagnostics in development.
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
+    if (import.meta.env.DEV)
+      void import("./native-angle-srv-audit").then(({ watchNativeAngleSRVs }) =>
+        watchNativeAngleSRVs(this.renderer),
+      );
     const diagnostics = rendererDiagnostics(this.renderer.getContext());
     // A software fallback gets conservative defaults; preserve saved choices.
     if (diagnostics.software) {

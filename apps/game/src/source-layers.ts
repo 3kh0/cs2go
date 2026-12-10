@@ -189,6 +189,17 @@ export async function loadSourceMaterialBundle<Material = SourceLayerMaterial>(
   return { materials: manifest.materials, textures };
 }
 
+/** Which texture bindings `applySourceLayers` aliases to an earlier sampler, in
+ * its bind order. The generated source depends on this pattern, never on the
+ * texture keys themselves, so materials that differ only in textures share a program. */
+export function sourceLayerAliasPattern(material: SourceLayerMaterial) {
+  const keys = [material.normal1, material.normal2, material.color2];
+  if (material.fancy > 0) keys.push(material.mask ?? "");
+  if (material.detail) keys.push(material.detail.texture);
+  if (material.detail2) keys.push(material.detail2.texture);
+  return keys.map((key) => keys.indexOf(key)).join(",");
+}
+
 // Adapted from ValveResourceFormat csgo_lightmappedgeneric.frag.slang,
 // blend_second_layer.slang and utils.slang at 5564866c7 (MIT).
 // Copyright (c) 2015 ValveResourceFormat Contributors; full notice:

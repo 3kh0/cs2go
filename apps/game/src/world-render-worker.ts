@@ -278,6 +278,10 @@ async function init({ map, antialias, settings }: WorldRenderInit) {
     powerPreference: "high-performance",
   });
   renderer.autoClear = false;
+  if (import.meta.env.DEV)
+    void import("./native-angle-srv-audit").then(({ watchNativeAngleSRVs }) =>
+      watchNativeAngleSRVs(renderer, "render worker"),
+    );
   // A lost context cannot be rebuilt in place (every map upload is gone);
   // the host restarts the worker and draws the map itself meanwhile.
   canvas.addEventListener("webglcontextlost", (event) => {

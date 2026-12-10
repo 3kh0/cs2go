@@ -32,7 +32,10 @@ describe("native paint seeds", () => {
       v = paintVariables(t.passes[0], t, 661, 0.01);
     // Captured from the public viewer material evaluator, independent of ours.
     const expected = [-0.145778232204422, -0.5303288668508944, 0, 0.18015801628192202];
-    expect(v.g_vPatternTexCoordXform0).toEqual(expected);
+    // Trig results differ by an ulp between engines (V8, JavaScriptCore under Bun).
+    const xform = v.g_vPatternTexCoordXform0 as number[];
+    expect(xform).toHaveLength(expected.length);
+    expected.forEach((value, i) => expect(xform[i]).toBeCloseTo(value, 12));
     expect(v.g_flWearAmount).toBe(0.01);
     expect(v.g_flWearTexCoordRotation).toBeCloseTo(198.04525593204667, 10);
   });

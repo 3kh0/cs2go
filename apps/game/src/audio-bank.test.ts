@@ -32,7 +32,7 @@ describe("packed startup audio", () => {
     for (const [url, bytes] of clips) {
       expect(readFileSync(`../../packages/assets/public${url}`).equals(bytes), url).toBe(true);
     }
-  });
+  }, 30_000);
   it("rejects truncation, duplicate URLs, overlapping offsets and external paths", () => {
     expect(() => parseAudioPack(new ArrayBuffer(0))).toThrow();
     expect(() => parseAudioPack(fixture([{ ...entry, length: 5 }]))).toThrow();

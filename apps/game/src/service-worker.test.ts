@@ -86,6 +86,7 @@ it.each(["", "https://cdn.test"])(
         ASSET_REVISIONS: revisions,
         ASSET_SIZES: { "/model.bin": 5, "/changed.bin": 3 },
         BUILD_ID: "test",
+        SHELL_HTML: "shell",
         SHELL_URLS: ["/"],
         self: selfMock,
         caches: cachesMock,

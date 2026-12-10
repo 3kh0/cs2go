@@ -119,8 +119,19 @@ export function applyNativeStaticOverlays(
             "gl_FragColor.rgb=mix(vec3(0.5),gl_FragColor.rgb,gl_FragColor.a);",
           );
       };
+      // Key only what shapes the source, so overlays sharing a mode share a program.
+      const animationKey = animation
+        ? JSON.stringify([
+            floats.g_flAnimationTimeOffset ?? 0,
+            floats.g_flAnimationFrame ?? 0,
+            seconds,
+            cells,
+            grid[0],
+            grid[1],
+          ])
+        : "static";
       material.customProgramCacheKey = () =>
-        `native-static-overlay:${unlit}:${JSON.stringify(source)}`;
+        `native-static-overlay-v2:${unlit}:${mode}:${animationKey}`;
       material.needsUpdate = true;
       replacements.set(original, material);
       return material;

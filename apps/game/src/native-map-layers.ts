@@ -1,6 +1,10 @@
 import * as T from "three";
 import type { MapId } from "@cs2go/protocol";
-import { applySourceLayers, loadSourceMaterialBundle } from "./source-layers";
+import {
+  applySourceLayers,
+  loadSourceMaterialBundle,
+  sourceLayerAliasPattern,
+} from "./source-layers";
 import { registerSurfaceTextures } from "./presentation-settings";
 import { applySourceSurface, loadSourceSurfaceLookup } from "./source-surface";
 
@@ -73,7 +77,7 @@ export function applyNativeMapLayers(
         );
       };
       material.customProgramCacheKey = () =>
-        `${key}:native-map-layers-${source.fancy}-${!!source.detail}-${!!source.detail2}-${source.specularIndirect}-${source.specularDirect ?? false}-${JSON.stringify([source.normal1, source.normal2, source.color2, source.mask, source.detail?.texture, source.detail2?.texture])}`;
+        `${key}:native-map-layers-${source.fancy}-${!!source.detail}-${!!source.detail2}-${source.specularIndirect}-${source.specularDirect ?? false}-${sourceLayerAliasPattern(source)}`;
       material.needsUpdate = true;
     }
   });

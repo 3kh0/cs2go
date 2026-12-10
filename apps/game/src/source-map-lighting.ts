@@ -12,7 +12,12 @@ import {
 import { loadSourceColorCorrection } from "./map-color";
 import { applySourceFog } from "./source-fog";
 import { bindSourceProbeField } from "./source-probe-field";
-import { loadSourceLayers, loadSourceMaterialBundle, applySourceLayers } from "./source-layers";
+import {
+  loadSourceLayers,
+  loadSourceMaterialBundle,
+  applySourceLayers,
+  sourceLayerAliasPattern,
+} from "./source-layers";
 import { registerSurfaceTextures } from "./presentation-settings";
 import { applySourceBarns, loadSourceBarns } from "./source-barn";
 import { applySourceSelfIllumination, type SourceSelfIllumination } from "./source-self-illum";
@@ -507,7 +512,7 @@ if(sourceCoverage<0.5) sourceFragmentProbe=sourceGpuSample(cameraPosition+transp
         (environment ? ":environment-inputs" : "") +
         (genericMaterial ? ":generic-packed-inputs" : "") +
         (layered
-          ? `:layers-${layered.fancy}-${!!layered.detail}-${!!layered.detail2}-${layered.specularIndirect}-${JSON.stringify([layered.normal1, layered.normal2, layered.color2, layered.mask, layered.detail?.texture, layered.detail2?.texture])}`
+          ? `:layers-${layered.fancy}-${!!layered.detail}-${!!layered.detail2}-${layered.specularIndirect}-${sourceLayerAliasPattern(layered)}`
           : "") +
         (cable ? ":cable-radius" : "") +
         (foliage

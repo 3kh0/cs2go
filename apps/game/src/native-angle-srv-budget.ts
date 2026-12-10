@@ -1,7 +1,8 @@
 import * as T from "three";
 import { rendererDiagnostics } from "./renderer-diagnostics";
 
-const blockNamePattern = /^Native(?:SourceReflectionField\d*|EnvironmentParameterField)$/;
+export const nativeAngleBlockNamePattern =
+  /^Native(?:SourceReflectionField\d*|EnvironmentParameterField)$/;
 const blockPattern = /layout\(std140\)\s*uniform\s+(\w+)\s*\{([^{}]*)\}\s*;/g;
 const tokenPattern =
   /\s*(?:(0x[\da-f]+|\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)|([A-Za-z_]\w*)|(\|\||&&|==|!=|<=|>=|<<|>>|[+\-*/%<>&^|!~?:()]))/iy;
@@ -395,7 +396,7 @@ function analyzeFragment(
   const candidates: Candidate[] = [];
   for (const match of source.matchAll(blockPattern)) {
     const [declaration, name, body] = match;
-    if (!blockNamePattern.test(name)) continue;
+    if (!nativeAngleBlockNamePattern.test(name)) continue;
     const fields = body
       .split(";")
       .map((field) => field.trim())
@@ -475,7 +476,8 @@ export function constrainNativeAngleSRVs(
 }
 
 /** Chromium privacy settings can hide the backend. Analyze those programs too;
- * known Vulkan/Metal/GL/Firefox backends retain their original declarations. */
+ * known Vulkan/Metal/GL backends retain their original declarations. Firefox on
+ * Windows reports "Direct3D11" and is guarded. */
 export function nativeAngleD3D11SRVGuardNeeded(rendererName: string) {
   return /d3d11|direct3d\s*11|renderer information unavailable|webkit webgl/i.test(rendererName);
 }
@@ -496,7 +498,7 @@ export function applyNativeAngleSRVBudget(root: T.Object3D, renderer: T.WebGLRen
         .uniformsGroups;
       if (
         !groups?.some((group) =>
-          blockNamePattern.test((group as T.UniformsGroup & { name: string }).name),
+          nativeAngleBlockNamePattern.test((group as T.UniformsGroup & { name: string }).name),
         )
       )
         continue;
