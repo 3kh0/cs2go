@@ -1,6 +1,6 @@
 # Muzzle flashes
 
-Every firearm uses its CS2 muzzle flash particle system, played in the browser by `apps/game/src/muzzle-flash.ts`. The data comes from CS2 1.42.0.1 (depot 2347770, manifest `1194238290806285559`), downloaded anonymously with DepotDownloader and decoded with Source2Viewer CLI 21.1.7798. The systems were re-exported with Source2Viewer CLI 21.2 from the 1.42.0.1 install (manifest `5999080774450858427`), whose 91 systems are byte-identical to the pinned ones. `source.json` pins the 91 `particles/unified_weapon_fx/*.vpcf_c` systems, 13 textures, and the 34 weapon models and 51 viewmodel clips the weapon table was read from, with their VPK CRC32 and SHA-256, plus the hashes of the files here.
+Every firearm uses its CS2 muzzle flash particle system, played in the browser by `apps/game/src/muzzle-flash.ts` on the shared particle runtime in `apps/game/src/particles.ts`, which also plays the bullet impacts (`effects/impacts`). The data comes from CS2 1.42.0.1 (depot 2347770, manifest `1194238290806285559`), downloaded anonymously with DepotDownloader and decoded with Source2Viewer CLI 21.1.7798. The systems were re-exported with Source2Viewer CLI 21.2 from the 1.42.0.1 install (manifest `5999080774450858427`), whose 91 systems are byte-identical to the pinned ones. `source.json` pins the 91 `particles/unified_weapon_fx/*.vpcf_c` systems, 13 textures, and the 34 weapon models and 51 viewmodel clips the weapon table was read from, with their VPK CRC32 and SHA-256, plus the hashes of the files here.
 
 | File | Contents |
 | --- | --- |
@@ -17,7 +17,7 @@ Each flash is placed on the model attachment its configuration (or event) names:
 
 ## Runtime
 
-`muzzle-flash.ts` is a port of the parts of ValveResourceFormat's particle simulation (`ValveResourceFormat/Particles`) these systems use, not a look-alike. It follows that code for:
+`particles.ts` is a port of the parts of ValveResourceFormat's particle simulation (`ValveResourceFormat/Particles`) these systems use, not a look-alike. It follows that code for:
 
 - the frame loop: the first frame's 0.05 s previous step, sub-steps of at most 0.1 s, and `m_flMaximumSimTime`/`m_nMinimumFrames`, which keep the 50 ms fireballs on screen for at least one rendered frame at any frame rate;
 - per-particle random draws that stay fixed for the particle's life, the biased, remap, curve and notched number providers, and Source's lattice value noise for `C_INIT_AgeNoise`, `C_INIT_CreationNoise`, `C_INIT_InitialVelocityNoise` and the curl and turbulence forces;

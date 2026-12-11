@@ -621,6 +621,11 @@ export class MultiplayerMatch {
             event.suppressed ?? weapons[event.weapon]!.suppressed,
             !!event.alternate,
           );
+        const direction = new T.Vector3(
+          event.to.x - event.from.x,
+          event.to.y - event.from.y,
+          event.to.z - event.from.z,
+        );
         for (const impact of event.impacts ??
           (event.normal ? [{ point: event.to, normal: event.normal }] : [])) {
           const normal = new T.Vector3(
@@ -628,12 +633,10 @@ export class MultiplayerMatch {
             impact.normal.y,
             impact.normal.z,
           ).normalize();
-          g.decal(
-            new T.Vector3(impact.point.x, impact.point.y, impact.point.z).addScaledVector(
-              normal,
-              0.01,
-            ),
+          g.impact(
+            new T.Vector3(impact.point.x, impact.point.y, impact.point.z),
             normal,
+            direction,
           );
         }
         if (event.shooter === local.id && event.victim) {

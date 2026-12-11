@@ -150,13 +150,13 @@ for (const mode of ["practice", "deathmatch"] as const) {
     await page.waitForFunction(() => window.__game.cooldown === 0 && window.__game.drawTime === 0);
     const shot = await page.evaluate(() => ({
       ammo: window.__game.ammo,
-      decals: window.__game.decals.count,
+      decals: window.__game.impacts.decalCount,
     }));
     await page.mouse.down();
     await page.mouse.up();
     await expect.poll(() => page.evaluate(() => window.__game.ammo)).toBe(shot.ammo - 1);
     await expect
-      .poll(() => page.evaluate(() => window.__game.decals.count))
+      .poll(() => page.evaluate(() => window.__game.impacts.decalCount))
       .toBeGreaterThan(shot.decals);
     if (mode === "deathmatch") {
       const previousLife = await page.evaluate(() => window.__game.position.toArray());

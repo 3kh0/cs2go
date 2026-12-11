@@ -66,7 +66,7 @@ test("single-player and multiplayer share Dust II and its normal HUD, buying, ro
     await a.waitForFunction(() => window.__game.network?.connection.local?.cooldown === 0);
     await a.mouse.click(700, 400);
     await expect.poll(() => a.evaluate(() => window.__game.ammo)).toBe(11);
-    await expect.poll(() => a.evaluate(() => window.__game.decals.count)).toBeGreaterThan(0);
+    await expect.poll(() => a.evaluate(() => window.__game.impacts.decalCount)).toBeGreaterThan(0);
     await a.keyboard.press("KeyG");
     await a.waitForFunction(() => window.__game.selected === window.__game.knife);
     await expect
@@ -131,7 +131,7 @@ test("single-player and multiplayer share Dust II and its normal HUD, buying, ro
     await b.bringToFront();
     if (!(await b.evaluate(() => window.__game.locked))) await b.locator("#game").click();
     await b.waitForFunction(() => window.__game.network?.connection.local?.cooldown === 0);
-    const beforeImpacts = await a.evaluate(() => window.__game.decals.count);
+    const beforeImpacts = await a.evaluate(() => window.__game.impacts.decalCount);
     // Observe the short native animation while it plays; waiting for the
     // remote impact first can miss the entire firing clip.
     const shotAnimation = b.evaluate(
@@ -149,9 +149,9 @@ test("single-player and multiplayer share Dust II and its normal HUD, buying, ro
     );
     await b.mouse.click(700, 400);
     await expect.poll(() => b.evaluate(() => window.__game.ammo)).toBe(19);
-    await expect.poll(() => b.evaluate(() => window.__game.decals.count)).toBeGreaterThan(0);
+    await expect.poll(() => b.evaluate(() => window.__game.impacts.decalCount)).toBeGreaterThan(0);
     await expect
-      .poll(() => a.evaluate(() => window.__game.decals.count))
+      .poll(() => a.evaluate(() => window.__game.impacts.decalCount))
       .toBeGreaterThan(beforeImpacts);
     expect(await shotAnimation).toBeGreaterThan(0);
     await b.keyboard.press("Digit3");

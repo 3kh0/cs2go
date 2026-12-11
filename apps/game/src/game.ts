@@ -68,6 +68,7 @@ import {
   type Tracer,
 } from "./tracers";
 import { flashWeapon, MuzzleFlashLayer, MuzzleFlashLibrary } from "./muzzle-flash";
+import { ImpactEffects, ImpactLibrary } from "./impact-effects";
 import { HomeScene } from "./home-scene";
 import { BuyPreview } from "./buy-preview";
 import type { MusicKitPreview } from "./music-kit-preview";
@@ -334,6 +335,8 @@ type BulletImpactData = {
   crouch?: boolean;
   breakableId?: string;
   doorId?: string;
+  // the surface property the bullet hit, for its impact effect and decal
+  material?: string;
 };
 const nodes = new Map<string, HTMLElement>();
 const el = (id: string) => {
@@ -371,17 +374,11 @@ const botSphere = new T.Sphere();
 const botGoal = new T.Vector3();
 const frustum = new T.Frustum();
 const projection = new T.Matrix4();
-// Impact decals occupy a bounded instanced ring buffer.
-const decalLimit = 96;
-const hiddenDecal = new T.Matrix4().makeScale(0, 0, 0);
-const decalMatrix = new T.Matrix4();
-const decalRotation = new T.Quaternion();
 // CS2's alternate configs: the Dual Berettas' left gun (our alternate shot is the right) and R8 alt fire
 const alternateFlash = (weapon: number, alternateShot: boolean) =>
   weapon === 18 ? !alternateShot : weapon === 17 && alternateShot;
-const forward = new T.Vector3(0, 0, 1);
-const unit = new T.Vector3(1, 1, 1);
-const decalPoint = new T.Vector3();
+const impactProbe = new T.Ray();
+const impactDirection = new T.Vector3();
 /** Spare layer: lights only, for refreshing the static sun shadow (30 and 31 are taken). */
 const shadowRefreshLayer = 29;
 
@@ -816,13 +813,9 @@ export class Game {
   weaponAudio = new WeaponAudio();
   soundscape = new Soundscape();
   tracers: Tracer[] = [];
-  decals = new T.InstancedMesh(
-    new T.CircleGeometry(0.045, 6),
-    new T.MeshBasicMaterial({ color: 0x3a3026, side: T.DoubleSide }),
-    decalLimit,
-  );
-  decalLife = new Float32Array(decalLimit);
-  decalNext = 0;
+  private impactLibrary = new ImpactLibrary();
+  impacts!: ImpactEffects;
+  private impactCollision?: unknown;
   guns = new Map<string, T.Group>();
   targets: T.Object3D[] = [];
   radarImage?: HTMLImageElement;
@@ -915,9 +908,7 @@ export class Game {
 
     this.bombMesh.visible = false;
     this.scene.add(this.bombMesh);
-    this.decals.count = 0;
-    this.decals.visible = this.decals.frustumCulled = false;
-    this.scene.add(this.decals);
+    this.impacts = new ImpactEffects(this.impactLibrary, this.scene);
     this.camera.rotation.order = "YXZ";
     this.view.add(this.healthshotView);
     this.view.add(this.gun, new T.HemisphereLight(0xffffff, 0x554938, 2.5));
@@ -950,6 +941,7 @@ export class Game {
       this.soundscape.load(),
       loadTracerTextures(),
       this.muzzleFlashLibrary.load(),
+      this.impactLibrary.load(),
       Promise.all([
         loadSoldierModels(),
         loadBuyPoses(),
@@ -1929,6 +1921,7 @@ export class Game {
       return;
     }
     if (!this.assetsReady) return;
+    this.impacts.clear();
     this.active = true;
     setAssetCacheMatchActive(true);
     this.mode = mode;
@@ -3308,15 +3301,36 @@ export class Game {
     }
     launchTracer(tracer, from, to, weapon);
   }
-  decal(point: T.Vector3, normal: T.Vector3) {
-    const slot = this.decalNext;
-    this.decalNext = (slot + 1) % decalLimit;
-    decalRotation.setFromUnitVectors(forward, normal);
-    this.decals.setMatrixAt(slot, decalMatrix.compose(point, decalRotation, unit));
-    this.decals.instanceMatrix.needsUpdate = true;
-    this.decalLife[slot] = 8;
-    this.decals.count = Math.max(this.decals.count, slot + 1);
-    this.decals.visible = true;
+  // a bullet's impact on the map: the surface's CS2 impact effect and a decal that stays until the round
+  // resets. An exit (the bullet leaving a surface it penetrated) marks that side as if shot from beyond it.
+  // Without a known surface property (multiplayer events carry none) the surface is probed under the point.
+  impact(point: T.Vector3, normal: T.Vector3, direction: T.Vector3, material?: string) {
+    const collision = this.world?.collision;
+    if (collision && this.impactCollision !== collision) {
+      this.impactCollision = collision;
+      this.impacts.setCollision((ray, far) => {
+        // front faces only, as CS2's mesh traces: a particle starting inside a wall leaves it freely
+        const hit = collision
+          .intersections(ray, far)
+          .find((hit) => hit.face && hit.face.normal.dot(ray.direction) < 0);
+        return hit && { distance: hit.distance, normal: hit.face!.normal };
+      });
+      const sun = this.world.config.sun;
+      const pitch = T.MathUtils.degToRad(sun.pitch),
+        yaw = T.MathUtils.degToRad(sun.yaw);
+      this.impacts.sunDirection
+        .set(-Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw))
+        .normalize();
+      this.impacts.sampleSun = sampleSourceProbeSun;
+    }
+    const travel = impactDirection.copy(direction).normalize();
+    if (travel.dot(normal) > 0) travel.negate();
+    if (material === undefined && collision) {
+      impactProbe.origin.copy(point).addScaledVector(normal, 0.05);
+      impactProbe.direction.copy(normal).negate();
+      material = collision.intersections(impactProbe, 0.1)[0]?.object.userData.bulletMaterial;
+    }
+    this.impacts.hit(point, normal, travel, material, this.camera);
   }
   syncDoorAudio(silent = false) {
     const doors = this.world?.doors;
@@ -3459,7 +3473,13 @@ export class Game {
             ? undefined
             : `solid:${impact.object.uuid}`,
       exit: normal ? normal.dot(ray.direction) > 0 : false,
-      data: { point: impact.point, normal, breakableId, doorId },
+      data: {
+        point: impact.point,
+        normal,
+        breakableId,
+        doorId,
+        material: impact.object.userData.bulletMaterial || "default",
+      },
     };
   }
   bulletBody(
@@ -3674,7 +3694,7 @@ export class Game {
           data.normal &&
           (!data.breakableId || this.world.breakables.health(data.breakableId)! > 0)
         ) {
-          this.decal(decalPoint.copy(data.point).addScaledVector(direction, -0.015), data.normal);
+          this.impact(data.point, data.normal, direction, data.material ?? "default");
         }
       }
       const muzzle = this.muzzlePosition();
@@ -4748,6 +4768,8 @@ export class Game {
       : blocked(x, z, y, this.world.walls, radius, height);
   }
   startRound() {
+    // CS2 cleans the map's decals up at round start
+    this.impacts.clear();
     this.doorAudio.reset();
     this.mapHazards.reset();
     this.bombReset.reset();
@@ -5871,7 +5893,7 @@ export class Game {
             data.normal &&
             (!data.breakableId || this.world.breakables.health(data.breakableId)! > 0)
           )
-            this.decal(decalPoint.copy(data.point).addScaledVector(shot, -0.015), data.normal);
+            this.impact(data.point, data.normal, shot, data.material ?? "default");
           continue;
         }
         const head = data.head!;
@@ -7628,22 +7650,6 @@ export class Game {
         }
       }
     }
-    if (this.decals.visible) {
-      let live = 0;
-      for (let i = 0; i < this.decals.count; i++) {
-        if (this.decalLife[i] <= 0) continue;
-        this.decalLife[i] -= dt;
-        if (this.decalLife[i] > 0) live++;
-        else {
-          this.decals.setMatrixAt(i, hiddenDecal);
-          this.decals.instanceMatrix.needsUpdate = true;
-        }
-      }
-      if (!live) {
-        this.decals.visible = false;
-        this.decals.count = this.decalNext = 0;
-      }
-    }
     const renderClock = advanceRenderClock(
       this.lastRender,
       now,
@@ -7818,6 +7824,7 @@ export class Game {
     this.world.nativeEnvironment?.update(now / 1000);
     this.world.nativeCoverage?.update(now / 1000);
     this.worldFlashes.update(renderDt, this.camera);
+    this.impacts.update(renderDt, this.camera);
     // Render worker: the map arrives one frame behind with its camera pose, so
     // actors and the viewmodel draw at that same pose over its color/depth.
     const workerFrame = this.renderHostFrame(),

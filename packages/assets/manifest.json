@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "813ad15a969de844ff38cdb9ace4051f57d5b9f9d7157590f53f3bcf00dbf4e2",
+  "release": "dd9d59fddeeb843d75704ffc370082157e2ce6523d9331b84bcd0f87d73bbb54",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -16167,6 +16167,233 @@
       },
       "object": "objects/8316d9028c1d0ed5d3ee7a94d842f544b7116623b53159a5bb3a6f539e5e7287.json.br"
     },
+    "effects/impacts/aircraft_hot.webp": {
+      "sha256": "4902b520a244236233dd31ef417fab8bebe20c0246eed2fa4016ad844f4b25af",
+      "bytes": 4020,
+      "object": "objects/4902b520a244236233dd31ef417fab8bebe20c0246eed2fa4016ad844f4b25af.webp"
+    },
+    "effects/impacts/aircraft_white.webp": {
+      "sha256": "4034f575a4413a6fd67071dee12a22dce763db72695414a24902c97865dd2297",
+      "bytes": 676,
+      "object": "objects/4034f575a4413a6fd67071dee12a22dce763db72695414a24902c97865dd2297.webp"
+    },
+    "effects/impacts/ash_flecks.webp": {
+      "sha256": "46a64c12a13809b6bb24f34e154f488653ecc83f1a836a5d05b13f5a023c9a3b",
+      "bytes": 17042,
+      "object": "objects/46a64c12a13809b6bb24f34e154f488653ecc83f1a836a5d05b13f5a023c9a3b.webp"
+    },
+    "effects/impacts/beam_hotwhite.webp": {
+      "sha256": "647c65c1d4e21c3aa8c9cf74ae408284f16d98d3b43bf3ef5c6516fc2080200e",
+      "bytes": 588,
+      "object": "objects/647c65c1d4e21c3aa8c9cf74ae408284f16d98d3b43bf3ef5c6516fc2080200e.webp"
+    },
+    "effects/impacts/decals-color.webp": {
+      "sha256": "6ea89d8785ad259f6a18c1f384683295deea3bc962df65130f1eb3fa6fc161fd",
+      "bytes": 1105814,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "7b586f03db149f18af0f49f6aeced8da2a75a3871017c10514979a4d656386ea",
+        "bytes": 1094258
+      },
+      "object": "objects/7b586f03db149f18af0f49f6aeced8da2a75a3871017c10514979a4d656386ea.webp.br"
+    },
+    "effects/impacts/decals-detail.webp": {
+      "sha256": "fe579d7445c22a15fcf66eb4daadb93b9e1c3770f3080d9372513f258cfaa44f",
+      "bytes": 616302,
+      "object": "objects/fe579d7445c22a15fcf66eb4daadb93b9e1c3770f3080d9372513f258cfaa44f.webp"
+    },
+    "effects/impacts/dirt2_color.webp": {
+      "sha256": "c2fd12d6ce3166ddbc6aa48c6ee8260bb9df99c4725cae351645d9ff9bff5a7a",
+      "bytes": 28056,
+      "object": "objects/c2fd12d6ce3166ddbc6aa48c6ee8260bb9df99c4725cae351645d9ff9bff5a7a.webp"
+    },
+    "effects/impacts/droplets.webp": {
+      "sha256": "60957392804fc25615a2a25431333d77b89c4b3eedc8a3942d5c2bdfe283042b",
+      "bytes": 186328,
+      "object": "objects/60957392804fc25615a2a25431333d77b89c4b3eedc8a3942d5c2bdfe283042b.webp"
+    },
+    "effects/impacts/flame_omni.webp": {
+      "sha256": "3c26c609fc5ee05c2a434631f41b8060d829f3d04b8439e15d75311c1ba8b327",
+      "bytes": 114788,
+      "object": "objects/3c26c609fc5ee05c2a434631f41b8060d829f3d04b8439e15d75311c1ba8b327.webp"
+    },
+    "effects/impacts/flecks3.glb.gz": {
+      "sha256": "56d703c19a1da379d9cfc8d20eff7ec4a8b0a6eeaff03643badfb6096e2f415b",
+      "bytes": 9079,
+      "decodedSha256": "6e4e725831b1004c8d29a89f462679c46043e04dda20d4311f232025ac321b80",
+      "input": "effects/impacts/flecks3.glb",
+      "inputSha256": "6e4e725831b1004c8d29a89f462679c46043e04dda20d4311f232025ac321b80",
+      "object": "objects/56d703c19a1da379d9cfc8d20eff7ec4a8b0a6eeaff03643badfb6096e2f415b.gz"
+    },
+    "effects/impacts/fleks_color.webp": {
+      "sha256": "ca5acfc03e94b13d2240c2296908ac1248717c737fd6a1ec355e30a054839756",
+      "bytes": 17820,
+      "object": "objects/ca5acfc03e94b13d2240c2296908ac1248717c737fd6a1ec355e30a054839756.webp"
+    },
+    "effects/impacts/fleks_glow.webp": {
+      "sha256": "38631d1e1f912f141d8b89e83068ae431dd09aa768e8dd128dce443eeeae380d",
+      "bytes": 432406,
+      "object": "objects/38631d1e1f912f141d8b89e83068ae431dd09aa768e8dd128dce443eeeae380d.webp"
+    },
+    "effects/impacts/fleks.webp": {
+      "sha256": "3c94a8ac328ee836be34db48ba64533ad103d3644dbbaa164fff25011ceddc80",
+      "bytes": 308782,
+      "object": "objects/3c94a8ac328ee836be34db48ba64533ad103d3644dbbaa164fff25011ceddc80.webp"
+    },
+    "effects/impacts/glow_simple_01.webp": {
+      "sha256": "d0b8ba8d9f53548297d331a1e83e1c4ab42fe953d7931fee29fca0f3b4987625",
+      "bytes": 3946,
+      "object": "objects/d0b8ba8d9f53548297d331a1e83e1c4ab42fe953d7931fee29fca0f3b4987625.webp"
+    },
+    "effects/impacts/impact_puff.glb.gz": {
+      "sha256": "bf842b7960ff1920ff2173a796ffb929d84af5000db0ce2df6338c0963de67dd",
+      "bytes": 20166,
+      "decodedSha256": "61fd8ebc8bd06ad2a0f4735a310280c1a41c9f11eef407a3021ab2e06cf68c8c",
+      "input": "effects/impacts/impact_puff.glb",
+      "inputSha256": "61fd8ebc8bd06ad2a0f4735a310280c1a41c9f11eef407a3021ab2e06cf68c8c",
+      "object": "objects/bf842b7960ff1920ff2173a796ffb929d84af5000db0ce2df6338c0963de67dd.gz"
+    },
+    "effects/impacts/impacts.json": {
+      "sha256": "1faeb9547612bb9af958272ff26072171ba297859fd71c426678a8d59c4b4694",
+      "bytes": 305544,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "7714286e9a5f987e8e8feb3c4803869f909db1439f258ddb15c7f9df6a0190f3",
+        "bytes": 16983
+      },
+      "object": "objects/7714286e9a5f987e8e8feb3c4803869f909db1439f258ddb15c7f9df6a0190f3.json.br"
+    },
+    "effects/impacts/light_glow02.webp": {
+      "sha256": "3cd6d86247effe0bd59f087afe2f6fbdf9e9e94405f1745fbb6bf3c5b5cbcae3",
+      "bytes": 516,
+      "object": "objects/3cd6d86247effe0bd59f087afe2f6fbdf9e9e94405f1745fbb6bf3c5b5cbcae3.webp"
+    },
+    "effects/impacts/particle_debris_burst_002.webp": {
+      "sha256": "379b89a6b050269441fb3416770eb8114470fda5c7a6da0a909c5e0ba16d27ea",
+      "bytes": 10414,
+      "object": "objects/379b89a6b050269441fb3416770eb8114470fda5c7a6da0a909c5e0ba16d27ea.webp"
+    },
+    "effects/impacts/particle_glow_01.webp": {
+      "sha256": "0e2e579cfe3d9c5b2128e841b063b76adb2898662788fba7759e44ebe1ca1809",
+      "bytes": 3972,
+      "object": "objects/0e2e579cfe3d9c5b2128e841b063b76adb2898662788fba7759e44ebe1ca1809.webp"
+    },
+    "effects/impacts/particle_glow_03.webp": {
+      "sha256": "7eb72904a6bd53e43dbd24356a157128d275b425400107c6def7b0e289501bf1",
+      "bytes": 8538,
+      "object": "objects/7eb72904a6bd53e43dbd24356a157128d275b425400107c6def7b0e289501bf1.webp"
+    },
+    "effects/impacts/particle_smokegrenade.webp": {
+      "sha256": "86e88b9aa01d65937e35cf5ad73ce4ff3017ea49454cfde94f5b43c8d92a2d90",
+      "bytes": 8698,
+      "object": "objects/86e88b9aa01d65937e35cf5ad73ce4ff3017ea49454cfde94f5b43c8d92a2d90.webp"
+    },
+    "effects/impacts/README.md": {
+      "sha256": "2b2c790acef8d910460afd9fa79721bf85fc9c13aff7d04577505b004f10a203",
+      "bytes": 8662,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "07ca149a94c6c6b4341ed915b9cd86e27ef4fa6c086cb2af55d1c984b957e658",
+        "bytes": 3338
+      },
+      "object": "objects/07ca149a94c6c6b4341ed915b9cd86e27ef4fa6c086cb2af55d1c984b957e658.md.br"
+    },
+    "effects/impacts/smoke_gr_burst_10.webp": {
+      "sha256": "8a8cd2f9272bd98bc3d517465522ea2fb5030cc7697daec71a30104ac8736c9d",
+      "bytes": 79170,
+      "object": "objects/8a8cd2f9272bd98bc3d517465522ea2fb5030cc7697daec71a30104ac8736c9d.webp"
+    },
+    "effects/impacts/smoke1.webp": {
+      "sha256": "8f7a310315d240d7276cf1f909aead3a5748c26b73db78f437b586bac2e676e0",
+      "bytes": 63916,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "049717a4b7a3e5d99b96c0768c42a30e7948c4d941218054b31a76f15eb72578",
+        "bytes": 63458
+      },
+      "object": "objects/049717a4b7a3e5d99b96c0768c42a30e7948c4d941218054b31a76f15eb72578.webp.br"
+    },
+    "effects/impacts/smokeburst_c_slate.webp": {
+      "sha256": "330f9d475faf62c98253e7bb43466c5f75f9185ec0acde6d247e84177fb9cab9",
+      "bytes": 71516,
+      "object": "objects/330f9d475faf62c98253e7bb43466c5f75f9185ec0acde6d247e84177fb9cab9.webp"
+    },
+    "effects/impacts/smokeburst_e.webp": {
+      "sha256": "0e1dee6136aabcecec622ea48f123c7580429677a876939f9e775b31cea880e0",
+      "bytes": 44974,
+      "object": "objects/0e1dee6136aabcecec622ea48f123c7580429677a876939f9e775b31cea880e0.webp"
+    },
+    "effects/impacts/smokeloop_g_1.webp": {
+      "sha256": "fc0c8cc3c21cafcff4449524203d351af7f45dacbad501461538fcffb99e89a6",
+      "bytes": 133216,
+      "object": "objects/fc0c8cc3c21cafcff4449524203d351af7f45dacbad501461538fcffb99e89a6.webp"
+    },
+    "effects/impacts/smokeloop_i_0_sc.webp": {
+      "sha256": "ea573e1f66eb859b76f96b1163e02a41b0023a0871734a7903c743c53279c952",
+      "bytes": 109548,
+      "object": "objects/ea573e1f66eb859b76f96b1163e02a41b0023a0871734a7903c743c53279c952.webp"
+    },
+    "effects/impacts/smokeloop_i_0.webp": {
+      "sha256": "ca3459db65d6b11fca411301a2ab5e5a93416a6761f0a52af6cd0ea4b0dfe0c1",
+      "bytes": 116504,
+      "object": "objects/ca3459db65d6b11fca411301a2ab5e5a93416a6761f0a52af6cd0ea4b0dfe0c1.webp"
+    },
+    "effects/impacts/source.json": {
+      "sha256": "081fbe30425e3145bf641ebe8dcb7f588d00868ce435619cd6f16e44acd3128b",
+      "bytes": 93937,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8e3fb880556f4a193a7ef6f58a0e7be8507fd965c85bfa4e9f55e88e6c55429f",
+        "bytes": 20215
+      },
+      "object": "objects/8e3fb880556f4a193a7ef6f58a0e7be8507fd965c85bfa4e9f55e88e6c55429f.json.br"
+    },
+    "effects/impacts/spark.webp": {
+      "sha256": "2e936bb66dafcaa06372f0e45ffe3b73bfe47f36f08a45c07a9df77e0044cb97",
+      "bytes": 762,
+      "object": "objects/2e936bb66dafcaa06372f0e45ffe3b73bfe47f36f08a45c07a9df77e0044cb97.webp"
+    },
+    "effects/impacts/sparks.webp": {
+      "sha256": "ecbbc1ca7dcc206242bc3d063115bc870b0cca9ce8cbcb9476ab5860773754cc",
+      "bytes": 39826,
+      "object": "objects/ecbbc1ca7dcc206242bc3d063115bc870b0cca9ce8cbcb9476ab5860773754cc.webp"
+    },
+    "effects/impacts/static_smoke.webp": {
+      "sha256": "81c53dda4cfbf3be5dbbd8ac1e51e9c99deeeba880d1ffc989b45c3992a5363f",
+      "bytes": 30430,
+      "object": "objects/81c53dda4cfbf3be5dbbd8ac1e51e9c99deeeba880d1ffc989b45c3992a5363f.webp"
+    },
+    "effects/impacts/vistasmokev1_emods.webp": {
+      "sha256": "ca4ff81eb10ad098b9fc3ea75da9b88e7e46dc1f6a388a084d0aba00372d6d85",
+      "bytes": 441312,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "84e610bc6e50681d82adab11569e4448e065da11919b4bd91eaba28f9b56cb2f",
+        "bytes": 417758
+      },
+      "object": "objects/84e610bc6e50681d82adab11569e4448e065da11919b4bd91eaba28f9b56cb2f.webp.br"
+    },
+    "effects/impacts/water_drop.webp": {
+      "sha256": "a906db2edc15e85a2c104adad6170f9f91aea0d7e2ddedb03f6c8eff87be8ad0",
+      "bytes": 1802,
+      "object": "objects/a906db2edc15e85a2c104adad6170f9f91aea0d7e2ddedb03f6c8eff87be8ad0.webp"
+    },
+    "effects/impacts/wispy_steam_set.webp": {
+      "sha256": "30423055d4820ce73ce92400e2219b0db8beee6b611eec7d08b32b816e290d6a",
+      "bytes": 148754,
+      "object": "objects/30423055d4820ce73ce92400e2219b0db8beee6b611eec7d08b32b816e290d6a.webp"
+    },
+    "effects/impacts/yellowflare.webp": {
+      "sha256": "85e889f34ffe393e1129f58400403e5dc141b781215e02e5ffcadd586ae9dd10",
+      "bytes": 1120,
+      "object": "objects/85e889f34ffe393e1129f58400403e5dc141b781215e02e5ffcadd586ae9dd10.webp"
+    },
     "effects/muzzle/fire_gas_batch_b_top.webp": {
       "sha256": "13c48b8f2dd9c0d3907e5d68c5cbb7b603303626cd62840439e4c7232a26da6e",
       "bytes": 438092,
@@ -16204,15 +16431,15 @@
       "object": "objects/bab1ada636d5864782b2ac70e2cb911c0a171e6410725fa1bc307c44d65b0217.json.br"
     },
     "effects/muzzle/README.md": {
-      "sha256": "19925f3d0a997dc0376e8e657b107724455d420b4569bc921c0fce821621d063",
-      "bytes": 9063,
+      "sha256": "bed43211b32e519c0c3478cf2f177f7de260cef57831fcddddeb13b61d6eddfb",
+      "bytes": 9180,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "35661e7ef789380771cc628d93aa0b90f808edb0c6bf7db85af45fd07ac63708",
-        "bytes": 3495
+        "sha256": "953fa06a2c9f63110a75f0f7120a5ee51c21ba5a851233ad65ad5fa954659f7c",
+        "bytes": 3531
       },
-      "object": "objects/35661e7ef789380771cc628d93aa0b90f808edb0c6bf7db85af45fd07ac63708.md.br"
+      "object": "objects/953fa06a2c9f63110a75f0f7120a5ee51c21ba5a851233ad65ad5fa954659f7c.md.br"
     },
     "effects/muzzle/smokeloop_i_0_flwmix.webp": {
       "sha256": "f1b72e86322798005d17dc9826448f5aa15e5b4c54a6600f088488b7ebf499d5",

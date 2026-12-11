@@ -1,0 +1,2372 @@
+{
+  "author": "Valve",
+  "steamInf": "ClientVersion=2000952\nServerVersion=2000952\nPatchVersion=1.42.0.1\nProductName=cs2\nappID=730\nServerAppID=2347773\nSourceRevision=11314713\nVersionDate=Dec 07 2026\nVersionTime=13:47:54\n",
+  "depot": 2347770,
+  "depotManifest": "5999080774450858427",
+  "decoder": "Source2Viewer CLI 21.2.7894",
+  "processing": "impacts.json joins scripts/surfaceproperties_impact_effects.txt (each surface property's effect, impact decal group and grazing decal group, resolved along the surfaceproperties base chain with default filling what none set) for the surface properties the six maps' collision uses, the decal groups from scripts/decalgroups.vdata_c, the 88 particles/impact_fx systems those effects reach (exported as effects/muzzle's are, plus constraints, particle constants and the screen-space flag), the decal materials' sizes and cutoff angles, the texture atlas table and the two particle models. Particle textures are packed as effects/muzzle's (16 frames per sequence at 128 px, WebP quality 90, clamp flags from the compiled textures). Decals: each material's colour and translucency at 256 px in decals-color.webp, its tangent-space normal (RG, flat where it has none) and ambient occlusion (B) at 128 px in the lossless decals-detail.webp, and its mean linear colour where opaque as ref. Models: flecks3 mesh groups 0-4 and the four impact_puff meshes, as positions, normals, UVs and indices only, with their colour textures at 256 px.",
+  "inputs": {
+    "materials/decals/computer/computer1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b223d033",
+      "sha256": "e6edaaef524bb3d66b36d091f662b91d4f8dd878fe51a2dd10ad5159d9f6f6d0",
+      "bytes": 3621
+    },
+    "materials/decals/computer/computer2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0a055c58",
+      "sha256": "eb03ee4d1062352f979cad3dd9ba11d4df28dc277f2d8c01dd9190764b188aac",
+      "bytes": 3637
+    },
+    "materials/decals/computer/computer3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5b336bb6",
+      "sha256": "e83ab392dd3cb04fcb991f548b2cf35cc409aa85b4b0a3796e8aea1985fcf20d",
+      "bytes": 3637
+    },
+    "materials/decals/computer/computer4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b53fe7de",
+      "sha256": "f801a8f888c3c4f55851ee541e7c817e25a0bc8cbba32dec6e1c800d534f7763",
+      "bytes": 3637
+    },
+    "materials/decals/concrete/bullethole_concrete_1_ao_tif_8a3975ae.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "80cd1e80",
+      "sha256": "927bab121ecf311d813257e4a04fd3f1470b32414399787294eae59692bd2e30",
+      "bytes": 113298
+    },
+    "materials/decals/concrete/bullethole_concrete_1_color_psd_5d8baebd.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c486795e",
+      "sha256": "a8b849a95eb95ed9ac2c60064d5d13b0efc062705e2a7c5648cd7e44d571d690",
+      "bytes": 55666
+    },
+    "materials/decals/concrete/bullethole_concrete_1_height_tif_30dc1866.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a8381e08",
+      "sha256": "fbfc0b3b5d652d547fc7658703c2ccf0788bbe5a79ecae5bac791b638c57b074",
+      "bytes": 45884
+    },
+    "materials/decals/concrete/bullethole_concrete_1_normal_psd_19befad2.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a2747c0b",
+      "sha256": "b02a6c5ead799a55fcbacc50787ddca6e1115a53379572466aaff8218f4862c4",
+      "bytes": 89732
+    },
+    "materials/decals/concrete/bullethole_concrete_2_ao_tif_57bf63d8.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d5fe4e39",
+      "sha256": "0e326694e48a17eb799aa1db430be74d4a8a16c8007ae4f16970d6a0fef2444a",
+      "bytes": 96427
+    },
+    "materials/decals/concrete/bullethole_concrete_2_color_psd_88f01191.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7499717e",
+      "sha256": "83dbbc47365b4b9b7de72dbf87e9a7c132e82d64ee5841941bace01e883eaef4",
+      "bytes": 50697
+    },
+    "materials/decals/concrete/bullethole_concrete_2_height_tif_fad66290.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4244f431",
+      "sha256": "2a5a7f02776d2a92458d197906649c1b0ba134fab414c47e44944b2313670789",
+      "bytes": 45884
+    },
+    "materials/decals/concrete/bullethole_concrete_2_normal_tif_ca559377.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d5ccd39d",
+      "sha256": "494ab2ca9a31caa113f89a6f275b29e7848a50167536bcd80c0dadf1e281d065",
+      "bytes": 89732
+    },
+    "materials/decals/concrete/bullethole_concrete_3_ao_tif_d35b0a16.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "3db83dab",
+      "sha256": "ff74ce56a7816c59493119594a285cb4881a6eaaf6b4a965216fcc366dc117ac",
+      "bytes": 106717
+    },
+    "materials/decals/concrete/bullethole_concrete_3_color_psd_7a183c58.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "71e6a0da",
+      "sha256": "c2a8e87f0ad3c10c4127b8c54fac5214ca411785b3145d7c989c243bbf564293",
+      "bytes": 53070
+    },
+    "materials/decals/concrete/bullethole_concrete_3_height_tiff_94883296.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "732b1112",
+      "sha256": "b48b620a58e6d05d2536e4ac477011a67878dcea40af00840535b0f93b861c9e",
+      "bytes": 45884
+    },
+    "materials/decals/concrete/bullethole_concrete_3_normal_tiff_32eb31a0.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "16343c88",
+      "sha256": "c994294eeb1a3672d0d51cce7e457863784ea14d9bac5c86ce169eecf23c62da",
+      "bytes": 89732
+    },
+    "materials/decals/concrete/bullethole_concrete_4_ao_tif_d568586b.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "85e8dcc0",
+      "sha256": "2114a13355a2be86f77b35e89f9d0b87f6d563f484bd4cb552cb07959a9f6fae",
+      "bytes": 93435
+    },
+    "materials/decals/concrete/bullethole_concrete_4_color_psd_3f340bf4.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bf26d8ff",
+      "sha256": "192e88eccddf3d6a84e4f733ff5f989e737d2047c1376826cc6b1dead3abd902",
+      "bytes": 49591
+    },
+    "materials/decals/concrete/bullethole_concrete_4_height_tif_b50a4c4.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5ea3d83e",
+      "sha256": "dbde082b3e9f7d658af73aa8ee9ca3cca582500d4b9ead290ea4e81eb4872eb5",
+      "bytes": 45884
+    },
+    "materials/decals/concrete/bullethole_concrete_4_normal_tif_23acbeb1.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d9c1781b",
+      "sha256": "aff84eae82c33e1a1b73f7546811a66616fcd3352e3cfe7c701cfecb6dc3cbb1",
+      "bytes": 89732
+    },
+    "materials/decals/concrete/bullethole_concrete_5_ao_tif_eeba3492.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e1738563",
+      "sha256": "0f37d866234c1fca32dbabece50d2ad3bc4b0ffd9f40ccbaefb696564413808d",
+      "bytes": 37350
+    },
+    "materials/decals/concrete/bullethole_concrete_5_color_psd_8749f561.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c494649d",
+      "sha256": "bc6581cc0efb50860efd758563747f72331da176fe3764a7acf2e57b3d88adb4",
+      "bytes": 46183
+    },
+    "materials/decals/concrete/bullethole_concrete_5_height_tif_f8d7c63d.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "52f4d59e",
+      "sha256": "717917e06f22ffb41b893eb56fc2bfa28ff911ba07e7e1701890e22f0337e189",
+      "bytes": 45884
+    },
+    "materials/decals/concrete/bullethole_concrete_5_normal_tif_70e347f3.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e4a92fdb",
+      "sha256": "3adde49a2c893d42ad6053b9d8a1aae4b8d166f0b4d200c0ce8407a30ecacf03",
+      "bytes": 89732
+    },
+    "materials/decals/concrete/concrete1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0def69ea",
+      "sha256": "9f0680a96f840738023ee847f765ca92ba900bdd1c01af4f653138b0664216b2",
+      "bytes": 4053
+    },
+    "materials/decals/concrete/concrete2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a6383395",
+      "sha256": "9cf8c7fe0c576390ce18abbdf2ed8cc7288a2344518184763029d4eb5bc8229b",
+      "bytes": 4085
+    },
+    "materials/decals/concrete/concrete3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "60a24bec",
+      "sha256": "5b3b8a708ead8e3b062a174b7844da73b3f44cca793cf7bd2da4d18ec2a4a266",
+      "bytes": 4085
+    },
+    "materials/decals/concrete/concrete4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "9cb57a65",
+      "sha256": "6c9252818548d0df9725a47bb05f690d19845290133cf07fa346fb59cd4f9db4",
+      "bytes": 4053
+    },
+    "materials/decals/concrete/concrete5.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8eecaef6",
+      "sha256": "a4c6d4f256937831a95d9f9f18caab5f00bb592a312c861ee102a9bcc8607164",
+      "bytes": 4069
+    },
+    "materials/decals/dirt/dirt1_ao_psd_a50a1690.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "25f1552a",
+      "sha256": "a41502bc522378ba37b818d474fdee77a333e695d2751d30a25e31072cebb51c",
+      "bytes": 89620
+    },
+    "materials/decals/dirt/dirt1_height_tif_bed6f74a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bee08a97",
+      "sha256": "c3f75c5d6282b5d68fd7f65719091567817919b5268d437cba893e2c7b76f87b",
+      "bytes": 45868
+    },
+    "materials/decals/dirt/dirt1_normal_psd_53100def.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "83c599e2",
+      "sha256": "84c6390ce0b5ba33b263366474770b486aa0d8fdbf5bf914313544885e224d7d",
+      "bytes": 89684
+    },
+    "materials/decals/dirt/dirt2_ao_psd_cd537939.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "33b84edb",
+      "sha256": "93867bbd79e5bafaf3a0dea7c3a78ab1c8421b2d52f21cd9de86fb2c5245bdc4",
+      "bytes": 89620
+    },
+    "materials/decals/dirt/dirt2_color_psd_d47f4ea8.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f05ad2c3",
+      "sha256": "070a8ecd82698c7463665a3a9ee512eb0ad2236aad47bb9dba640903b4a60bf2",
+      "bytes": 89700
+    },
+    "materials/decals/dirt/dirt2_height_tif_86de138a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f2cfd287",
+      "sha256": "7029950ff14372d25610a544e5c729d43476454c202d7fcb1f5d6535966bfec5",
+      "bytes": 45868
+    },
+    "materials/decals/dirt/dirt2_normal_psd_5a1113d2.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7b6ccbce",
+      "sha256": "2ef7c16f0f99807a5c68664e524ee9f43dbc629fd49c4d306906f8781c547e2a",
+      "bytes": 89684
+    },
+    "materials/decals/dirt/dirt3_ao_psd_8e514518.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8a7bfab5",
+      "sha256": "90c0407c20178aa730d37ba0d7af2858a0b97b46496c11d04ac25020151844d5",
+      "bytes": 89620
+    },
+    "materials/decals/dirt/dirt3_height_tif_bc52fd13.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6315a24f",
+      "sha256": "5aacd373c219c78276f8b5f3296d8fe381187b9a1efd8fa3707e056d1ae9f0a4",
+      "bytes": 45868
+    },
+    "materials/decals/dirt/dirt3_normal_psd_c54fc606.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f8a8d68d",
+      "sha256": "11824e67a3d51d56c254ca0a140a7bcb7bcbd421f03ee42eff77f4599884710d",
+      "bytes": 89684
+    },
+    "materials/decals/dirt/dirt_dark1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "fd5a16d5",
+      "sha256": "72d68954af8a8f59b992a7a9bc2ec8f803b1f3253eade827b407b7adb6adae6f",
+      "bytes": 3877
+    },
+    "materials/decals/dirt/dirt_dark1_color_psd_5bc9650b.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0a4e570d",
+      "sha256": "0d4066e620b7063205a6551d3fdca670174c7e8eb93cc8eea385b883c6b356cd",
+      "bytes": 89604
+    },
+    "materials/decals/dirt/dirt_dark1_color_psd_ec087559.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a8a730a5",
+      "sha256": "5efc735eeb54c2f8f9a57783a8e54c8ca6d2615db84b21d47c1ae10d997df934",
+      "bytes": 89604
+    },
+    "materials/decals/dirt/dirt_dark2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f00fbb92",
+      "sha256": "ed850dfb5ec951bea35e03f3b2204c5bf512616a1e280614c184a0931d90a03b",
+      "bytes": 3877
+    },
+    "materials/decals/dirt/dirt_dark2_color_psd_ff8b5fb6.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4bbf3fd4",
+      "sha256": "38d19813808ccd0ab8e4cbffa7f2c60e7fa39583209e2be828c7adf5c3afe3c2",
+      "bytes": 89620
+    },
+    "materials/decals/dirt/dirt_dark3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7c42a6aa",
+      "sha256": "87ed7e9ad9286b1c971752c7a5213e763ff05bdb9097643e204e158d8833bc69",
+      "bytes": 3877
+    },
+    "materials/decals/dirt/dirt_dark3_color_psd_22f02039.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f71914d6",
+      "sha256": "6fdaf91f5fb5693548aa973c4e6195807efb2799c313d2c7efe808f944d2f987",
+      "bytes": 89604
+    },
+    "materials/decals/dirt/dirt_dark4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "89ec9b59",
+      "sha256": "87b701caef27250ce58b4075cc264bf7a126185df17f74125d93ebc5b98a78c3",
+      "bytes": 3893
+    },
+    "materials/decals/glass/shot1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b2939d7a",
+      "sha256": "9a499dba3024a7cab279feebca0992ceeea9eef07c2492b14bfed64a4eb9ff57",
+      "bytes": 3637
+    },
+    "materials/decals/glass/shot1_ao_psd_66e60858.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6acfdaed",
+      "sha256": "51f63f28fd9d73221c6d702f68c3222e1b2b081c11762e20116add0f51c66fe8",
+      "bytes": 32046
+    },
+    "materials/decals/glass/shot1_ao_psd_7fcdf5df.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8bcc7d1b",
+      "sha256": "c94221613755f07781aa2708c3750b16c229ad20b9c2ea3a93c113d82cdf5c27",
+      "bytes": 31771
+    },
+    "materials/decals/glass/shot1_color_psd_797d0fe2.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ca0e102b",
+      "sha256": "9980f5c4956556e1a6c87e0d3e64c56fcf6dd464acb25d8db655efa034ad75fe",
+      "bytes": 41296
+    },
+    "materials/decals/glass/shot1_color_psd_98b80e3d.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c8cb9ffd",
+      "sha256": "e997ca1c83c3631a1b1d1b22e0fbdee6edf68807ec54d9ea8e833203de127be4",
+      "bytes": 41783
+    },
+    "materials/decals/glass/shot1_color_psd_b0f6b784.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "2205030c",
+      "sha256": "edec2af2296a27c49245bac2ad4f6264faacae056bedc963c3d01564d419827b",
+      "bytes": 41271
+    },
+    "materials/decals/glass/shot1_color_psd_d59e890c.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "254ecdf8",
+      "sha256": "162943eb71a47fcb36b4fed279bd13c1c4148a0e35f6270847f977e8c0636e62",
+      "bytes": 41816
+    },
+    "materials/decals/glass/shot1_normal_psd_6f42b207.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "de326f76",
+      "sha256": "f0861469c7ad06eb875b30647411f9e1152804ec831f5818169fc420813bdcf4",
+      "bytes": 89636
+    },
+    "materials/decals/glass/shot1_normal_psd_a15d251b.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7d4dc3c0",
+      "sha256": "a2b756dc860765958eb19c9c591e11ab05ce8c082ad952c85b222d9fa1f36405",
+      "bytes": 89636
+    },
+    "materials/decals/glass/shot2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1035e3ea",
+      "sha256": "7dd1cf01f23e64fea8e55bb5536fa986c2ed55170320f88b421f7c63781255f9",
+      "bytes": 3653
+    },
+    "materials/decals/glass/shot2_ao_psd_4c2edbe.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e34caf58",
+      "sha256": "e172e8f5e6f15f57b419dc36ea2a39c8e490931d5401bfacac75c59f6903b966",
+      "bytes": 37728
+    },
+    "materials/decals/glass/shot2_ao_psd_b8f18756.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "cadeaf08",
+      "sha256": "88022bf4e88a1aa4131a96ec94f411f732197906daa2bdab020f48c8b356e59d",
+      "bytes": 38010
+    },
+    "materials/decals/glass/shot2_color_psd_8be16948.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5dfd1348",
+      "sha256": "210fb63eaac8488de0c195011c62d2066528f788017f51c902e87af3e4b4bf76",
+      "bytes": 43090
+    },
+    "materials/decals/glass/shot2_color_psd_b5abc562.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ba3d2448",
+      "sha256": "a202bac650d6f4db5c4b54cac654f9136f66c0b9ba5d110d9954d9cdc65d68f5",
+      "bytes": 43061
+    },
+    "materials/decals/glass/shot3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f766a6d8",
+      "sha256": "35e182fdf6be6dd75d4ff7d9a75b4123c14be889f703dd6156b7acaf8a6ec9c8",
+      "bytes": 3653
+    },
+    "materials/decals/glass/shot3_ao_psd_3ac5c358.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f7361a0c",
+      "sha256": "86c909d4b41ef3d1427257236f85921b110cd3ac330494e5c33cc65c6ba6deaa",
+      "bytes": 47419
+    },
+    "materials/decals/glass/shot3_ao_psd_e6015bae.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a5863907",
+      "sha256": "8fa267982b63d3913cacd48f97987eca640c40aaa8d0ba9b0589b1e53a290d15",
+      "bytes": 47132
+    },
+    "materials/decals/glass/shot3_color_psd_3763d81e.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "99f0712b",
+      "sha256": "221ce58a7b31fdbcdbebcd6c0065f14b1ead142887cece129d43ae3120aa19cb",
+      "bytes": 89620
+    },
+    "materials/decals/glass/shot3_color_psd_8f58df15.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "3e885c44",
+      "sha256": "cf1f7b246b170588a1ba4c77485d6f210fbe5175d4c8fcfd322524189ccd7d1e",
+      "bytes": 89604
+    },
+    "materials/decals/glass/shot4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1edca05e",
+      "sha256": "2442c7783586962d6d03f57ef92d37e95509893453ce8dd12f110fc74fce6dca",
+      "bytes": 3653
+    },
+    "materials/decals/metal/bullethole_metal_1_ao_tif_789aa8d8.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "cc58ddd0",
+      "sha256": "f0c7ed116decca9a24e7268a8c632fd316bab6cd61d360874d4862603036be68",
+      "bytes": 45884
+    },
+    "materials/decals/metal/bullethole_metal_1_ao_tif_a34141e1.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "9c6d6d19",
+      "sha256": "cb855ddb793c3208935fdd8d3e38acab25717da1443d69beb36ea3bcb5668ec5",
+      "bytes": 54589
+    },
+    "materials/decals/metal/bullethole_metal_1_color_psd_dd6383dc.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a5bc18eb",
+      "sha256": "5c89e8084778c445f45b9e50a56c476cf84911c8de3351baa0da7ec688751e8f",
+      "bytes": 89700
+    },
+    "materials/decals/metal/bullethole_metal_1_grazing_ao_tif_44357595.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "22321252",
+      "sha256": "2c3cebb6406f2c73860774266200217700dca20cfcb018527958b5c2f3b1a284",
+      "bytes": 91869
+    },
+    "materials/decals/metal/bullethole_metal_1_grazing_ao_tif_8d266b88.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f11d941d",
+      "sha256": "30a7ce7e934795608e09c1343c51cf8e7409b01b41bc03a6e154acc8d35efdc8",
+      "bytes": 144351
+    },
+    "materials/decals/metal/bullethole_metal_1_grazing_ao_tif_e26cbd99.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b031962c",
+      "sha256": "3e5124f1d332ac9452b3afad9fe476365533a5a70f154685e7abaae68e02628e",
+      "bytes": 143927
+    },
+    "materials/decals/metal/bullethole_metal_1_grazing_color_psd_c00af735.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c427781b",
+      "sha256": "49a77c549bdc158a8d44e2e496c50e1da2906633fbfafc39fd143588acc30fc5",
+      "bytes": 315405
+    },
+    "materials/decals/metal/bullethole_metal_1_grazing_flipped_color_psd_67851a76.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8fa4008b",
+      "sha256": "8e5a8d4201d1be2259ecc4d305d83856b8bd0e04fb4d6a7049fc32d2e9744c3d",
+      "bytes": 315357
+    },
+    "materials/decals/metal/bullethole_metal_1_grazing_flipped_normal_tif_1a22ff1a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b3e1ae2a",
+      "sha256": "0bb27c705539b34b147e9f9e89710e75bba8710dd310d4fe6a10b4fbafa29c73",
+      "bytes": 259088
+    },
+    "materials/decals/metal/bullethole_metal_1_grazing_normal_tif_23ede4.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "609e6641",
+      "sha256": "5fe237e7851b4a3bdd1cca606c2252cb90fedfcf4b4560f8f4995546d9149b04",
+      "bytes": 259316
+    },
+    "materials/decals/metal/bullethole_metal_1_normal_tif_90eac9ca.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b197c0f5",
+      "sha256": "2febfbfa7f944bf73604bf66f547b798f8f0b70eccae2b560127b30db4bbb360",
+      "bytes": 89732
+    },
+    "materials/decals/metal/bullethole_metal_2_ao_tif_f1eca3c0.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f9fa6ab7",
+      "sha256": "82e5ff8cc1b89afaa62ac304b48db7f4e6038dd827db9efbe797eac269c1e58b",
+      "bytes": 52341
+    },
+    "materials/decals/metal/bullethole_metal_2_color_psd_3f7a3abb.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "afe055f2",
+      "sha256": "2089794076655417a23c717cc208ea2ab3505b5582446e7260fef807985bbe0a",
+      "bytes": 89700
+    },
+    "materials/decals/metal/bullethole_metal_2_grazing_ao_tif_1fb1d7ea.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "be3f0717",
+      "sha256": "11977ddc6fa8ceee83ada9d9bc046c4c026f7e80de6097bd67746d64706ff70f",
+      "bytes": 135266
+    },
+    "materials/decals/metal/bullethole_metal_2_grazing_ao_tif_2ac09cb3.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c71c349f",
+      "sha256": "cee1da14ce906606230c5fdeb078459037471de60d1cd2aac44c067f924441e8",
+      "bytes": 188322
+    },
+    "materials/decals/metal/bullethole_metal_2_grazing_color_psd_7abc7d9f.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "3461290f",
+      "sha256": "f695f42be5af4d0845e33d88e9fd0a73c29babd590dd963b1df3b0bcbbad46ba",
+      "bytes": 351628
+    },
+    "materials/decals/metal/bullethole_metal_2_grazing_normal_tif_2e6a0bc7.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c410eb0f",
+      "sha256": "255a1fa36cd7cc23ed490048be84c6bd0e5063a9eddb64434c519e2c61abd780",
+      "bytes": 220356
+    },
+    "materials/decals/metal/bullethole_metal_2_height_tif_426be006.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d1bc30a2",
+      "sha256": "c16d1089e925f6029d7379d2613c14a4717164a9424e8575937e3f0479c7baaa",
+      "bytes": 45884
+    },
+    "materials/decals/metal/bullethole_metal_2_normal_tif_599ebf50.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "2de1ff03",
+      "sha256": "bf535b4679c167eb7b9bed85bd479fbeb079dae295d99fd311c2ea065d3a3f8b",
+      "bytes": 89732
+    },
+    "materials/decals/metal/bullethole_metal_3_ao_tif_fed5036e.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "2046f7d8",
+      "sha256": "92c8622aad7c15dfe069c491f12a6f019a77a55e3b6badce08f8be41183ea31e",
+      "bytes": 89636
+    },
+    "materials/decals/metal/bullethole_metal_3_color_psd_9bb60ad0.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "941e39a6",
+      "sha256": "e35e7d1a90765a0c474beb373220af629fad92706d3673d9b9f59ec5f59bf48e",
+      "bytes": 89700
+    },
+    "materials/decals/metal/bullethole_metal_3_height_tif_25cc4458.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "216f8133",
+      "sha256": "644904512d63dc282043ceb1927050d4a624fd7c15d1fd5cb5360e21197a94be",
+      "bytes": 45884
+    },
+    "materials/decals/metal/bullethole_metal_3_normal_tif_d6327d5f.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0ed37a3d",
+      "sha256": "c162e2cfb9f99c91bda11e93ecf665096b367dc35669f503bed89e13594bbd75",
+      "bytes": 89732
+    },
+    "materials/decals/metal/metal1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6bf6a947",
+      "sha256": "bcc68c2f7e2b39d0679c3aeeb1b4e680185326949ebeadee4121801ec7233730",
+      "bytes": 3973
+    },
+    "materials/decals/metal/metal1_flipped_grazing.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a62b61ba",
+      "sha256": "b12fbfef752fbb264c43e561476518165bbe5ae3ddd4ea9a7018cab9752e5dc1",
+      "bytes": 3973
+    },
+    "materials/decals/metal/metal1_grazing.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "9eb4dd3b",
+      "sha256": "710d6101b78dad283602825e312f96f0e7326823036732121b3cb22cb9c9eecc",
+      "bytes": 3925
+    },
+    "materials/decals/metal/metal1_thin.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6f2157bd",
+      "sha256": "939f691a9d6eadb22ffd5413074bc3d3f06a3d82d2cff8af4534bbef0d8ecebe",
+      "bytes": 3909
+    },
+    "materials/decals/metal/metal1_thin_bullet_ao_psd_b689bf76.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ec2939b9",
+      "sha256": "f23ca59a4f872364941a192a5a1fec52242f905c631fc2206ccee787de5a925b",
+      "bytes": 56052
+    },
+    "materials/decals/metal/metal1_thin_bullet_color_psd_d9cbfde6.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f378f809",
+      "sha256": "f11a901dffa45580e0066ae1860d85376675cf82924197c8c591ba1db87292ad",
+      "bytes": 89620
+    },
+    "materials/decals/metal/metal1_thin_bullet_height_psd_9dfad0ed.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8b16691d",
+      "sha256": "8d51e7f409037a52b4bcbf20a44b91d8aecddf7d3c9cbbd54edd4bd750dd6088",
+      "bytes": 45884
+    },
+    "materials/decals/metal/metal1_thin_bullet_normal_psd_4558a8fe.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b8f89c5e",
+      "sha256": "0c4de3f748a1ba03f77506006e4e87e0b73e729e62c3f964b0a866a1e4d4258a",
+      "bytes": 89732
+    },
+    "materials/decals/metal/metal2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "961a50b2",
+      "sha256": "896ac9e6e59673dec72d7e6c3bed8a93560ace256f865442667e335fb1780f9a",
+      "bytes": 4037
+    },
+    "materials/decals/metal/metal2_grazing.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f0ac364e",
+      "sha256": "b031f3810e5773d817c3fd83ca0c54a629682b6c5c380707cb07663c5e100e62",
+      "bytes": 3925
+    },
+    "materials/decals/metal/metal2_thin.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7a840f6d",
+      "sha256": "9f1242793ef306adb50d3db63fe517d5db19492052ce7422e04ba146b5f8d931",
+      "bytes": 3925
+    },
+    "materials/decals/metal/metal2_thin_bullet_color_psd_daa74ee0.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6e533d60",
+      "sha256": "3d6ae89216bc857d5b0d75a5e44479dca0c5f29bc68c7ddb0d64932490d4968c",
+      "bytes": 89620
+    },
+    "materials/decals/metal/metal2_thin_bullet_normal_psd_438b980e.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1efe6d01",
+      "sha256": "2ac719354a5729f36fdad03c102cc21ed79cfece365a11c3ecdc88d80167f4e4",
+      "bytes": 89732
+    },
+    "materials/decals/metal/metal3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b338d233",
+      "sha256": "d14c38a33ec5e1267206214c90fbc2216a73ca34f15e77f58b7966ac9b358228",
+      "bytes": 4053
+    },
+    "materials/decals/metal/metal3_thin.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a0f0867e",
+      "sha256": "32858efbb1a7b899e55e43995c4568c4fb1ab1a9db43534f6c8ae4fb1fe94e33",
+      "bytes": 3925
+    },
+    "materials/decals/metal/metal3_thin_bullet_color_psd_86eb25.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "fbd590d0",
+      "sha256": "6dff27ea687b14c9660c6d0b2f3c04eccd29336ac0f99f390d192dbfa2f036b0",
+      "bytes": 89480
+    },
+    "materials/decals/metal/metal3_thin_bullet_normal_psd_9972dbe9.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8b6df1f0",
+      "sha256": "ec3336243237df583f529c6d0bf1a29453b3033a88282c0e3971d57d599ba232",
+      "bytes": 89732
+    },
+    "materials/decals/metal/metal4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f9f2457f",
+      "sha256": "2ea11c16f75f952f65b5e5556b441c92c39f407ce7315c064f6e1a9e7722bbbf",
+      "bytes": 3973
+    },
+    "materials/decals/metal/metal4_thin.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8158cf30",
+      "sha256": "2aae7b20cfe759635ddefef7eb4ad2addf30d0ffc29a116ff6aa8b50a676609e",
+      "bytes": 3925
+    },
+    "materials/decals/metal/metal4_thin_bullet_color_psd_e68a1485.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d5b4444b",
+      "sha256": "6b511f2e3c1652cfbdae74e89fabc53cf447ff49a09ce2aa046740aeec83dd10",
+      "bytes": 89480
+    },
+    "materials/decals/metal/metal4_thin_bullet_normal_psd_d66603eb.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "38bcfadb",
+      "sha256": "200803d011e672deb42ed7e6a3ed3c7faf959a88a5bf1b60a775ed4831fa8ca0",
+      "bytes": 89732
+    },
+    "materials/decals/plaster/plaster01_ao_psd_e7243f65.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7ce76885",
+      "sha256": "a6f41a597c04063582186437a085bfebeff30565c0d7a307c1c83d8d5cd62b6b",
+      "bytes": 89620
+    },
+    "materials/decals/plaster/plaster01_color_psd_76867935.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "9b2f2870",
+      "sha256": "a5e7956ad8f1fc9403c830e60d1e06e9ec77148fdb3a62e1deda81495493a5f4",
+      "bytes": 89604
+    },
+    "materials/decals/plaster/plaster01_height_tif_2a0fbd87.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4ebccdde",
+      "sha256": "929ed79bbe5767d099b80c5573318067ed22c468cec449d500bc8279020c1546",
+      "bytes": 45868
+    },
+    "materials/decals/plaster/plaster01_normal_psd_5d64d077.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ac448e8c",
+      "sha256": "336a33180b8cc8da97ce068e41073ca1d9e26ceb864e7f5f0b5bb65e52c972b4",
+      "bytes": 89636
+    },
+    "materials/decals/plaster/plaster02_ao_psd_748da9c1.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "11230467",
+      "sha256": "6e0a31c904e594608b85667cd85ae9311a08c3cf9da2ee6742f445b2276fbb46",
+      "bytes": 722033
+    },
+    "materials/decals/plaster/plaster02_color_psd_90ac2f6c.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "371061ca",
+      "sha256": "d9d82ce7a004993c1f4d3f3f2b162ad5e1061eb918d3e9324bd3d72e8e2d05c5",
+      "bytes": 1138463
+    },
+    "materials/decals/plaster/plaster02_height_tif_2ed457a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "3d0a903b",
+      "sha256": "3ddafd62701d165fb7a50b4d8bac49875fa2a45c3aa97b3f735cd4d7a8d582e1",
+      "bytes": 178430
+    },
+    "materials/decals/plaster/plaster02_normal_psd_320b8435.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f7d7b1c3",
+      "sha256": "a5e279b4f2a6f6dfa6a529cb0cebb0cfd42562577f06625aa3d2f9a0b5226361",
+      "bytes": 1285993
+    },
+    "materials/decals/plaster/plaster1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "203f4c8c",
+      "sha256": "56a3fac20c239c33e9289fa396bcae4db02f2e001cf52f0ffa7a8cf22f6781da",
+      "bytes": 3877
+    },
+    "materials/decals/plaster/plaster1_bullet_ao_tif_d0e19390.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "fcda35e2",
+      "sha256": "44568330b6ac2d7edc329889a9cf976fb7ca09ea037c24b801016150dc24bda7",
+      "bytes": 31927
+    },
+    "materials/decals/plaster/plaster1_bullet_color_psd_ff7647c0.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f39012b2",
+      "sha256": "327b6806e12d3829e310e1dc124b9f9fc44cc87f42822f1f3f1670e4d354ab66",
+      "bytes": 35776
+    },
+    "materials/decals/plaster/plaster1_bullet_height_tif_e6c98d48.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ce9a773a",
+      "sha256": "3a1ab25eec0fec48ea8e1b5fa7bc8c9ca774441094a01fb2712bd17a39863637",
+      "bytes": 45868
+    },
+    "materials/decals/plaster/plaster1_bullet_normal_psd_32c2c6e1.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "fdc21a94",
+      "sha256": "3943794f6e34d92d45ac50e30a5482469e1dabf07ad22501ceb5504cd09f1d59",
+      "bytes": 37544
+    },
+    "materials/decals/plaster/plaster2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1212ce62",
+      "sha256": "cfb329d9effdeafa509a3731d1c77a15b5a327ccc386b43a4ef9cf32d5568c67",
+      "bytes": 3957
+    },
+    "materials/decals/plaster/plaster2_bullet_color_psd_2ee36e9b.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d4682e54",
+      "sha256": "6541252379b791f68ce18488e03793412242f343b1f6c447636b5044a05413ca",
+      "bytes": 38476
+    },
+    "materials/decals/plaster/plaster2_bullet_height_tif_1a1b77df.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "2fe2e7d9",
+      "sha256": "f4c53ffe4146cfc87219bfb708cf95aa7dc9cde75e796d599dc61885bd8b6988",
+      "bytes": 45868
+    },
+    "materials/decals/plaster/plaster3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "43f01da6",
+      "sha256": "bc93e2ff56facf5382352074f380a60b5d71a2af8216222eeb69abac50a9137c",
+      "bytes": 3861
+    },
+    "materials/decals/plaster/plaster4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a033c960",
+      "sha256": "975adab5533b4001169dcddebc2fcddb84a8caf5305c7e8300321b35ad3e2407",
+      "bytes": 3861
+    },
+    "materials/decals/plaster/plaster_2_bullet_ao_tif_10022262.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a5c7540b",
+      "sha256": "a9237fa5f66143416ffc5cd7c3a54641415049c1abbfc1a9e48290e9be934565",
+      "bytes": 33390
+    },
+    "materials/decals/plaster/plaster_2_bullet_normal_tif_a12f27a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bed2812f",
+      "sha256": "42b0a332063c9d6a02f80221376ded55c7614223a84b426f7e0262c7ad40e386",
+      "bytes": 40014
+    },
+    "materials/decals/plastic/plastic1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ddb8bfa4",
+      "sha256": "406567c9e246fae48c6fe2aef234cd2845abeb2e6003a152f75bbb36968e0adf",
+      "bytes": 3477
+    },
+    "materials/decals/plastic/plastic1_color_psd_a0ea918f.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "afe1462b",
+      "sha256": "5d9aac222a5d992ac55c6a6130fb5c2cb381ed83da69db2114445e5772642fee",
+      "bytes": 89604
+    },
+    "materials/decals/plastic/plastic1_height_tif_3dd55bda.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "da9fef75",
+      "sha256": "0c657165bc8042579095263d35c0c3d9aa7a5267d5af7f487f57c9a984fc216a",
+      "bytes": 45868
+    },
+    "materials/decals/plastic/plastic1_height_tif_94cf4a14.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "898049cd",
+      "sha256": "c25f033a86d7204b6e1777074aa88ddd061de60b9c68d895856e81984daf2ade",
+      "bytes": 39393
+    },
+    "materials/decals/plastic/plastic2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5e834692",
+      "sha256": "14d1d7e9a5ccc1a94e5c70c2130c3a02afb2f5077e48d659c79cb2e5b2c0b5a4",
+      "bytes": 3477
+    },
+    "materials/decals/plastic/plastic2_color_psd_dc4f9b01.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bf9cb0dd",
+      "sha256": "bd34dfc3cd9495c9fe740947586a8dd74e20e5360a90580d1a4fdbcd1600bdb9",
+      "bytes": 89604
+    },
+    "materials/decals/plastic/plastic2_height_tif_d144c0fc.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a360e75a",
+      "sha256": "98550ca51554e0f609ac7267118a12093a9bae4ac1e000c4501adc336f0b80ce",
+      "bytes": 41049
+    },
+    "materials/decals/plastic/plastic2_height_tif_e53c1871.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "996ac7e7",
+      "sha256": "b8d6ff0561cf6898dd3b13909ff17babd455fbb62e52eb05861d5b9b761e09de",
+      "bytes": 45868
+    },
+    "materials/decals/plastic/plastic3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e82607d5",
+      "sha256": "0c831b712788c0305768c272c14c01029ac6abb2b48b4fb86b01b5ae60fc168f",
+      "bytes": 3477
+    },
+    "materials/decals/plastic/plastic3_color_psd_f07443e4.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5bf69ca1",
+      "sha256": "8e9679baaab1ba47410d0f51cbaaf54014163334e803cf309039ac0d38d056d1",
+      "bytes": 89604
+    },
+    "materials/decals/plastic/plastic3_height_tif_54277298.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "506ce7d9",
+      "sha256": "e587194b52a62cfd425470835a42de5f141e32a264878b39de67c7fd467dc4f7",
+      "bytes": 45868
+    },
+    "materials/decals/plastic/plastic3_height_tif_ebf3bed1.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "9905aa5e",
+      "sha256": "bc43cf40738ef0c5e790bf7a29815495c7e99c874bb3cbcc150c86f229406a20",
+      "bytes": 48207
+    },
+    "materials/decals/plastic/plastic4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "74171f80",
+      "sha256": "b704d38e4da54d8528222a6407100f15ab079a83e2fcdcc1d7b5c4d3f5426e83",
+      "bytes": 3477
+    },
+    "materials/decals/plastic/plastic4_color_psd_62e0fff5.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "da43b202",
+      "sha256": "14ac94fae919606a099a0274d5be7f2ad8ee1e8e34caf470d732cb98284d4742",
+      "bytes": 53726
+    },
+    "materials/decals/plastic/plastic4_height_tif_8b491d7b.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5e84f33e",
+      "sha256": "0315d4ed3b221466973bb836c4d23e0b03a5ed5bd7750ef3f5dc3a5545e7e3d1",
+      "bytes": 45868
+    },
+    "materials/decals/plastic/plastic4_height_tif_aabf0aca.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "69dcda4c",
+      "sha256": "f365216ce47bd364ed934d851637a28e274483de222ae0060b053ab19f486db2",
+      "bytes": 40330
+    },
+    "materials/decals/rock/rock1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "9b0a72a3",
+      "sha256": "323f72864a0dabd054c268316ee4ce2834a38834d87479c11ce7dc9ecca87f25",
+      "bytes": 3813
+    },
+    "materials/decals/rock/rock1_ao_psd_71be1be6.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4d2966b9",
+      "sha256": "f289672bdd6289baea51f1419b9c32faf245fa2496c5f96c20e6f261ed46b8d3",
+      "bytes": 89620
+    },
+    "materials/decals/rock/rock1_color_psd_4536ec56.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "781efc1b",
+      "sha256": "99398195a878bdd07fbf798999c957a42c82d7966b95e6093de39e91fe367e6a",
+      "bytes": 89604
+    },
+    "materials/decals/rock/rock1_height_tif_d095094c.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4fe31554",
+      "sha256": "92eac35db14a933b774b03131d71aab2078cff7f348fbccac3c22f0563f3e697",
+      "bytes": 45868
+    },
+    "materials/decals/rock/rock1_normal_psd_ea029348.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e1db0630",
+      "sha256": "62e8b6ef3b7ae2bc63a7c633f5be7a7b16c2ea730fd68d4270ab97da2702fa6f",
+      "bytes": 316141
+    },
+    "materials/decals/rock/rock2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8151f37b",
+      "sha256": "b9a22a461ee7728f669e1d0af70ef7d467c668ca2e18ab32e8365434167cddc0",
+      "bytes": 3813
+    },
+    "materials/decals/rock/rock2_ao_psd_2b44637a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1a298a02",
+      "sha256": "319e86c21e88d4ba08a2532991e9cc1320e9c0eecc335c00e6fc918c66d092a1",
+      "bytes": 89620
+    },
+    "materials/decals/rock/rock2_color_psd_e9eb0f92.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "68251750",
+      "sha256": "fb9fee78e114b02d2971e01293d69dbd08efef37b7c1155d551b996b2132e38d",
+      "bytes": 89604
+    },
+    "materials/decals/rock/rock2_height_tif_a74e6cdb.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a76ba5cf",
+      "sha256": "fc01b1c46dee9a743bf5f08d5b558c3c7c79790b33e370c8f6232a1e44f02746",
+      "bytes": 45868
+    },
+    "materials/decals/rock/rock2_normal_psd_d20f4b9d.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "946af579",
+      "sha256": "31583c9492b067c7868ffab761e628d20384ce7865a7a4ecfd211a88f0b5ef0d",
+      "bytes": 89636
+    },
+    "materials/decals/rock/rock3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7b483e78",
+      "sha256": "ccb4e45ddcba039b96c6549461499a7435f2ca9730749f54cb5cc7e543179a12",
+      "bytes": 3813
+    },
+    "materials/decals/rock/rock3_ao_psd_fcaebd08.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4f04113f",
+      "sha256": "b2c11aceb0cec0a90ec9afe69e9ad0c32e9e1bf41350c703d826b84c5e69691f",
+      "bytes": 89620
+    },
+    "materials/decals/rock/rock3_color_psd_ba3563d8.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e9f64f9f",
+      "sha256": "2a5cec3923a58daab06b4f7136cd006be764aa3ff0343cf331cbab14bb47d785",
+      "bytes": 89604
+    },
+    "materials/decals/rock/rock3_height_tif_c0199a95.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5c55ffc2",
+      "sha256": "897c8fe39be6c4bef0f099726ea84872b25245df48fa2c39d9e423deaea030d8",
+      "bytes": 45868
+    },
+    "materials/decals/rock/rock3_normal_psd_e7941438.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "88435279",
+      "sha256": "447c70cf9110e8628cc5a1b358f78dc57063c286bfb7f7501fa45f5eef11de5b",
+      "bytes": 89636
+    },
+    "materials/decals/rock/rock4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e84577e1",
+      "sha256": "40e57e90d7d50bc542f318044d40de69422701a9c92c6a067971c7a50ffec2bb",
+      "bytes": 3813
+    },
+    "materials/decals/rock/rock4_ao_psd_a096c291.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c480dab1",
+      "sha256": "1a52096efa3e4070bff7bc7697c391f4f4d2523fb8ea7ff120d749f4690f56fa",
+      "bytes": 89620
+    },
+    "materials/decals/rock/rock4_color_psd_6144ef95.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c1b32a97",
+      "sha256": "52c5c125051cecca2f81a1dd596f75692039d389fe401f8bb17e3f7aff2c85e0",
+      "bytes": 89604
+    },
+    "materials/decals/rock/rock4_height_tif_cd255a05.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a104a447",
+      "sha256": "acde7b8dce9fdf753824fc23f03fbc0d40a3adaa5377fc4074009e89363c61e6",
+      "bytes": 45868
+    },
+    "materials/decals/rock/rock4_normal_psd_c48d6084.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5e94da4a",
+      "sha256": "e5ae4053568efef75d96dcc439b80e44030a48f5c13da363a30a1796e5c0e424",
+      "bytes": 89636
+    },
+    "materials/decals/scorch/scorch1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "39397f7a",
+      "sha256": "1ca92963b6334be6d99f587f47d9f6469ec47b3e9dec9801ddda3ac300798512",
+      "bytes": 3221
+    },
+    "materials/decals/scorch/scorch1_color_psd_2c1558d5.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1f218afe",
+      "sha256": "dd13f60a69fd19dd8bcda586bf67abca87aa0ec07c29acedda3b2d38693c3fd4",
+      "bytes": 89604
+    },
+    "materials/decals/scorch/scorch1_height_tif_f844a2e0.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "802d1dcd",
+      "sha256": "c1dc4a6a479830310fb459409801f20f411552fc721200f431758be0f2560be3",
+      "bytes": 45868
+    },
+    "materials/decals/scorch/scorch2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b45973b9",
+      "sha256": "337304de88e2a86c6668c8e2ab0b2c1a76e0c0f7740487be2c67abc21ef5dd2c",
+      "bytes": 3237
+    },
+    "materials/decals/scorch/scorch2_color_psd_b40f7516.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b6d195ce",
+      "sha256": "f1d85833d960f7c5a25e8175f5647191f8f5ab209c202e14ae7fa9ebb1c3d95e",
+      "bytes": 351612
+    },
+    "materials/decals/scorch/scorch2_height_tif_a60b3101.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6737628c",
+      "sha256": "fab3182bbe33c809672ad88579e1ba98d16d77e57dffe08006ffac54131410d7",
+      "bytes": 45868
+    },
+    "materials/decals/scorch/scorch3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8cb9fa1a",
+      "sha256": "96afddfc9913f0efd23a8c939ec78de12b9266e85ebd7d7473162df90237b8ad",
+      "bytes": 3221
+    },
+    "materials/decals/scorch/scorch3_color_psd_18aa3e6c.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4409811e",
+      "sha256": "fe781508ec3db4c030cb56702555d2a1108485069aa4063b09354368cc4429f6",
+      "bytes": 89604
+    },
+    "materials/decals/scorch/scorch3_height_tif_116c59ba.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1f98f9ef",
+      "sha256": "e18fdf93087abfeeba9b365c2b9a23de53d8bf929a06dd105eb400930da558bc",
+      "bytes": 45868
+    },
+    "materials/decals/sheetrock/sheetrock1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "85cf4952",
+      "sha256": "266cf7e2c51335f43112e84234a4fe428846a93a9685319ad55d956b373f772f",
+      "bytes": 3861
+    },
+    "materials/decals/sheetrock/sheetrock1_ao_psd_3d7ae576.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c630caca",
+      "sha256": "8d2105e4454ba29e899844c7606f7253d3e6a95e2aae83517e88e5699f17cec7",
+      "bytes": 35851
+    },
+    "materials/decals/sheetrock/sheetrock1_height_tif_4ab909d9.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ef0aff3e",
+      "sha256": "d07c1fc8b95864871f08c56b73d45827c59065a71f265fdd21a92da5a43443a8",
+      "bytes": 45868
+    },
+    "materials/decals/sheetrock/sheetrock1_normal_psd_4425b84b.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "931c62a7",
+      "sha256": "1054f45d9f0131775871b85e3437a2b1dda0f8fad2733c1ae0bb68365ab5551a",
+      "bytes": 41976
+    },
+    "materials/decals/sheetrock/sheetrock1_psd_c4aa4b54.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6d3a88b7",
+      "sha256": "0a3644dd9b2708ed54c8ec4fc18801e1f78171f3b6fb3a7019ce9aeaa215b8bf",
+      "bytes": 45969
+    },
+    "materials/decals/sheetrock/sheetrock1_psd_f7a98184.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "eab201fe",
+      "sha256": "c588d04c1f77755f4707163fbe56707e114da9bff6035514995df068a0bf4e01",
+      "bytes": 45917
+    },
+    "materials/decals/sheetrock/sheetrock2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "2814f309",
+      "sha256": "89b6f2654a7a96689950ac59c2ff4d006083e6a46e4fb3f9bbd55779b953a189",
+      "bytes": 3861
+    },
+    "materials/decals/sheetrock/sheetrock2_ao_psd_6e54b152.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d0ff0f0a",
+      "sha256": "03f81a07edc8e5f1e634a74bfc0749c1392a0c46c058e8298426e30b70a20d06",
+      "bytes": 89620
+    },
+    "materials/decals/sheetrock/sheetrock2_height_tif_5e72cd28.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7336e01b",
+      "sha256": "a662dd7d8a2b4a062472e5f3bba74954db6385532497440bb68b1d0a93efc6a5",
+      "bytes": 45868
+    },
+    "materials/decals/sheetrock/sheetrock2_normal_psd_d82d697d.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7bc0043d",
+      "sha256": "a80448d61c7d5c85daec72eb600aec95abcee3bdaf787a0eb08e02f5b99d42ee",
+      "bytes": 89700
+    },
+    "materials/decals/sheetrock/sheetrock2_psd_878dbad4.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ced8c3f0",
+      "sha256": "835ddbd323df821e182989277b379cd1504c9fa8259cdd78bc9c4498f7428aff",
+      "bytes": 42605
+    },
+    "materials/decals/sheetrock/sheetrock2_psd_f12bf323.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "49e6dc73",
+      "sha256": "3843ab4d665a71c14a4577acfe0b13f1a24b94aaf922d0e812b43cc8c7a35d45",
+      "bytes": 45473
+    },
+    "materials/decals/sheetrock/sheetrock3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "efc71c99",
+      "sha256": "af3b6a743d0a82d52242a1d64d96cf0e2df5737e8e53548080552f1cb5808886",
+      "bytes": 3861
+    },
+    "materials/decals/sheetrock/sheetrock4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b91793b0",
+      "sha256": "37bc981b7848a997fd3e8d9a46a7b3449228c0bb9d64d8759db19230bfb19a49",
+      "bytes": 3861
+    },
+    "materials/decals/tile/tile1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "588a4e05",
+      "sha256": "caf4c161ce475e000f888d6ce7c7e9ef432e0de5a1190f7b3966de63c9248bdc",
+      "bytes": 3781
+    },
+    "materials/decals/tile/tile1_ao_psd_dbe2969a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1e9322c6",
+      "sha256": "70bc466db1db73db9ec4729cbe873e020e5865253dbd63f998edec8ce099771c",
+      "bytes": 26900
+    },
+    "materials/decals/tile/tile1_color_psd_f629dbe2.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "fdbb151b",
+      "sha256": "c276d565a67a6bf9ee61deac6ffab9acea99ed46576214aa5bbb9494e802594c",
+      "bytes": 89604
+    },
+    "materials/decals/tile/tile1_height_psd_5c07f47a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0583250b",
+      "sha256": "8106fc088491e47efe2d8c2a03b50358272e491f7b991f44762839e8a438a036",
+      "bytes": 45868
+    },
+    "materials/decals/tile/tile1_normal_psd_2f774036.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "79d9c3bd",
+      "sha256": "e09737df6bce8edc5af0f5cba5ae6b9bbb06d2868765b670d6b973d49c6840b9",
+      "bytes": 89684
+    },
+    "materials/decals/tile/tile2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "91f934c3",
+      "sha256": "0e50141c0fe7c71dcccc0a9e9b44698a3a0a847aad360705f44043370c0f1caa",
+      "bytes": 3701
+    },
+    "materials/decals/tile/tile2_ao_psd_b0a1f15f.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "91049686",
+      "sha256": "97163a053bca7dc6f856e6d4df613e0a577bce2eb213606d457d92f7006920fa",
+      "bytes": 32347
+    },
+    "materials/decals/tile/tile2_color_psd_374e5d25.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "b900fe41",
+      "sha256": "98160c8a8f40006b34edca8c460c491a2d155cd7fe9fa297077bd408a1b0b6f2",
+      "bytes": 89604
+    },
+    "materials/decals/tile/tile2_height_psd_d1ef4ee3.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "de909f73",
+      "sha256": "de1b82a4d65568ab23e475a77c55a8e71d04649f710f46e541df7df105bebb8b",
+      "bytes": 45868
+    },
+    "materials/decals/tile/tile2_normal_psd_52231b60.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8ea0a900",
+      "sha256": "b7378dbb847c093bb43a3f86411c813577d0c594f01fb8c55ca0ba2892411d73",
+      "bytes": 89684
+    },
+    "materials/decals/tile/tile3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "98ab3727",
+      "sha256": "250bd8c231f9f85b850cca3c1e1851dc5301cef2709299eff76c08fb1134221c",
+      "bytes": 3701
+    },
+    "materials/decals/tile/tile3_ao_psd_47b8c2b.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "db970a05",
+      "sha256": "87779825617e4a51fb29adf34570783370fae14e2944f46384ceb5a5ee83863b",
+      "bytes": 26934
+    },
+    "materials/decals/tile/tile3_color_psd_20c4d017.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "722efceb",
+      "sha256": "e109d12a4a329f6103cb42505c1f5833859b86ec981dc2382ac0b62881a4cea7",
+      "bytes": 89604
+    },
+    "materials/decals/tile/tile3_color_psd_622534db.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4d8964e7",
+      "sha256": "23103e771040b5f134268bbee40bdf7c6642078139129c6f0732445f6268621a",
+      "bytes": 89604
+    },
+    "materials/decals/tile/tile3_height_psd_c9ea630f.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5b7ee949",
+      "sha256": "26257395de36896daf31b9868c5170fdf3fd5f51a5c703585c141a140955ad79",
+      "bytes": 45868
+    },
+    "materials/decals/tile/tile3_normal_psd_89f36e02.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5d685443",
+      "sha256": "2e2c1a679449424b90e1c9162ae74e7310df9020985ae6ff55774063c94fd261",
+      "bytes": 89684
+    },
+    "materials/decals/tile/tile4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8f8330af",
+      "sha256": "804e502c4026c6076e4dd71a4df5d3c84a14750eae829c0c3b9b841f73bc1f7c",
+      "bytes": 3701
+    },
+    "materials/decals/tile/tile4_ao_psd_2d189b24.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "eeb954ce",
+      "sha256": "6ce9ca812f1865443ed8c951df0a994eafaf2ebfc0e6d7ca90f3335e682befc9",
+      "bytes": 32211
+    },
+    "materials/decals/tile/tile4_color_psd_6489c01e.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "55a606bb",
+      "sha256": "e335c2263bf5de3900afc1983275b3c834811c8e6f8fe83489d5910a2963e476",
+      "bytes": 89604
+    },
+    "materials/decals/tile/tile4_height_psd_51bf9178.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "38ca9639",
+      "sha256": "08ff8766ec215be66897d72fc21ec74361bd48c3e145b0b8735f1651ae02a503",
+      "bytes": 45868
+    },
+    "materials/decals/tile/tile4_normal_psd_3f5e2911.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0295159a",
+      "sha256": "039f22044ab8170ec72bcbd9b0bdc4d33b07b839d48b740b73075fff9f03d947",
+      "bytes": 89684
+    },
+    "materials/decals/tile/tile5.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1f3824c8",
+      "sha256": "0cc707867d660f1e8068e54e696759e3207372fc1d1d8df99373325fbf09c055",
+      "bytes": 3701
+    },
+    "materials/decals/upholstery/upholstery1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d28582b9",
+      "sha256": "d3ba9eb49f6bde32216321d589605c174885b904662ee3d7888db0f01b81c14c",
+      "bytes": 3269
+    },
+    "materials/decals/upholstery/upholstery1_color_psd_8f3cc612.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "46685ccc",
+      "sha256": "c052844478c9632f670af3648496a26e069bfc7e5881c2e55ca50e19b61d4189",
+      "bytes": 24064
+    },
+    "materials/decals/upholstery/upholstery1_height_tif_38b14401.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5c8c979a",
+      "sha256": "d66b20df37fbbef0abd6fc731e72a7399f11bb81f2d06bdd50b6d51d50c02190",
+      "bytes": 13096
+    },
+    "materials/decals/upholstery/upholstery2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "3b0b95ef",
+      "sha256": "7f2cc9b8fbdcb0ebdd3d734bd85f1af102fe095f73ec4b41318b6a205680dcba",
+      "bytes": 3269
+    },
+    "materials/decals/upholstery/upholstery2_color_psd_c12e3bc7.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6694a86c",
+      "sha256": "53e8dbc16c0c442377e892771449b87d4b96cd23d7b60e700d7b03cf31df00f9",
+      "bytes": 24064
+    },
+    "materials/decals/upholstery/upholstery2_height_tif_2c6d52e2.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "89c2b5bd",
+      "sha256": "c31a5f3ce7c8689fe7dbae1df38bc80bc1213f77f6dd1364f2840dbfc1c8fc47",
+      "bytes": 13096
+    },
+    "materials/decals/upholstery/upholstery3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5ff7e424",
+      "sha256": "aef4c9c46d28046bfc066dcf2eb55704dfb972b32c8782ed6e8c53715dbdaf4b",
+      "bytes": 3285
+    },
+    "materials/decals/upholstery/upholstery3_color_psd_1ef0e241.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "133a614b",
+      "sha256": "d2945dcd0a34cf99624087f6a8a0f04f52694c113ddeeecdff6084d3c4b990c1",
+      "bytes": 24064
+    },
+    "materials/decals/upholstery/upholstery3_color_psd_51cc17df.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "77e2e6ef",
+      "sha256": "a7664bfce368237adf90a690860b6985280658145ab628705229ee24ec475972",
+      "bytes": 24064
+    },
+    "materials/decals/upholstery/upholstery3_height_tif_be2667fe.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "60f705ac",
+      "sha256": "9eb5c66c07bd51f578db09158c8f38020f3b8fadb7f88d54289d0035c70925f4",
+      "bytes": 13096
+    },
+    "materials/decals/upholstery/upholstery4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0a6e51fb",
+      "sha256": "d27ce17af97592337c8e00e7ca57b91b9def2a776ce8b9be33a03ed0a12d87ad",
+      "bytes": 3269
+    },
+    "materials/decals/upholstery/upholstery4_color_psd_81e6e7f7.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5f7e746c",
+      "sha256": "42e0bff993ba3e21d55c5da8314c217ab6494ff2ea631a572b6162e4972f1e9e",
+      "bytes": 24064
+    },
+    "materials/decals/upholstery/upholstery4_height_tif_21318638.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bc64906b",
+      "sha256": "78a6dc5c49f4360dbadacdc4bf597e8498c5cdbcf2747c628e794f3e41a4b556",
+      "bytes": 13096
+    },
+    "materials/decals/upholstery/upholstery5.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "876124cd",
+      "sha256": "2da55d056c5da56a6df121aaf7df79637ceea01fcf0f4bd1154387ebe72a87d4",
+      "bytes": 3269
+    },
+    "materials/decals/wood/wood1.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "18704f61",
+      "sha256": "bc83247fdf9c5afcd70d41e5f6e697951aa4374ea5da566f9a5739ffdc9a0aac",
+      "bytes": 3909
+    },
+    "materials/decals/wood/wood2.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c9962bfc",
+      "sha256": "0d94488e923650d17b647d33167382e0a605fab2a033a76d7ec2050812bc7a6f",
+      "bytes": 3893
+    },
+    "materials/decals/wood/wood3.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8c6ff6bf",
+      "sha256": "ef96093cf065dabb7723e7812e22e3d93bded67d0b21ea761b6d7f1708e1ccb1",
+      "bytes": 3909
+    },
+    "materials/decals/wood/wood3_grazing.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f87264c2",
+      "sha256": "3343d36569fe5a0677ec57b9aabff29a89852cbce61f850a57da5f30f8f8854b",
+      "bytes": 3925
+    },
+    "materials/decals/wood/wood4.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "120aa3e7",
+      "sha256": "83b7531e6f75e1ff2515305c027a3c1e656bea29fcd7ddc2086253d678119d30",
+      "bytes": 3893
+    },
+    "materials/decals/wood/wood_1_decal_ao_tga_4ef4719a.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "19cc3383",
+      "sha256": "7ce2677543790e8aeb3fcc26641c2d05f3495a630e58a61d5d9a937fa9473daa",
+      "bytes": 99779
+    },
+    "materials/decals/wood/wood_1_decal_color_tga_4f3e1229.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "98a2b976",
+      "sha256": "5e70b8af3ed164f9d86d0db4c734202c2fdbcb95d5ca5da4bedfd8bb189c9d3b",
+      "bytes": 317009
+    },
+    "materials/decals/wood/wood_1_decal_height_tga_8afdb3fc.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "731c361d",
+      "sha256": "bd92d6aa26b68fcc356092c55f2736b81c9d7fccbe5026fc64096fcab19f6e97",
+      "bytes": 84765
+    },
+    "materials/decals/wood/wood_1_decal_normal_tga_27df4488.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "cca2f769",
+      "sha256": "6e1a37880d0075f7e7192e08ee218adb6dd8cf06eaef742be2f28a46ce600087",
+      "bytes": 298671
+    },
+    "materials/decals/wood/wood_2_decal_ao_tga_8f484006.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "cf497fc6",
+      "sha256": "6e0530cb6aa5ce070b708cab85c81e9d86fafca7788b44cfc4a982319cd7abcc",
+      "bytes": 62788
+    },
+    "materials/decals/wood/wood_2_decal_color_tga_10e4a1c7.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0158ea05",
+      "sha256": "972a1c595c405121b5ec8d0308153410cda06266a186f0fd754a9e88e21b9495",
+      "bytes": 351752
+    },
+    "materials/decals/wood/wood_2_decal_height_tga_1243c2a8.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f3999bd1",
+      "sha256": "11e88a7406e63cd096909a80574f9e6aa0962ef9c69112453cf639e026685bd4",
+      "bytes": 69516
+    },
+    "materials/decals/wood/wood_2_decal_normal_tga_fe9be94f.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7b1e626e",
+      "sha256": "28502ccfa51c47e1149349fef35fe0f5bcd1dbea8bf9429cf39d0fe81584298b",
+      "bytes": 299883
+    },
+    "materials/decals/wood/wood_3_decal_ao_tga_19a0385b.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bfb9a8dc",
+      "sha256": "4895299f13854c2b3fe349712e577d5d0e726aa217564e1004220991f82aa47a",
+      "bytes": 56151
+    },
+    "materials/decals/wood/wood_3_decal_color_tga_f5387e3.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "5662ab64",
+      "sha256": "33718a21ab53bae59e89d8bd029a9a38e4b39402d1a030b8edf6608e17f063e8",
+      "bytes": 311712
+    },
+    "materials/decals/wood/wood_3_decal_height_tga_88c891f9.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "51b12433",
+      "sha256": "93cc49082f3b1c6eda0880236edcc4547c4531102cb20af4bc084d80f7a44e9c",
+      "bytes": 84122
+    },
+    "materials/decals/wood/wood_3_decal_normal_tga_b002f564.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "982b885e",
+      "sha256": "3a48fa8e7d87eadc7d9175e95d314f403e8af836b20c9a6e23c026cf54676c72",
+      "bytes": 303730
+    },
+    "materials/decals/wood/wood_4_decal_ao_tga_fe0533b3.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0018805b",
+      "sha256": "703c71c8ce5916d2a871bd467755b35c33c0f72a55d88a33200d59740613992f",
+      "bytes": 62137
+    },
+    "materials/decals/wood/wood_4_decal_color_tga_df536240.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d05c9bb6",
+      "sha256": "0b0433ae313a8c913f8086fa3e6283ae6cbcd7d27339e1f55335aae4332cef71",
+      "bytes": 308378
+    },
+    "materials/decals/wood/wood_4_decal_height_tga_5a5c52a5.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "30e3234c",
+      "sha256": "6c84a874b06375c460236f5d29d32c99875892d7b8d9f0d9d19beaa2f368cf4b",
+      "bytes": 70367
+    },
+    "materials/decals/wood/wood_4_decal_normal_tga_1ff5d0d5.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6fd97c5b",
+      "sha256": "e30d8256c7ea328a384b10097ec6b847344aabc178248fe6d7bbd832ec10f0a0",
+      "bytes": 318298
+    },
+    "materials/effects/smoke_puff_dirt.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "aa8496e8",
+      "sha256": "0aae48952f383b0b8c23834dd3ff79dc3c7a47be59430741b52ad0efac497e87",
+      "bytes": 4099
+    },
+    "materials/effects/spark.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7427080a",
+      "sha256": "0829eea2a98df4c0da4080b0ec7027c55c2dc30b68a090a504c635a9c0e56348",
+      "bytes": 3056
+    },
+    "materials/effects/yellowflare.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "cc034f38",
+      "sha256": "e1afee2db6d1edd15d98fbdb88d96fb4a8b03d3754ebe2702421f09963364ce7",
+      "bytes": 2516
+    },
+    "materials/models/particle/fleks_baked.vmat_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "774c84e8",
+      "sha256": "2ebfdab5d1dc1e6a59be7e0df4ecc1881e1b380e2b9bd394a0faa79fd290bc6c",
+      "bytes": 3352
+    },
+    "materials/models/particle/fleksbake_color_tga_f5323e1f.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "210f8f5b",
+      "sha256": "efb32a66584e1e0de323fca935a983884661222778316e0aeaf78f245ad917ee",
+      "bytes": 609443
+    },
+    "materials/particle/ash_flecks.vtex_c": {
+      "vpk": "core/pak01_dir.vpk",
+      "crc32": "ec7ad9d3",
+      "sha256": "5df324f88bc8732cf23aea83aef15761b94eaa18c3420eed99592ba9e8c8889d",
+      "bytes": 7784
+    },
+    "materials/particle/beam_hotwhite.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7df1b023",
+      "sha256": "1dd567195d8379050b4afd30e76bf97182967886ac11cbd9d1867ea70d3fb64b",
+      "bytes": 26628
+    },
+    "materials/particle/droplets/droplets.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d9616d7c",
+      "sha256": "0a8c66f6af891219dc540b2e0db20d8f70a7ab2d99fe68490874aa7ec575b3e2",
+      "bytes": 48716
+    },
+    "materials/particle/flames/flame_omni.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4cff2a0f",
+      "sha256": "50ee72b12c4e9152dba3a5d737c383972f3c12a05f945e25e4a051e126a05ab1",
+      "bytes": 589931
+    },
+    "materials/particle/glow_simple_01.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8714e8f5",
+      "sha256": "7c016ecbfc73723dc9435df35b56c2428c4b3d396707ac934afbf23d4c9049ab",
+      "bytes": 27425
+    },
+    "materials/particle/impact/fleks.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a084468b",
+      "sha256": "8c54328fd5c0909cc1477b97ed40a54fec02f3ee4a847edf196dfcba3befc999",
+      "bytes": 100258
+    },
+    "materials/particle/impact/fleks_glow.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "063370e7",
+      "sha256": "05536d360dbfa25bf152f62f5434d75ac151c40bc31c2786f476e447b8620a7d",
+      "bytes": 30912
+    },
+    "materials/particle/particle_debris_burst/particle_debris_burst_002.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0c7748ec",
+      "sha256": "d97612b008702bb9f8d2d260a9fec1e7805e743adbfa8153dadb55021a0e2f24",
+      "bytes": 67584
+    },
+    "materials/particle/particle_flares/aircraft_hot.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "91a0386d",
+      "sha256": "d09fdc030decedf0c8412236e748009556b69ca949317073a3569608280800b2",
+      "bytes": 67584
+    },
+    "materials/particle/particle_flares/aircraft_white.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "580be22a",
+      "sha256": "279d1eb3719f3f495330050ab04757b532dbd5536fb997d9289bc2ef5f578aab",
+      "bytes": 34816
+    },
+    "materials/particle/particle_glow_01.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "2a9b48f4",
+      "sha256": "5d75901964ec7889001f5eac6fbaae9396043c6d72c1461d240d0ff4334c9a08",
+      "bytes": 89432
+    },
+    "materials/particle/particle_glow_03.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f344ae11",
+      "sha256": "60d4e3940e57da17ebfeadd21e76290c748ff073614cf5c56c110c9377f0813d",
+      "bytes": 23892
+    },
+    "materials/particle/particle_smokegrenade.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e89c5658",
+      "sha256": "4adbba0071c4502276d17fd8f720a663edab2a0e9c60be7c7caefb725e6d3d07",
+      "bytes": 6128
+    },
+    "materials/particle/simulated/smoke/smoke_gr_burst_10.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1056cb81",
+      "sha256": "9bb80bc80db679d73256772e8ebe84d8657d0edd8a7e09c4140baae17c5079e5",
+      "bytes": 420188
+    },
+    "materials/particle/simulated/steam/wispy_steam_set.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4147c104",
+      "sha256": "2cef321a3648302d98b629991734d4d33d60774317fd672d862240757b693b8f",
+      "bytes": 1237785
+    },
+    "materials/particle/smoke/smokeburst/smokeburst_c_slate.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c4d9799b",
+      "sha256": "e1e4dd1ed45f426e49e29ab10e8adb048da29dde235f1d9f84c931af6922e070",
+      "bytes": 1612573
+    },
+    "materials/particle/smoke/smokeburst/smokeburst_e.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "379384a9",
+      "sha256": "2defa105b9361e7d688b4ad3a1f9bc7f437a099fc47462891304896b4902c29f",
+      "bytes": 840321
+    },
+    "materials/particle/smoke/smokeburst/smokeloop_g_1.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1187ae17",
+      "sha256": "e29498b3cba90296b8aca564371c569e2036e214741332a3ee7ca80d17ed77af",
+      "bytes": 1700929
+    },
+    "materials/particle/smoke/smokeburst/smokeloop_i_0.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bca45fbb",
+      "sha256": "52c7fde3e05aeec0e007b4136f1fe60b6eea06d291d9331a2f23bd921b2d57ac",
+      "bytes": 2903071
+    },
+    "materials/particle/smoke/smokeburst/smokeloop_i_0_sc.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "51ce463f",
+      "sha256": "6cd7af9ef193a9d541c3f06e9f79bd4b83a708a3efef79027c226b93fe318653",
+      "bytes": 2389877
+    },
+    "materials/particle/smoke/static/static_smoke.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "77b808cb",
+      "sha256": "71ad62b436b73e9c3590e8580c8902c70d61a7f1465cdc3ff9996bc49fc61421",
+      "bytes": 47127
+    },
+    "materials/particle/smoke1/smoke1.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1cad0020",
+      "sha256": "0fbafe4990be91245e2af22f733efff0470ad2d244c576175300738da2f147da",
+      "bytes": 75190
+    },
+    "materials/particle/sparks/sparks.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "fae74e4c",
+      "sha256": "18032aad16f4e263a7439540418279f8487b334fde1d8b965936def54e38f145",
+      "bytes": 45980
+    },
+    "materials/particle/vistasmokev1/vistasmokev1_emods.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "91669af3",
+      "sha256": "9649ed60312df1412f8a45e9d36c1759cc0dce522e67baa8d5ee4bcf469520b6",
+      "bytes": 572275
+    },
+    "materials/particle/water_drop.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "977ffcfb",
+      "sha256": "2eee3a35cb5898b649ce4fd54570c695f286a7076fda8d759209ff4d0b62eeda",
+      "bytes": 6128
+    },
+    "materials/sprites/light_glow02.vtex_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "30c86c18",
+      "sha256": "3e3ca115ef7eb0feafb05114d61c272fbbcc63468a792abb9174f5224966c491",
+      "bytes": 10240
+    },
+    "models/particle/flecks3.vmdl_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "148d1039",
+      "sha256": "1f2c0fd17fd089b476de6203a318263d1ff598b9802ef4d7e518c2d8b75b93d4",
+      "bytes": 181648
+    },
+    "models/particle/impacts/impact_puff.vmdl_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "cd9e2dc9",
+      "sha256": "fb6090e5f1802e6dd5b64c1bcb0e3b0cda840c5c549a6c637a0404bf6c6449a7",
+      "bytes": 31129
+    },
+    "particles/ambient_fx/ricochet_sparks_contrast_glow_soft.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "de7ef1df",
+      "sha256": "cc216a79395afabb03af07555cabfc8cdf715afff3869810218024e0571873bd",
+      "bytes": 3514
+    },
+    "particles/impact_fx/impact_carpet.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6d541b9d",
+      "sha256": "4222ede43cda6831265548aafeefc53f89e7bd012d8301a05fead83fe19015b5",
+      "bytes": 4735
+    },
+    "particles/impact_fx/impact_carpet_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "3988ea91",
+      "sha256": "3b7d1e806e768b9ff7bbbac75d59b591cdd9db9f12aec3409bda9053fe893acc",
+      "bytes": 4995
+    },
+    "particles/impact_fx/impact_carpet_burst.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "3ea28aaf",
+      "sha256": "0fefda6da71ffbccc28995cae8625105d3fa9b4eeaf1b06cdeccd5046d1f4c47",
+      "bytes": 4930
+    },
+    "particles/impact_fx/impact_carpet_burst_puff.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f5a0fb23",
+      "sha256": "705e96f88997a8768fc334c532ab1043df0cad6a60aa4fb716818a51e1a7856b",
+      "bytes": 4345
+    },
+    "particles/impact_fx/impact_carpet_debris_small.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "97ad6602",
+      "sha256": "e0c24b6224336d41421020e5f1bd97fd70e901732cf05b994957d4fcef8920d5",
+      "bytes": 4665
+    },
+    "particles/impact_fx/impact_carpet_dust.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "70050f02",
+      "sha256": "ae83d1445dc0d98fc53c11e3c76b6555c02c862be32d5d2ae9bcfa14b9e126d8",
+      "bytes": 5190
+    },
+    "particles/impact_fx/impact_chainlink.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ace1648b",
+      "sha256": "d58809ce6a2ced3d643f76ff50901d3dfba1259d545349fb10e8eda1ee1ef0e1",
+      "bytes": 3773
+    },
+    "particles/impact_fx/impact_computer.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a437f80b",
+      "sha256": "584dd1020527763e09c7b56404f27dbd4f3561f5fb2c021f20c83bf6bf5ecae9",
+      "bytes": 3070
+    },
+    "particles/impact_fx/impact_concrete.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "2acbb987",
+      "sha256": "b887f030eb601dee68886109e3e18b04f8f7eebcc95eb07948c09bd8d6e21a8a",
+      "bytes": 5509
+    },
+    "particles/impact_fx/impact_concrete_child_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "4546ce7e",
+      "sha256": "88b209da457a2e258ae5fde92a470cd057625ca01f0bc1837696a1b3b24fa4a7",
+      "bytes": 5096
+    },
+    "particles/impact_fx/impact_concrete_child_smoke.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ce9ac4e0",
+      "sha256": "8e3e6a07470db99360ce8ce2d2f8786aa0ae5ef8176d389f0969ab4cd222de4d",
+      "bytes": 5541
+    },
+    "particles/impact_fx/impact_dirt.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bd34f76d",
+      "sha256": "8184a005cd66d18424339ef442bcd4da5847031d2334632f7f0f66e2169ef785",
+      "bytes": 4258
+    },
+    "particles/impact_fx/impact_dirt_back.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "82c9692a",
+      "sha256": "da89980d0a13ba21b9df94fa6af28f4541db8aaa2b7447651e24ca5c5174ebdb",
+      "bytes": 3906
+    },
+    "particles/impact_fx/impact_dirt_child_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "cfca148f",
+      "sha256": "c786d31adf9097684909c9be4695091f86fcd062237ddc9a1f4163d1b72ec5f0",
+      "bytes": 2736
+    },
+    "particles/impact_fx/impact_dirt_child_burst.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6eeb902a",
+      "sha256": "6c1e6b5eb0866d5fde1b3f8f4db241efbd1972a15d5036545d6505b86e4c9aa0",
+      "bytes": 3371
+    },
+    "particles/impact_fx/impact_dirt_child_burst2.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "190016f1",
+      "sha256": "969ece07a0414513e46008527823a16ac73fc970bd4f25aa223afbe4f35bcca4",
+      "bytes": 3411
+    },
+    "particles/impact_fx/impact_dirt_child_smoke.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7100e889",
+      "sha256": "d2c906145f6eca518117b9992f71c241a5b93870a842fce97669953da5753408",
+      "bytes": 4720
+    },
+    "particles/impact_fx/impact_dirt_child_smoke_puff.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "349b56af",
+      "sha256": "9a75d928a1db7b48312b6f62e4df908ce3c43491e8b769d3d55ad139651c1f58",
+      "bytes": 5207
+    },
+    "particles/impact_fx/impact_fx_hit_darken.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "64ef863d",
+      "sha256": "29bc991607aeb3b10cead7f3adcf52b87b2aebcab99b7d618a76e2984d3f05d0",
+      "bytes": 5388
+    },
+    "particles/impact_fx/impact_fx_hit_darken_model.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0bf1f7c5",
+      "sha256": "5168b21b45ae9342754ce0e98d1df0e77e300ebae0bae0a2dab8fccd29abf4bb",
+      "bytes": 4268
+    },
+    "particles/impact_fx/impact_generic_burst.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "981f4d14",
+      "sha256": "492c2131db83acd02c99736f85764f18ea009c242b928829b230dd4aebcc457a",
+      "bytes": 3877
+    },
+    "particles/impact_fx/impact_generic_burst_2.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "bd122d03",
+      "sha256": "cf904e0408b089ac30b846916f76c3efb8a8cbd4f530f60ed58cbafd24d2c0d8",
+      "bytes": 5505
+    },
+    "particles/impact_fx/impact_generic_burst_sm.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "15e5b5dc",
+      "sha256": "bf2161b09b4e98e784a21569983e052e51f46129de04fa6ab3b62b94fcc21367",
+      "bytes": 2438
+    },
+    "particles/impact_fx/impact_generic_smoke_medium.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "ff355448",
+      "sha256": "5cca6e3bd427c1f9509ffe00e23b30d72f9a31190adde84d5a1dc3f9c2d2ac24",
+      "bytes": 3769
+    },
+    "particles/impact_fx/impact_generic_smoke_small.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "89f3d4e8",
+      "sha256": "790ac55569150675f9bd7ccf2c383cafa6d1272b5db87a1658a7badbf5eff47c",
+      "bytes": 3000
+    },
+    "particles/impact_fx/impact_glass.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "51a469e8",
+      "sha256": "26a530bb00963677b0c97bc7d546886e31c8245a633d9cced68485f38934bb25",
+      "bytes": 5580
+    },
+    "particles/impact_fx/impact_glass_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "23d2015b",
+      "sha256": "d147e47a0607a9e406d934da2a93021b12853f2271ac26e80a2bcf640683f4d9",
+      "bytes": 4993
+    },
+    "particles/impact_fx/impact_glass_burst.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "48140671",
+      "sha256": "9e3cde1df3bd83f1254e1eabdc23e994a5ff0a78bd24da98bd79cfe6a97b1f37",
+      "bytes": 5230
+    },
+    "particles/impact_fx/impact_glass_burst_puff.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "35b39e13",
+      "sha256": "6feb3909f85beba7676f4b29cee8ddd697937f354bb371e54f68d15c75ce75cb",
+      "bytes": 4639
+    },
+    "particles/impact_fx/impact_glass_debris_small.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c6933747",
+      "sha256": "8f569fabb9e7808beb69824ad5b52843c9f69d175c5ff2cf06d3c3e949227a67",
+      "bytes": 4380
+    },
+    "particles/impact_fx/impact_glass_dust.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d811ff8b",
+      "sha256": "dfb149e73ef9987053bd6157e0216317acac405065561a4d83f5a9bbc875b967",
+      "bytes": 5421
+    },
+    "particles/impact_fx/impact_glass_flash.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "1f3ad542",
+      "sha256": "8641ae1b249fee40da84acad0f7d1b474edeff9d999d914486389a7eeeec6826",
+      "bytes": 3312
+    },
+    "particles/impact_fx/impact_light_flash.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "518ca8a2",
+      "sha256": "7f0c8683c2e3847d24f1010a7a643623b696945b5d8115073fd91e0c78a9d778",
+      "bytes": 4215
+    },
+    "particles/impact_fx/impact_metal.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a1870203",
+      "sha256": "7b9bb684af666d998d13bbeef5e8b53e315db91e4b4d734a954a1a96bc14b03b",
+      "bytes": 4466
+    },
+    "particles/impact_fx/impact_metal_child_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "3c1e7445",
+      "sha256": "6de0e4e62c0c3215f999934f90e3ba0c7cfe77369b1ee43334d7c3dc94422817",
+      "bytes": 2698
+    },
+    "particles/impact_fx/impact_metal_child_glow.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8ba5490a",
+      "sha256": "82832a4c46edf9972e812b8eb33e08cb25f50a29886fb4b29ce79a1897a7b88e",
+      "bytes": 3382
+    },
+    "particles/impact_fx/impact_metal_child_smoke.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "70be5563",
+      "sha256": "ec4783d8c0a8365d86fe18f34a5de3aa32f3a74e0efca9e6c762c860f190f982",
+      "bytes": 3928
+    },
+    "particles/impact_fx/impact_metal_grate.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "79a4bf8e",
+      "sha256": "f06743143adcce340b84c0c6fbe44be266b761cf223e8baa635ba6b03f3e3a91",
+      "bytes": 5727
+    },
+    "particles/impact_fx/impact_metal_grate_child_glow.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c22fffa1",
+      "sha256": "33cc10ff2b3e56d757be044f88b0f3650d5903706fcfcb27e8cc53d8b2c2452c",
+      "bytes": 3166
+    },
+    "particles/impact_fx/impact_metal_vent.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "8663e08f",
+      "sha256": "678f404d43e8cb8c8a97afa7448f842cc17958b7b49f48200f31704a64ef9c48",
+      "bytes": 3478
+    },
+    "particles/impact_fx/impact_metal_vent_child_glow.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "df66b134",
+      "sha256": "917b3752cd5708523c0fdc398a472fd03b47ebdaeffad108f881f7f93f381b1a",
+      "bytes": 2592
+    },
+    "particles/impact_fx/impact_particulates.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a8a568c9",
+      "sha256": "cf1813dd3a51e3fd2ed17971710b2d511ea3310e9e99e7f2d430aa97927f3850",
+      "bytes": 2926
+    },
+    "particles/impact_fx/impact_plaster.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "00650e8a",
+      "sha256": "5e26f3380e20be6bb0c7fb6fe28c015ee9f8ff5dcfaf5e94624369d99cb9c1ac",
+      "bytes": 1319
+    },
+    "particles/impact_fx/impact_plaster_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c7437ddc",
+      "sha256": "d487188a869b422f6728aed20435d9a2fc05b493623f79f6ebeedb020953482e",
+      "bytes": 5192
+    },
+    "particles/impact_fx/impact_plaster_burst.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "61dd943d",
+      "sha256": "2b6ceb3226cdd05a6b7fce8da167fafbcc099f2e4d0539206032fa2073e35283",
+      "bytes": 4885
+    },
+    "particles/impact_fx/impact_plaster_burst_cheap.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "95fd2ab5",
+      "sha256": "d8da2b92534ae19cc62a38a2ee07202c63484ccb835463c3bc4fafd2faa70ffb",
+      "bytes": 5143
+    },
+    "particles/impact_fx/impact_plaster_burst_puff.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e3a7fb40",
+      "sha256": "c1efee00b6ffd919af162a71e53453a085c477993259ea3ee8839fa734c4a523",
+      "bytes": 4592
+    },
+    "particles/impact_fx/impact_plaster_cheap.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "84e30aa1",
+      "sha256": "9abf44e349c1aa03f7b28727c31dcbb21e8c50f979f39e803303e34ac094e4b6",
+      "bytes": 4933
+    },
+    "particles/impact_fx/impact_plaster_dots.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "69a0e3ef",
+      "sha256": "61a146340af507845bb693bb8d214ec862b2174b80861f504ecc9ef7f974f03a",
+      "bytes": 4794
+    },
+    "particles/impact_fx/impact_plaster_flash.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "81591d98",
+      "sha256": "9d1c3ce43892764de0f6016d69a306b6af989754bc5f9aeb99b58d21cbbdebca",
+      "bytes": 3337
+    },
+    "particles/impact_fx/impact_plaster_high.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d1fc3038",
+      "sha256": "40f20dc6a7b07eaa27a8a0e05e7851d84f858fbde3320a7988e28c9ef31d5930",
+      "bytes": 4973
+    },
+    "particles/impact_fx/impact_plaster_smoke.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0886b951",
+      "sha256": "0e9cff72fbacaf14dcb00c11f36a03a28fb2b090de392ba6c627e1d350824e74",
+      "bytes": 4856
+    },
+    "particles/impact_fx/impact_plastic.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "20750b8c",
+      "sha256": "9cfdd8dd26cb2cebaa6debea147b6187299b5e7c58df3096598b3d1c8493bb52",
+      "bytes": 1275
+    },
+    "particles/impact_fx/impact_plastic_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "15037bde",
+      "sha256": "a7bfc636e991fa0ecfceea9ecb122a3cd9cc20f24a39b530ca92f88d912fa224",
+      "bytes": 4878
+    },
+    "particles/impact_fx/impact_plastic_burst.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "165cba0c",
+      "sha256": "45463e56551fc545aff1c3cd4dc5244a2caaad4f568469c5984e270ce87835fa",
+      "bytes": 4225
+    },
+    "particles/impact_fx/impact_plastic_cheap.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7f46d190",
+      "sha256": "cd6a677d1d5c9d1947f21be4b34ffb451f7d695a299c8721167d0c157b117b98",
+      "bytes": 4899
+    },
+    "particles/impact_fx/impact_plastic_debris_small.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "213dcd1a",
+      "sha256": "8ae725df12241e0b824fbb1626874ab36cb3e291bbe474ffba69be56ed873253",
+      "bytes": 4104
+    },
+    "particles/impact_fx/impact_plastic_flash.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "fd81d853",
+      "sha256": "6cb0fcaadd5859a527e79fdb2c367a4b19a74eda91ded9a482d567dda380c389",
+      "bytes": 3473
+    },
+    "particles/impact_fx/impact_plastic_high.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0f55d907",
+      "sha256": "10a3a238be00c3cb699ca24827ca4a130c8648e4161f79731dabc191508ef2ef",
+      "bytes": 4138
+    },
+    "particles/impact_fx/impact_pottery.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "07896b7f",
+      "sha256": "69e72a741e3fff9a34225df0fdb8e46b12ade8612dffb1c87e594cd82869c3b9",
+      "bytes": 5545
+    },
+    "particles/impact_fx/impact_pottery_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d69d0617",
+      "sha256": "7e18dbfb7d5df3b145bbc959ebef0baa9b959e05a34720c9566d63cae5ecd9f9",
+      "bytes": 4957
+    },
+    "particles/impact_fx/impact_pottery_burst.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "baf73014",
+      "sha256": "e353675868ee294efb9c42af1bf5890ec292bfdc032cfed5b21316a430593fe7",
+      "bytes": 4943
+    },
+    "particles/impact_fx/impact_pottery_burst_puff.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e71f6597",
+      "sha256": "3938f1a7993ea6e58cebbf7b1562bf9e8b7a613175c6552ba87bb69728f4e827",
+      "bytes": 4345
+    },
+    "particles/impact_fx/impact_pottery_debris_small.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "432e7d78",
+      "sha256": "f724c95c3b3c02812a4ddb04811664da63d13f6d307343dcd55e87549fd1957c",
+      "bytes": 4800
+    },
+    "particles/impact_fx/impact_pottery_dust.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a7a1ac46",
+      "sha256": "901103baa352eb251677ea66cfd787bfc79c45204fc0f39e2332abd9bbe389bc",
+      "bytes": 5156
+    },
+    "particles/impact_fx/impact_rubber.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f0c672bd",
+      "sha256": "3902998fe9442dd02022cf1ecbd10522486600fc7b6f2dc1be65d1102b48625e",
+      "bytes": 4039
+    },
+    "particles/impact_fx/impact_rubber_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "509803c1",
+      "sha256": "930446d3de41ba81476c696ccc36c6f43439b2e78185d0e021dad0784bbf5bb4",
+      "bytes": 4954
+    },
+    "particles/impact_fx/impact_rubber_flash.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "647b5c41",
+      "sha256": "f15ba7d5f608b0fc4fffb6e8253212fbadbc1f3d0187d5ad86752ab7aa2bc3b6",
+      "bytes": 3551
+    },
+    "particles/impact_fx/impact_screen_smoke_small.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d5eb2ab9",
+      "sha256": "823f10c3d161a0c47cd31618754c1fe6c5c8c52b360f83f69935c39a23d313c2",
+      "bytes": 3367
+    },
+    "particles/impact_fx/impact_spark_glow_soft.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d0d8b35c",
+      "sha256": "87e2ca432dacb115015086531cc415ccf0ec9d34ad2c0ae51dda0473b7f411c4",
+      "bytes": 2908
+    },
+    "particles/impact_fx/impact_spark_glow_soft_parent.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "31bd68f2",
+      "sha256": "9063d125ca6463716e1625df5814118dce0527c06f9079e4496b4d5c887c5f71",
+      "bytes": 1566
+    },
+    "particles/impact_fx/impact_tile.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "a5d94282",
+      "sha256": "dfa1c9e437bd8db97403dddbc59f65f1e1933b3c36649e5168b1de73d278111d",
+      "bytes": 5222
+    },
+    "particles/impact_fx/impact_tile_child_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f82de5e7",
+      "sha256": "b816cfb33c688788f56e896cf64a1798b8279173c2ae6c331853987bc6ab72dc",
+      "bytes": 3352
+    },
+    "particles/impact_fx/impact_tile_child_smoke.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "da4033eb",
+      "sha256": "40ff7094aac7fd4cb1c6bef9f21b8a9d5a68839acc1aba0b799784129ac3efc8",
+      "bytes": 2729
+    },
+    "particles/impact_fx/impact_upholstery.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "0d003f99",
+      "sha256": "58cca4eb0f46828cd4093e4a5a244cdc6ee36b565ddfbf00fc44d821f1145263",
+      "bytes": 4335
+    },
+    "particles/impact_fx/impact_upholstery_debris_small.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "9fe30ef1",
+      "sha256": "66f19d7260031e47e52ce4872639a1c89c1a543f617ababd81d62fd18e30a9fc",
+      "bytes": 4623
+    },
+    "particles/impact_fx/impact_wood.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "c81b3e10",
+      "sha256": "f9ccf74a2984c86613b2df479c5a11e338988e8f0f77d5a0c95dbfc87d256969",
+      "bytes": 4022
+    },
+    "particles/impact_fx/impact_wood_child_base.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "7883600d",
+      "sha256": "17ad4cbad41b9917e35a60a7d671516c1ec783cf25874230bf920b502e813e28",
+      "bytes": 3311
+    },
+    "particles/impact_fx/impact_wood_child_burn.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "6f748c4f",
+      "sha256": "a5003357b6b9cdf13aeb85bec3fa79200b996d4af46e86b0c4ae8e81959193a6",
+      "bytes": 3787
+    },
+    "particles/impact_fx/impact_wood_child_burst.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "627c0f23",
+      "sha256": "4215be705190f5398a80a1947a2c49443bb880554fb63136c0d171e4131a7a8e",
+      "bytes": 3933
+    },
+    "particles/impact_fx/impact_wood_child_chunks.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "e90d4411",
+      "sha256": "1546b3ec3533284dc44c4c961703b83a42f3fdef6a395c60995cb973b98e2c81",
+      "bytes": 3332
+    },
+    "particles/impact_fx/ricochet_sparks.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "f0919627",
+      "sha256": "b16fce7ff804501faa50fbdb05c6ab01a3129ac5d5010ce639cf85cd9c829aaa",
+      "bytes": 3957
+    },
+    "particles/impact_fx/ricochet_sparks_contrast_shadow.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d8ada26a",
+      "sha256": "fb04aacd40486d0f4d84302b92de610f620581b074d0b6da3ad19c8c82fdf2bf",
+      "bytes": 2460
+    },
+    "particles/impact_fx/ricochet_sparks_dir.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "9b958209",
+      "sha256": "ffffe1bc986c946b65eaa484b3fe31f9340658afc27d483e1e8d9b4af941b489",
+      "bytes": 4055
+    },
+    "particles/impact_fx/ricochet_sparks_dots.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "2e2467f6",
+      "sha256": "ffca5c8d1ac423d5f89607f69a0e67b36c517d0b4b3fc2ae5e06a8ea88909e12",
+      "bytes": 4309
+    },
+    "particles/impact_fx/ricochet_sparks_dots_cheap.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "29f3422c",
+      "sha256": "e03dc3123527ebbeaf7621ae8c1a85e848c17b0162edd38b8d3e76c9724cb306",
+      "bytes": 3990
+    },
+    "particles/impact_fx/ricochet_sparks_sparse.vpcf_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "abd8d241",
+      "sha256": "1255bb4b9cc1ff114f1bd758fe464415d8f91f9500c6e0fc2d2acc9056c1d157",
+      "bytes": 2242
+    },
+    "scripts/decalgroups.vdata_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "445cc10a",
+      "sha256": "e100f88890446ca99d46069769f902685f38600bc92e7778bbd1b320ce7941d5",
+      "bytes": 12694
+    },
+    "scripts/surfaceproperties_impact_effects.txt": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "d95ef25e",
+      "sha256": "f8c1087aaa214ed29264e8b4bc703f082776edfea156005f0b5bc0381c8e2370",
+      "bytes": 6714
+    }
+  },
+  "files": {
+    "aircraft_hot.webp": {
+      "sha256": "4902b520a244236233dd31ef417fab8bebe20c0246eed2fa4016ad844f4b25af",
+      "bytes": 4020
+    },
+    "aircraft_white.webp": {
+      "sha256": "4034f575a4413a6fd67071dee12a22dce763db72695414a24902c97865dd2297",
+      "bytes": 676
+    },
+    "ash_flecks.webp": {
+      "sha256": "46a64c12a13809b6bb24f34e154f488653ecc83f1a836a5d05b13f5a023c9a3b",
+      "bytes": 17042
+    },
+    "beam_hotwhite.webp": {
+      "sha256": "647c65c1d4e21c3aa8c9cf74ae408284f16d98d3b43bf3ef5c6516fc2080200e",
+      "bytes": 588
+    },
+    "decals-color.webp": {
+      "sha256": "6ea89d8785ad259f6a18c1f384683295deea3bc962df65130f1eb3fa6fc161fd",
+      "bytes": 1105814
+    },
+    "decals-detail.webp": {
+      "sha256": "fe579d7445c22a15fcf66eb4daadb93b9e1c3770f3080d9372513f258cfaa44f",
+      "bytes": 616302
+    },
+    "dirt2_color.webp": {
+      "sha256": "c2fd12d6ce3166ddbc6aa48c6ee8260bb9df99c4725cae351645d9ff9bff5a7a",
+      "bytes": 28056
+    },
+    "droplets.webp": {
+      "sha256": "60957392804fc25615a2a25431333d77b89c4b3eedc8a3942d5c2bdfe283042b",
+      "bytes": 186328
+    },
+    "flame_omni.webp": {
+      "sha256": "3c26c609fc5ee05c2a434631f41b8060d829f3d04b8439e15d75311c1ba8b327",
+      "bytes": 114788
+    },
+    "flecks3.glb": {
+      "sha256": "6e4e725831b1004c8d29a89f462679c46043e04dda20d4311f232025ac321b80",
+      "bytes": 19112
+    },
+    "fleks.webp": {
+      "sha256": "3c94a8ac328ee836be34db48ba64533ad103d3644dbbaa164fff25011ceddc80",
+      "bytes": 308782
+    },
+    "fleks_color.webp": {
+      "sha256": "ca5acfc03e94b13d2240c2296908ac1248717c737fd6a1ec355e30a054839756",
+      "bytes": 17820
+    },
+    "fleks_glow.webp": {
+      "sha256": "38631d1e1f912f141d8b89e83068ae431dd09aa768e8dd128dce443eeeae380d",
+      "bytes": 432406
+    },
+    "glow_simple_01.webp": {
+      "sha256": "d0b8ba8d9f53548297d331a1e83e1c4ab42fe953d7931fee29fca0f3b4987625",
+      "bytes": 3946
+    },
+    "impact_puff.glb": {
+      "sha256": "61fd8ebc8bd06ad2a0f4735a310280c1a41c9f11eef407a3021ab2e06cf68c8c",
+      "bytes": 42800
+    },
+    "impacts.json": {
+      "sha256": "1faeb9547612bb9af958272ff26072171ba297859fd71c426678a8d59c4b4694",
+      "bytes": 305544
+    },
+    "light_glow02.webp": {
+      "sha256": "3cd6d86247effe0bd59f087afe2f6fbdf9e9e94405f1745fbb6bf3c5b5cbcae3",
+      "bytes": 516
+    },
+    "particle_debris_burst_002.webp": {
+      "sha256": "379b89a6b050269441fb3416770eb8114470fda5c7a6da0a909c5e0ba16d27ea",
+      "bytes": 10414
+    },
+    "particle_glow_01.webp": {
+      "sha256": "0e2e579cfe3d9c5b2128e841b063b76adb2898662788fba7759e44ebe1ca1809",
+      "bytes": 3972
+    },
+    "particle_glow_03.webp": {
+      "sha256": "7eb72904a6bd53e43dbd24356a157128d275b425400107c6def7b0e289501bf1",
+      "bytes": 8538
+    },
+    "particle_smokegrenade.webp": {
+      "sha256": "86e88b9aa01d65937e35cf5ad73ce4ff3017ea49454cfde94f5b43c8d92a2d90",
+      "bytes": 8698
+    },
+    "smoke1.webp": {
+      "sha256": "8f7a310315d240d7276cf1f909aead3a5748c26b73db78f437b586bac2e676e0",
+      "bytes": 63916
+    },
+    "smoke_gr_burst_10.webp": {
+      "sha256": "8a8cd2f9272bd98bc3d517465522ea2fb5030cc7697daec71a30104ac8736c9d",
+      "bytes": 79170
+    },
+    "smokeburst_c_slate.webp": {
+      "sha256": "330f9d475faf62c98253e7bb43466c5f75f9185ec0acde6d247e84177fb9cab9",
+      "bytes": 71516
+    },
+    "smokeburst_e.webp": {
+      "sha256": "0e1dee6136aabcecec622ea48f123c7580429677a876939f9e775b31cea880e0",
+      "bytes": 44974
+    },
+    "smokeloop_g_1.webp": {
+      "sha256": "fc0c8cc3c21cafcff4449524203d351af7f45dacbad501461538fcffb99e89a6",
+      "bytes": 133216
+    },
+    "smokeloop_i_0.webp": {
+      "sha256": "ca3459db65d6b11fca411301a2ab5e5a93416a6761f0a52af6cd0ea4b0dfe0c1",
+      "bytes": 116504
+    },
+    "smokeloop_i_0_sc.webp": {
+      "sha256": "ea573e1f66eb859b76f96b1163e02a41b0023a0871734a7903c743c53279c952",
+      "bytes": 109548
+    },
+    "spark.webp": {
+      "sha256": "2e936bb66dafcaa06372f0e45ffe3b73bfe47f36f08a45c07a9df77e0044cb97",
+      "bytes": 762
+    },
+    "sparks.webp": {
+      "sha256": "ecbbc1ca7dcc206242bc3d063115bc870b0cca9ce8cbcb9476ab5860773754cc",
+      "bytes": 39826
+    },
+    "static_smoke.webp": {
+      "sha256": "81c53dda4cfbf3be5dbbd8ac1e51e9c99deeeba880d1ffc989b45c3992a5363f",
+      "bytes": 30430
+    },
+    "vistasmokev1_emods.webp": {
+      "sha256": "ca4ff81eb10ad098b9fc3ea75da9b88e7e46dc1f6a388a084d0aba00372d6d85",
+      "bytes": 441312
+    },
+    "water_drop.webp": {
+      "sha256": "a906db2edc15e85a2c104adad6170f9f91aea0d7e2ddedb03f6c8eff87be8ad0",
+      "bytes": 1802
+    },
+    "wispy_steam_set.webp": {
+      "sha256": "30423055d4820ce73ce92400e2219b0db8beee6b611eec7d08b32b816e290d6a",
+      "bytes": 148754
+    },
+    "yellowflare.webp": {
+      "sha256": "85e889f34ffe393e1129f58400403e5dc141b781215e02e5ffcadd586ae9dd10",
+      "bytes": 1120
+    }
+  }
+}
