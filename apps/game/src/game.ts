@@ -249,6 +249,7 @@ import {
   agentBounds,
 } from "./soldier";
 import type { AgentTeam, Soldier } from "./soldier";
+import { FirstPersonBody, firstPersonCrouch } from "./first-person-body";
 import { renderWorkerRequested, WorldRenderHost } from "./world-render-host";
 type Mode = "competitive" | "casual" | "deathmatch" | "practice";
 const spectatorModes = ["first", "third", "free"] as const;
@@ -542,6 +543,7 @@ export class Game {
   private flashDt = 0;
   ray = new T.Raycaster();
   bots: Bot[] = [];
+  firstPersonBody?: FirstPersonBody;
   keys = new Set<string>();
   jumpQueued = false;
   duckCooldown = 0;
@@ -983,6 +985,7 @@ export class Game {
       await new Promise((resolve) => setTimeout(resolve, 0));
       await loadWeaponModels(this.renderer);
       for (let i = 0; i < 5; i++) this.bots.push(this.makeBot(i));
+      this.ensureFirstPersonBody();
       this.useWorld();
       this.equip(this.selected);
       await this.bombView.load(this.renderer);
@@ -1605,6 +1608,7 @@ export class Game {
       // geometry and targets. Retire those deletions before its first GPU draws.
       if (replacingNativeWorld) await finishGpuTextureRelease(this.renderer, signal);
       this.bots.forEach((bot, index) => this.spawnBot(bot, index));
+      this.ensureFirstPersonBody();
       // Keep hardware preparation unchanged. Software drivers need the largest
       // main-map images before ordinary world/actor draws consume free extents.
       if (rendererDiagnostics(this.renderer.getContext()).software)
@@ -2197,6 +2201,8 @@ export class Game {
     }
     this.equip(this.primary ?? this.secondary);
     this.firing = false;
+    // A fresh body poses from the standing idle; the frame loop re-dresses it.
+    if (this.firstPersonBody) resetSoldier(this.firstPersonBody.soldier);
     this.camera.position.copy(this.position);
     this.camera.position.y += this.eye;
     this.camera.rotation.set(this.pitch, this.yaw, 0);
@@ -6790,6 +6796,66 @@ export class Game {
       b.anim += dt;
     }
   }
+  // Your own agent keeps rendering in the world, below the eye. Reuse the
+  // full soldier rig so the legs, crouch and air poses match the bots' native
+  // animation, and keep the team/agent appearance in step with the selection.
+  ensureFirstPersonBody() {
+    const agentId = selectedAgentId(this.team);
+    if (this.firstPersonBody) {
+      const soldier = this.firstPersonBody.soldier;
+      if (soldier.team === this.team && soldier.agentId === agentId) return;
+      this.scene.remove(soldier.group);
+      this.firstPersonBody.dispose();
+      this.firstPersonBody = undefined;
+    }
+    this.firstPersonBody = new FirstPersonBody(this.team);
+    this.scene.add(this.firstPersonBody.soldier.group);
+  }
+  updateFirstPersonBody(dt: number) {
+    this.ensureFirstPersonBody();
+    const body = this.firstPersonBody,
+      rig = body?.soldier;
+    if (!rig) return;
+    const visible = this.active && !this.dead;
+    rig.group.visible = visible;
+    if (!visible) return;
+    // Rigs face +Z at rotation 0 while the camera looks down -Z.
+    const yaw = this.yaw + Math.PI,
+      airborne = !this.grounded && this.ladderState.id === null;
+    body!.update(
+      {
+        x: this.position.x,
+        y: this.position.y,
+        z: this.position.z,
+        yaw,
+        speed: Math.hypot(this.velocity.x, this.velocity.z),
+        moveX: this.velocity.x * Math.cos(yaw) - this.velocity.z * Math.sin(yaw),
+        moveZ: this.velocity.x * Math.sin(yaw) + this.velocity.z * Math.cos(yaw),
+        crouch: firstPersonCrouch(this.eye),
+        airborne,
+        jumping: airborne && this.vertical > 0,
+        airHeight:
+          airborne && this.world.collision
+            ? characterAirHeight(
+                this.world.collision,
+                this.position.x,
+                this.position.y,
+                this.position.z,
+                movement.hullRadius,
+              )
+            : 0,
+        plant:
+          this.bomb && this.bomb.carrier === "player" && !this.bomb.planted
+            ? this.bomb.plantProgress / PLANT_DURATION
+            : 0,
+        weapon: this.selected,
+        suppressed: this.isSuppressed(this.selected),
+      },
+      this.camera,
+      this.renderer,
+      dt,
+    );
+  }
   // Apply simulated time to agent rigs once per rendered frame. On-screen
   // agents animate every frame; distant ones at 30 Hz and off-screen ones at
   // 10 Hz, which keeps any visible shadows moving. Without bot shadows (casual),
@@ -7728,6 +7794,7 @@ export class Game {
       this.soundscape.spatial.update(this.audio, this.camera);
     }
     this.animateBots();
+    this.updateFirstPersonBody(renderDt);
     this.bombMesh.update(
       this.bomb?.planted ?? false,
       this.bomb?.timer ?? 0,

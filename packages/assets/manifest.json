@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "529a8b401da32e1c908040ef9849a5edefbe4272dcdf140fd5950377540a557f",
+  "release": "51d8f83715b51c01da30b788e1483a8da1bc74e10c1f9bbb147747a796ca878b",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -16139,6 +16139,33 @@
         "bytes": 4637
       },
       "object": "objects/fd21bf9db88c9c4ea6786220620d1aeec5a89b40b516780c4655270d5412a2f9.ogg.br"
+    },
+    "effects/first-person-legs/blue-noise-256-g.bin": {
+      "sha256": "faf3b4d9f749f9bd4842e9ba9cb0ab10fcff38549a6ce72812f354032c4131aa",
+      "bytes": 65536,
+      "object": "objects/faf3b4d9f749f9bd4842e9ba9cb0ab10fcff38549a6ce72812f354032c4131aa.bin"
+    },
+    "effects/first-person-legs/README.md": {
+      "sha256": "68074f94235ec3dab3257858d375cda4b629d815c1b09a11e7a97a4f5a07d626",
+      "bytes": 1788,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "344036e88b3c938c2cba78bdc3be2e92e0797ba271ff73567546501dbbbaaf16",
+        "bytes": 806
+      },
+      "object": "objects/344036e88b3c938c2cba78bdc3be2e92e0797ba271ff73567546501dbbbaaf16.md.br"
+    },
+    "effects/first-person-legs/source.json": {
+      "sha256": "b7d5111f9574f80b29895b532669d8d267edac7a9ca7ad96f91f1f90f8cd4312",
+      "bytes": 567,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8316d9028c1d0ed5d3ee7a94d842f544b7116623b53159a5bb3a6f539e5e7287",
+        "bytes": 348
+      },
+      "object": "objects/8316d9028c1d0ed5d3ee7a94d842f544b7116623b53159a5bb3a6f539e5e7287.json.br"
     },
     "effects/muzzle/fire_gas_batch_b_top.webp": {
       "sha256": "13c48b8f2dd9c0d3907e5d68c5cbb7b603303626cd62840439e4c7232a26da6e",

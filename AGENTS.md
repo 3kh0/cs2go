@@ -26,6 +26,10 @@ bun run preview             # Serve the production build
 
 Install browser binaries when needed with `bun run --bun playwright install chromium`. For formatting fixes, use `bun run format`. Use `bun run test`, since bare `bun test` selects Bun's separate test runner.
 
+- Target one test while iterating: `bun run --cwd apps/game test src/<file>.test.ts` (Vitest) and `bun run --cwd apps/game test:browser tests/<file>.spec.ts` (Playwright). `bun run test:tools` runs the asset pipeline tests from `packages/assets/*.test.mjs`.
+- The repo stores text with LF everywhere (`.gitattributes`: `* text=auto eol=lf`) because Oxfmt and the asset manifest hash LF bytes. An older or editor-mangled Windows working tree with CRLF files fails `bun run check` and makes `assets:check` report every text asset as changed. Diagnose with `git ls-files --eol` and renormalize with `git add --renormalize .`; do not "fix" it with `bun run format`, which rewrites hundreds of untouched files.
+- If `git status` lists modified files that have no content diff, the index stat cache is stale: `git update-index -q --refresh`.
+
 ## Project map
 
 - `apps/game/src/main.ts`: UI markup, controls, settings bindings, and game initialization.
@@ -80,6 +84,16 @@ The additional historical sound library comes from pinned `sourcesounds/csgo` in
 
 The supplied OBJs are static meshes. Runtime combines imported native clips with reconstructed playback, retargeting and procedural behavior; imported samples do not establish complete native animation-graph parity. Ballistic and economy attributes use the documented pinned shipped-data snapshot, while body thickness and collision behavior retain approximations. Distinguish verified source values from approximations when changing or describing behavior.
 
+### Working with the asset pipeline
+
+- `packages/assets/.cache` is ignored and holds `identities.json` plus content-addressed payloads (`<sha256>.q11.br` for Brotli wire bytes and `<sha256>.glb.gz` for inflated gzip input), several gigabytes on a used checkout. Keep it warm: unchanged assets then cost a stat and a hash instead of a re-encode. Deleting it is safe but makes the next run slow.
+- Expect about a second for a warm `prepare` or `verify`, roughly 12 s when identities are cold but payloads are cached, and about 24 minutes for `--full` (7 GB of Brotli plus 11 GB of inflated maps). `CS2GO_ASSET_WORKERS` sets the encode pool (default: available CPUs capped at 8).
+- Identities invalidate like Git's index (size, mtime, ctime, inode), so a checkout, `format`, or any rewrite rehashes those files next run. That is expected, not a failure.
+- `prepare` reuses the manifest's wire identity for unchanged sources, so it cannot repair a drifted encoding; repair that from a published manifest as described above and prove it with `--full`. A JSON or README edit under `public/` still changes the release hash.
+- Inspect a change with `git diff --stat packages/assets/manifest.json` and `git show <sha>:packages/assets/manifest.json`, comparing the entry's `sha256`, `bytes`, `inputSha256` and `transport` block (`jq '.files["<path>"]'` or any JSON tool) rather than the whole file.
+- The publisher tests need boto3 and run from the package folder: `cd packages/assets && uv run --no-project --with boto3 python sync_test.py`.
+- Only the build and release path compresses. Vite serves `public/` verbatim in development, so an edited asset appears without `prepare`; you still must regenerate the manifest before committing.
+
 ## Examining CS2 game files
 
 CS2 is Steam app 730 and its content is depot 2347770. Depot manifest `5999080774450858427` (CS2 1.42.0.1, December 7, 2026) holds 3035 files, about 68 GB. Nearly everything sits behind `game/csgo/pak01_dir.vpk`, an 8 MB directory of about 145,000 entries that point into numbered archives of about 100 MB each (`pak01_000.vpk` onward, always three digits). Each map is a standalone `game/csgo/maps/<map>.vpk` (Dust II is 262 MB), shaders are in `game/csgo/shaders_vulkan_dir.vpk` and its archives, and `game/csgo/steam.inf` names the build (`PatchVersion`).
@@ -91,7 +105,7 @@ Game files are read-only external inputs. Keep tools, downloads and exports unde
 Both tools ship as self-contained builds for macOS, Windows and Linux (arm64 and x64), so no .NET install is needed. Put each in its own folder:
 
 - Source2Viewer-CLI from the ValveResourceFormat releases: `gh release download -R ValveResourceFormat/ValveResourceFormat -p 'cli-<os>-<arch>.zip' -D artifacts/source2viewer`, where `<os>` is `macos`, `windows` or `linux`, then unzip it there. Version 21.2 is current; earlier imports recorded 20.1 or 21.1 in their READMEs. On Windows, the same release has the `Source2Viewer.exe` GUI, which is easier for browsing. The `vpk:` links it copies can be passed to the CLI's `-i`.
-- DepotDownloader from the SteamRE releases: `DepotDownloader-<os>-<arch>.zip` into `artifacts/depotdownloader/`. CS2 depot downloads work anonymously, without a Steam login.
+- DepotDownloader from the SteamRE releases: `DepotDownloader-<os>-<arch>.zip` into `artifacts/depotdownloader/`. Downloads of the current build work anonymously, without a Steam login.
 
 `gh release download` does not set macOS's quarantine flag. If Gatekeeper blocks a copy downloaded in a browser, run `xattr -d com.apple.quarantine <binary>`.
 
@@ -111,6 +125,8 @@ $DD -app 730 -depot 2347770 -filelist artifacts/cs2/filelist.txt -dir artifacts/
 
 Without `-manifest`, DepotDownloader takes the latest build, and its log line `Manifest <id> (<date>)` names it. Pass that `-manifest <id>` on every later download in the same import so the archives match the directory you listed. Filelist entries are depot paths, one per line. In PowerShell, use `artifacts\depotdownloader\DepotDownloader.exe`, and write the filelist with `Set-Content artifacts\cs2\filelist.txt 'game/csgo/pak01_dir.vpk','game/csgo/steam.inf'`.
 
+Older pinned manifests are not anonymous: requesting one returns `Encountered 401 for depot manifest` and the suggestion to log in with `-username`. A reproducible import therefore needs a Steam account that can still reach that id, so record the manifest id you actually used and keep the downloaded archives under `artifacts/` when the work has to be repeatable later. DepotDownloader also writes `<dir>/.DepotDownloader/<depot>_<manifest>.manifest`, which lists every path and size in that build; keep it to re-list files without contacting Steam again and to diff one build against another.
+
 ### Listing, extracting and decompiling
 
 ```sh
@@ -129,7 +145,9 @@ $S2V -i $VPK -f soundevents/ --vpk_search "footsteps.grass"                     
 
 Models, materials and maps load dependencies from other archives, and the CLI stops at the first missing one with `Could not find file '.../pak01_NNN.vpk'`. The error goes to the console or to `exceptions.txt` in the working directory. Download that archive and rerun until nothing is missing: the AK-47 with materials needed three more archives. Searches skip archives that aren't present and print a warning. Material export warns `Failed to find shader "csgo_weapon.vfx"` without the shader VPK, but still exports geometry and textures. A full install has none of these gaps.
 
-Record provenance next to the converted asset: the depot manifest id (or `appmanifest_730.acf`'s for an install), `PatchVersion`, tool name and version, VPK member paths, and SHA-256 of inputs and outputs. `packages/assets/public/audio/footsteps/README.md`, `effects/muzzle/README.md` and `audio/music-kits/README.md` are worked examples. The historical `import-*.py` scripts (recover with `git show 98ab4b7:scripts/<file>`) show the same pattern; some read VPKs with Python `srctools`.
+Record provenance next to the converted asset: the depot manifest id (or `appmanifest_730.acf`'s for an install), `PatchVersion`, tool name and version, VPK member paths, and SHA-256 of inputs and outputs. Earlier imports pinned different builds, so read each folder's `README.md`/`source.json` instead of copying the ids from this file: footsteps used `1194238290806285559`, map and C4 sources used `4758919807587010422`, and the current build is `5999080774450858427`. `packages/assets/public/audio/footsteps/README.md`, `effects/muzzle/README.md` and `audio/music-kits/README.md` are worked examples. The historical `import-*.py` scripts (recover with `git show 98ab4b7:scripts/<file>`) show the same pattern; some read VPKs with Python `srctools`.
+
+When an export needs more archives, the missing-file error names the archive to fetch next, and rerunning after each download converges in a few passes. `--vpk_dir` gives you the archive number before you download anything, and a search over a partial set warns and skips archives it does not have instead of failing.
 
 ## Servers and asset publication
 
@@ -139,12 +157,26 @@ The match servers na1 and na2 deploy through Coolify from `.github/workflows/dep
 - The unit runs `/opt/cs2go-assets/sync-assets-server.sh`, a root-owned copy of `scripts/sync-assets-server.sh`, and its unit files are copies of `scripts/cs2go-assets-sync.*`. A push changes none of these on na1. Copy the new file next to its target, `mv` it into place, and compare `sha256sum` with the repo. `sync.py` and `pipeline.mjs` run from the checkout at the `main` tip, so they deploy on push. When the sync misbehaves, diff the deployed copies against the repo first.
 - Keep na1's Bun (`/home/cs2go-assets/.bun/bin/bun`) on the version pinned in `package.json`. After upgrading it, check that gzip and Brotli output for a sample of assets still matches the manifest hashes.
 - A deploy stuck on "Wait for server asset publication" is waiting for this service, and its journal says why.
+- Read status from files, not guesses: `last-sync.json` names the last synced commit and release, `releases/<release>/verified/<asset tree>.json` is the receipt the workflow waits for, `releases/<release>/failed/<asset tree>.json` carries the consecutive failure count and first error line, and the bucket's `latest.json` names the published release. R2 objects are content-addressed under `objects/`, so a changed release key means the wire bytes or the file list changed.
+- The timer fires every two minutes and takes `flock` on `/var/cache/cs2go-assets/sync.lock`, so a manual run can silently do nothing. It refuses a checkout with tracked modifications and needs 20 GiB free. Its checkout is `/opt/cs2go-assets/work/cs2go/cs2go` (the doubled folder is intentional), owned by `cs2go-assets`.
+- `Missing local wire payload` from `sync.py publish` means fast verification accepted an object R2 does not hold, usually because the release that first pinned it was cancelled or superseded (see how the workflow diffs against the last successful deploy). The service then runs `assets:verify --full` once and retries. A failure after that rebuild means the pinned bytes are not reproducible with na1's Bun/zlib/Brotli, which is the cross-environment case above.
 
 ## Documentation
 
 - Write documentation only in `README.md` files in the folder that needs it. Update an existing local README or create one alongside the affected code or assets when documentation is needed.
 - Never update the root `README.md` unless absolutely necessary for repository-wide setup, installation, or basic usage. Feature details, asset provenance, regeneration instructions, and limitations belong in the relevant folder's README.
 - Do not create separate documentation files or a central docs directory. This restriction does not apply to required machine-readable asset manifests, licenses, or agent instruction files such as `AGENTS.md`.
+
+## Local verification in Chromium
+
+`bun run dev` serves on `http://127.0.0.1:5173` with `publicDir` pointed at `packages/assets/public/`, so development loads the checked-in assets. Only a build with `ASSET_CDN_URL` set rewrites them to the R2 release. Development builds also attach the `Game` instance to `window.__game` (`apps/game/src/app.ts`); production builds do not, so never depend on it there.
+
+- Start a match from a probe without the menu: set `button.onclick = () => window.__game.start("practice")` and click, then `waitForFunction(() => window.__game.locked)`. When the browser cannot hold pointer lock, set `window.__game.locked = true`; the existing browser tests do both.
+- Wait on `window.__game.menuReady` and `assetsReady` rather than a fixed delay. A cold load compiles hundreds of programs; through ANGLE/D3D11 on Windows that is minutes, while a warm GPU program cache is fast. Raise Playwright default timeouts for those specs instead of polling the DOM.
+- Measure frames through the game loop: wrap `game.frame`, read `renderer.info`, and count `renderBufferDirect` calls per material class to separate the shadow pass from the color pass. Frames are usually CPU-bound in three.js scene preparation and bot simulation, so a fast GPU does not guarantee a steady rate, and a frame cap that does not divide the display refresh shows up as alternating frame gaps.
+- The Playwright MCP can only load scripts inside the repository; put probe and screenshot scripts in the ignored `artifacts/` folder and keep screenshots there as well. `.playwright-mcp/` is ignored too.
+- When changing asset loading, assert in the browser test that request origins equal the base URL; `game.spec.ts` already fails on external requests and page errors.
+- Useful flags instead of code edits: `?renderWorker` switches native map rendering to the worker, and the quality, FPS and viewmodel settings exercise different draw and shadow paths.
 
 ## Validation and delivery
 

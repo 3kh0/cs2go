@@ -1,0 +1,16 @@
+{
+  "source": "Valve CS2 Steam install",
+  "app": 730,
+  "depot": 2347770,
+  "manifest": "5999080774450858427",
+  "patchVersion": "1.42.0.1",
+  "vpkDirectory": "game/core/pak01_dir.vpk",
+  "vpkDirectorySha256": "2ddb25b69b50fd8d1347741f8f22269d5b622927c98d8f0d6ef3c832b0cc27f2",
+  "tool": "Source2Viewer-CLI 21.2.7894",
+  "resources": {
+    "textures/dev/blue_noise_256.vtex_c": "7a342cb5116a1841e9436e8ea980315a804abb431f62ed96a8e2f46a66a69cd4"
+  },
+  "outputs": {
+    "blue-noise-256-g.bin": "faf3b4d9f749f9bd4842e9ba9cb0ab10fcff38549a6ce72812f354032c4131aa"
+  }
+}
