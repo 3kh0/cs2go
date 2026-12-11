@@ -7409,7 +7409,7 @@ export class Game {
           (attachment, out) => viewAttachmentFrame(gun, attachment, out),
         );
     }
-    this.viewFlashes.update(this.flashDt, this.viewCamera);
+    this.viewFlashes.update(this.flashDt, this.viewCamera, this.camera);
     this.renderer.clearDepth();
     this.renderer.render(this.view, this.viewCamera);
     if (gun !== this.gun) this.view.remove(gun);
@@ -7864,7 +7864,7 @@ export class Game {
               punch: this.aimPunch,
             };
           this.applyIronsightView(this.ironsight);
-          this.viewFlashes.update(this.flashDt, this.viewCamera);
+          this.viewFlashes.update(this.flashDt, this.viewCamera, this.camera);
           this.renderer.clearDepth();
           this.renderer.render(this.view, this.viewCamera);
         } else if (firstPerson && !buying) this.renderSpectatorWeapon(firstPerson);

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "51d8f83715b51c01da30b788e1483a8da1bc74e10c1f9bbb147747a796ca878b",
+  "release": "813ad15a969de844ff38cdb9ace4051f57d5b9f9d7157590f53f3bcf00dbf4e2",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -16193,26 +16193,26 @@
       "object": "objects/7c3aea47408ccde78afe60d8554fcd60ec627106be432414e017cccfdde5051a.webp"
     },
     "effects/muzzle/flashes.json": {
-      "sha256": "7d554ce00f6fb316ea3f2cf6676592afa180e82f97d529fd17f03971909e0e57",
-      "bytes": 203951,
+      "sha256": "1731de9835f1b89ca0d37dc8758873057599e282edfcce69073520f70afcd2d8",
+      "bytes": 273372,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "82ea563cefc94ed16c0fac02fea6a96abf08e6d08f1593367521a9331e79e565",
-        "bytes": 9959
+        "sha256": "bab1ada636d5864782b2ac70e2cb911c0a171e6410725fa1bc307c44d65b0217",
+        "bytes": 11521
       },
-      "object": "objects/82ea563cefc94ed16c0fac02fea6a96abf08e6d08f1593367521a9331e79e565.json.br"
+      "object": "objects/bab1ada636d5864782b2ac70e2cb911c0a171e6410725fa1bc307c44d65b0217.json.br"
     },
     "effects/muzzle/README.md": {
-      "sha256": "573616a402c929c3629ec44942048c28d27eccea28e662bed94ece836373c07c",
-      "bytes": 7270,
+      "sha256": "19925f3d0a997dc0376e8e657b107724455d420b4569bc921c0fce821621d063",
+      "bytes": 9063,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "1a46ebb76305618015b1960e3edf39d72bcd5febcc3a6d3b433f167553a87b1d",
-        "bytes": 2800
+        "sha256": "35661e7ef789380771cc628d93aa0b90f808edb0c6bf7db85af45fd07ac63708",
+        "bytes": 3495
       },
-      "object": "objects/1a46ebb76305618015b1960e3edf39d72bcd5febcc3a6d3b433f167553a87b1d.md.br"
+      "object": "objects/35661e7ef789380771cc628d93aa0b90f808edb0c6bf7db85af45fd07ac63708.md.br"
     },
     "effects/muzzle/smokeloop_i_0_flwmix.webp": {
       "sha256": "f1b72e86322798005d17dc9826448f5aa15e5b4c54a6600f088488b7ebf499d5",
@@ -16230,15 +16230,15 @@
       "object": "objects/f30a6eed42931d8b4a7556304145c2fbd751a97bfc4b22e4c649cccd91ff0f2c.webp"
     },
     "effects/muzzle/source.json": {
-      "sha256": "ee164bec7502d71391af69d91c6f9a9a4118c6bf05a326310c54f1bca62f2d7e",
-      "bytes": 43126,
+      "sha256": "bba259e534acd66075a8f6ddb18a4a5f7dc3326ad5e37053946a5d334faba18a",
+      "bytes": 43627,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "4ccf7e52e1c2c32f193bab17f583a481e9940b6cfe8f733e7521c8771ba26d06",
-        "bytes": 9948
+        "sha256": "51494ec627302a4daa7d8d9fcdec7c3a77c7c210c2636f91c54e17b062984e5b",
+        "bytes": 10152
       },
-      "object": "objects/4ccf7e52e1c2c32f193bab17f583a481e9940b6cfe8f733e7521c8771ba26d06.json.br"
+      "object": "objects/51494ec627302a4daa7d8d9fcdec7c3a77c7c210c2636f91c54e17b062984e5b.json.br"
     },
     "effects/muzzle/spark.webp": {
       "sha256": "deee7f0f6011d468d60883477b6693b315413c9bbabb2d6f5119ad1500f6e84c",

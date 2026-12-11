@@ -4,11 +4,11 @@
   "depot": 2347770,
   "depotManifest": "1194238290806285559",
   "decoder": "Source2Viewer CLI 21.1.7798",
-  "processing": "flashes.json weapons come from the particle events in the weapon models (third person) and viewmodel clips (first person) listed under events, and attachments from those models. It keeps the particle operators, initializers, renderers, children and control point configurations of each system with editor-only keys and default values removed. Each texture sheet sequence is resampled to at most 16 frames at 128 px and packed into a WebP atlas (quality 90).",
+  "processing": "flashes.json weapons come from the particle events in the weapon models (third person) and viewmodel clips (first person) listed under events, and attachments from those models. Its systems were re-exported with Source2Viewer CLI 21.2 from the CS2 1.42.0.1 install (depot manifest 5999080774450858427), whose 91 systems are byte-identical to the pinned ones: every operator, initializer, emitter, force, renderer and pre-emission operator with editor-only keys and unused number-provider keys removed, curves as keys and domain, children with delays, control point configurations, and the simulation time limits. Each texture sheet sequence is resampled to at most 16 frames at 128 px and packed into a WebP atlas (quality 90), with each sequence clamp flag read from the compiled texture.",
   "flashes": {
     "file": "flashes.json",
-    "sha256": "7d554ce00f6fb316ea3f2cf6676592afa180e82f97d529fd17f03971909e0e57",
-    "bytes": 203951
+    "sha256": "1731de9835f1b89ca0d37dc8758873057599e282edfcce69073520f70afcd2d8",
+    "bytes": 273372
   },
   "events": [
     {
@@ -999,5 +999,10 @@
       "sha256": "81c53dda4cfbf3be5dbbd8ac1e51e9c99deeeba880d1ffc989b45c3992a5363f",
       "bytes": 30430
     }
-  ]
+  ],
+  "reexport": {
+    "decoder": "Source2Viewer CLI 21.2",
+    "depotManifest": "5999080774450858427",
+    "note": "systems verified identical to sourceSha256 above"
+  }
 }
