@@ -177,9 +177,15 @@ export function setupHomeMenu(game: Game) {
       el("settings").classList.add("hidden");
   });
   let returnFocus: HTMLElement | null = null;
+  const queued: (() => void)[] = [];
+  let onDismiss: (() => void) | undefined;
   function close() {
+    if (panel.classList.contains("hidden")) return;
     panel.classList.add("hidden");
     returnFocus?.focus();
+    onDismiss?.();
+    onDismiss = undefined;
+    queued.shift()?.();
   }
   function show(title: string, content: string) {
     returnFocus = document.activeElement as HTMLElement;
@@ -380,11 +386,20 @@ export function setupHomeMenu(game: Game) {
   window.addEventListener("cs2go-loadouts-change", syncShowcase);
   window.addEventListener("cs2go-knives-change", syncShowcase);
   syncShowcase();
+  const notices: (() => void)[] = [];
+  if (localStorage.getItem("cs2go-welcomed") !== "true")
+    notices.push(() => {
+      show(
+        "Welcome to CS2GO",
+        `<p class="home-panel-lead">CS2GO is a fan-made browser port of Counter-Strike 2, built on Three.js. It is in early beta, so expect rough edges and janky mechanics compared to the real Counter-Strike 2.</p><p>You can play against bots, or join one of the hosted servers from the Play menu. Not affiliated with Valve or Counter-Strike.</p><p>The game is open source: <a href="https://github.com/3kh0/cs2go" target="_blank" rel="noopener">github.com/3kh0/cs2go</a>. I hope you enjoy it! This is a true labor of love and I appreciate you coming to try it :D</p><p>Follow me on X: <a href="https://x.com/3kh0_" target="_blank" rel="noopener">@3kh0_</a></p>`,
+      );
+      onDismiss = () => localStorage.setItem("cs2go-welcomed", "true");
+    });
   // Gecko browsers (Firefox, Zen, LibreWolf) compile shaders serially, and
   // macOS builds lack BPTC, which drops native sky, reflections and HDR lighting.
   if (/Firefox\//.test(navigator.userAgent) && game.supported) {
     const fallbacks = !game.renderer.extensions.has("EXT_texture_compression_bptc");
-    const warn = () =>
+    notices.push(() =>
       show(
         "Firefox support is limited",
         `<p class="home-panel-lead">Performance and visuals will take a heavy hit in Firefox-based browsers.</p><p>${
@@ -392,15 +407,20 @@ export function setupHomeMenu(game: Game) {
             ? "This browser cannot load the native sky, reflection and HDR lighting textures, so simpler fallbacks are used. "
             : ""
         }Shaders compile one at a time, so loading takes longer. For the full experience, play in Chrome or Edge.</p>`,
-      );
-    // The intro keeps the app inert; open once it hands focus to the menu.
-    const app = el("app");
-    if (!app.inert) warn();
-    else
-      new MutationObserver((_, observer) => {
-        if (app.inert) return;
-        observer.disconnect();
-        warn();
-      }).observe(app, { attributes: true, attributeFilter: ["inert"] });
+      ),
+    );
   }
+  // The intro keeps the app inert; open once it hands focus to the menu.
+  const app = el("app");
+  const openNotices = () => {
+    if (panel.classList.contains("hidden")) notices.shift()?.();
+    queued.push(...notices);
+  };
+  if (!app.inert) openNotices();
+  else
+    new MutationObserver((_, observer) => {
+      if (app.inert) return;
+      observer.disconnect();
+      openNotices();
+    }).observe(app, { attributes: true, attributeFilter: ["inert"] });
 }

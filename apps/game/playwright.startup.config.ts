@@ -8,6 +8,15 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:5185",
     channel: "chromium",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://127.0.0.1:5185",
+          localStorage: [{ name: "cs2go-welcomed", value: "true" }],
+        },
+      ],
+    },
     reducedMotion: "reduce",
     viewport: { width: 1440, height: 900 },
   },

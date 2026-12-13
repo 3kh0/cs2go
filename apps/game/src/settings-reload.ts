@@ -32,7 +32,14 @@ export function saveAndCloseSettings(game: Game, askAgain = false, closeAfter = 
   const later = () => {
     deferred.set(game, signature);
     settings.inert = false;
-    overlay.remove();
+    overlay.inert = true;
+    overlay.removeAttribute("id");
+    void overlay
+      .animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150,
+        easing: "ease-out",
+      })
+      .finished.then(() => overlay.remove());
     if (closeAfter) close();
     else if (previousFocus instanceof HTMLElement) previousFocus.focus();
   };

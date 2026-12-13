@@ -9,6 +9,23 @@
   padding: 24px;
   background: #0004;
   backdrop-filter: blur(5px);
+  transition:
+    opacity 0.15s ease-out,
+    display 0.15s allow-discrete;
+  @starting-style {
+    opacity: 0;
+  }
+}
+#home-panel.hidden,
+.popup-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #home-panel,
+  .popup-overlay {
+    transition: none;
+  }
 }
 .home-popup {
   width: min(512px, 100%);
@@ -65,5 +82,12 @@
 .home-popup-actions a:hover,
 .home-popup-actions a:focus-visible {
   background: #ffffff20;
+  color: white;
+}
+.home-popup p a {
+  color: #eee;
+}
+.home-popup p a:hover,
+.home-popup p a:focus-visible {
   color: white;
 }

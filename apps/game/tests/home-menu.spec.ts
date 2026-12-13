@@ -442,3 +442,26 @@ test("homepage preserves authored native body poses and weapon anchors", async (
   }
   expect(errors).toEqual([]);
 });
+
+test("welcome popup shows once for new players", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator("#home-panel-title")).toHaveText("Welcome to CS2GO", {
+    timeout: 120_000,
+  });
+  await expect(
+    page.locator('#home-panel-content a[href="https://github.com/3kh0/cs2go"]'),
+  ).toBeVisible();
+  await expect(page.locator('#home-panel-content a[href="https://x.com/3kh0_"]')).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#home-panel-title")).toHaveText("Welcome to CS2GO", {
+    timeout: 120_000,
+  });
+  await page.locator("#home-panel-close").click();
+  await expect(page.locator("#home-panel")).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
+  await expect(page.locator("#home-panel")).toBeHidden();
+  await context.close();
+});
