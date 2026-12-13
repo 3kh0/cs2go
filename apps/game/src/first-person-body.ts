@@ -10,6 +10,7 @@ import {
   type Soldier,
 } from "./soldier";
 import { defaultGloveChoice } from "./gloves";
+import { registerSourceDepth } from "./source-depth";
 
 // The player's own agent stays in the world, at the player's origin, so
 // looking down shows the legs and the body keeps its shadow, as in CS2. CS2
@@ -94,12 +95,14 @@ gl_Position.y -= 200.0 * ${unit} * firstPersonT;
 gl_Position.z -= 80.0 * ${unit} * firstPersonT;
 // The legs pass's near plane clips where this falls below zero.
 firstPersonNear = gl_Position.w - (40.0 * firstPersonT + ${legsNearZ.toFixed(1)}) * ${unit};
+// Below the visible angle CS2 skips the legs layers; only the shadow remains.
+if (firstPersonVisible < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+`;
+const normalMain = /* glsl */ `
 #ifndef FLAT_SHADED
 if (firstPersonDown > 0.0)
   vNormal = normalize(vNormal + (viewMatrix * vec4(0.0, 0.5, 0.0, 0.0)).xyz);
 #endif
-// Below the visible angle CS2 skips the legs layers; only the shadow remains.
-if (firstPersonVisible < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
 `;
 const fragmentPars = /* glsl */ `
 uniform float firstPersonFade;
@@ -161,6 +164,25 @@ function loadBlueNoise() {
     });
 }
 
+function firstPersonProgram(
+  shader: T.WebGLProgramParametersWithUniforms,
+  uniforms: Record<string, T.IUniform>,
+  shadowOnly: boolean,
+  normals: boolean,
+) {
+  if (shadowOnly) {
+    shader.vertexShader = shader.vertexShader.replace("#include <project_vertex>", shadowOnlyVertex);
+    return;
+  }
+  Object.assign(shader.uniforms, uniforms);
+  shader.vertexShader = shader.vertexShader
+    .replace("#include <common>", `#include <common>\n${vertexPars}`)
+    .replace("#include <project_vertex>", normals ? vertexMain + normalMain : vertexMain);
+  shader.fragmentShader = shader.fragmentShader
+    .replace("#include <common>", `#include <common>\n${fragmentPars}`)
+    .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${fragmentMain}`);
+}
+
 const forward = new T.Vector3();
 const bufferSize = new T.Vector2();
 
@@ -209,9 +231,10 @@ export class FirstPersonBody {
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map(patch) : patch(mesh.material);
   }
 
-  // The patch changes only the colour programs. Shadow maps draw with
-  // three.js's own depth material, so the shadow keeps the whole agent and
-  // its weapon.
+  // The patch changes the colour programs and, through the source depth hook,
+  // the smoke depth pass, so hidden parts of the body never occlude smoke.
+  // Shadow maps draw with three.js's own depth material, so the shadow keeps
+  // the whole agent and its weapon.
   private patchProgram(material: T.Material, shadowOnly: boolean) {
     this.patched.add(material);
     const uniforms = this.uniforms;
@@ -221,29 +244,17 @@ export class FirstPersonBody {
       key = material.customProgramCacheKey;
     material.onBeforeCompile = function (shader, renderer) {
       compile.call(material, shader, renderer);
-      if (shadowOnly) {
-        shader.vertexShader = shader.vertexShader.replace(
-          "#include <project_vertex>",
-          shadowOnlyVertex,
-        );
-        return;
-      }
-      Object.assign(shader.uniforms, uniforms);
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", `#include <common>\n${vertexPars}`)
-        .replace("#include <project_vertex>", vertexMain);
-      shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", `#include <common>\n${fragmentPars}`)
-        .replace(
-          "#include <clipping_planes_fragment>",
-          `#include <clipping_planes_fragment>\n${fragmentMain}`,
-        );
+      firstPersonProgram(shader, uniforms, shadowOnly, true);
     };
     const tag = shadowOnly ? "first-person-shadow" : "first-person-legs";
     material.customProgramCacheKey = function () {
       return `${key.call(material)}|${tag}`;
     };
     material.needsUpdate = true;
+    registerSourceDepth(material, {
+      cacheKey: tag,
+      apply: (shader) => firstPersonProgram(shader, uniforms, shadowOnly, false),
+    });
   }
 
   update(pose: FirstPersonBodyPose, camera: T.Camera, renderer: T.WebGLRenderer, dt: number) {
