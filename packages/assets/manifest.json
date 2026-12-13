@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "dd9d59fddeeb843d75704ffc370082157e2ce6523d9331b84bcd0f87d73bbb54",
+  "release": "248f252c0904c7f4720e27723bd8679f43d9028663166a871f11092146e9bcce",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -71571,15 +71571,15 @@
       "object": "objects/6b11e1ea194f3e283e4c8c8ea09db4d627a5a7e846d2dfbfe9d746eb7e79c0b8.gz.br"
     },
     "models/maps/nuke-doors.json": {
-      "sha256": "c6a0ed06430c6caba57c9a4c395fac9228abc8e6cb0ca65bfa119cc125ca6782",
-      "bytes": 18802,
+      "sha256": "32f863ff39524fb8b1b96dbff252a07abeb3f30f07939c5ec67c56fee2eda599",
+      "bytes": 18902,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "fbaa98822d72e0d88e001fcc33179d7599c7730d1f3e24a53a642dbded06747e",
-        "bytes": 1281
+        "sha256": "ca4e280e097b3027f9c7194ab7b6315aaac9e2d8cb3f51926bcdc4af5e10644d",
+        "bytes": 1291
       },
-      "object": "objects/fbaa98822d72e0d88e001fcc33179d7599c7730d1f3e24a53a642dbded06747e.json.br"
+      "object": "objects/ca4e280e097b3027f9c7194ab7b6315aaac9e2d8cb3f51926bcdc4af5e10644d.json.br"
     },
     "models/maps/nuke-effects/0d5b16c57091556d.webp": {
       "sha256": "52dc24c0429ea6ccc5b579a6da8bb79bf41e471fe5108a62009f3c2e195551c0",

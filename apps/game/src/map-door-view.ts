@@ -29,6 +29,7 @@ export class NativeMapDoorView {
       names.set(object.name, matches);
     });
     for (const definition of definitions) {
+      const correction = this.hinge(definition, definition.renderAngle ?? 0).clone();
       const stages = [
         definition.renderNames,
         ...(definition.damage?.stages.map((s) => s.renderNames) ?? []),
@@ -47,7 +48,7 @@ export class NativeMapDoorView {
             return true;
           })
           .map((object) => {
-            const closedWorld = object.matrixWorld.clone();
+            const closedWorld = correction.clone().multiply(object.matrixWorld);
             object.traverse((part) => {
               part.matrixAutoUpdate = false;
               part.matrixWorldAutoUpdate = true;
@@ -69,6 +70,13 @@ export class NativeMapDoorView {
       );
       this.entries.set(definition.id, { definition, stages, angle: NaN, stage: -1, hidden: false });
     }
+  }
+  private hinge({ pivot, axis }: NativeDoorDefinition, angle: number) {
+    this.rotation.makeRotationAxis(this.axis.fromArray(axis), T.MathUtils.degToRad(angle));
+    return this.delta
+      .makeTranslation(...pivot)
+      .multiply(this.rotation)
+      .multiply(this.translate.makeTranslation(-pivot[0], -pivot[1], -pivot[2]));
   }
   /** Every authored leaf that can move or disappear with door state. */
   *objects() {
@@ -98,12 +106,7 @@ export class NativeMapDoorView {
           object.visible = index === stage && !hidden;
         }),
       );
-      const { pivot, axis } = entry.definition;
-      this.rotation.makeRotationAxis(this.axis.fromArray(axis), T.MathUtils.degToRad(state.angle));
-      this.delta
-        .makeTranslation(...pivot)
-        .multiply(this.rotation)
-        .multiply(this.translate.makeTranslation(-pivot[0], -pivot[1], -pivot[2]));
+      this.hinge(entry.definition, state.angle);
       for (const { object, closedWorld, parentInverse } of entry.stages[stage]) {
         object.matrix.copy(parentInverse).multiply(this.delta).multiply(closedWorld);
         object.updateWorldMatrix(false, true, true);

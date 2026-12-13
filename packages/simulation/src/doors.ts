@@ -24,6 +24,8 @@ export type NativeDoorDefinition = {
   speed: number;
   returnDelay: number;
   startAngle?: number;
+  /** Degrees about the hinge from the render leaves' exported pose to the closed pose. */
+  renderAngle?: number;
   openDirection?: -1 | 0 | 1;
   group?: string;
   locked?: boolean;

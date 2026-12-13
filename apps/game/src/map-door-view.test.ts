@@ -155,3 +155,33 @@ test("terminal visibility changes independently of unchanged stage and hinge ang
   expect(base.visible).toBe(true);
   expect(residue.visible).toBe(false);
 });
+
+test("renderAngle turns a leaf exported off its closed pose back onto the hinge's closed plane", () => {
+  const root = new T.Group();
+  const leaf = new T.Mesh(new T.BoxGeometry(2, 2, 0.1).translate(1, 1, 0));
+  leaf.name = "leaf";
+  // exported 90 degrees open: the panel runs along -z instead of +x
+  leaf.rotation.y = Math.PI / 2;
+  root.add(leaf);
+  root.updateMatrixWorld(true);
+  const definition: NativeDoorDefinition = {
+    id: "door",
+    pivot: [0, 0, 0],
+    axis: [0, 1, 0],
+    distance: 90,
+    speed: 180,
+    returnDelay: -1,
+    renderAngle: -90,
+    physicsNames: ["physics"],
+    renderNames: ["leaf"],
+  };
+  const view = new NativeMapDoorView(root, [definition]);
+  view.sync([{ id: "door", angle: 0, target: 0, returnTime: -1 }]);
+  const edge = new T.Vector3(2, 1, 0).applyMatrix4(leaf.matrixWorld);
+  expect(edge.x).toBeCloseTo(2);
+  expect(edge.z).toBeCloseTo(0);
+  view.sync([{ id: "door", angle: 90, target: 90, returnTime: -1 }]);
+  edge.set(2, 1, 0).applyMatrix4(leaf.matrixWorld);
+  expect(edge.x).toBeCloseTo(0);
+  expect(edge.z).toBeCloseTo(-2);
+});

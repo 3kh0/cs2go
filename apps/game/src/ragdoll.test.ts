@@ -155,3 +155,36 @@ it("a detached solver on a cloned collision continues exactly like the original"
   }
   expect([...detached.exportState()]).toEqual([...original.exportState()]);
 });
+
+it("a detached solver matches a ragdoll built from bones in soldier order", () => {
+  const { bones } = body(1.5);
+  const soldierOrder = [
+    "pelvis",
+    "spine_2",
+    "head_0",
+    "arm_upper_l",
+    "arm_lower_l",
+    "hand_l",
+    "arm_upper_r",
+    "arm_lower_r",
+    "hand_r",
+    "leg_upper_l",
+    "leg_lower_l",
+    "ankle_l",
+    "leg_upper_r",
+    "leg_lower_r",
+    "ankle_r",
+  ].map((name) => bones.find((bone) => bone.name === name)!);
+  const floor = new T.Mesh(new T.PlaneGeometry(16, 16).rotateX(-Math.PI / 2));
+  const collision = new MapCollision([floor]);
+  const world = { collision, walls: [] };
+  const original = new Ragdoll(soldierOrder, new T.Vector3(1, -2, 0), 0);
+  const detached = Ragdoll.detached("ct");
+  detached.importState(structuredClone(original.exportState()));
+  for (let frame = 0; frame < 96; frame++) {
+    original.step(1 / 128, world);
+    detached.step(1 / 128, world);
+  }
+  expect([...detached.exportState()]).toEqual([...original.exportState()]);
+  expect(original.points[0].bone.name).toBe("pelvis");
+});
