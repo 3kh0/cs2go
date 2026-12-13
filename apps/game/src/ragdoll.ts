@@ -119,6 +119,8 @@ function resolve(
 // Valve's private contact/constraint solver. No artificial death kick or pose.
 export class Ragdoll {
   points: Point[];
+  /** Profile order: solver iteration and transferred state must not depend on bone order. */
+  private readonly bodies: Point[];
   ordered: Point[];
   joints: Joint[];
   separated: [Point, Point][] = [];
@@ -171,6 +173,7 @@ export class Ragdoll {
         contact: new T.Vector3(),
       };
     });
+    this.bodies = bodies;
     this.points = bones.map((bone) => bodies.find((p) => p.bone === bone)!);
     this.ordered = [...bodies].sort((a, b) => depth(a.bone) - depth(b.bone));
     this.joints = profile.joints.map((j) => ({
@@ -318,7 +321,7 @@ export class Ragdoll {
     while (this.accumulator + 1e-10 >= fixedStep) {
       const h = fixedStep;
       this.accumulator -= h;
-      for (const p of this.points) {
+      for (const p of this.bodies) {
         p.contact.set(0, 0, 0);
         delta.subVectors(p.position, p.previous).multiplyScalar(Math.exp(-p.damping * h));
         this.region(p, world, delta.length() + 20.32 * h * h);
@@ -337,10 +340,10 @@ export class Ragdoll {
           this.anchor(j);
         }
         for (const [a, b] of this.separated) this.separate(a, b);
-        for (const p of this.points) this.contacts(p, world);
+        for (const p of this.bodies) this.contacts(p, world);
       }
       // Inelastic browser contact policy; native angular damping is separate.
-      for (const p of this.points) {
+      for (const p of this.bodies) {
         if (p.contact.lengthSq() < 1e-12) continue;
         normal.copy(p.contact).normalize();
         delta.subVectors(p.position, p.previous);
@@ -350,7 +353,7 @@ export class Ragdoll {
         p.previous.copy(p.position).sub(delta);
       }
       let speed = 0;
-      for (const p of this.points) {
+      for (const p of this.bodies) {
         const angular = p.rotation.angleTo(p.previousRotation) * p.bound;
         speed = Math.max(speed, p.position.distanceToSquared(p.previous), angular * angular);
       }
@@ -361,11 +364,11 @@ export class Ragdoll {
   }
 
   /** Solver state, for continuing this ragdoll in another thread. */
-  exportState(out = new Float64Array(3 + this.points.length * stateStride)) {
+  exportState(out = new Float64Array(3 + this.bodies.length * stateStride)) {
     out[0] = this.sleeping ? 1 : 0;
     out[1] = this.quiet;
     out[2] = this.accumulator;
-    this.points.forEach((p, i) => {
+    this.bodies.forEach((p, i) => {
       const o = 3 + i * stateStride;
       p.position.toArray(out, o);
       p.previous.toArray(out, o + 3);
@@ -378,7 +381,7 @@ export class Ragdoll {
     this.sleeping = state[0] === 1;
     this.quiet = state[1];
     this.accumulator = state[2];
-    this.points.forEach((p, i) => {
+    this.bodies.forEach((p, i) => {
       const o = 3 + i * stateStride;
       p.position.fromArray(state, o);
       p.previous.fromArray(state, o + 3);
