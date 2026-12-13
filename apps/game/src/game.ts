@@ -325,6 +325,8 @@ function botEye(b: Bot) {
 const NAV_CROUCH = 0x10000;
 // cs2 m_yaw and m_pitch default to 0.022 degrees per mouse count
 const MOUSE_RADIANS = T.MathUtils.degToRad(0.022);
+// on macos, chromium 159 and firefox 162 keep only the last mouse report per frame for unadjustedMovement
+const RAW_INPUT_DEFAULT = typeof navigator === "undefined" || !navigator.platform.startsWith("Mac");
 type BulletImpactData = {
   point: T.Vector3;
   normal?: T.Vector3;
@@ -806,6 +808,7 @@ export class Game {
     musicVolume: 25,
     effectsVolume: 100,
     autoBunnyhop: false,
+    rawInput: RAW_INPUT_DEFAULT,
     bindings: defaultBindings(),
   };
   audio: AudioContext | null = null;
@@ -859,6 +862,7 @@ export class Game {
             k === "fov" ? 110 : k === "sensitivity" ? 8 : k === "hudHue" ? 360 : 100,
           );
       if (typeof saved.autoBunnyhop === "boolean") this.settings.autoBunnyhop = saved.autoBunnyhop;
+      if (typeof saved.rawInput === "boolean") this.settings.rawInput = saved.rawInput;
       this.settings.bindings = readBindings(saved.bindings);
       Object.assign(this.settings, readPresentationSettings(saved));
     } catch {
@@ -1418,10 +1422,14 @@ export class Game {
     if (!this.active) return;
     try {
       // cs2 reads raw input; chromium otherwise applies os pointer acceleration
-      await this.canvas.requestPointerLock({ unadjustedMovement: true }).catch((error: unknown) => {
-        if ((error as DOMException).name !== "NotSupportedError") throw error;
-        return this.canvas.requestPointerLock();
-      });
+      if (this.settings.rawInput)
+        await this.canvas
+          .requestPointerLock({ unadjustedMovement: true })
+          .catch((error: unknown) => {
+            if ((error as DOMException).name !== "NotSupportedError") throw error;
+            return this.canvas.requestPointerLock();
+          });
+      else await this.canvas.requestPointerLock();
     } catch {
       toggle("pause", true);
     }
@@ -7626,6 +7634,19 @@ export class Game {
       while (this.accumulator >= step && this.simulationRunning) {
         this.simulate(step);
         this.accumulator -= step;
+      }
+      // frames faster than the 128 Hz tick still show the latest mouse look
+      if (this.active && !this.dead && !this.network) {
+        this.camera.rotation.set(
+          clamp(
+            this.viewPitch + this.aimPunch.pitch * RECOIL_VIEW_SCALE,
+            -Math.PI / 2,
+            Math.PI / 2,
+          ),
+          this.yaw + this.aimPunch.yaw * RECOIL_VIEW_SCALE,
+          0,
+        );
+        this.camera.updateMatrixWorld(true);
       }
       this.uiTime += dt;
       if (this.uiTime > 0.1) {

@@ -18,7 +18,7 @@ export function setupSettingsTabs(game: Game) {
     Audio: ["volume", "musicVolume", "effectsVolume"],
     Gameplay: ["agent-team", "hudHue", "auto-bunnyhop"],
     Radar: [],
-    Controls: ["sensitivity"],
+    Controls: ["sensitivity", "raw-input"],
     Crosshair: [],
   };
   const panels = new Map<string, HTMLElement>();
