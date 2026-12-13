@@ -1,6 +1,20 @@
 import { applyDisplayViewport, savedDisplayAspect } from "./display-settings";
 import { watchAssetLoads, watchLoadingWork } from "./loading";
 import { DefaultLoadingManager } from "three";
+// frame, text, left %, top %, size in vw, drift in vw, streaked
+const INTRO_CUTS: [number, string, number, number, number, number, boolean][] = [
+  [0, "GO", 22, -22, 40, -6, false],
+  [0, "GO", -12, 50, 40, -6, false],
+  [1, "C", 28, -48, 120, -10, false],
+  [2, "CS2", -4, -2, 30, -5, false],
+  [2, "CS2", 10, 44, 30, -5, false],
+  [3, "rows", -20, -6, 13, -14, true],
+  [4, "rows", -32, -2, 13, -14, true],
+  [5, "S", 18, -34, 110, -8, false],
+  [6, "GO2", 36, 0, 26, -6, false],
+  [6, "CS2GO", 28, 62, 28, -6, true],
+];
+
 export type LoadProgress = (completed: number, total: number, error?: boolean) => void;
 
 export function startIntro(): LoadProgress {
@@ -98,14 +112,25 @@ export function startIntro(): LoadProgress {
     playing = true;
     // laptop.remove();
     root.setAttribute("aria-label", "CS2GO intro");
+    const wordmark = (extra = "") =>
+      `<div class="startup-wordmark${extra}"><span>CS</span><b>2</b><span>GO</span></div>`;
+    const streakRows = Array(6).fill("CS2GO CS2GO CS2GO").join("<br>");
+    const cuts = INTRO_CUTS.map(
+      ([frame, text, x, y, size, drift, streak]) =>
+        `<div class="startup-cut${streak ? " startup-streak" : ""}" style="--frame:${frame};--x:${x}%;--y:${y}%;--size:${size};--drift:${drift}">${text === "rows" ? streakRows : text}</div>`,
+    ).join("");
+    const dashes = '<i class="startup-dash"></i>'.repeat(5);
     root.insertAdjacentHTML(
       "beforeend",
       `
       <div class="startup-title" aria-hidden="true">
-        <div class="startup-stripe stripe-one"></div><div class="startup-stripe stripe-two"></div>
-        <div class="startup-wordmark"><span>CS</span><b>2</b><span>GO</span></div>
+        ${cuts}
+        <div class="startup-logo">
+          ${wordmark()}${wordmark(" startup-ghost ghost-slice")}${wordmark(" startup-ghost ghost-erase")}
+        </div>
+        ${dashes}
       </div>`,
     );
-    sequenceTimer = setTimeout(() => close(), 3000);
+    sequenceTimer = setTimeout(() => close(), 3400);
   };
 }
