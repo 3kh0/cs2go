@@ -1,6 +1,6 @@
 import * as T from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { assetFetch, assetUrl } from "./asset-url";
+import { loadModel } from "./gltf";
 
 // CS2's particle runtime, ported from ValveResourceFormat's simulation, shared by the muzzle flashes
 // (effects/muzzle) and bullet impacts (effects/impacts). Coverage, sources and the remaining
@@ -2904,7 +2904,7 @@ export class ParticleLibrary {
       }),
       ...Object.entries(this.data.models ?? {}).map(async ([path, model]) => {
         const [gltf, map] = await Promise.all([
-          new GLTFLoader().loadAsync(assetUrl(`${this.folder}/${model.file}`)),
+          loadModel(`${this.folder}/${model.file}`),
           loader.loadAsync(assetUrl(`${this.folder}/${model.texture}`)),
         ]);
         map.colorSpace = T.SRGBColorSpace;
