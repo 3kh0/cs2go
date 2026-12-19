@@ -71,6 +71,7 @@ export class MultiplayerMatch {
   private readonly footstepStride = new FootstepStride();
   private spectatingView = false;
   private breakablesSynchronized = false;
+  private breakableRevision = -1;
   private readonly presentedDoors: DoorState[] = [];
   private reloadSounds = new Map<
     string,
@@ -295,7 +296,10 @@ export class MultiplayerMatch {
       state = message.round;
     // The connection already restored collision before prediction. Initial and
     // recovered snapshots establish the scene quietly; later transitions shatter once.
-    g.syncMapBreakables(this.breakablesSynchronized);
+    const breakableRevision = g.dust?.breakables?.revision ?? -1;
+    if (!this.breakablesSynchronized || breakableRevision !== this.breakableRevision)
+      g.syncMapBreakables(this.breakablesSynchronized);
+    this.breakableRevision = breakableRevision;
     g.syncDoorAudio(!this.breakablesSynchronized || g.round !== state.round);
     if (!this.breakablesSynchronized || g.round !== state.round) g.syncMapDoors();
     this.breakablesSynchronized = true;

@@ -62,6 +62,8 @@ export class BreakableWorld {
   readonly collision: MapCollision;
   readonly definitions: readonly NativeBreakableDefinition[];
   readonly states: BreakableState[];
+  /** Increments whenever any breakable's health changes. */
+  revision = 0;
   private readonly byId = new Map<
     string,
     { definition: NativeBreakableDefinition; state: BreakableState; bounds: T.Box3 }
@@ -132,6 +134,7 @@ export class BreakableWorld {
     amount *= multiplier;
     if (amount <= 0) return null;
     entry.state.health = Math.max(0, entry.state.health - amount);
+    this.revision++;
     if (!entry.state.health) {
       this.collision.setMeshEnabled(id, false);
       for (const name of entry.definition.physicsNames) this.collision.setMeshEnabled(name, false);
@@ -140,19 +143,23 @@ export class BreakableWorld {
     }
     return { ...entry.state, broken: entry.state.health === 0 };
   }
-  restore(states: readonly BreakableState[]) {
+  restore(states: readonly BreakableState[], force = false) {
     const values = new Map(states.map((state) => [state.id, state.health]));
+    let changed = false;
     for (const { definition, state } of this.byId.values()) {
       const value = values.get(state.id);
-      state.health =
+      const health =
         value !== undefined && Number.isFinite(value)
           ? Math.max(0, Math.min(definition.health, value))
           : definition.health;
+      if (state.health !== health) changed = true;
+      state.health = health;
     }
-    this.syncCollision();
+    if (changed) this.revision++;
+    if (changed || force) this.syncCollision();
   }
   reset() {
-    this.restore([]);
+    this.restore([], true);
   }
   private syncCollision() {
     for (const { definition, state } of this.byId.values()) {
