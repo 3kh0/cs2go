@@ -2286,6 +2286,13 @@ type Batch = {
   count: number;
 };
 const MAX_QUADS = 768;
+const SPRITE_ATTRIBUTES = ["position", "uv", "uvB", "tint", "blend"] as const;
+// without a range three.js uploads the whole preallocated array every frame
+function uploadPrefix(attribute: T.BufferAttribute, items: number) {
+  attribute.clearUpdateRanges();
+  attribute.addUpdateRange(0, items * attribute.itemSize);
+  attribute.needsUpdate = true;
+}
 const vertexShader = `attribute vec4 tint; attribute vec2 uvB; attribute float blend;
   varying vec2 vUv; varying vec2 vUvB; varying vec4 vTint; varying float vBlend;
   void main(){ vUv=uv; vUvB=uvB; vTint=tint; vBlend=blend; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`;
@@ -2532,17 +2539,18 @@ export class ParticleLayer {
     for (const batch of this.batches.values()) {
       const geometry = batch.mesh.geometry;
       geometry.setDrawRange(0, batch.count * 6);
-      for (const name of ["position", "uv", "uvB", "tint", "blend"])
-        geometry.getAttribute(name).needsUpdate = true;
       batch.mesh.visible = batch.count > 0;
+      if (!batch.count) continue;
+      for (const name of SPRITE_ATTRIBUTES)
+        uploadPrefix(geometry.getAttribute(name) as T.BufferAttribute, batch.count * 4);
     }
     for (const batch of this.modelBatches.values()) {
       batch.mesh.count = batch.count;
       batch.mesh.visible = batch.count > 0;
       if (!batch.count) continue;
-      batch.mesh.instanceMatrix.needsUpdate = true;
-      batch.mesh.instanceColor!.needsUpdate = true;
-      batch.alpha.needsUpdate = true;
+      uploadPrefix(batch.mesh.instanceMatrix, batch.count);
+      uploadPrefix(batch.mesh.instanceColor!, batch.count);
+      uploadPrefix(batch.alpha, batch.count);
     }
     if (this.light) {
       this.light.color.copy(lightColor);
