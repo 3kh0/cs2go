@@ -13,7 +13,7 @@ import {
 import { recoverTagging, taggedSpeed } from "./tagging";
 import type { DustMap } from "./dust-map";
 import * as T from "three";
-import { actorLanding, actorSupport, slideActors } from "./actor-collision";
+import { type ActorHull, actorLanding, actorSupport, slideActors } from "./actor-collision";
 import { createLadderState, stepLadder } from "./ladder";
 const position = new T.Vector3();
 function updatePosture(player: PlayerState, input: Input, dt: number, map: DustMap) {
@@ -61,6 +61,8 @@ function updatePosture(player: PlayerState, input: Input, dt: number, map: DustM
   player.z = position.z;
 }
 
+const hullPool: ActorHull[] = [];
+const actorScratch: ActorHull[] = [];
 /** The same native Dust II hull queries run in prediction and authority; returns the landing speed. */
 export function movePlayer(
   player: PlayerState,
@@ -77,15 +79,18 @@ export function movePlayer(
   position.set(player.x, player.y, player.z);
   player.yaw = input.yaw;
   player.pitch = input.pitch;
-  const actors = others
-    .filter((other) => other.id !== player.id && other.health > 0 && !other.waiting)
-    .map((other) => ({
-      x: other.x,
-      y: other.y,
-      z: other.z,
-      height: other.eye + movement.standingHeight - movement.standingEye,
-      radius: movement.hullRadius,
-    }));
+  const actors = actorScratch;
+  actors.length = 0;
+  for (const other of others) {
+    if (other.id === player.id || other.health <= 0 || other.waiting) continue;
+    const hull = (hullPool[actors.length] ??= { x: 0, y: 0, z: 0, height: 0, radius: 0 });
+    hull.x = other.x;
+    hull.y = other.y;
+    hull.z = other.z;
+    hull.height = other.eye + movement.standingHeight - movement.standingEye;
+    hull.radius = movement.hullRadius;
+    actors.push(hull);
+  }
   const ladder = stepLadder(
     position,
     input,
