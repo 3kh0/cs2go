@@ -6485,7 +6485,9 @@ export class Game {
         previousZ = pos.z,
         previousArea = b.navArea;
       const nav = this.world.navigation;
-      const currentArea = this.teamMode ? nav.areas[b.navArea] : nav.areas[nav.nearest(pos)];
+      const currentArea = this.teamMode
+        ? nav.areas[b.navArea]
+        : nav.areas[nearestWaypointArea(nav, pos)];
       const upcoming = b.path.find(
         (point) => point instanceof T.Vector3 && point.distanceTo(pos) < 1.5,
       );
@@ -6674,7 +6676,7 @@ export class Game {
           try {
             if (b.vertical === 0)
               this.world.collision.followGround(pos, movement.hullRadius, botHeight);
-            b.navArea = nav.nearest(pos);
+            b.navArea = nearestWaypointArea(nav, pos);
             floor = this.world.collision.support(
               pos.x,
               pos.z,
@@ -6752,7 +6754,7 @@ export class Game {
               b.nav = Math.max(3, local.length * 0.3);
             } else {
               const nav = this.dust!.navigation;
-              const area = nav.areas[nav.nearest(pos)];
+              const area = nav.areas[nearestWaypointArea(nav, pos)];
               // Smoothed waypoints may skip the adjacent area entirely. Inspect
               // the raw route so a failed exit actually changes the next plan.
               const onward = nav.path(

@@ -4,8 +4,8 @@ import type { Navigation } from "./navigation";
 type WaypointArea = { x: number; y: number; z: number; area: number };
 const waypointAreas = new WeakMap<Navigation, WeakMap<Vector3, WaypointArea>>();
 
-// Route points usually outlive many movement steps. Keep the exact nearest-area
-// result while their coordinates are unchanged; moving actors still query NAV.
+// Route points and actor positions are long-lived vectors. Keep the exact
+// nearest-area result while their coordinates are unchanged.
 // Both keys are weak so discarded routes and maps release their cached entries.
 export function nearestWaypointArea(nav: Navigation, point: Vector3): number {
   let points = waypointAreas.get(nav);
@@ -17,6 +17,11 @@ export function nearestWaypointArea(nav: Navigation, point: Vector3): number {
   if (cached && cached.x === point.x && cached.y === point.y && cached.z === point.z)
     return cached.area;
   const area = nav.nearest(point);
-  points.set(point, { x: point.x, y: point.y, z: point.z, area });
+  if (cached) {
+    cached.x = point.x;
+    cached.y = point.y;
+    cached.z = point.z;
+    cached.area = area;
+  } else points.set(point, { x: point.x, y: point.y, z: point.z, area });
   return area;
 }
