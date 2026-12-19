@@ -86,6 +86,11 @@ export function advanceWeaponAccuracy(
   if (!(dt > 0)) return;
   const baseline = pose ? accuracyBaseline(weapon, pose) : (state.baseline ?? 0);
   const previous = (state.baseline ?? baseline) + state.penalty;
+  if (state.penalty === 0 && previous <= baseline) {
+    state.baseline = baseline;
+    if (pose) state.mode = pose.mode;
+    return;
+  }
   const recovery = accuracyRecovery(
     weapon,
     shots,

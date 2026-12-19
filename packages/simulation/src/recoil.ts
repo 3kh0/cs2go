@@ -158,6 +158,7 @@ export function advanceWeaponRecoil(state: WeaponRecoilState, weapon: number, dt
   if (!(dt > 0)) return;
   const oldTime = state.timeSinceShot;
   state.timeSinceShot += dt;
+  if (state.index === 0) return;
   const grace = recoilParameters[weapon]!.cycleTime[state.mode]! * 1.1;
   const recoveryStep = Math.max(0, state.timeSinceShot - Math.max(grace, oldTime));
   state.index *= Math.exp(-INDEX_DECAY * recoveryStep);

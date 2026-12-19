@@ -4130,14 +4130,21 @@ export class Game {
     for (const bot of this.bots) bot.spawnProtection = Math.max(0, bot.spawnProtection - dt);
     this.shots = this.weaponRecoil[this.selected].index;
     advanceAimPunch(this.aimPunch, dt);
+    const pose = this.playerAccuracyPose();
+    const reloading = pose.reloading;
     for (let i = 0; i < this.weaponRecoil.length; i++) {
+      pose.mode =
+        (i === this.selected && (this.burstMode || this.scopeLevel > 0)) || this.isSuppressed(i)
+          ? 1
+          : 0;
+      pose.reloading = i === this.selected && reloading;
       advanceWeaponAccuracy(
         this.weaponAccuracy[i],
         i,
         this.weaponRecoil[i].index,
         this.crouching,
         dt,
-        this.playerAccuracyPose(i),
+        pose,
       );
       advanceWeaponRecoil(this.weaponRecoil[i], i, dt);
     }
