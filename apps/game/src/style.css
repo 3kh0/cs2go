@@ -1433,9 +1433,7 @@ kbd {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 45%, transparent 40%, #7a3d0026 100%),
-    #eaa126;
+  background: radial-gradient(ellipse at 50% 45%, transparent 40%, #7a3d0026 100%), #eaa126;
   color: #111713;
   animation: startup-dim 400ms 2.8s ease-out both;
 }

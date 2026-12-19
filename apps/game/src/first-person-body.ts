@@ -171,7 +171,10 @@ function firstPersonProgram(
   normals: boolean,
 ) {
   if (shadowOnly) {
-    shader.vertexShader = shader.vertexShader.replace("#include <project_vertex>", shadowOnlyVertex);
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <project_vertex>",
+      shadowOnlyVertex,
+    );
     return;
   }
   Object.assign(shader.uniforms, uniforms);
@@ -180,7 +183,10 @@ function firstPersonProgram(
     .replace("#include <project_vertex>", normals ? vertexMain + normalMain : vertexMain);
   shader.fragmentShader = shader.fragmentShader
     .replace("#include <common>", `#include <common>\n${fragmentPars}`)
-    .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${fragmentMain}`);
+    .replace(
+      "#include <clipping_planes_fragment>",
+      `#include <clipping_planes_fragment>\n${fragmentMain}`,
+    );
 }
 
 const forward = new T.Vector3();
