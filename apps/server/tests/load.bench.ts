@@ -149,7 +149,7 @@ function benchTick(
       events,
       round: room.match.state,
     };
-    room.encoder.encode(message); // Delta encodes a full keyframe internally.
+    room.encoder.encode(message);
   }
 }
 for (const fill of [10, 20]) {

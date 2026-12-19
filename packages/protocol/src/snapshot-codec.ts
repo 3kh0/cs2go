@@ -3,7 +3,22 @@ import type { ServerMessage } from "./index";
 type Snapshot = Extract<ServerMessage, { type: "snapshot" }>;
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Patch = [0, Json] | [1, Record<string, Patch>] | [2];
-const utf8 = new TextEncoder();
+function utf8Length(text: string) {
+  let bytes = text.length;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 0x80) continue;
+    if (code < 0x800) {
+      bytes += 1;
+      continue;
+    }
+    bytes += 2;
+    const next = text.charCodeAt(i + 1);
+    if (code >= 0xd800 && code <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) i++;
+  }
+  return bytes;
+}
+const KEYFRAME_REFRESH = 32;
 
 type Delta = { type: "snapshot-delta"; base: number; tick: number; patch: Patch };
 
@@ -71,12 +86,19 @@ function apply(previous: Json, patch: Patch): Json {
 export class SnapshotEncoder {
   private baseline?: Json;
   private tick = -1;
+  private keyframeLength = 0;
+  private sinceKeyframe = 0;
+  /** The full keyframe JSON built by the last encode, when it built one. */
+  full?: string;
   encode(snapshot: Snapshot): string {
     const current = snapshot as unknown as Json;
     if (!this.baseline) {
       const encoded = JSON.stringify(snapshot);
       this.baseline = JSON.parse(encoded) as Json;
       this.tick = snapshot.tick;
+      this.full = encoded;
+      this.keyframeLength = encoded.length;
+      this.sinceKeyframe = 0;
       return encoded;
     }
     const { next, patch } = difference(this.baseline, current);
@@ -87,9 +109,18 @@ export class SnapshotEncoder {
       patch: patch ?? [1, {}],
     };
     const delta = JSON.stringify(message);
-    const full = JSON.stringify(snapshot);
-    // Spawns and major round transitions can make a patch larger than a keyframe.
-    const encoded = utf8.encode(delta).byteLength < utf8.encode(full).byteLength ? delta : full;
+    this.full = undefined;
+    let encoded = delta;
+    // a delta under a sixth of a recent keyframe's length is smaller in UTF-8 bytes
+    // unless the snapshot shrank more than 2x, so skip building the keyframe
+    if (++this.sinceKeyframe >= KEYFRAME_REFRESH || delta.length * 6 > this.keyframeLength) {
+      const full = JSON.stringify(snapshot);
+      this.full = full;
+      this.keyframeLength = full.length;
+      this.sinceKeyframe = 0;
+      // Spawns and major round transitions can make a patch larger than a keyframe.
+      if (utf8Length(delta) >= utf8Length(full)) encoded = full;
+    }
     this.baseline = next;
     this.tick = snapshot.tick;
     return encoded;

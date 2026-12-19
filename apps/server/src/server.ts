@@ -635,7 +635,11 @@ export function startServer(options: ServerOptions) {
           log(
             `Room #${roomLabels.get(room)} - round ${room.state.round} - ${room.state.phase} - CT ${room.state.scores.ct} : T ${room.state.scores.t}`,
           );
-        if (room.tick % (TICK_RATE / SNAPSHOT_RATE) === 0) {
+        if (room.tick % (TICK_RATE / SNAPSHOT_RATE) === 0 && !room.connections.size) {
+          // the next recipient joins on a keyframe from a fresh encoder
+          encoders.delete(room);
+          room.events = [];
+        } else if (room.tick % (TICK_RATE / SNAPSHOT_RATE) === 0) {
           const message: ServerMessage = {
             type: "snapshot",
             tick: room.tick,
@@ -650,7 +654,7 @@ export function startServer(options: ServerOptions) {
           }
           const encoded = encoder.encode(message);
           const previousTick = room.tick - TICK_RATE / SNAPSHOT_RATE;
-          let full: string | undefined;
+          let full = encoder.full;
           for (const socket of room.connections) {
             const frame =
               sentTicks.get(socket) === previousTick ? encoded : (full ??= JSON.stringify(message));
