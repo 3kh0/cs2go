@@ -61,6 +61,7 @@ export class Navigation {
   private readonly seen: Int32Array;
   private stamp = 0;
   private readonly sites = new Map<number, NavArea[]>();
+  private readonly siteGoals = new Map<string, { revision: number; point: T.Vector3 }>();
   private readonly ladderEdges = new Map<string, { ladder: NativeLadder; up: boolean }>();
   private readonly polygons = new WeakMap<NavArea, PolygonQuery>();
   // Reused A* buffers; path() is not re-entrant.
@@ -384,6 +385,10 @@ export class Navigation {
     }
     if (this.collision && this.data.mapId && this.data.mapId !== "dust2") {
       const collision = this.collision;
+      // grounding depends on collision state, so reuse a goal only within one revision
+      const key = `${index}:${offsetX}:${offsetZ}`;
+      const cached = this.siteGoals.get(key);
+      if (cached?.revision === collision.revision) return cached.point.clone();
       const hulls = this.data.triggers?.sites.find((site) => site.site === index)?.hulls;
       const hull = { halfWidth: movement.hullRadius, height: movement.standingHeight };
       const select = (areas: readonly NavArea[]) => {
@@ -411,6 +416,7 @@ export class Navigation {
       const point = select(candidates) ?? (hulls ? select(this.areas) : undefined);
       if (!point)
         throw new Error(`No standing-clear native plant goal for ${this.data.mapId}/${index}`);
+      this.siteGoals.set(key, { revision: collision.revision, point: point.clone() });
       return point;
     }
     let cost = Infinity,
