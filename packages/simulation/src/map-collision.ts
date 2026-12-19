@@ -1220,11 +1220,12 @@ export class MapCollision {
     radius = 0.3,
     height = 1.65,
     grounded = false,
+    resolved = false,
   ) {
     if (!Number.isFinite(dt) || dt <= 0 || !Number.isFinite(velocity.x + velocity.z)) return;
     // Initial overlap can come from vertical movement. Never search for an
     // unrelated free point across a wall to repair it.
-    if (!this.resolveHorizontal(position, radius, height, velocity)) {
+    if (!resolved && !this.resolveHorizontal(position, radius, height, velocity)) {
       velocity.x = velocity.z = 0;
       return;
     }

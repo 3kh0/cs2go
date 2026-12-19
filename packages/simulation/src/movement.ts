@@ -167,7 +167,8 @@ export function movePlayer(
     position.y = floor;
     player.vertical = 0;
   }
-  if (!collision.resolveHorizontal(position, radius, hull)) {
+  const resolved = collision.resolveHorizontal(position, radius, hull);
+  if (!resolved) {
     position.y = oldY;
     player.vertical = 0;
   }
@@ -178,6 +179,7 @@ export function movePlayer(
     radius,
     hull,
     player.vertical <= 0 && (follow || player.grounded),
+    resolved,
   );
   if (player.vertical <= 0 && (follow || player.grounded)) {
     player.grounded = collision.followGround(position, radius, hull);

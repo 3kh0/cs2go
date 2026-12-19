@@ -4518,10 +4518,12 @@ export class Game {
         this.vertical = 0;
         this.grounded = true;
       }
-      if (
-        this.world.collision &&
-        !this.world.collision.resolveHorizontal(this.position, movement.hullRadius, this.hullHeight)
-      ) {
+      const resolved = !!this.world.collision?.resolveHorizontal(
+        this.position,
+        movement.hullRadius,
+        this.hullHeight,
+      );
+      if (this.world.collision && !resolved) {
         // A tight corner may have no horizontal escape. Keep the last clear
         // height so input can still move away instead of embedding the player.
         this.position.y = previousY;
@@ -4536,6 +4538,7 @@ export class Game {
           movement.hullRadius,
           this.hullHeight,
           this.vertical <= 0 && (followGround || this.grounded),
+          resolved,
         );
       } else {
         const nextX = this.position.x + this.velocity.x * dt;
