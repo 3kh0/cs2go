@@ -316,10 +316,10 @@ test("native idle motion continues with non-default showcase weapons and fire re
     const effect = g.utility.effects.at(-1)!;
     effect.age = 0.6;
     g.utility.renderEffects();
-    return { cells: effect.cells.length, instances: effect.visual?.mesh.count };
+    return { cells: effect.cells.length, points: effect.fire!.patch.fill.length };
   });
   expect(fire.cells).toBeGreaterThan(5);
-  expect(fire.instances).toBe(fire.cells * 3);
+  expect(fire.points).toBeGreaterThan(fire.cells * 3);
   await page.waitForTimeout(100);
   await page.screenshot({ path: "artifacts/cs2-fire-cards.png" });
   expect(errors).toEqual([]);

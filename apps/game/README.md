@@ -66,11 +66,23 @@ CS2 1.42.0.1 hides nothing by bone. It renders the local body through dedicated 
 These parts are approximations:
 
 - Shadow maps draw with three.js's own depth material, so the shadow shows the whole undistorted agent. A CS2 screenshot of the local shadow shows the same, but the game files do not say whether the local shadow comes from a separate undistorted draw. The carried weapon casts a shadow; `csgo_weapon` has a depth mode, but nothing found pins whether the local player's world weapon reaches the shadow pass.
-- The legs pose comes from this project's playback of CS2's native agent clips, not CS2's full animation graph, so layering, leaning and foot placement can differ.
+- The legs pose comes from this project's playback of CS2's native agent clips, not CS2's full animation graph, so layering and leaning can differ.
+- CS2's cone test would cut a raised knee open, so vertices skinned to the legs skip it here, vertices skinned to the arms never draw, and the cone's top lowers with the crouch.
+- The jump clip lifts the feet into view. 60% of the lift above ankle height is removed for the first-person body, so the legs hang below the eye. The amount was chosen by eye, not read from CS2.
 
 Materials shared with other rigs are cloned before patching, and the body's meshes ignore raycasts.
 
 Switching between clips blends the previous pose over the graph's global transition time into the new state: 0.2 seconds into idle, reloads and the silencer actions, 0.3 seconds into inspect, and none into shots and deploys. A shot that interrupts an inspect blends over 0.1 seconds, the time on the graph's `Actions` transition; that mapping and the 0.2-second fallback for the R8's `prepare` are an interpretation of a nested graph whose layers are not replicated here.
+
+## Foot placement
+
+`src/foot-ik.ts` sets living soldiers' feet, and the first-person legs, on the map after the animation mixer runs. It samples `MapCollision.floor` under each foot within 18 inches of the soldier's origin, lowers the hips when a foot has to reach a lower step (up to 12 inches), and solves each leg as two bones that bend in the plane the clip already bends them in. Feet tilt to the ground's normal, up to 35 degrees.
+
+Placement is full up to 1.2 m/s, fades out by 5.5 m/s, and is off in the air and on ladders. Bots that are off screen or more than 40 m away are skipped. In multiplayer the hips drop at most 2 inches, because the server's hit capsules do not follow them, so a foot can still hang above a deep step there. The clip's own pose is restored before every mixer update; a ragdoll starts from the placed pose. These limits and speeds were chosen for this project and are not CS2 values.
+
+## Grenade effects
+
+`src/grenade-effects.ts` plays the HE, flashbang, fire and decoy systems on the shared particle runtime (`src/particles.ts`), and adds scorch marks and lights. `src/flash-blindness.ts` covers a flashed player's view with white, which clears to a still of the frame they were flashed on and then to the live view. Sources and approximations are in `packages/assets/public/effects/grenades/README.md`. With effects detail on low, the lights are off.
 
 ## Tracers
 

@@ -1,0 +1,582 @@
+{
+  "author": "Valve",
+  "steamInf": "ClientVersion=2000952\nServerVersion=2000952\nPatchVersion=1.42.0.1\nProductName=cs2\nappID=730\nServerAppID=2347773\nSourceRevision=11314713\nVersionDate=Dec 07 2026\nVersionTime=13:47:54\n",
+  "depot": 2347770,
+  "depotManifest": "5999080774450858427",
+  "decoder": "Source2Viewer CLI 21.2.7894",
+  "processing": "grenades.json holds the 47 particle systems reachable from the HE, flashbang, molotov, incendiary and decoy effects, exported as effects/impacts' are, plus the derived flash_puff and he_dust systems. Particle textures are packed as effects/muzzle's (16 frames per sequence at 128 px, WebP quality 90), with each renderer's channel mix and colour lookup baked in. Fire overbright factors are multiplied by 0.28 and saturated blue lookup stops are darkened. flecks3.glb and fleks_color.webp are copies of effects/impacts'. scorch.webp holds scorch1_color and molotovscorch at 256 px.",
+  "inputs": {
+    "materials/decals/scorch1_color_tga_46cbff9b.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "dc9d1679",
+      "sha256": "c5e74e59a5e99f91dac4e0ebd19651fb2f5655ade948334049d1e7a7f2c0bb52",
+      "bytes": 23908
+    },
+    "materials/decals/scorch1_color_tga_dabe2680.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "ee1e5516",
+      "sha256": "6ccf48e108871015c980a18005515a2aba19f3300905b5a37fdad9fefb3dfaca",
+      "bytes": 23940
+    },
+    "materials/decals/scorch1_projected_triplanar.vmat_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "5bee7a6c",
+      "sha256": "bd7f1c9c4faa2fcfcf1341b26b2ba12b865559bd3b2bc8219ed038e275ba0a27",
+      "bytes": 2693
+    },
+    "materials/decaltests/molotovscorch_tga_1dd246a4.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "b56eb522",
+      "sha256": "4da0a6c54fd449313fd99a993d5b3c7a1d1571b19033baac43e16fbee7b33099",
+      "bytes": 23924
+    },
+    "materials/effects/yellowflare.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "cc034f38",
+      "sha256": "e1afee2db6d1edd15d98fbdb88d96fb4a8b03d3754ebe2702421f09963364ce7",
+      "bytes": 2516
+    },
+    "materials/particle/explosion_blasts/flame/explosion_blast_01_flame.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "f94781df",
+      "sha256": "0a68e0c7e77377df9de8e35294a3b2c9b59b75d49482f98c490477bad0005e4d",
+      "bytes": 304526
+    },
+    "materials/particle/explosion_blasts/heat/explosion_blast_01_heat.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "910752dd",
+      "sha256": "b98187ddae2a9810c6946b814913877567b96d79617f1761235b9d7dbae8d32a",
+      "bytes": 161399
+    },
+    "materials/particle/explosion_blasts/smoke/explosion_blast_01_smoke.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "f46a029e",
+      "sha256": "e0519d7040ff5383d0e3b4e8ad66ca2f3d2fd2809b0327bb79dff1d3049ed39f",
+      "bytes": 1217430
+    },
+    "materials/particle/explosion_fireballs/flame/explosion_fireball_01_flame.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "43f7f1a4",
+      "sha256": "9075562354f43808816c4fbd1664207319df11393a66a662d53780b074e05111",
+      "bytes": 418282
+    },
+    "materials/particle/explosion_fireballs/heat/explosion_fireball_01_heat.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "9d76da68",
+      "sha256": "edcbf5fb880d68fe1e9ceeffaabf20187517e1d246738508789ceb2822c27cf8",
+      "bytes": 587265
+    },
+    "materials/particle/explosion_fireballs/smoke/explosion_fireball_01_smoke.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "c947342b",
+      "sha256": "82db52f28029cb35818e10a311afa080a911cd37855a52af820243cd7f42fb95",
+      "bytes": 2436737
+    },
+    "materials/particle/fire_gas/fire_gas_batch_a_v2.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "b3a9e0de",
+      "sha256": "05d6e35ed26f72c4e3626c695e938a7e5f6ac5937063be280383c3e07f1755b6",
+      "bytes": 2481038
+    },
+    "materials/particle/fire_onsurface/fire_onsurface.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "d59f45a5",
+      "sha256": "b1f7a920e1973145318c4b28e1332b6db51c09d5a57b8acde8ddb97f25620991",
+      "bytes": 2070665
+    },
+    "materials/particle/fire_small_sim/fire_small_sim_a.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "308b2fb0",
+      "sha256": "d182da787442ab688a9a1edc4ba2ca7e6f7b8019e701b1cc1eba051d654cdf31",
+      "bytes": 2698957
+    },
+    "materials/particle/fire_small_sim/fire_small_sim_a_v02.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "5083a83e",
+      "sha256": "cfbf3c6c161b5df735a12ad968cbeb062c1ae2600c1129b69cc7f5d5e258e7c7",
+      "bytes": 7535503
+    },
+    "materials/particle/fire_small_sim/fire_small_sim_b.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "962e3958",
+      "sha256": "97e0f72314154f93e8cc8f850b0879e56b08510145e2ddb58a1c16040211b67b",
+      "bytes": 1399307
+    },
+    "materials/particle/fire_small_sim/fire_small_sim_b_desat.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "57a67431",
+      "sha256": "f1cd71e9c7febd676647c64c19e30b73f2a12870b40a822e24ff2d955616915f",
+      "bytes": 1295417
+    },
+    "materials/particle/impact/fleks.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "a084468b",
+      "sha256": "8c54328fd5c0909cc1477b97ed40a54fec02f3ee4a847edf196dfcba3befc999",
+      "bytes": 100258
+    },
+    "materials/particle/impact/fleks_glow.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "063370e7",
+      "sha256": "05536d360dbfa25bf152f62f5434d75ac151c40bc31c2786f476e447b8620a7d",
+      "bytes": 30912
+    },
+    "materials/particle/particle_anamorphic_lens.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "08645ede",
+      "sha256": "ef6d8ef2d598298da8358145cb78905848756a9c32f8cd24289fb6a99a72c68e",
+      "bytes": 25374
+    },
+    "materials/particle/particle_flares/aircraft_white.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "580be22a",
+      "sha256": "279d1eb3719f3f495330050ab04757b532dbd5536fb997d9289bc2ef5f578aab",
+      "bytes": 34816
+    },
+    "materials/particle/particle_flares/particle_flare_001.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "b94db7a8",
+      "sha256": "a71d322315cbcaad5104225c7755282aa0d7cf9acdd73a5ede57113fcfc5a68c",
+      "bytes": 122093
+    },
+    "materials/particle/shells/particle_shells.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "17b1cbf5",
+      "sha256": "aea839787c2d6271fb47fd89f3abbdcf7ecf5ac4c92ec8594e075624460b2d34",
+      "bytes": 46012
+    },
+    "materials/particle/simulated/steam/wispy_steam_set.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "4147c104",
+      "sha256": "2cef321a3648302d98b629991734d4d33d60774317fd672d862240757b693b8f",
+      "bytes": 1237785
+    },
+    "materials/particle/smoke1/smoke1.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "1cad0020",
+      "sha256": "0fbafe4990be91245e2af22f733efff0470ad2d244c576175300738da2f147da",
+      "bytes": 75190
+    },
+    "materials/particle/sparks/sparks.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "fae74e4c",
+      "sha256": "18032aad16f4e263a7439540418279f8487b334fde1d8b965936def54e38f145",
+      "bytes": 45980
+    },
+    "materials/particle/sparks/sparks_burst.vtex_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "0f6d0b09",
+      "sha256": "345a53800d81cfc2d7e8903cea6cd60db3c8c0211236bbfea2b674aa47ef3132",
+      "bytes": 415687
+    },
+    "particles/explosions_fx/explosion_flashbang.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "bee8cceb",
+      "sha256": "f237bea852eab04adca672cf5be9ecb425db279302596e5e2003147b78beef73",
+      "bytes": 3532
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "444fb19f",
+      "sha256": "25308cd5340ed869ff6015d8773efb870c32e596554068b34789c4adadbcf1c1",
+      "bytes": 4117
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief_debris.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "49fbcbe5",
+      "sha256": "e97153749d917d34a6aed3d1405ba875fc21c2206999893f1a3f9aff9f0256f7",
+      "bytes": 4044
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief_debris_small.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "534a217e",
+      "sha256": "816fd30b0b846492c694043561e2a04ecf9312fc6d98e81f441ab81ba7a509c8",
+      "bytes": 3717
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief_embers.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "9d5be8c3",
+      "sha256": "6c56d55ca21ed74a38607cf5125287457cc918fd97550f408fe1af79ae683849",
+      "bytes": 4599
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief_flash_ana.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "ea3a2b2c",
+      "sha256": "df5a901d19baf4b9a35263686f5736e9f3983ee8fe1c195d078b525c7cf53af5",
+      "bytes": 3662
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief_heattrails.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "fed3b222",
+      "sha256": "9e626962d66cf6ec94a7bdf03ad8b73b9addbd54a16e965e82da6805a52b17ae",
+      "bytes": 4797
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief_smoke_blasts.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "aeb4276b",
+      "sha256": "69dcb2713669bead6b1495e5984f4d45746a8169fb246be0c2e8d1b00bc86f25",
+      "bytes": 5487
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief_smoke_core.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "aef9545a",
+      "sha256": "a3e231af182ab95552477d453a388749179f885272b71842224d986dd76c657c",
+      "bytes": 5329
+    },
+    "particles/explosions_fx/explosion_hegrenade_brief_smoke_ground.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "a313d8d7",
+      "sha256": "e8e6141ef654b55bd34d93a649cc30477ee025ce4d48cd54029f755fd4e89006",
+      "bytes": 5271
+    },
+    "particles/inferno_fx/incendiary_child_flame01a.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "729edee3",
+      "sha256": "a015f23baea652ad8e9773e6acb382308c6fbce5d2f8f00801ef67684f139ee6",
+      "bytes": 6785
+    },
+    "particles/inferno_fx/incendiary_child_flame03a.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "e06388ce",
+      "sha256": "e7dce335fee21e99ad40ce8ffee6a45894ded08d1f40ad5169e8d905e517b2fe",
+      "bytes": 6095
+    },
+    "particles/inferno_fx/incendiary_fire01.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "000185f6",
+      "sha256": "2d61b4b023a16c72b1342d98e1d6b7aba9487c3cc4719286427456e0feb4b8ef",
+      "bytes": 1674
+    },
+    "particles/inferno_fx/incendiary_groundfire.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "5b3c029a",
+      "sha256": "f90a518610b314275afd48d379586bb15bf191d120fd01a9e50e420363e3bb4b",
+      "bytes": 3731
+    },
+    "particles/inferno_fx/incendiary_groundfire_climbingoutline.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "c9e75253",
+      "sha256": "58933875b20fcd33799d6ef3a6fa7ffdf99b53c9ffae15c59bc5ad4e8ffbb263",
+      "bytes": 5609
+    },
+    "particles/inferno_fx/incendiary_groundfire_climbingset.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "c1703999",
+      "sha256": "256df5646ff92697c51cfcbb9ae6331bdd4f5d51d67291faef448ba2082aa8e6",
+      "bytes": 4370
+    },
+    "particles/inferno_fx/incendiary_groundfire_filler_replicator.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "78ad0a2f",
+      "sha256": "793e894463fe7b17360b855e6cc6145c8f3db0e340d541f8840089694f58569d",
+      "bytes": 5385
+    },
+    "particles/inferno_fx/incendiary_groundfire_filltest.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "414af5a1",
+      "sha256": "cae40d16cf31d6fefae1e1937f4e860a50d811c97327eff51d5534b2ad3db0ed",
+      "bytes": 3807
+    },
+    "particles/inferno_fx/incendiary_groundfire_main_center.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "59239698",
+      "sha256": "15b4e26d5448bd6bf8399378f0ca7b82c73b9e2b5d20b5e5993143d69474696e",
+      "bytes": 6209
+    },
+    "particles/inferno_fx/incendiary_groundfire_outline.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "15638191",
+      "sha256": "baa1be971ed12568d99bfbd806aab89f3fe715f932f830cf600e340fc1554fec",
+      "bytes": 5415
+    },
+    "particles/inferno_fx/incendiary_groundfire_outlineset.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "9d0f9765",
+      "sha256": "0c30dcec424fb351a63f17d9319e31ec7c7b9ad730c151941ba4e7ee95ce3108",
+      "bytes": 3487
+    },
+    "particles/inferno_fx/incendiary_groundfire_snapshot_child_base.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "b4763085",
+      "sha256": "7c50dc64a44205aade7ad4acbd44c2456fc1623caec50199a8306df59c0b417e",
+      "bytes": 6075
+    },
+    "particles/inferno_fx/molotov_child_flame01a.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "8c6d7f6a",
+      "sha256": "ad704bf6fdf30086c16501e6a70398129513fc8935823292d7649a0286af9718",
+      "bytes": 6032
+    },
+    "particles/inferno_fx/molotov_child_flame03a.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "f91c95a3",
+      "sha256": "5d4ffa53597a006c31b79c0520f9d61d31dea0617c82928046c30308e79a91f4",
+      "bytes": 6389
+    },
+    "particles/inferno_fx/molotov_fire01.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "6e38c7ad",
+      "sha256": "07e6704c6b81e2adb7aa0d1541bca7a1253fa1621d4fbe38a5c27634bef070ec",
+      "bytes": 1671
+    },
+    "particles/inferno_fx/molotov_groundfire.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "5ab4c038",
+      "sha256": "87b3a59c9a15b216fc8006a0707bff195de9f350442aec9b09c96a625c0aae3e",
+      "bytes": 3048
+    },
+    "particles/inferno_fx/molotov_groundfire_climbingoutline.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "a2da4b04",
+      "sha256": "812c5a6baf171c26129ed24335ce3223f46ce2493151335923b54cd5107305de",
+      "bytes": 5032
+    },
+    "particles/inferno_fx/molotov_groundfire_climbingset.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "0d1ef2f4",
+      "sha256": "d9298254599d73bd1f716cd2df9fdb7339486c94759e069096c1455c895c4298",
+      "bytes": 4221
+    },
+    "particles/inferno_fx/molotov_groundfire_endcap_ground.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "149dbe43",
+      "sha256": "d467a7bc2b3d579692cbb183c1df4956d10d4b26fcbe969a2345b388a0f593b9",
+      "bytes": 4419
+    },
+    "particles/inferno_fx/molotov_groundfire_endcap_ground_swirly.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "d5b38972",
+      "sha256": "086644152de4c873b32e1227b86c36fac1d672d0b2c9337c40b23a8c518fa8e6",
+      "bytes": 4905
+    },
+    "particles/inferno_fx/molotov_groundfire_endcap_groundsmoke.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "09810ecf",
+      "sha256": "682a7091a9760c0c697abfa374054ffeff700532b49ef239b1a76cc01cd0f180",
+      "bytes": 4398
+    },
+    "particles/inferno_fx/molotov_groundfire_endcap_wall.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "5b10b3f6",
+      "sha256": "59e24171ea3eaf1efa434c67d8524c2539a5777afc070d7a5926363b7a5aab70",
+      "bytes": 5145
+    },
+    "particles/inferno_fx/molotov_groundfire_filltest.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "dd4ee9bf",
+      "sha256": "1cdaf64c90091136f714955db20b5e17867810c82b039c95ec282a087a26c8aa",
+      "bytes": 4171
+    },
+    "particles/inferno_fx/molotov_groundfire_main_center.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "f6a8a1a2",
+      "sha256": "ec6536c2ddf2e890daab9e916ee1b4327c1312bdb017bad317733bd03a4667bb",
+      "bytes": 5646
+    },
+    "particles/inferno_fx/molotov_groundfire_main_fancy.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "9739be77",
+      "sha256": "ab404e62d60dc4273155c88eb413ef3b8236c9446c88757b06c3754064ba29ba",
+      "bytes": 5618
+    },
+    "particles/inferno_fx/molotov_groundfire_outline.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "164fc38c",
+      "sha256": "5483ecea81c9988a39768a0ca94dee72080c705ddf81dea33e81a769c926eeed",
+      "bytes": 5044
+    },
+    "particles/inferno_fx/molotov_groundfire_outlineset.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "b350944d",
+      "sha256": "a84e91ab3be6f61f6bbcede0beac0ca711d04344e59bfe5ac80e881965578b8a",
+      "bytes": 3580
+    },
+    "particles/inferno_fx/molotov_groundfire_remnant.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "e264d80c",
+      "sha256": "9923115ac6e6ae1f63e477f9557bd6ce0f0dc4327dfd37520cf032743b163c96",
+      "bytes": 4308
+    },
+    "particles/inferno_fx/molotov_groundfire_snapshot_child_base.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "156227b5",
+      "sha256": "2babf22c41b7a673bf6d498e580a8667122e05ca423a427365daf239f7670d5b",
+      "bytes": 5923
+    },
+    "particles/weapons/cs_weapon_fx/weapon_decoy_ground_effect.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "a9b3b19f",
+      "sha256": "84340d75f0a44909ddd0c610dc55cd538ceecb60c5dae4c5330a8a8d104beb0d",
+      "bytes": 1771
+    },
+    "particles/weapons/cs_weapon_fx/weapon_decoy_ground_effect_shot.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "fa75ead9",
+      "sha256": "1ad39969a63786ed01286ceb7bd103098cce9d8a4c25947b41edfe15f433799f",
+      "bytes": 1466
+    },
+    "particles/weapons/cs_weapon_fx/weapon_decoy_ground_embers_01.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "17f53c39",
+      "sha256": "9c4348afc9ab1f45ece028d13a6f6c0c70132c05a583410b8893d1a0a3f98f1e",
+      "bytes": 2434
+    },
+    "particles/weapons/cs_weapon_fx/weapon_decoy_ground_low_02.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "923e591f",
+      "sha256": "a5a5c2177a7e6e3eaeffddb577ed1e11f1b843610a809aa9eebb6a3f24c674f6",
+      "bytes": 2319
+    },
+    "particles/weapons/cs_weapon_fx/weapon_decoy_ground_low_03.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "0f3ade0d",
+      "sha256": "e9f9fcf5a5b6bc0fd0ac8ec02cb5217a027b9593e316bd81b6988ff924710128",
+      "bytes": 2422
+    },
+    "particles/weapons/cs_weapon_fx/weapon_decoy_ground_low_04.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "34ab7e7c",
+      "sha256": "be02f06796e7dca254104ff147582584beb48532134d61d42694a2e6b20fe0a4",
+      "bytes": 2113
+    },
+    "particles/weapons/cs_weapon_fx/weapon_decoy_ground_primary_01.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "02f6d961",
+      "sha256": "0930e09f83d86d4597c48d4aa05bf3aec3f09c635dfdfe4f15ee603635a90fe3",
+      "bytes": 2486
+    },
+    "particles/weapons/cs_weapon_fx/weapon_decoy_ground_smoke_01.vpcf_c": {
+      "vpk": "game/csgo/pak01_dir.vpk",
+      "crc32": "5b760cf6",
+      "sha256": "0691eee4b405aa9cad17812330e777ce462ce9fa19f32ffd302f11ed5a0c6fb2",
+      "bytes": 2679
+    },
+    "models/particle/flecks3.vmdl_c": {
+      "vpk": "csgo/pak01_dir.vpk",
+      "crc32": "148d1039",
+      "sha256": "1f2c0fd17fd089b476de6203a318263d1ff598b9802ef4d7e518c2d8b75b93d4",
+      "bytes": 181648
+    }
+  },
+  "files": {
+    "aircraft_white.webp": {
+      "sha256": "6ec72a06b58415ee9f48aa48fc81a80d18125e91ec4fecd92b169eedfeeaffad",
+      "bytes": 1850
+    },
+    "explosion_blast_01_flame-7cb923.webp": {
+      "sha256": "d74395267356f297ef25e08e9f84f26420bd0c391ade3bb08eaffc88b5865413",
+      "bytes": 67914
+    },
+    "explosion_blast_01_heat-a3459a.webp": {
+      "sha256": "7ed0d550d677b29a1bccb45294b953e49cc878459e7b63104d7cfd8d4601924b",
+      "bytes": 124952
+    },
+    "explosion_blast_01_smoke.webp": {
+      "sha256": "fc91d106f1af89396ce5183b3cbae5c4cd02397dce9b4a8f52b9108b1e0f3225",
+      "bytes": 288424
+    },
+    "explosion_fireball_01_flame-8f9f84.webp": {
+      "sha256": "2ab82f5b16a31b3f97712753f7840e971058f59ae8cd201b0abe62505a5a997a",
+      "bytes": 179084
+    },
+    "explosion_fireball_01_heat-c874f0.webp": {
+      "sha256": "720a2df27dc054f63b5233c5488a4a2651b62a211110928c91fa2ba705a5a55b",
+      "bytes": 283330
+    },
+    "explosion_fireball_01_smoke.webp": {
+      "sha256": "3eaa6af3f79b46066c9746e2d7163656f25b1474f0b46ec891f76dcf8d8dd1c5",
+      "bytes": 336602
+    },
+    "fire_gas_batch_a_v2.webp": {
+      "sha256": "515b2f69a817b66a5d8bcda2f48b5114cda9f630d8887c618b6ac2d6fdd4e0f7",
+      "bytes": 370990
+    },
+    "fire_onsurface.webp": {
+      "sha256": "92f278fe9482a94d2badcdf814c361f88319af63d51f3141214bdf55bf3ddce1",
+      "bytes": 269054
+    },
+    "fire_small_sim_a-6d8a62.webp": {
+      "sha256": "db91f585d36c562ad5ead7d62edb653498243e91210a9732d1a8151193b12191",
+      "bytes": 305240
+    },
+    "fire_small_sim_a_v02-242c3e.webp": {
+      "sha256": "7a2236fb8a011756af6b3957492e0d0cb128150de83c02a80210bf4e6cc630e5",
+      "bytes": 176358
+    },
+    "fire_small_sim_a_v02-6670c8.webp": {
+      "sha256": "6ea3734579e5d239cb6ec0421efdb5c0f316e402f014cee339a2912867d1aaa5",
+      "bytes": 469570
+    },
+    "fire_small_sim_a_v02-b30e8c.webp": {
+      "sha256": "45e62481228dde34172ec00b7c2a87812160e837ddb319aa672cd8454fd75349",
+      "bytes": 490116
+    },
+    "fire_small_sim_b-3be4b7.webp": {
+      "sha256": "e165df5aecad20edfc552158a3f9394fbf97ca85adc74f04988efa75289bf37d",
+      "bytes": 328616
+    },
+    "fire_small_sim_b_desat-a1e1e4.webp": {
+      "sha256": "449e9a937e4be68abb1acab1f31e8e7488eeb32ca7d2bf470698799220df30b1",
+      "bytes": 305602
+    },
+    "fire_small_sim_b_desat-db289b.webp": {
+      "sha256": "2473f5603d239a44d9f0843135fb5b4be6b1ea9aabfb876d8ccffcfeb2bbff9d",
+      "bytes": 297930
+    },
+    "flecks3.glb": {
+      "sha256": "6e4e725831b1004c8d29a89f462679c46043e04dda20d4311f232025ac321b80",
+      "bytes": 19112
+    },
+    "fleks.webp": {
+      "sha256": "5f7f988ad54d62e8531fb470f6dd2a8d2963af69ed88cddc714b333f4a0faf47",
+      "bytes": 67270
+    },
+    "fleks_color.webp": {
+      "sha256": "ca5acfc03e94b13d2240c2296908ac1248717c737fd6a1ec355e30a054839756",
+      "bytes": 17820
+    },
+    "fleks_glow.webp": {
+      "sha256": "cfbb8d4e8ee5ce17c78abed5e6b1fad99ade0f2752ceb979bc3f30a8f3f07523",
+      "bytes": 15578
+    },
+    "grenades.json": {
+      "sha256": "7e459ddb972107786226421f6a0b9f5f0bfb1fbbb3620655084c4629971d0e0f",
+      "bytes": 161468
+    },
+    "particle_anamorphic_lens.webp": {
+      "sha256": "ca0a90b681f1b5910adeaaed69e7d8b457c6ee51e3be72211c8081318a19ed96",
+      "bytes": 1290
+    },
+    "particle_flare_001-ecbbee.webp": {
+      "sha256": "406bc3dcfe9e31aa51de1b2d77c619492ae106dff7bc12a72c5404f4bf3b013c",
+      "bytes": 5806
+    },
+    "particle_shells.webp": {
+      "sha256": "ad1b066e033df60beb89be31c3bf0adb057758d3e5bf70de232224005e519f38",
+      "bytes": 7472
+    },
+    "scorch.webp": {
+      "sha256": "66cdb6971b08d4cf49f0aae08f9fd671d6c65f336b611bc11900c4d4ab65fe83",
+      "bytes": 33154
+    },
+    "smoke1.webp": {
+      "sha256": "2c536ad5eaaeb3bf9722195c70c8ca1260b59508c9f858847bd77a986d5e8f05",
+      "bytes": 67346
+    },
+    "sparks.webp": {
+      "sha256": "daa3b04dc0b92915829abc2f42ccfbc4cfd47b3f6e70a8a8cae735d6ecf9f217",
+      "bytes": 15904
+    },
+    "sparks_burst-94b75f.webp": {
+      "sha256": "723efba7a8716d39ee949b889ab473b9a97d30a7c76c22e3db00f4ea21623b09",
+      "bytes": 80844
+    },
+    "wispy_steam_set.webp": {
+      "sha256": "6cc3760716944e3c4ed7c89fd7657e3f48a56e1aa432352903b2d0e9ce1c0694",
+      "bytes": 248412
+    },
+    "yellowflare.webp": {
+      "sha256": "eb9870018f261c35061655223fdc0678f0b9e146524d98bd23db4b3e25388629",
+      "bytes": 296
+    }
+  }
+}

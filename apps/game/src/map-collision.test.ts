@@ -213,6 +213,18 @@ describe("imported map collision", () => {
     expect(velocity.z).toBeCloseTo(2, 2);
     expect(collision.blocked(position.x, position.z, 0)).toBe(false);
   });
+  it("reports the upward normal of the floor it returns", () => {
+    const low = new T.Mesh(new T.BoxGeometry(6, 0.2, 6));
+    const slope = new T.Mesh(new T.BoxGeometry(4, 0.2, 4));
+    slope.position.y = 1;
+    slope.rotation.z = Math.PI / 9;
+    const collision = new MapCollision([low, slope]);
+    const normal = new T.Vector3();
+    collision.floor(0, 0, 3, -1, normal);
+    expect(normal.angleTo(new T.Vector3(0, 1, 0))).toBeCloseTo(Math.PI / 9, 4);
+    collision.floor(0, 0, 0.5, -1, normal);
+    expect(normal.y).toBeCloseTo(1, 5);
+  });
   it("uses invisible brushes for movement without blocking sight or bullets", () => {
     const ramp = new T.Mesh(new T.BoxGeometry(4, 1, 4));
     ramp.position.y = 0.5;

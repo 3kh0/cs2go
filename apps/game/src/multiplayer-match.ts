@@ -688,14 +688,18 @@ export class MultiplayerMatch {
         }
       } else if (event.kind === "utility-sound") {
         const point = new T.Vector3(event.point.x, event.point.y, event.point.z);
-        if (event.sound === "decoy-shot") g.worldSound("bot", point, event.weapon);
-        else
+        if (event.sound === "decoy-shot") {
+          g.worldSound("bot", point, event.weapon);
+          g.grenades?.decoyShot(point);
+        } else {
+          if (event.sound === "decoy-explode") g.grenades?.decoyPop(point);
           g.soundscape.play(
             event.sound === "bounce" ? `utility-${event.utility}-bounce` : "utility-decoy-explode",
             false,
             "sand",
             point,
           );
+        }
       } else if (event.kind === "kill") {
         if (deathmatch && event.killer === local.id && event.victim !== local.id) {
           const points = deathmatchKillPoints(event.weapon);

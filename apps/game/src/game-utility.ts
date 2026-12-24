@@ -9,8 +9,9 @@ import {
   SMOKE_CELL_RADIUS,
   type SceneDepthConsumer,
 } from "./smoke-renderer";
-import { UtilityVisual } from "./utility-effects";
+import type { GrenadeDecoy, GrenadeFire } from "./grenade-effects";
 import type { PreparationScope } from "./shader-preparation";
+import { FlashBlindness } from "./flash-blindness";
 import { GrenadeHandling } from "./grenade-handling";
 import { grenadeLaunch, grenadePhysics, advanceGrenade } from "./grenade-physics";
 import { GrenadeView } from "./grenade-view";
@@ -59,7 +60,8 @@ type Effect = {
   materials: T.MeshStandardMaterial[];
   batch?: T.InstancedMesh;
   smoke?: SmokeRenderer;
-  visual?: UtilityVisual;
+  fire?: GrenadeFire;
+  decoy?: GrenadeDecoy;
   holes: number[];
   cleared: number;
   pulse: number;
@@ -88,6 +90,7 @@ export class GameUtility {
     setDepth: (texture, viewport, inverseProjection) => {
       this.game.world.nativeEffects?.setDepth(texture, viewport, inverseProjection);
       this.game.world.nativeWater?.setDepth(texture, viewport, inverseProjection);
+      this.game.grenades?.setDepth(texture, viewport, inverseProjection);
     },
   };
   inventory = emptyGrenades();
@@ -115,7 +118,7 @@ export class GameUtility {
   actorCenter = new T.Vector3();
   cooldown = 0;
   think = 0;
-  overlay?: HTMLDivElement;
+  readonly flashBlindness = new FlashBlindness();
   sphere = new T.SphereGeometry(1, 18, 12);
   cylinder = new T.CylinderGeometry(0.045, 0.045, 0.14, 8);
   private readonly retainedPreparationRoots: T.Object3D[] = [];
@@ -132,8 +135,7 @@ export class GameUtility {
       const cells = [new T.Vector3()];
       const smoke = new SmokeRenderer(cells, this.sphere);
       this.retainedPreparationRoots.push(smoke.batch);
-      for (const kind of ["fire", "flash", "blast"] as const)
-        this.retainedPreparationRoots.push(new UtilityVisual(kind, cells).mesh);
+      this.retainedPreparationRoots.push(...(this.game.grenades?.preparationRoots() ?? []));
     }
     return this.retainedPreparationRoots;
   }
@@ -257,6 +259,8 @@ export class GameUtility {
     this.nativeDepth.color = waterVisible ? water!.color : undefined;
     const effectsVisible =
       !workerWorld && (this.game.world.nativeEffects?.needsDepth(camera) ?? false);
+    const lightsVisible =
+      this.game.grenades?.needsDepth(camera, this.game.settings.effectsDetail !== "low") ?? false;
     const draw = () =>
       this.smokeComposite.render(
         this.game.renderer,
@@ -264,7 +268,7 @@ export class GameUtility {
         this.game.camera,
         this.visibleSmoke,
         this.game.settings.effectsDetail === "low",
-        waterVisible || effectsVisible ? this.nativeDepth : undefined,
+        waterVisible || effectsVisible || lightsVisible ? this.nativeDepth : undefined,
         workerWorld ?? this.game.world.nativeCoverage?.renderDepth,
         !!this.game.world.frameComposite,
       );
@@ -286,19 +290,10 @@ export class GameUtility {
       // arrays. Clear transients at the render boundary, after simulation exits.
       if (this.projectiles.length || this.effects.length || this.blind.size || this.selected)
         this.reset(true);
-      if (this.overlay) this.overlay.style.opacity = "0";
+      this.flashBlindness.clear();
       return;
     }
-    if (!this.overlay) {
-      this.overlay = document.createElement("div");
-      this.overlay.id = "flash-blindness";
-      this.overlay.style.cssText =
-        "position:fixed;inset:0;background:white;pointer-events:none;z-index:15;opacity:0";
-      document.getElementById("app")!.append(this.overlay);
-    }
-    this.overlay.style.opacity = g.dead
-      ? "0"
-      : String(Math.min(1, (this.blind.get("player") ?? 0) / 1.2));
+    this.flashBlindness.update(g.dead ? 0 : (this.blind.get("player") ?? 0));
 
     const smokeSamples = smokeSampleBudget(
       this.effects.reduce(
@@ -309,15 +304,6 @@ export class GameUtility {
     );
     for (const e of this.effects) {
       const fade = Math.min(1, e.age * 2, Math.max(0, grenadeData[e.kind].duration - e.age));
-      if (e.visual) {
-        e.visual.update(
-          e.age,
-          e.kind === "he" || e.kind === "flash"
-            ? Math.max(0, 1 - e.age / grenadeData[e.kind].duration)
-            : fade,
-        );
-        continue;
-      }
       if (e.smoke) {
         e.smoke.update(e.age, fade, this.clock, e.holes, e.cleared, smokeSamples);
         continue;
@@ -508,6 +494,7 @@ export class GameUtility {
     for (const e of this.effects) this.removeEffect(e);
     this.projectiles = [];
     this.effects = [];
+    this.game.grenades?.clear();
     this.blind.clear();
     this.botCooldown.clear();
     this.entries.clear();
@@ -516,7 +503,7 @@ export class GameUtility {
     this.selected = null;
     this.cooldown = 0;
     if (!preserveInventory) this.inventory = emptyGrenades();
-    if (this.overlay) this.overlay.style.opacity = "0";
+    this.flashBlindness.clear();
   }
   spawnPlayer(preserve: boolean) {
     this.cancelThrow();
@@ -539,7 +526,11 @@ export class GameUtility {
     for (const m of e.materials) m.dispose();
     e.batch?.dispose();
     e.smoke?.dispose();
-    e.visual?.dispose();
+    if (e.fire) this.game.grenades?.endFire(e.fire);
+    if (e.decoy) this.game.grenades?.endDecoy(e.decoy);
+    e.mesh.traverse((node) => {
+      if (node instanceof T.SkinnedMesh) node.skeleton.dispose();
+    });
   }
   clearSight(from: T.Vector3, to: T.Vector3) {
     return !this.effects.some(
@@ -677,6 +668,7 @@ export class GameUtility {
       } else if (e.kind === "decoy" && e.pulse <= 0) {
         e.pulse = 0.35 + Math.random() * 0.5;
         g.worldSound("bot", e.position, e.weapon);
+        g.grenades?.decoyShot(e.position);
         for (const b of g.bots)
           if (b.health > 0 && b.team !== e.team && b.group.position.distanceTo(e.position) < 30) {
             b.memory.copy(e.position);
@@ -687,6 +679,7 @@ export class GameUtility {
         if (e.kind === "decoy") {
           this.areaDamage(e, 5, 2);
           g.soundscape.play("utility-decoy-explode", false, "sand", e.position);
+          g.grenades?.decoyPop(e.position);
         }
         this.removeEffect(e);
         this.effects.splice(i, 1);
@@ -807,14 +800,25 @@ export class GameUtility {
           .expandByScalar(SMOKE_CELL_RADIUS + 1e-6);
         effect.smoke = new SmokeRenderer(effect.cells, this.sphere);
         effect.mesh.add(effect.smoke.batch);
-      } else {
-        effect.visual = new UtilityVisual("fire", effect.cells);
-        effect.mesh.add(effect.visual.mesh);
+      } else
+        effect.fire = g.grenades?.fire(
+          p.kind as "molotov" | "incendiary",
+          p.position,
+          effect.cells,
+          fireParameters.spacing,
+          data.duration,
+        );
+    } else if (p.kind === "decoy") {
+      // the grenade itself stays on the ground while it fires
+      const model = createGrenadeModel("decoy", true);
+      if (model) {
+        model.position.copy(p.position);
+        model.rotation.set(0, Math.random() * Math.PI * 2, Math.PI / 2);
+        effect.mesh.add(model);
       }
-    } else if (p.kind !== "decoy") {
-      effect.visual = new UtilityVisual(p.kind === "flash" ? "flash" : "blast", [p.position]);
-      effect.mesh.add(effect.visual.mesh);
-    }
+      effect.decoy = g.grenades?.decoy(p.position);
+    } else if (p.kind === "he") g.grenades?.he(p.position);
+    else g.grenades?.flash(p.position);
     if (this.effects.length >= 48) {
       this.removeEffect(this.effects[0]);
       this.effects.shift();

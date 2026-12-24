@@ -61,7 +61,7 @@ The engine code that places impacts is not in the content depot, so these points
 - **Collision and bouncing.**
   - The trace hits front faces only, as mesh traces do. A ray that starts inside a solid reports nothing, as in VRF.
   - A bounce that `flRandomDirScale` scatters into the surface is mirrored back out. Otherwise the particle would end behind the surface and fall through it, because a trace that starts inside a solid reports nothing. This is a deviation from VRF.
-- **Not played.** The one reachable screen-space system (`impact_screen_smoke_small`, `m_bScreenSpaceEffect`) is not played, and `C_OP_ConstrainDistance`, which only that system uses, is not ported.
+- **Not played.** The one reachable screen-space system (`impact_screen_smoke_small`, `m_bScreenSpaceEffect`) is not played.
 - **Multiplayer.** Multiplayer impact events carry no surface property, so the client probes its own collision under the hit point to find one.
 - **Textures and the puff.** Atlases hold at most 16 frames per sequence. The puff's dirt mask (`TextureMask1`) is not applied.
 

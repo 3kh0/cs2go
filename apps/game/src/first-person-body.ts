@@ -1,5 +1,6 @@
 import * as T from "three";
 import { assetFetch } from "./asset-url";
+import type { FootGround } from "./foot-ik";
 import { movement } from "./physics";
 import {
   animateSoldier,
@@ -27,6 +28,8 @@ const legsNearZ = 6.6;
 // r_csgo_gpu_opt_firstpersonlegs_visible_angle: the legs layers are skipped
 // unless the view pitches at least this far below the horizon.
 const visibleAngle = T.MathUtils.degToRad(40);
+// The jump clip lifts the feet into view; this share of that lift is removed.
+const AIR_EXTENSION = 0.6;
 // Green channel of core/textures/dev/blue_noise_256.vtex, the texture
 // scenesystem.dll binds as BlueNoise.
 const blueNoisePath = "/effects/first-person-legs/blue-noise-256-g.bin";
@@ -64,15 +67,18 @@ export type FirstPersonBodyPose = {
   plant: number;
   weapon: number;
   suppressed: boolean;
+  ground?: FootGround;
 };
 
 const vertexPars = /* glsl */ `
 uniform vec3 firstPersonOrigin;
 uniform float firstPersonDown;
 uniform float firstPersonVisible;
+attribute float firstPersonLeg;
 varying vec3 firstPersonObject;
 varying vec3 firstPersonWorld;
 varying float firstPersonNear;
+varying float firstPersonLegWeight;
 `;
 // csgo_character / csgo_legs_prepass VS, with g_flFirstpersonLegsFade > 0:
 //   t = pow(saturate((posOs.z + 1) * 0.0125) * 0.5 * saturate(-viewForward.z)^2, 1.5)
@@ -85,6 +91,7 @@ varying float firstPersonNear;
 const vertexMain = /* glsl */ `
 vec4 firstPersonWs = modelMatrix * vec4(transformed, 1.0);
 firstPersonWorld = firstPersonWs.xyz;
+firstPersonLegWeight = firstPersonLeg;
 firstPersonObject = (firstPersonWs.xyz - firstPersonOrigin) / ${unit};
 #include <project_vertex>
 float firstPersonT = pow(max(
@@ -107,15 +114,21 @@ if (firstPersonDown > 0.0)
 const fragmentPars = /* glsl */ `
 uniform float firstPersonFade;
 uniform float firstPersonHeight;
+uniform float firstPersonApex;
 uniform sampler2D firstPersonNoise;
 varying vec3 firstPersonObject;
 varying vec3 firstPersonWorld;
 varying float firstPersonNear;
+varying float firstPersonLegWeight;
 `;
 // csgo_legs_prepass PS: discard unless
 //   smoothstep(fade - 35, fade, |eye - posWs|) *
 //   step(0.8, dot(normalize(posOs - (0, 0, 55)), (0, 0, -1))) * 6 - 1.5
 //   + BlueNoise.Load(int2(SV_Position.xy) & 255).y >= 0
+// The leg weight is an addition: a raised knee leaves that cone, which would
+// slice the leg open, so vertices skinned to the legs skip the cone test. Arms
+// are negative and never draw. The cone's top also lowers with the crouch, which
+// otherwise brings the sleeves and collar into it.
 // The colour passes then draw only where the prepass wrote depth. SV_Position
 // counts rows from the top; gl_FragCoord counts them from the bottom.
 const fragmentMain = /* glsl */ `
@@ -124,7 +137,8 @@ float firstPersonDither = texelFetch(firstPersonNoise,
 float firstPersonMask =
   smoothstep(firstPersonFade - 35.0, firstPersonFade,
     length(cameraPosition - firstPersonWorld) / ${unit}) *
-  step(0.8, dot(normalize(firstPersonObject - vec3(0.0, 55.0, 0.0)), vec3(0.0, -1.0, 0.0)));
+  step(-0.5, firstPersonLegWeight) * max(step(0.5, firstPersonLegWeight),
+    step(0.8, dot(normalize(firstPersonObject - vec3(0.0, firstPersonApex, 0.0)), vec3(0.0, -1.0, 0.0))));
 if (firstPersonNear < 0.0 || firstPersonMask * 6.0 - 1.5 + firstPersonDither < 0.0) discard;
 `;
 // csgo_weapon has no FirstpersonLegsPrepass mode, so the carried weapon never
@@ -189,6 +203,29 @@ function firstPersonProgram(
     );
 }
 
+const ARM_BONE = /^(clavicle_|arm_|hand_|finger_|wrist_)/;
+// How much of each vertex follows the legs, or, below zero, the arms.
+function markLegs(mesh: T.Mesh) {
+  const geometry = mesh.geometry;
+  if (geometry.getAttribute("firstPersonLeg")) return;
+  const count = geometry.getAttribute("position").count;
+  const weights = new Int8Array(count);
+  const joints = geometry.getAttribute("skinIndex"),
+    influence = geometry.getAttribute("skinWeight");
+  if (mesh instanceof T.SkinnedMesh && joints && influence) {
+    const signs = mesh.skeleton.bones.map((bone) =>
+      /^(leg_|ankle_|ball_)/.test(bone.name) ? 1 : ARM_BONE.test(bone.name) ? -1 : 0,
+    );
+    for (let i = 0; i < count; i++) {
+      let weight = 0;
+      for (let j = 0; j < 4; j++)
+        weight += (signs[joints.getComponent(i, j)] ?? 0) * influence.getComponent(i, j);
+      weights[i] = Math.round(T.MathUtils.clamp(weight, -1, 1) * 127);
+    }
+  }
+  geometry.setAttribute("firstPersonLeg", new T.BufferAttribute(weights, 1, true));
+}
+
 const forward = new T.Vector3();
 const bufferSize = new T.Vector2();
 
@@ -200,6 +237,7 @@ export class FirstPersonBody {
     firstPersonVisible: { value: 0 },
     firstPersonFade: { value: 38 },
     firstPersonHeight: { value: 1 },
+    firstPersonApex: { value: 55 },
     firstPersonNoise: { value: blueNoise },
   };
   private readonly meshes: T.Mesh[] = [];
@@ -215,8 +253,10 @@ export class FirstPersonBody {
       if (!(object instanceof T.Mesh)) return;
       // The player's body must never take their own shots.
       object.raycast = () => {};
+      markLegs(object);
       this.meshes.push(object);
     });
+    if (soldier.feet) soldier.feet.airExtension = AIR_EXTENSION;
     soldier.group.visible = false;
   }
 
@@ -276,6 +316,7 @@ export class FirstPersonBody {
     soldier.jumping = pose.jumping;
     soldier.airHeight = pose.airHeight;
     soldier.plant = pose.plant;
+    if (soldier.feet) soldier.feet.ground = pose.ground;
     animateSoldier(soldier, pose.speed, dt, true);
     soldier.weapon.visible = true;
     soldier.carriedBomb.visible = false;
@@ -293,6 +334,8 @@ export class FirstPersonBody {
     uniforms.firstPersonDown.value = down;
     uniforms.firstPersonVisible.value = Math.asin(down) >= visibleAngle ? 1 : 0;
     uniforms.firstPersonFade.value = firstPersonLegsFade(down);
+    uniforms.firstPersonApex.value =
+      55 - ((movement.standingEye - movement.duckEye) / unit) * pose.crouch;
     uniforms.firstPersonHeight.value = renderer.getDrawingBufferSize(bufferSize).y;
   }
 

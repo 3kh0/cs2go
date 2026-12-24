@@ -250,7 +250,9 @@ import {
   agentBounds,
 } from "./soldier";
 import type { AgentTeam, Soldier } from "./soldier";
+import { GrenadeEffects, GrenadeLibrary } from "./grenade-effects";
 import { FirstPersonBody, firstPersonCrouch } from "./first-person-body";
+import { NETWORK_PELVIS_DROP, PELVIS_DROP } from "./foot-ik";
 import { renderWorkerRequested, WorldRenderHost } from "./world-render-host";
 type Mode = "competitive" | "casual" | "deathmatch" | "practice";
 const spectatorModes = ["first", "third", "free"] as const;
@@ -818,6 +820,8 @@ export class Game {
   tracers: Tracer[] = [];
   private impactLibrary = new ImpactLibrary();
   impacts!: ImpactEffects;
+  private grenadeLibrary = new GrenadeLibrary();
+  grenades!: GrenadeEffects;
   private impactCollision?: unknown;
   guns = new Map<string, T.Group>();
   targets: T.Object3D[] = [];
@@ -913,6 +917,7 @@ export class Game {
     this.bombMesh.visible = false;
     this.scene.add(this.bombMesh);
     this.impacts = new ImpactEffects(this.impactLibrary, this.scene);
+    this.grenades = new GrenadeEffects(this.grenadeLibrary, this.scene);
     this.camera.rotation.order = "YXZ";
     this.view.add(this.healthshotView);
     this.view.add(this.gun, new T.HemisphereLight(0xffffff, 0x554938, 2.5));
@@ -946,6 +951,7 @@ export class Game {
       loadTracerTextures(),
       this.muzzleFlashLibrary.load(),
       this.impactLibrary.load(),
+      this.grenadeLibrary.load().then(() => this.grenadeLibrary.upload(this.renderer)),
       Promise.all([
         loadSoldierModels(),
         loadBuyPoses(),
@@ -1930,6 +1936,7 @@ export class Game {
     }
     if (!this.assetsReady) return;
     this.impacts.clear();
+    this.grenades.clear();
     this.active = true;
     setAssetCacheMatchActive(true);
     this.mode = mode;
@@ -3314,6 +3321,19 @@ export class Game {
   // Without a known surface property (multiplayer events carry none) the surface is probed under the point.
   impact(point: T.Vector3, normal: T.Vector3, direction: T.Vector3, material?: string) {
     const collision = this.world?.collision;
+    this.syncEffectCollision();
+    const travel = impactDirection.copy(direction).normalize();
+    if (travel.dot(normal) > 0) travel.negate();
+    if (material === undefined && collision) {
+      impactProbe.origin.copy(point).addScaledVector(normal, 0.05);
+      impactProbe.direction.copy(normal).negate();
+      material = collision.intersections(impactProbe, 0.1)[0]?.object.userData.bulletMaterial;
+    }
+    this.impacts.hit(point, normal, travel, material, this.camera);
+  }
+  // the traces particles, decals and fires make against the current map
+  private syncEffectCollision() {
+    const collision = this.world?.collision;
     if (collision && this.impactCollision !== collision) {
       this.impactCollision = collision;
       this.impacts.setCollision((ray, far) => {
@@ -3330,15 +3350,15 @@ export class Game {
         .set(-Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw))
         .normalize();
       this.impacts.sampleSun = sampleSourceProbeSun;
+      const grenades = this.grenades;
+      grenades.trace = this.impacts.trace;
+      grenades.surfaceHit = this.impacts.surfaceHit;
+      grenades.sampleSun = sampleSourceProbeSun;
+      grenades.ground = (point, distance, normal) => {
+        const floor = collision.floor(point.x, point.z, point.y, point.y - distance, normal);
+        return Number.isFinite(floor) ? floor : undefined;
+      };
     }
-    const travel = impactDirection.copy(direction).normalize();
-    if (travel.dot(normal) > 0) travel.negate();
-    if (material === undefined && collision) {
-      impactProbe.origin.copy(point).addScaledVector(normal, 0.05);
-      impactProbe.direction.copy(normal).negate();
-      material = collision.intersections(impactProbe, 0.1)[0]?.object.userData.bulletMaterial;
-    }
-    this.impacts.hit(point, normal, travel, material, this.camera);
   }
   syncDoorAudio(silent = false) {
     const doors = this.world?.doors;
@@ -3910,7 +3930,7 @@ export class Game {
     for (const id of ["scoreboard", "settings", "skin-menu", "cosmetic-menu", "loadout"])
       toggle(id, false);
     this.utility.blind.clear();
-    if (this.utility.overlay) this.utility.overlay.style.opacity = "0";
+    this.utility.flashBlindness.clear();
     this.setScope(0);
     this.rescope = 0;
     this.active = false;
@@ -4788,6 +4808,7 @@ export class Game {
   startRound() {
     // CS2 cleans the map's decals up at round start
     this.impacts.clear();
+    this.grenades.clear();
     this.doorAudio.reset();
     this.mapHazards.reset();
     this.bombReset.reset();
@@ -6892,6 +6913,7 @@ export class Game {
             : 0,
         weapon: this.selected,
         suppressed: this.isSuppressed(this.selected),
+        ground: this.ladderState.id === null ? this.world.collision : undefined,
       },
       this.camera,
       this.renderer,
@@ -6922,6 +6944,14 @@ export class Game {
           : 0;
       if (b.anim < interval) continue;
       b.rig.reloadTime = b.reloadTime;
+      const feet = b.rig.feet;
+      if (feet) {
+        feet.ground =
+          onScreen && interval === 0 && b.ladderState.id === null
+            ? this.world.collision
+            : undefined;
+        feet.maxDrop = this.network ? NETWORK_PELVIS_DROP : PELVIS_DROP;
+      }
       animateSoldier(b.rig, b.speed, b.anim, b.health > 0);
       b.anim = 0;
     }
@@ -7857,6 +7887,8 @@ export class Game {
     this.world.nativeEnvironment?.update(now / 1000);
     this.world.nativeCoverage?.update(now / 1000);
     this.worldFlashes.update(renderDt, this.camera);
+    this.syncEffectCollision();
+    this.grenades.update(renderDt, this.camera);
     this.impacts.update(renderDt, this.camera);
     // Render worker: the map arrives one frame behind with its camera pose, so
     // actors and the viewmodel draw at that same pose over its color/depth.
@@ -7917,6 +7949,7 @@ export class Game {
         restoreCamera?.();
       }
     }
+    this.utility.flashBlindness.capture(this.renderer.domElement);
     const ironsightView = this.ironsightView;
     const lens =
       ironsightView && nativeScopeLens(ironsightView.gun, this.viewCamera, this.scopeLens)

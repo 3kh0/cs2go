@@ -16,6 +16,7 @@ test("leaving a flashed match clears utility and live overlays for menu and resu
   await expect(page.locator("#startup")).toBeHidden({ timeout: 10000 });
   const state = await page.evaluate(() => {
     const g = window.__game;
+    const flash = () => document.getElementById("flash-blindness")!.style.opacity;
     const prime = () => {
       g.start("practice");
       g.utility.blind.set("player", 4);
@@ -35,13 +36,13 @@ test("leaving a flashed match clears utility and live overlays for menu and resu
       for (const id of ["settings", "skin-menu", "loadout", "scoreboard", "pause"])
         document.getElementById(id)!.classList.remove("hidden");
       document.body.classList.add("match-menu-open");
-      return g.utility.overlay!.style.opacity === "1";
+      return flash() === "1";
     };
     const initiallyFlashed = prime();
     g.menu();
     g.utility.renderEffects();
     const menuClean =
-      g.utility.overlay!.style.opacity === "0" &&
+      flash() === "0" &&
       !g.utility.effects.length &&
       !g.utility.projectiles.length &&
       !document.getElementById("loadout-editor");
@@ -49,9 +50,7 @@ test("leaving a flashed match clears utility and live overlays for menu and resu
     g.finish();
     g.utility.renderEffects();
     const finishClean =
-      g.utility.overlay!.style.opacity === "0" &&
-      !g.utility.effects.length &&
-      !g.utility.projectiles.length;
+      flash() === "0" && !g.utility.effects.length && !g.utility.projectiles.length;
     const overlaysClosed =
       ["settings", "skin-menu", "loadout", "scoreboard", "pause"].every((id) =>
         document.getElementById(id)!.classList.contains("hidden"),

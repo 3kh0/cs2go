@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "979a6cefe245b36504b6321a3bf0833cf2ca376ca3f08b8f064a48a5d02004cd",
+  "release": "67860654a661737f85cfc835ba8209d33a8986166534f7109cbeec5a57423278",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -16215,6 +16215,223 @@
       },
       "object": "objects/c7d836a0731aae9530fa4350e4450b70e19e2836c3c5196a6dd6160a99e219a3.json.br"
     },
+    "effects/grenades/aircraft_white.webp": {
+      "sha256": "6ec72a06b58415ee9f48aa48fc81a80d18125e91ec4fecd92b169eedfeeaffad",
+      "bytes": 1850,
+      "object": "objects/6ec72a06b58415ee9f48aa48fc81a80d18125e91ec4fecd92b169eedfeeaffad.webp"
+    },
+    "effects/grenades/explosion_blast_01_flame-7cb923.webp": {
+      "sha256": "d74395267356f297ef25e08e9f84f26420bd0c391ade3bb08eaffc88b5865413",
+      "bytes": 67914,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a1c93c2c2dab16a564d30cfddf52e6f2ef596bae50ce0b9b9759d969b9730e13",
+        "bytes": 67005
+      },
+      "object": "objects/a1c93c2c2dab16a564d30cfddf52e6f2ef596bae50ce0b9b9759d969b9730e13.webp.br"
+    },
+    "effects/grenades/explosion_blast_01_heat-a3459a.webp": {
+      "sha256": "7ed0d550d677b29a1bccb45294b953e49cc878459e7b63104d7cfd8d4601924b",
+      "bytes": 124952,
+      "object": "objects/7ed0d550d677b29a1bccb45294b953e49cc878459e7b63104d7cfd8d4601924b.webp"
+    },
+    "effects/grenades/explosion_blast_01_smoke.webp": {
+      "sha256": "fc91d106f1af89396ce5183b3cbae5c4cd02397dce9b4a8f52b9108b1e0f3225",
+      "bytes": 288424,
+      "object": "objects/fc91d106f1af89396ce5183b3cbae5c4cd02397dce9b4a8f52b9108b1e0f3225.webp"
+    },
+    "effects/grenades/explosion_fireball_01_flame-8f9f84.webp": {
+      "sha256": "2ab82f5b16a31b3f97712753f7840e971058f59ae8cd201b0abe62505a5a997a",
+      "bytes": 179084,
+      "object": "objects/2ab82f5b16a31b3f97712753f7840e971058f59ae8cd201b0abe62505a5a997a.webp"
+    },
+    "effects/grenades/explosion_fireball_01_heat-c874f0.webp": {
+      "sha256": "720a2df27dc054f63b5233c5488a4a2651b62a211110928c91fa2ba705a5a55b",
+      "bytes": 283330,
+      "object": "objects/720a2df27dc054f63b5233c5488a4a2651b62a211110928c91fa2ba705a5a55b.webp"
+    },
+    "effects/grenades/explosion_fireball_01_smoke.webp": {
+      "sha256": "3eaa6af3f79b46066c9746e2d7163656f25b1474f0b46ec891f76dcf8d8dd1c5",
+      "bytes": 336602,
+      "object": "objects/3eaa6af3f79b46066c9746e2d7163656f25b1474f0b46ec891f76dcf8d8dd1c5.webp"
+    },
+    "effects/grenades/fire_gas_batch_a_v2.webp": {
+      "sha256": "515b2f69a817b66a5d8bcda2f48b5114cda9f630d8887c618b6ac2d6fdd4e0f7",
+      "bytes": 370990,
+      "object": "objects/515b2f69a817b66a5d8bcda2f48b5114cda9f630d8887c618b6ac2d6fdd4e0f7.webp"
+    },
+    "effects/grenades/fire_onsurface.webp": {
+      "sha256": "92f278fe9482a94d2badcdf814c361f88319af63d51f3141214bdf55bf3ddce1",
+      "bytes": 269054,
+      "object": "objects/92f278fe9482a94d2badcdf814c361f88319af63d51f3141214bdf55bf3ddce1.webp"
+    },
+    "effects/grenades/fire_small_sim_a_v02-242c3e.webp": {
+      "sha256": "7a2236fb8a011756af6b3957492e0d0cb128150de83c02a80210bf4e6cc630e5",
+      "bytes": 176358,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "56cb2f006b2aea26700f0503a01e3e92cfa90cca7e3d78c188167c105d2d9ce1",
+        "bytes": 174966
+      },
+      "object": "objects/56cb2f006b2aea26700f0503a01e3e92cfa90cca7e3d78c188167c105d2d9ce1.webp.br"
+    },
+    "effects/grenades/fire_small_sim_a_v02-6670c8.webp": {
+      "sha256": "6ea3734579e5d239cb6ec0421efdb5c0f316e402f014cee339a2912867d1aaa5",
+      "bytes": 469570,
+      "object": "objects/6ea3734579e5d239cb6ec0421efdb5c0f316e402f014cee339a2912867d1aaa5.webp"
+    },
+    "effects/grenades/fire_small_sim_a_v02-b30e8c.webp": {
+      "sha256": "45e62481228dde34172ec00b7c2a87812160e837ddb319aa672cd8454fd75349",
+      "bytes": 490116,
+      "object": "objects/45e62481228dde34172ec00b7c2a87812160e837ddb319aa672cd8454fd75349.webp"
+    },
+    "effects/grenades/fire_small_sim_a-6d8a62.webp": {
+      "sha256": "db91f585d36c562ad5ead7d62edb653498243e91210a9732d1a8151193b12191",
+      "bytes": 305240,
+      "object": "objects/db91f585d36c562ad5ead7d62edb653498243e91210a9732d1a8151193b12191.webp"
+    },
+    "effects/grenades/fire_small_sim_b_desat-a1e1e4.webp": {
+      "sha256": "449e9a937e4be68abb1acab1f31e8e7488eeb32ca7d2bf470698799220df30b1",
+      "bytes": 305602,
+      "object": "objects/449e9a937e4be68abb1acab1f31e8e7488eeb32ca7d2bf470698799220df30b1.webp"
+    },
+    "effects/grenades/fire_small_sim_b_desat-db289b.webp": {
+      "sha256": "2473f5603d239a44d9f0843135fb5b4be6b1ea9aabfb876d8ccffcfeb2bbff9d",
+      "bytes": 297930,
+      "object": "objects/2473f5603d239a44d9f0843135fb5b4be6b1ea9aabfb876d8ccffcfeb2bbff9d.webp"
+    },
+    "effects/grenades/fire_small_sim_b-3be4b7.webp": {
+      "sha256": "e165df5aecad20edfc552158a3f9394fbf97ca85adc74f04988efa75289bf37d",
+      "bytes": 328616,
+      "object": "objects/e165df5aecad20edfc552158a3f9394fbf97ca85adc74f04988efa75289bf37d.webp"
+    },
+    "effects/grenades/flecks3.glb.gz": {
+      "sha256": "8c429c91f2775ef303b609233f1d8940637fa5338ccf0923c7db25e8af2bc893",
+      "bytes": 9086,
+      "decodedSha256": "6e4e725831b1004c8d29a89f462679c46043e04dda20d4311f232025ac321b80",
+      "input": "effects/grenades/flecks3.glb",
+      "inputSha256": "6e4e725831b1004c8d29a89f462679c46043e04dda20d4311f232025ac321b80",
+      "object": "objects/8c429c91f2775ef303b609233f1d8940637fa5338ccf0923c7db25e8af2bc893.gz"
+    },
+    "effects/grenades/fleks_color.webp": {
+      "sha256": "ca5acfc03e94b13d2240c2296908ac1248717c737fd6a1ec355e30a054839756",
+      "bytes": 17820,
+      "object": "objects/ca5acfc03e94b13d2240c2296908ac1248717c737fd6a1ec355e30a054839756.webp"
+    },
+    "effects/grenades/fleks_glow.webp": {
+      "sha256": "cfbb8d4e8ee5ce17c78abed5e6b1fad99ade0f2752ceb979bc3f30a8f3f07523",
+      "bytes": 15578,
+      "object": "objects/cfbb8d4e8ee5ce17c78abed5e6b1fad99ade0f2752ceb979bc3f30a8f3f07523.webp"
+    },
+    "effects/grenades/fleks.webp": {
+      "sha256": "5f7f988ad54d62e8531fb470f6dd2a8d2963af69ed88cddc714b333f4a0faf47",
+      "bytes": 67270,
+      "object": "objects/5f7f988ad54d62e8531fb470f6dd2a8d2963af69ed88cddc714b333f4a0faf47.webp"
+    },
+    "effects/grenades/grenades.json": {
+      "sha256": "7e459ddb972107786226421f6a0b9f5f0bfb1fbbb3620655084c4629971d0e0f",
+      "bytes": 161468,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a5a33aaf7af0f2eafa50aeefb18c1d7df3208a446c97ff30998ca264d4ef0c31",
+        "bytes": 11595
+      },
+      "object": "objects/a5a33aaf7af0f2eafa50aeefb18c1d7df3208a446c97ff30998ca264d4ef0c31.json.br"
+    },
+    "effects/grenades/particle_anamorphic_lens.webp": {
+      "sha256": "ca0a90b681f1b5910adeaaed69e7d8b457c6ee51e3be72211c8081318a19ed96",
+      "bytes": 1290,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "12e7f6ad88dcf1cf89d4bc0c1d8a0c3d24cf3004b41dcfdcdf5db68497bd1ad3",
+        "bytes": 1259
+      },
+      "object": "objects/12e7f6ad88dcf1cf89d4bc0c1d8a0c3d24cf3004b41dcfdcdf5db68497bd1ad3.webp.br"
+    },
+    "effects/grenades/particle_flare_001-ecbbee.webp": {
+      "sha256": "406bc3dcfe9e31aa51de1b2d77c619492ae106dff7bc12a72c5404f4bf3b013c",
+      "bytes": 5806,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ccd0a1956d9d5020c37dbcd52b10df425e61ba97f2458d15429e6b7405422bf9",
+        "bytes": 5759
+      },
+      "object": "objects/ccd0a1956d9d5020c37dbcd52b10df425e61ba97f2458d15429e6b7405422bf9.webp.br"
+    },
+    "effects/grenades/particle_shells.webp": {
+      "sha256": "ad1b066e033df60beb89be31c3bf0adb057758d3e5bf70de232224005e519f38",
+      "bytes": 7472,
+      "object": "objects/ad1b066e033df60beb89be31c3bf0adb057758d3e5bf70de232224005e519f38.webp"
+    },
+    "effects/grenades/README.md": {
+      "sha256": "5fc6d21a568f389182304a54294e4174f99fe9b76b9f90eb38f10280b57f3f4e",
+      "bytes": 3106,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d4611234f13131ac3bf8ddd999bfd2c47217ffd725c86d60a7eca6e528d2f984",
+        "bytes": 1322
+      },
+      "object": "objects/d4611234f13131ac3bf8ddd999bfd2c47217ffd725c86d60a7eca6e528d2f984.md.br"
+    },
+    "effects/grenades/scorch.webp": {
+      "sha256": "66cdb6971b08d4cf49f0aae08f9fd671d6c65f336b611bc11900c4d4ab65fe83",
+      "bytes": 33154,
+      "object": "objects/66cdb6971b08d4cf49f0aae08f9fd671d6c65f336b611bc11900c4d4ab65fe83.webp"
+    },
+    "effects/grenades/smoke1.webp": {
+      "sha256": "2c536ad5eaaeb3bf9722195c70c8ca1260b59508c9f858847bd77a986d5e8f05",
+      "bytes": 67346,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c225bf48b88a9d23ca043bf570c14feb4206f95f52ebfffded6c8e610d020c75",
+        "bytes": 66607
+      },
+      "object": "objects/c225bf48b88a9d23ca043bf570c14feb4206f95f52ebfffded6c8e610d020c75.webp.br"
+    },
+    "effects/grenades/source.json": {
+      "sha256": "9bf131f4f3baed020673ece1caaa5995a0de1d547e4ffc31705e63271acedb8a",
+      "bytes": 23886,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "658eac1a2fec8c471d2dc674911d748a24929d25e47e69e43c61b9ec40c1eb9c",
+        "bytes": 5845
+      },
+      "object": "objects/658eac1a2fec8c471d2dc674911d748a24929d25e47e69e43c61b9ec40c1eb9c.json.br"
+    },
+    "effects/grenades/sparks_burst-94b75f.webp": {
+      "sha256": "723efba7a8716d39ee949b889ab473b9a97d30a7c76c22e3db00f4ea21623b09",
+      "bytes": 80844,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d4be58086041f5da71c90613946297dc7e90147dbf783017d019c175b621b7ee",
+        "bytes": 78819
+      },
+      "object": "objects/d4be58086041f5da71c90613946297dc7e90147dbf783017d019c175b621b7ee.webp.br"
+    },
+    "effects/grenades/sparks.webp": {
+      "sha256": "daa3b04dc0b92915829abc2f42ccfbc4cfd47b3f6e70a8a8cae735d6ecf9f217",
+      "bytes": 15904,
+      "object": "objects/daa3b04dc0b92915829abc2f42ccfbc4cfd47b3f6e70a8a8cae735d6ecf9f217.webp"
+    },
+    "effects/grenades/wispy_steam_set.webp": {
+      "sha256": "6cc3760716944e3c4ed7c89fd7657e3f48a56e1aa432352903b2d0e9ce1c0694",
+      "bytes": 248412,
+      "object": "objects/6cc3760716944e3c4ed7c89fd7657e3f48a56e1aa432352903b2d0e9ce1c0694.webp"
+    },
+    "effects/grenades/yellowflare.webp": {
+      "sha256": "eb9870018f261c35061655223fdc0678f0b9e146524d98bd23db4b3e25388629",
+      "bytes": 296,
+      "object": "objects/eb9870018f261c35061655223fdc0678f0b9e146524d98bd23db4b3e25388629.webp"
+    },
     "effects/impacts/aircraft_hot.webp": {
       "sha256": "4902b520a244236233dd31ef417fab8bebe20c0246eed2fa4016ad844f4b25af",
       "bytes": 4020,
@@ -16339,15 +16556,15 @@
       "object": "objects/86e88b9aa01d65937e35cf5ad73ce4ff3017ea49454cfde94f5b43c8d92a2d90.webp"
     },
     "effects/impacts/README.md": {
-      "sha256": "2b2c790acef8d910460afd9fa79721bf85fc9c13aff7d04577505b004f10a203",
-      "bytes": 8662,
+      "sha256": "430d87b4660b6509b304fe96c97d919bc4c0e60f5b1d6b00adfef0be1886feb8",
+      "bytes": 8588,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "e91b07d8bbf02726ea71ef6d6667625c1aca36ea1f22bdd3593caa831c7d77fd",
-        "bytes": 3325
+        "sha256": "438cb4a22f3414fcad6a14d649ce90f49395e429488982382b8e54e9022df872",
+        "bytes": 3303
       },
-      "object": "objects/e91b07d8bbf02726ea71ef6d6667625c1aca36ea1f22bdd3593caa831c7d77fd.md.br"
+      "object": "objects/438cb4a22f3414fcad6a14d649ce90f49395e429488982382b8e54e9022df872.md.br"
     },
     "effects/impacts/smoke_gr_burst_10.webp": {
       "sha256": "8a8cd2f9272bd98bc3d517465522ea2fb5030cc7697daec71a30104ac8736c9d",
@@ -16479,15 +16696,15 @@
       "object": "objects/64450d8e1d315625d759ec2e16d062e0e87034247f6f952dc5064a59ca3dbd49.json.br"
     },
     "effects/muzzle/README.md": {
-      "sha256": "bed43211b32e519c0c3478cf2f177f7de260cef57831fcddddeb13b61d6eddfb",
-      "bytes": 9180,
+      "sha256": "bb09da9ea54e678b41d68c821dbc8aff3e71d62a43a0b890bfdfb8b3c38e74ee",
+      "bytes": 9193,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "e50e6fc3e7e79036f4ce23e4989266630d0ba31cd73062f1f6c07315be4e3891",
-        "bytes": 3531
+        "sha256": "cbffac26a7bc310a3e86a89b8ade0a77d79336f3236df4cd96eb6a78e1593347",
+        "bytes": 3538
       },
-      "object": "objects/e50e6fc3e7e79036f4ce23e4989266630d0ba31cd73062f1f6c07315be4e3891.md.br"
+      "object": "objects/cbffac26a7bc310a3e86a89b8ade0a77d79336f3236df4cd96eb6a78e1593347.md.br"
     },
     "effects/muzzle/smokeloop_i_0_flwmix.webp": {
       "sha256": "f1b72e86322798005d17dc9826448f5aa15e5b4c54a6600f088488b7ebf499d5",

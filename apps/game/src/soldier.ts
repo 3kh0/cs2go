@@ -36,6 +36,13 @@ import {
   invalidateCharacterLayers,
 } from "@cs2go/simulation/character-layers";
 import * as T from "three";
+import {
+  createFootPlacement,
+  placeFeet,
+  resetFeet,
+  restoreFeet,
+  type FootPlacement,
+} from "./foot-ik";
 import { Ragdoll } from "./ragdoll";
 import { ragdollHost } from "./ragdoll-host";
 import type { RagdollWorld } from "./ragdoll";
@@ -160,6 +167,7 @@ export type Soldier = {
   air: CharacterAir;
   airHeight: number;
   acting: boolean;
+  feet?: FootPlacement;
 };
 export function disposeSoldier(soldier: Soldier) {
   soldier.disposed = true;
@@ -303,6 +311,14 @@ export function createSoldier(
     air: createCharacterAir(),
     airHeight: 0,
     acting: false,
+    feet: createFootPlacement(
+      bone("pelvis"),
+      ["L", "R"].map((side) => [
+        bone(`leg_upper_${side}`),
+        bone(`leg_lower_${side}`),
+        bone(`ankle_${side}`),
+      ]),
+    ),
     rightHand,
     leftHand,
     weaponGripInverse: weapon.userData.buyGrip
@@ -496,6 +512,7 @@ export function resetSoldier(soldier: Soldier) {
     ragdollHost.remove(soldier.ragdoll);
     soldier.ragdoll.reset();
   }
+  if (soldier.feet) resetFeet(soldier.feet);
   soldier.ragdoll = undefined;
   soldier.stride = soldier.recoil = soldier.moveX = soldier.moveZ = 0;
   soldier.group.rotation.x = soldier.group.rotation.z = 0;
@@ -667,7 +684,16 @@ export function animateSoldier(soldier: Soldier, speed: number, dt: number, aliv
     soldier.activeActions.delete(action);
   }
   orderCharacterLayers(soldier.mixer, soldier.activeActions);
+  if (soldier.feet) restoreFeet(soldier.feet);
   soldier.mixer.update(0);
+  if (soldier.feet)
+    placeFeet(
+      soldier.feet,
+      soldier.group,
+      speed,
+      soldier.air.air > 0 && soldier.air.land === null,
+      dt,
+    );
   soldier.recoil = Math.max(0, soldier.recoil - dt * 7);
   poseWeapon(soldier);
   soldier.secondary?.update();

@@ -31,7 +31,7 @@ Sparks are part of the CS2 systems: `uweapon_muzflsh_gen_spark` is one of three 
 These are not settled by the game files:
 
 - The engine code that turns an event into control points is not in the content depot. Where an event names an attachment and also a configuration (the MP5-SD's first-person event), the event's attachment is assumed to replace the configuration's CP0 driver. Control points with no driver (the Desert Eagle's world event has no configuration) read as zero, so operators whose strength reads one of them, such as some `C_OP_PositionLock`s, do not run.
-- The AWP's first-person clip also plays `uweapon_muzflsh_ground_smoke` with no attachment or configuration; it is not played. `C_INIT_PositionPlaceOnGround` has no collision traces here and treats every trace as a miss.
+- The AWP's first-person clip also plays `uweapon_muzflsh_ground_smoke` with no attachment or configuration; it is not played. `C_INIT_PositionPlaceOnGround` gets no collision traces from the muzzle flashes, so every trace is a miss.
 - `C_OP_ChooseRandomChildrenInGroup` treats a missing `m_nChildGroupID` as group 1, as VRF does. Each of the 11 systems that pick children has one chooser set to group 2 and one left at the default.
 - Particles are not lit: the diffuse term uses a light of 1, so smoke is as bright in a dark room as in the sun. There is no depth feathering, each renderer draws only its first texture, and sprites always face the camera. `materials/particle/particle_ring_wave_8.vtex`, a secondary texture of the AWP and Desert Eagle flashes, is not in the shipped VPK.
 - Atlases hold at most 16 frames per sequence where CS2's sheets have up to 26, and colours pass through three.js's ACES tone mapping rather than CS2's HDR and bloom pipeline.

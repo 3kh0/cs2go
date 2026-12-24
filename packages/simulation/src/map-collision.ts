@@ -700,12 +700,17 @@ export class MapCollision {
     for (const owner of owners) this.disabledOwners[owner] = enabled ? 0 : 1;
     return true;
   }
-  floor(x: number, z: number, ceiling: number, bottom = ceiling - 5) {
+  /** `normal` receives the upward normal of the returned floor. */
+  floor(x: number, z: number, ceiling: number, bottom = ceiling - 5, normal?: T.Vector3) {
     const cell = this.cell(Math.floor(x / this.cellSize), Math.floor(z / this.cellSize));
     let height = -Infinity;
     if (this.dynamic.size)
-      for (const collision of this.dynamic.values())
-        height = Math.max(height, collision.floor(x, z, ceiling, bottom));
+      for (const collision of this.dynamic.values()) {
+        const candidate = collision.floor(x, z, ceiling, bottom, normal && this.dynamicContact);
+        if (candidate <= height) continue;
+        height = candidate;
+        normal?.copy(this.dynamicContact);
+      }
     if (cell < 0) return height;
     const { ground, groundOffsets, minY, maxY, vertices } = this,
       origin = ceiling + 0.01;
@@ -718,7 +723,10 @@ export class MapCollision {
       const t = intersect(vertices, k * 9, x, origin, z, 0, -1, 0);
       if (t < 0) continue;
       const y = origin - t;
-      if (y >= bottom && y > height) height = y;
+      if (y >= bottom && y > height) {
+        height = y;
+        normal?.fromArray(this.normals, k * 3).multiplyScalar(this.normals[k * 3 + 1] < 0 ? -1 : 1);
+      }
     }
     return height;
   }

@@ -3,8 +3,8 @@ import { assetFetch, assetUrl } from "./asset-url";
 import { loadModel } from "./gltf";
 
 // CS2's particle runtime, ported from ValveResourceFormat's simulation, shared by the muzzle flashes
-// (effects/muzzle) and bullet impacts (effects/impacts). Coverage, sources and the remaining
-// approximations are in those folders' README.md files.
+// (effects/muzzle), bullet impacts (effects/impacts) and grenades (effects/grenades). Coverage, sources
+// and the remaining approximations are in those folders' README.md files.
 
 type Input = number | number[] | Record<string, any> | undefined;
 type Operator = Record<string, any> & { _class: string };
@@ -58,6 +58,21 @@ export type ParticleTrace = (
   start: T.Vector3,
   end: T.Vector3,
 ) => { fraction: number; normal: T.Vector3 } | null;
+
+// the floor under a scene point within `distance` metres, as its height, writing its normal
+export type ParticleGround = (
+  point: T.Vector3,
+  distance: number,
+  normal: T.Vector3,
+) => number | undefined;
+
+// points standing in for a compiled .vsnap: scene positions and directions, and its per-point floats
+export type ParticleSnapshot = {
+  count: number;
+  positions: T.Vector3[];
+  normals: T.Vector3[];
+  floats?: Record<number, number[]>;
+};
 
 // particle attributes, numbered as in Source 2
 const POSITION = 0,
@@ -390,13 +405,14 @@ type System = {
   stepStartAge: number;
   particles: Particle[];
   created: number;
-  emitters: { computed: boolean; remaining: number }[];
+  emitters: { computed: boolean; remaining: number; owed: number }[];
   stopped: boolean;
+  stoppedAt: number;
   seed: number;
   state: Map<object, any>;
   initializing: boolean;
 };
-type Effect = {
+export type Effect = {
   anchor: T.Matrix4;
   follow?: (out: T.Matrix4) => boolean;
   placed: boolean;
@@ -413,6 +429,10 @@ type Effect = {
   player: T.Matrix4;
   trace?: ParticleTrace;
   sceneCps?: Record<number, T.Matrix4>;
+  ground?: ParticleGround;
+  // a floor height in the scene that sprites fade out toward instead of being cut by it
+  softFloor?: number;
+  snapshots?: Record<number, ParticleSnapshot>;
   // what a lit renderer's diffuse term is multiplied by: the light at the effect
   light: number;
 };
@@ -425,6 +445,12 @@ export type SpawnOptions = {
   config?: string | null;
   trace?: ParticleTrace;
   light?: number;
+  ground?: ParticleGround;
+  // a floor height in the scene that sprites fade out toward instead of being cut by it
+  softFloor?: number;
+  snapshots?: Record<number, ParticleSnapshot>;
+  // control points that hold plain numbers, such as the fires' lifetime
+  values?: Record<number, [number, number, number]>;
 };
 
 // Source's x forward, y left, z up as three's -z, -x, y
@@ -538,6 +564,24 @@ function num(input: Input, system: System, p?: Particle, fallback = 0): number {
         v,
         p && system.currentStep > 0 ? p.position.distanceTo(p.previous) / system.currentStep : 0,
       );
+    // a snapshot is set once, when its system starts
+    case "PF_TYPE_CONTROL_POINT_CHANGE_AGE":
+      return mapping(v, system.age);
+    case "PF_TYPE_PARTICLE_NOISE": {
+      const scale = v.flNoiseScale ?? 0.1;
+      const rate = (v.vecNoiseOffsetRate as number[] | undefined) ?? [0, 0, 0];
+      const offset = v.flNoiseOffset ?? 0;
+      const at = p?.position ?? v1.set(0, 0, 0);
+      const noise = value3D(
+        at.x * scale + rate[0]! * system.age + offset,
+        at.y * scale + rate[1]! * system.age + offset,
+        at.z * scale + rate[2]! * system.age + offset,
+      );
+      return mapping(
+        v,
+        lerp(v.flNoiseOutputMin ?? 0, v.flNoiseOutputMax ?? 1, saturate((noise + 1) / 2)),
+      );
+    }
     default:
       return v.flLiteralValue ?? 0;
   }
@@ -593,6 +637,22 @@ function vec(input: Input, system: System, p: Particle | undefined, out: T.Vecto
       const a = v.vInterpOutput0 ?? [0, 0, 0],
         b = v.vInterpOutput1 ?? [1, 1, 1];
       return out.set(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+    }
+    case "PVEC_TYPE_FLOAT_INTERP_GRADIENT": {
+      const i0 = v.flInterpInput0 ?? 0,
+        i1 = v.flInterpInput1 ?? 1;
+      const t = saturate((num(v.FloatInterp, system, p) - i0) / (i1 - i0 || 1));
+      const stops = v.Gradient.Stops as { flPosition: number; Color: number[] }[];
+      let next = stops.findIndex((stop) => stop.flPosition >= t);
+      if (next < 0) next = stops.length - 1;
+      const b = stops[next]!,
+        a = stops[Math.max(0, next - 1)]!;
+      const mix = saturate((t - a.flPosition) / (b.flPosition - a.flPosition || 1));
+      return out.set(
+        lerp(a.Color[0]!, b.Color[0]!, mix) / 255,
+        lerp(a.Color[1]!, b.Color[1]!, mix) / 255,
+        lerp(a.Color[2]!, b.Color[2]!, mix) / 255,
+      );
     }
     case "PVEC_TYPE_CP_VALUE": {
       cpPosition(system, v.nControlPoint ?? 0, out);
@@ -1140,7 +1200,11 @@ function initialize(system: System, run: Particle[]) {
         let index = (system.state.get(o) as number | undefined) ?? 0;
         for (const p of run) {
           let from: number;
-          if (o.bRandomDistribution) from = index = Math.floor(parent.length * random());
+          // one parent per particle and seed, so its position and previous position stay a pair
+          if (o.bRandomDistribution)
+            from = index = Math.floor(
+              parent.length * draw(system.seed, (o.nRandomSeed ?? 0) + 0x51ed27, p.id),
+            );
           else if (index < 0 || index > parent.length - 1) from = index = 0;
           else from = index;
           const source = parent[from]!;
@@ -1210,11 +1274,99 @@ function initialize(system: System, run: Particle[]) {
         }
         break;
       }
-      case "C_INIT_PositionPlaceOnGround":
-        // no collision traces here: every trace misses
-        if (o.nTraceMissBehavior === "PARTICLE_TRACE_MISS_BEHAVIOR_KILL")
-          for (const p of run) p.dead = true;
+      case "C_INIT_PositionPlaceOnGround": {
+        const effect = system.effect;
+        for (const p of run) {
+          const length = num(o.flMaxTraceLength, system, p, 128);
+          let hit = false;
+          traceStart.copy(p.position).applyMatrix4(effect.space);
+          if (o.bTraceAlongNormal) {
+            traceEnd.copy(p.position).addScaledVector(p.normal, length).applyMatrix4(effect.space);
+            const contact = effect.trace?.(traceStart, traceEnd);
+            if (contact) {
+              hit = true;
+              traceStart.lerp(traceEnd, contact.fraction);
+              traceNormal.copy(contact.normal);
+            }
+          } else {
+            const floor = effect.ground?.(traceStart, length * effect.scale, traceNormal);
+            if (floor !== undefined) {
+              hit = true;
+              traceStart.y = floor;
+            }
+          }
+          if (!hit) {
+            if (o.nTraceMissBehavior === "PARTICLE_TRACE_MISS_BEHAVIOR_KILL") p.dead = true;
+            continue;
+          }
+          rotate(effect.inverse, traceNormal).normalize();
+          const moved = v1
+            .copy(traceStart)
+            .applyMatrix4(effect.inverse)
+            .addScaledVector(
+              traceNormal,
+              num(o.flOffset, system, p) + (o.flOffsetByRadiusFactor ?? 0) * p.f[RADIUS]!,
+            )
+            .sub(p.position);
+          p.position.add(moved);
+          if (p.previousWritten) p.previous.add(moved);
+          if (o.bSetNormal) p.normal.copy(traceNormal);
+        }
         break;
+      }
+      case "C_INIT_InitFromCPSnapshot": {
+        const snapshot = system.effect.snapshots?.[o.nControlPointNumber ?? 0];
+        const read = o.nAttributeToRead ?? POSITION,
+          write = o.nAttributeToWrite ?? POSITION;
+        for (const p of run) {
+          if (!snapshot?.count) {
+            p.dead = true;
+            continue;
+          }
+          const index = o.bRandom
+            ? Math.floor(snapshot.count * draw(system.seed, (o.nRandomSeed ?? 0) + 0x2f6b1d, p.id))
+            : (p.id * (o.nSnapShotIncrement ?? 1)) % snapshot.count;
+          if (read === POSITION || read === NORMAL) {
+            const target = vectorField(p, write);
+            if (read === POSITION)
+              target.copy(snapshot.positions[index]!).applyMatrix4(system.effect.inverse);
+            else rotate(system.effect.inverse, target.copy(snapshot.normals[index]!)).normalize();
+            if (write === POSITION) {
+              p.previous.copy(target);
+              p.previousWritten = true;
+            }
+          } else p.f[write] = snapshot.floats?.[read]?.[index] ?? p.f[write]!;
+        }
+        break;
+      }
+      case "C_INIT_Orient2DRelToCP": {
+        const center = cpPosition(system, o.nCP ?? 0, v1);
+        for (const p of run)
+          p.f[o.nFieldOutput ?? ROLL] =
+            Math.atan2(p.position.y - center.y, p.position.x - center.x) +
+            T.MathUtils.degToRad(o.flRotOffset ?? 0);
+        break;
+      }
+      case "C_INIT_SetAttributeToScalarExpression": {
+        const field = o.nOutputField ?? RADIUS;
+        if (isVectorField(field)) break;
+        for (const p of run) {
+          const value = scalarExpression(
+            o.nExpression,
+            num(o.flInput1, system, p),
+            num(o.flInput2, system, p),
+          );
+          if (value === undefined) continue;
+          p.f[field] = applySet(
+            o.nSetMethod,
+            o.flOutputRemap ? mapping(o.flOutputRemap, value) : value,
+            p.f[field]!,
+            p.f[field]!,
+            system.currentStep,
+          );
+        }
+        break;
+      }
     }
   }
   for (const p of run) {
@@ -1234,7 +1386,12 @@ function mapToRange(noise: number, absolute: boolean, inverted: boolean, min: nu
 }
 
 function strengthOf(o: Operator, system: System) {
-  return o.flOpStrength === undefined ? 1 : num(o.flOpStrength, system);
+  let strength = o.flOpStrength === undefined ? 1 : num(o.flOpStrength, system);
+  const endIn = o.flOpEndFadeInTime ?? 0,
+    endOut = o.flOpEndFadeOutTime ?? 0;
+  if (endIn > 0) strength *= remapClamped(system.age, o.flOpStartFadeInTime ?? 0, endIn, 0, 1);
+  if (endOut > 0) strength *= remapClamped(system.age, o.flOpStartFadeOutTime ?? 0, endOut, 1, 0);
+  return strength;
 }
 
 const forces: T.Vector3[] = [];
@@ -1309,6 +1466,18 @@ function generateForces(system: System, count: number) {
         });
         break;
       }
+      case "C_OP_AttractToControlPoint": {
+        const center = cpPosition(system, o.nControlPointNumber ?? 0, v1);
+        const power = o.fFalloffPower ?? 2;
+        system.particles.forEach((p, i) => {
+          const toward = v2.subVectors(center, p.position);
+          const distance = toward.length();
+          if (distance < 1e-3) return;
+          const amount = (num(o.fForceAmount, system, p, 100) * strength) / distance ** (power + 1);
+          forces[i]!.addScaledVector(toward, amount);
+        });
+        break;
+      }
       // C_OP_ExternalWindForce samples no wind or gravity unless asked to, so it adds nothing here
     }
   }
@@ -1338,17 +1507,43 @@ function operate(system: System, dt: number) {
           p.position.add(step);
         });
         // constraints run once the particles have moved
-        for (const constraint of system.def.constraint ?? [])
-          if (
-            constraint._class === "C_OP_WorldTraceConstraint" &&
-            strengthOf(constraint, system) > 0
-          )
-            worldTrace(system, constraint, dt);
+        for (const constraint of system.def.constraint ?? []) {
+          if (strengthOf(constraint, system) <= 0) continue;
+          if (constraint._class === "C_OP_WorldTraceConstraint") worldTrace(system, constraint, dt);
+          else if (constraint._class === "C_OP_ConstrainDistance")
+            constrainDistance(system, constraint);
+        }
         break;
       }
       case "C_OP_Decay":
         for (const p of particles) if (p.f[LIFE]! <= ageOf(system, p)) p.dead = true;
         break;
+      // the same lifetime check, only once the system has been stopped
+      case "C_OP_EndCapDecay":
+        if (system.stopped)
+          for (const p of particles) if (p.f[LIFE]! <= ageOf(system, p)) p.dead = true;
+        break;
+      case "C_OP_LerpEndCapScalar": {
+        if (!system.stopped) break;
+        const field = o.nFieldOutput ?? RADIUS;
+        const time = o.flLerpTime ?? 1;
+        const t = time > 0 ? saturate((system.age - system.stoppedAt) / time) : 1;
+        for (const p of particles) p.f[field] = lerp(p.f[field]!, o.flOutput ?? 1, t);
+        break;
+      }
+      case "C_OP_RadiusDecay":
+        for (const p of particles) if (p.f[RADIUS]! < (o.flMinRadius ?? 1)) p.dead = true;
+        break;
+      case "C_OP_FadeOutSimple": {
+        const field = o.nFieldOutput ?? ALPHA;
+        const time = o.flFadeOutTime ?? 0.25;
+        for (const p of particles) {
+          const length = time * p.f[LIFE]!;
+          const left = p.f[LIFE]! - ageOf(system, p);
+          if (left < length) p.f[field] = smoothstep(0, length, left) * p.initial[field]!;
+        }
+        break;
+      }
       case "C_OP_FadeOut":
       case "C_OP_FadeIn": {
         const out = o._class === "C_OP_FadeOut";
@@ -1453,7 +1648,8 @@ function operate(system: System, dt: number) {
         }
         break;
       }
-      case "C_OP_SetFloat": {
+      case "C_OP_SetFloat":
+      case "C_OP_SetFloatCollection": {
         const field = o.nOutputField ?? RADIUS;
         const [min, max] = setRange(field);
         const radians = ANGLES.has(field) && !scalesByMethod(o.nSetMethod);
@@ -1967,6 +2163,21 @@ function worldTrace(system: System, o: Operator, dt: number) {
   }
 }
 
+function constrainDistance(system: System, o: Operator) {
+  const n = o.nControlPointNumber ?? 0;
+  const offset = v2.fromArray((o.CenterOffset as number[] | undefined) ?? [0, 0, 0]);
+  if (!o.bGlobalCenter) rotateByCp(system, n, offset);
+  const center = cpPosition(system, n, v1).add(offset);
+  const min = num(o.fMinDistance, system),
+    max = num(o.fMaxDistance, system, undefined, 100);
+  for (const p of system.particles) {
+    const out = v3.subVectors(p.position, center);
+    const distance = out.length();
+    if (distance < 1e-6 || (distance >= min && distance <= max)) continue;
+    p.position.copy(center).addScaledVector(out, T.MathUtils.clamp(distance, min, max) / distance);
+  }
+}
+
 // after a kill the remaining operators run on the survivors
 function operateRest(system: System, after: Operator, dt: number) {
   const ops = system.def.op;
@@ -2135,6 +2346,7 @@ function chooseChildren(system: System, group: number, count: number) {
 }
 
 function stop(system: System, destroy: boolean) {
+  if (!system.stopped) system.stoppedAt = system.age;
   system.stopped = true;
   if (destroy) system.particles = [];
   for (const child of system.children) stop(child, destroy);
@@ -2142,10 +2354,45 @@ function stop(system: System, destroy: boolean) {
 
 function emit(system: System) {
   system.def.emit.forEach((o, i) => {
-    if (o._class !== "C_OP_InstantaneousEmitter" || system.stopped) return;
+    if (system.stopped) return;
     const state = system.emitters[i]!;
     const strength = strengthOf(o, system);
     if (strength <= 0) return;
+    if (o._class === "C_OP_ContinuousEmitter" || o._class === "C_OP_MaintainEmitter") {
+      const age = system.age - num(o.flStartTime, system);
+      const duration = num(o.flEmissionDuration, system);
+      if (age < 0 || (duration > 0 && age > duration)) return;
+      const room = system.def.max - system.particles.length;
+      let count: number;
+      if (o._class === "C_OP_ContinuousEmitter") {
+        let rate = num(o.flEmitRate, system, undefined, 100) * (o.flEmissionScale || 1) * strength;
+        if (o.flScalePerParentParticle)
+          rate *= num(o.flScalePerParentParticle, system) * (system.parent?.particles.length ?? 0);
+        state.owed += rate * system.currentStep;
+        count = Math.floor(state.owed);
+        state.owed -= count;
+      } else {
+        const points =
+          (o.nSnapshotControlPoint ?? -1) >= 0
+            ? (system.effect.snapshots?.[o.nSnapshotControlPoint]?.count ?? 0)
+            : 1;
+        const wanted =
+          num(o.nParticlesToMaintain, system, undefined, 100) *
+          points *
+          num(o.flScale, system, undefined, 1) *
+          strength;
+        count = Math.floor(wanted) - system.particles.length;
+        const rate = num(o.flEmissionRate, system);
+        if (rate > 0) {
+          state.owed = Math.min(state.owed + rate * system.currentStep, Math.max(1, wanted));
+          count = Math.min(count, Math.floor(state.owed));
+          state.owed -= Math.max(0, count);
+        }
+      }
+      if (count > 0 && room > 0) create(system, Math.min(count, room), system.age);
+      return;
+    }
+    if (o._class !== "C_OP_InstantaneousEmitter") return;
     const emitTime = num(o.flStartTime, system);
     if (emitTime > system.age) return;
     if (!state.computed) {
@@ -2230,6 +2477,16 @@ function alive(system: System): boolean {
   )
     return true;
   if (system.emitters.some((e) => e.remaining > 0) && !system.stopped) return true;
+  if (
+    !system.stopped &&
+    system.def.emit.some((o) => {
+      if (o._class !== "C_OP_ContinuousEmitter" && o._class !== "C_OP_MaintainEmitter")
+        return false;
+      const duration = num(o.flEmissionDuration, system);
+      return duration <= 0 || system.age <= duration + num(o.flStartTime, system);
+    })
+  )
+    return true;
   return system.children.some(alive);
 }
 
@@ -2257,8 +2514,9 @@ function instantiate(
     stepStartAge: 1e23,
     particles: [],
     created: 0,
-    emitters: def.emit.map(() => ({ computed: false, remaining: 0 })),
+    emitters: def.emit.map(() => ({ computed: false, remaining: 0, owed: 0 })),
     stopped: false,
+    stoppedAt: 0,
     seed: (random() * 4294967296) >>> 0,
     state: new Map(),
     initializing: false,
@@ -2283,30 +2541,33 @@ type Batch = {
   uvB: Float32Array;
   color: Float32Array;
   blend: Float32Array;
+  rise: Float32Array;
   count: number;
 };
 const MAX_QUADS = 768;
-const SPRITE_ATTRIBUTES = ["position", "uv", "uvB", "tint", "blend"] as const;
+const SPRITE_ATTRIBUTES = ["position", "uv", "uvB", "tint", "blend", "rise"] as const;
 // without a range three.js uploads the whole preallocated array every frame
 function uploadPrefix(attribute: T.BufferAttribute, items: number) {
   attribute.clearUpdateRanges();
   attribute.addUpdateRange(0, items * attribute.itemSize);
   attribute.needsUpdate = true;
 }
-const vertexShader = `attribute vec4 tint; attribute vec2 uvB; attribute float blend;
-  varying vec2 vUv; varying vec2 vUvB; varying vec4 vTint; varying float vBlend;
-  void main(){ vUv=uv; vUvB=uvB; vTint=tint; vBlend=blend; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`;
+const vertexShader = `attribute vec4 tint; attribute vec2 uvB; attribute float blend; attribute float rise;
+  varying vec2 vUv; varying vec2 vUvB; varying vec4 vTint; varying float vBlend; varying float vRise;
+  void main(){ vRise=rise; vUv=uv; vUvB=uvB; vTint=tint; vBlend=blend; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`;
 // the spritecard output: colour times alpha, and alpha scaled by the blend mode's factor (0 for additive)
 const fragmentShader = `uniform sampler2D map; uniform float alphaFactor;
-  varying vec2 vUv; varying vec2 vUvB; varying vec4 vTint; varying float vBlend;
+  varying vec2 vUv; varying vec2 vUvB; varying vec4 vTint; varying float vBlend; varying float vRise;
   void main(){ vec4 texel=mix(texture2D(map,vUv),texture2D(map,vUvB),vBlend);
-    vec3 color=texel.rgb*vTint.rgb; float alpha=texel.a*vTint.a;
+    vec3 color=texel.rgb*vTint.rgb; float alpha=texel.a*vTint.a*smoothstep(0.,.45,vRise);
     gl_FragColor=vec4(color*alpha,alpha*alphaFactor);
     #include <colorspace_fragment>
   }`;
 
 const right = new T.Vector3();
 const up = new T.Vector3();
+const spriteRight = new T.Vector3();
+const spriteUp = new T.Vector3();
 const cameraPosition = new T.Vector3();
 const head = new T.Vector3();
 const tail = new T.Vector3();
@@ -2408,6 +2669,7 @@ export class ParticleLayer {
   private group = new T.Group();
   private view = new T.Matrix4();
   private limit: number;
+  private alternateAlpha: boolean;
   light?: T.PointLight;
 
   protected library: ParticleLibrary;
@@ -2415,10 +2677,12 @@ export class ParticleLayer {
   constructor(
     library: ParticleLibrary,
     scene: T.Object3D,
-    options: { light?: boolean; limit?: number; name?: string } = {},
+    options: { light?: boolean; limit?: number; name?: string; alternateAlpha?: boolean } = {},
   ) {
     this.library = library;
     this.limit = options.limit ?? 48;
+    // multiplies sprites by the alternate alpha, which the grenade systems fade with
+    this.alternateAlpha = options.alternateAlpha ?? false;
     this.group.name = options.name ?? "particles";
     this.group.frustumCulled = false;
     scene.add(this.group);
@@ -2431,8 +2695,13 @@ export class ParticleLayer {
 
   // `anchor` is control point 0 in the scene, scaled to Source inches
   spawnSystem(system: string, anchor: T.Matrix4, options: SpawnOptions = {}) {
+    return !!this.start(system, anchor, options);
+  }
+
+  // the running effect, for stop(): undefined while the library is missing the system
+  start(system: string, anchor: T.Matrix4, options: SpawnOptions = {}): Effect | undefined {
     const data = this.library.data;
-    if (!data?.systems[system]) return false;
+    if (!data?.systems[system]) return undefined;
     const effect: Effect = {
       anchor,
       follow: options.follow,
@@ -2448,17 +2717,27 @@ export class ParticleLayer {
       player: new T.Matrix4(),
       trace: options.trace,
       sceneCps: options.cps,
+      ground: options.ground,
+      softFloor: options.softFloor,
+      snapshots: options.snapshots,
       light: options.light ?? PARTICLE_LIGHT,
     };
     const root = instantiate(effect, system, data.systems, 0);
-    if (!root) return false;
+    if (!root) return undefined;
     effect.root = root;
+    for (const [n, value] of Object.entries(options.values ?? {}))
+      setCp(root, Number(n), m1.makeTranslation(...value));
     const offsets = (options.config && data.systems[system]?.configs[options.config]) || {};
     for (const [n, value] of Object.entries(offsets))
       if (n !== "0") setCp(root, Number(n), m1.makeTranslation(value[0]!, value[1]!, value[2]!));
     if (this.effects.length >= this.limit) this.effects.shift();
     this.effects.push(effect);
-    return true;
+    return effect;
+  }
+
+  // ends an effect's emission; its particles play out
+  stop(effect: Effect) {
+    stop(effect.root, false);
   }
 
   get active() {
@@ -2571,8 +2850,18 @@ export class ParticleLayer {
     if (!atlas) return;
     const blendMode =
       (renderer.nOutputBlendMode as string | undefined) ?? "PARTICLE_OUTPUT_BLEND_MODE_ALPHA";
-    const batch = this.batch(texture, blendMode);
+    // the renderers that ignore depth are glows, which CS2 hides by testing whether their origin is seen
+    const overlay = !!renderer.bDisableZBuffering && this.alternateAlpha;
+    if (overlay && effect.trace) {
+      lightPosition.setFromMatrixPosition(effect.anchor);
+      if (effect.trace(cameraPosition, lightPosition)) return;
+    }
+    const batch = this.batch(texture, blendMode, overlay);
     if (!batch) return;
+    const flat =
+      renderer.nOrientationType === "PARTICLE_ORIENTATION_ALIGN_TO_PARTICLE_NORMAL" &&
+      this.alternateAlpha;
+    const previousField = renderer.nPrevPntSource ?? PREVIOUS;
     const controls = (typeof input === "object" && input.TextureControls) || {};
     const scaleU = controls.flFinalTextureScaleU ?? 1,
       scaleV = controls.flFinalTextureScaleV ?? 1,
@@ -2614,7 +2903,9 @@ export class ParticleLayer {
       const r = saturate(p.color.x * colorScale.x),
         g = saturate(p.color.y * colorScale.y),
         b = saturate(p.color.z * colorScale.z);
-      let alpha = saturate(p.f[ALPHA]! * alphaScale);
+      let alpha = saturate(
+        p.f[ALPHA]! * (this.alternateAlpha ? saturate(p.f[ALPHA2]!) : 1) * alphaScale,
+      );
       let radius = p.f[RADIUS]! * radiusScale;
       const positionScene = v1.copy(p.position).applyMatrix4(effect.space);
       const quad = batch.count;
@@ -2625,7 +2916,7 @@ export class ParticleLayer {
       let headAlpha = alpha,
         tailAlpha = alpha;
       if (trail) {
-        const difference = v2.subVectors(p.previous, p.position);
+        const difference = v2.subVectors(vectorField(p, previousField), p.position);
         const distance = Math.max(difference.length(), EPSILON);
         const direction = difference.divideScalar(distance);
         let length = lengthScale * p.f[TRAIL]! * distance * oneOverDt;
@@ -2676,6 +2967,16 @@ export class ParticleLayer {
         }
         headAlpha = tailAlpha = alpha;
         const roll = p.f[ROLL]!;
+        if (flat) {
+          normalBasis(p.normal, true, modelBasis);
+          spriteRight.setFromMatrixColumn(modelBasis, 0);
+          spriteUp.setFromMatrixColumn(modelBasis, 1);
+          rotate(effect.space, spriteRight).normalize();
+          rotate(effect.space, spriteUp).normalize();
+        } else {
+          spriteRight.copy(right);
+          spriteUp.copy(up);
+        }
         const c = Math.cos(roll) * sceneRadius,
           s = Math.sin(roll) * sceneRadius;
         // card v runs down the screen: (x, y) = (-1, -1) is the bottom left
@@ -2687,8 +2988,8 @@ export class ParticleLayer {
         ].forEach(([x, y], i) => {
           corner
             .copy(positionScene)
-            .addScaledVector(right, x! * c - y! * s)
-            .addScaledVector(up, x! * s + y! * c)
+            .addScaledVector(spriteRight, x! * c - y! * s)
+            .addScaledVector(spriteUp, x! * s + y! * c)
             .toArray(batch.position, offset + i * 3);
           cardU[i] = (x! + 1) / 2;
           cardV[i] = (1 - y!) / 2;
@@ -2709,6 +3010,10 @@ export class ParticleLayer {
         batch.uvB[(quad * 4 + i) * 2] = (next[0] + u) * du;
         batch.uvB[(quad * 4 + i) * 2 + 1] = 1 - (next[1] + v) * dv;
         batch.blend[quad * 4 + i] = blend;
+        batch.rise[quad * 4 + i] =
+          effect.softFloor === undefined
+            ? 1
+            : batch.position[offset + i * 3 + 1]! - effect.softFloor;
         const headEnd = !trail || i < 2;
         const scale = trail ? (headEnd ? headColor : tailColor) : undefined;
         batch.color.set(
@@ -2799,20 +3104,40 @@ export class ParticleLayer {
     return batch;
   }
 
-  private batch(texture: string, blend: string) {
-    const key = `${texture}|${blend}`;
+  // one drawn batch per texture and blend mode the library's systems use, for shader and texture warm-up
+  prepare() {
+    for (const system of Object.values(this.library.data?.systems ?? {}))
+      for (const renderer of system.render) {
+        const input = renderer.vecTexturesInput?.[0];
+        const texture = typeof input === "string" ? input : input?.hTexture;
+        if (texture)
+          this.batch(
+            texture,
+            renderer.nOutputBlendMode ?? "PARTICLE_OUTPUT_BLEND_MODE_ALPHA",
+            !!renderer.bDisableZBuffering && this.alternateAlpha,
+          );
+      }
+    for (const [path, model] of Object.entries(this.library.data?.models ?? {}))
+      model.groups.forEach((_, group) => this.modelBatch(path, group));
+    return [...this.batches.values(), ...this.modelBatches.values()].map((batch) => batch.mesh);
+  }
+
+  private batch(texture: string, blend: string, overlay = false) {
+    const key = `${texture}|${blend}|${overlay}`;
     let batch = this.batches.get(key);
     if (batch) return batch;
     const map = this.library.texture(texture);
     if (!map) return undefined;
     const lighten = blend === "PARTICLE_OUTPUT_BLEND_MODE_LIGHTEN";
     const additive = blend === "PARTICLE_OUTPUT_BLEND_MODE_ADD";
+    const half = blend === "PARTICLE_OUTPUT_BLEND_MODE_HALF_BLEND_ADD";
     const material = new T.ShaderMaterial({
-      uniforms: { map: { value: map }, alphaFactor: { value: additive ? 0 : 1 } },
+      uniforms: { map: { value: map }, alphaFactor: { value: additive ? 0 : half ? 0.5 : 1 } },
       vertexShader,
       fragmentShader,
       transparent: true,
       depthWrite: false,
+      depthTest: !overlay,
       toneMapped: false,
       side: T.DoubleSide,
       blending: T.CustomBlending,
@@ -2826,6 +3151,7 @@ export class ParticleLayer {
     const uvB = new Float32Array(MAX_QUADS * 4 * 2);
     const color = new Float32Array(MAX_QUADS * 4 * 4);
     const blendWeights = new Float32Array(MAX_QUADS * 4);
+    const rise = new Float32Array(MAX_QUADS * 4);
     const index = new Uint16Array(MAX_QUADS * 6);
     for (let q = 0; q < MAX_QUADS; q++)
       index.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6);
@@ -2836,12 +3162,13 @@ export class ParticleLayer {
     geometry.setAttribute("uvB", attribute(uvB, 2));
     geometry.setAttribute("tint", attribute(color, 4));
     geometry.setAttribute("blend", attribute(blendWeights, 1));
+    geometry.setAttribute("rise", attribute(rise, 1));
     geometry.setIndex(new T.BufferAttribute(index, 1));
     const mesh = new T.Mesh(geometry, material);
     mesh.frustumCulled = false;
-    mesh.renderOrder = additive || lighten ? 3 : 2;
+    mesh.renderOrder = additive || lighten || half ? 3 : 2;
     this.group.add(mesh);
-    batch = { mesh, position, uv, uvB, color, blend: blendWeights, count: 0 };
+    batch = { mesh, position, uv, uvB, color, blend: blendWeights, rise, count: 0 };
     this.batches.set(key, batch);
     return batch;
   }

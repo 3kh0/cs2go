@@ -80,42 +80,11 @@ for (const profile of ["balanced", "performance", "cpu4x"] as const) {
         effect.age = 1;
       });
       g.utility.renderEffects();
-      // Isolate utility draw calls using an otherwise unused camera layer.
-      // No simulation or changed camera between these paired renders.
-      const visuals = g.utility.effects.flatMap((effect) => (effect.visual ? [effect.visual] : []));
-      const cameraMask = g.camera.layers.mask;
-      const shadows = g.renderer.shadowMap.autoUpdate;
-      g.renderer.shadowMap.autoUpdate = false;
-      g.renderer.shadowMap.needsUpdate = false;
-      g.camera.layers.set(30);
-      const isolated = g.scene.clone(false);
-      isolated.background = null;
-      const parents = visuals.map((visual) => visual.mesh.parent!);
-      for (const visual of visuals) {
-        visual.mesh.layers.set(30);
-        isolated.add(visual.mesh);
-      }
-      const count = (single: boolean) => {
-        for (const visual of visuals) {
-          const material = visual.mesh.material;
-          if (!Array.isArray(material)) material.forceSinglePass = single;
-        }
-        g.renderer.info.autoReset = false;
-        g.renderer.info.reset();
-        g.renderer.render(isolated, g.camera);
-        const calls = g.renderer.info.render.calls;
-        g.renderer.info.autoReset = true;
-        return calls;
-      };
-      count(false); // Warm shadow maps and shader programs before either sample.
-      const doubleCalls = count(false);
-      const singleCalls = count(true);
-      g.camera.layers.mask = cameraMask;
-      visuals.forEach((visual, i) => {
-        visual.mesh.layers.set(0);
-        parents[i].add(visual.mesh);
-      });
-      g.renderer.shadowMap.autoUpdate = shadows;
+      const fires = g.utility.effects.filter((effect) => effect.fire);
+      g.grenades.update(1, g.camera);
+      const fireDraws = g.scene
+        .getObjectByName("grenade-effects")!
+        .children.filter((mesh) => mesh.visible).length;
       const samples: number[] = [];
       const initialBots = g.bots.length;
       let peakEffects = g.utility.effects.length;
@@ -179,11 +148,9 @@ for (const profile of ["balanced", "performance", "cpu4x"] as const) {
         peakEffects,
         peakTracers,
         bursts,
-        doubleCalls,
-        singleCalls,
-        utilityDrawsSaved: doubleCalls - singleCalls,
-        fireClouds: visuals.length,
-        nonemptyFireClouds: visuals.filter((visual) => visual.mesh.count > 0).length,
+        fireDraws,
+        fires: fires.length,
+        nonemptyFires: fires.filter((effect) => effect.cells.length > 0).length,
         frames: samples.length,
         medianFrameMs: percentile(0.5),
         p95FrameMs: percentile(0.95),
@@ -214,7 +181,7 @@ for (const profile of ["balanced", "performance", "cpu4x"] as const) {
     // Separate visual inspection fixture after all timed work has finished.
     await page.evaluate(() => {
       const g = window.__game;
-      const fire = g.utility.effects.find((effect) => effect.visual && effect.cells.length > 0);
+      const fire = g.utility.effects.find((effect) => effect.fire && effect.cells.length > 0);
       if (!fire) return;
       for (const effect of g.utility.effects.filter((effect) => effect.smoke)) {
         g.utility.removeEffect(effect);
@@ -229,10 +196,11 @@ for (const profile of ["balanced", "performance", "cpu4x"] as const) {
     await page.waitForTimeout(100);
     await page.screenshot({ path: `artifacts/casual-stress-fire-${profile}.png` });
     expect(result.initialBots).toBe(19);
-    expect(result.fireClouds).toBe(8);
-    expect(result.nonemptyFireClouds).toBeGreaterThan(0);
-    expect(result.doubleCalls).toBe(result.nonemptyFireClouds * 2);
-    expect(result.singleCalls).toBe(result.nonemptyFireClouds);
+    expect(result.fires).toBe(8);
+    expect(result.nonemptyFires).toBeGreaterThan(0);
+    // fires share one batch per texture, so draws do not grow with their number
+    expect(result.fireDraws).toBeGreaterThan(0);
+    expect(result.fireDraws).toBeLessThan(40);
     expect(result.bursts).toBe(20);
     expect(result.actualBotShots).toBeGreaterThan(0);
     expect(errors).toEqual([]);

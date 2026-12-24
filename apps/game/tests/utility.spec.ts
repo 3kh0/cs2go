@@ -157,6 +157,7 @@ test("a lethal enemy HE plays its blast alongside death and renders a visible fl
     const effect = g.utility.effects.at(-1)!;
     effect.age = 0.05;
     g.utility.renderEffects();
+    g.grenades.update(0.05, g.camera);
     const voices = [...g.soundscape.voices];
     return {
       dead: g.dead > 0,
@@ -166,11 +167,11 @@ test("a lethal enemy HE plays its blast alongside death and renders a visible fl
       death: voices.some((voice) =>
         [1, 2, 3].some((i) => voice.buffer === g.soundscape.buffers.get(`death-${i}`)),
       ),
-      opacity: (effect.visual!.mesh.material as import("three").ShaderMaterial).uniforms.fade.value,
+      blast: g.grenades.active,
+      lit: g.grenades.needsDepth(g.camera, true),
     };
   });
-  expect(result).toMatchObject({ dead: true, explosion: true, death: true });
-  expect(result.opacity).toBeGreaterThan(0.5);
+  expect(result).toEqual({ dead: true, explosion: true, death: true, blast: true, lit: true });
   await page.screenshot({ path: "artifacts/he-explosion.png" });
   expect(errors).toEqual([]);
 });

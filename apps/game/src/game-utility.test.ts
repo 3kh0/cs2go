@@ -23,8 +23,8 @@ test("utility preparation retains detached shader roots without creating gamepla
   const materials = roots.map((root) => (root as T.Mesh).material as T.Material);
   const disposals = materials.map((material) => vi.spyOn(material, "dispose"));
   try {
-    expect(roots).toHaveLength(4);
-    expect(new Set(materials).size).toBe(4);
+    expect(roots).toHaveLength(1);
+    expect(new Set(materials).size).toBe(1);
     expect(utility.preparationRoots()).toBe(roots);
     const renderer = {} as T.WebGLRenderer;
     const camera = new T.PerspectiveCamera();
