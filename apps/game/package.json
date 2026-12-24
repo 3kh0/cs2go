@@ -15,11 +15,11 @@
   "dependencies": {
     "@cs2go/protocol": "workspace:*",
     "@cs2go/simulation": "workspace:*",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
