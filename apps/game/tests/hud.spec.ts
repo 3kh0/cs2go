@@ -128,14 +128,14 @@ test("HUD hue persists and lower HUD stays aligned", async ({ page }) => {
   await expect(page.locator("#play")).toBeEnabled({ timeout: 20000 });
   await expect(page.locator("#startup")).toHaveCount(0);
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
   await page.locator("#hudHue").fill("280");
-  await expect(page.locator("#hudHue-value")).toHaveText("280°");
+  await expect(page.locator("#hudHue-value")).toHaveValue("280°");
   await page.reload();
   await expect(page.locator("#play")).toBeEnabled({ timeout: 20000 });
   await expect(page.locator("#startup")).toHaveCount(0);
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
   await expect(page.locator("#hudHue")).toHaveValue("280");
   await page.locator("#hudHue").fill("110");
   await page.locator("#close-settings").click();

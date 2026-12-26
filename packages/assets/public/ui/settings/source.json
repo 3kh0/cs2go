@@ -1,0 +1,53 @@
+{
+  "author": "Valve",
+  "patchVersion": "1.42.0.1",
+  "depot": "2347770",
+  "depotManifest": "5999080774450858427",
+  "vpk": "game/csgo/pak01_dir.vpk",
+  "tool": "Source2Viewer-CLI 21.2",
+  "processing": "SVG paths preserved. Crosshair backgrounds reduced to 1636 px wide and cropped to the centered 1636x512 area the 256-unit preview shows, WebP quality 86.",
+  "files": [
+    {
+      "resource": "panorama/images/icons/ui/search.vsvg_c",
+      "resourceSha256": "1afdc3ba1d9cb3b54fffe5d246fa57938a9f46c04c55e2a6493b5a49b4c0497a",
+      "file": "search.svg",
+      "sha256": "4024f395eaf789ad18ea0b5f6e8467aeee43400f620785193a76e97a59f6d5fe",
+      "bytes": 879
+    },
+    {
+      "resource": "panorama/images/crosshair/xhair_dust2_png.vtex_c",
+      "resourceSha256": "15b11261e1c1a716d5f00be99190882ca70bd26068a2d35a9f98531b85fc3f9d",
+      "file": "crosshair-dust2.webp",
+      "sha256": "c497673f50d08d52df5868195653c3e104524a80195fdabaa9c41990b589116c",
+      "bytes": 92050
+    },
+    {
+      "resource": "panorama/images/crosshair/xhair_mirage_png.vtex_c",
+      "resourceSha256": "dbbefe926e93de3883efc96c955176fc58b8424adcfbc941de680eacf2a7550a",
+      "file": "crosshair-mirage.webp",
+      "sha256": "920b9703d18e57e1c12c289785d7a33c7d1e6c110ee3b249aff365301e7207e0",
+      "bytes": 127802
+    },
+    {
+      "resource": "panorama/images/crosshair/xhair_inferno_png.vtex_c",
+      "resourceSha256": "02ebae61ba5926ced0c2117bffd7c02afce158ba703a8929c02309505c49aaa8",
+      "file": "crosshair-inferno.webp",
+      "sha256": "9dc3f05c9dea2b842fe480693248f982fa7765a2493b7bfcc8d21a79f8cd195d",
+      "bytes": 144388
+    },
+    {
+      "resource": "panorama/images/crosshair/xhair_nuke_png.vtex_c",
+      "resourceSha256": "fd1e67d3a166031ae5d3abf79321924d933a024adaeb3751065f3a4ea94027c4",
+      "file": "crosshair-nuke.webp",
+      "sha256": "5bf2354f8be93385be8bbdb234c3a7bc5ae6018936dd65cdd57ab5274eb56a6c",
+      "bytes": 108406
+    },
+    {
+      "resource": "panorama/images/crosshair/xhair_cache_png.vtex_c",
+      "resourceSha256": "4a10d549b75111949eae46d84eff6ae89e5927def04a0c60fb058e13edd1ab2b",
+      "file": "crosshair-cache.webp",
+      "sha256": "a0119840cd315675d9e9f9bdd53d041c91b34d63dabcd72ce693422ac3682e6b",
+      "bytes": 89526
+    }
+  ]
+}

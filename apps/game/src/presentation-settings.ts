@@ -18,6 +18,7 @@ export const presentationDefaults = {
   crosshairDot: false,
   crosshairOutline: true,
   crosshairDynamic: true,
+  crosshairTStyle: false,
 };
 export type PresentationSettings = typeof presentationDefaults;
 export function readPresentationSettings(saved: Record<string, unknown>): PresentationSettings {
@@ -38,7 +39,12 @@ export function readPresentationSettings(saved: Record<string, unknown>): Presen
     if (typeof value === "number" && Number.isFinite(value))
       settings[key] = Math.max(min, Math.min(max, value));
   }
-  for (const key of ["crosshairDot", "crosshairOutline", "crosshairDynamic"] as const)
+  for (const key of [
+    "crosshairDot",
+    "crosshairOutline",
+    "crosshairDynamic",
+    "crosshairTStyle",
+  ] as const)
     if (typeof saved[key] === "boolean") settings[key] = saved[key];
   if (typeof saved.crosshairColor === "string" && /^#[\da-f]{6}$/i.test(saved.crosshairColor))
     settings.crosshairColor = saved.crosshairColor;
@@ -52,6 +58,7 @@ export function applyCrosshair(settings: PresentationSettings) {
   style.setProperty("--crosshair-opacity", String(settings.crosshairOpacity / 100));
   style.setProperty("--crosshair-outline", settings.crosshairOutline ? "0 0 1px 1px #000" : "none");
   style.setProperty("--crosshair-dot", settings.crosshairDot ? "block" : "none");
+  style.setProperty("--crosshair-top", settings.crosshairTStyle ? "none" : "block");
   document
     .getElementById("crosshair-preview")
     ?.style.setProperty("--gap", `${settings.crosshairGap}px`);

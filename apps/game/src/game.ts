@@ -19,7 +19,7 @@ import { updateRadarLocation } from "./radar-location";
 import { GameRadar } from "./game-radar";
 import { botPortrait } from "./bot-portrait";
 import { HealthshotView } from "./healthshot-view";
-import { selectedAgentId } from "./agent-roster";
+import { defaultAgent, selectedAgentId } from "./agent-roster";
 import { HealthshotAction, HealthshotHealing } from "./healthshot-action";
 import { deathmatchKillPoints } from "./deathmatch-scoring";
 import { DeathmatchState, DeathmatchCombat, deathmatchBonusWeapons } from "./deathmatch-state";
@@ -128,7 +128,13 @@ import { mapTriggers } from "./buy-zones";
 import { activateNativeMapGrade, showNativeMapGrade } from "./native-map-color";
 import { FootstepStride, type FootstepSide } from "@cs2go/simulation/footsteps";
 import { characterAirHeight } from "@cs2go/simulation/character-air";
-import { applyTagging, recoverTagging, taggedSpeed, weaponFlinch } from "@cs2go/simulation/tagging";
+import {
+  applyTagging,
+  recoverTagging,
+  taggedSpeed,
+  weaponFlinch,
+  type Taggable,
+} from "@cs2go/simulation/tagging";
 import { createLadderState, stepLadder, type LadderState } from "@cs2go/simulation/ladder";
 import {
   botDifficulty,
@@ -214,10 +220,13 @@ import { warmSourceSky } from "./source-sky";
 import { BombModel } from "./bomb";
 import { BombPlantModel, PLANT_DURATION } from "./bomb-motion";
 import { BombDefuseModel } from "./bomb-defuse";
-import { canonicalKey, defaultBindings, readBindings, keyLabel } from "./key-bindings";
+import { canonicalKey, readBindings, keyLabel } from "./key-bindings";
 import { gradeMapColors } from "./map-color";
 import { setupUiAudio } from "./ui-audio";
 import { MatchNotices } from "./match-notices";
+import { coreSettingsDefaults } from "./settings-defaults";
+import { MatchStatsTracker } from "@cs2go/simulation/match-stats";
+import { openEndMatch, type EndMatchResult } from "./end-match";
 import { roundMvp } from "./round-mvp";
 import { roundFact, type RoundActor } from "./round-facts";
 import { renderScoreboard, updateScoreboardClock } from "./scoreboard";
@@ -257,7 +266,7 @@ import { renderWorkerRequested, WorldRenderHost } from "./world-render-host";
 type Mode = "competitive" | "casual" | "deathmatch" | "practice";
 const spectatorModes = ["first", "third", "free"] as const;
 type SpectatorMode = (typeof spectatorModes)[number];
-type Bot = {
+type Bot = Taggable & {
   aimPunch: ReturnType<typeof createAimPunch>;
   weaponRecoil: ReturnType<typeof createWeaponRecoil>;
   weaponAccuracy: ReturnType<typeof createWeaponAccuracy>;
@@ -327,8 +336,6 @@ function botEye(b: Bot) {
 const NAV_CROUCH = 0x10000;
 // cs2 m_yaw and m_pitch default to 0.022 degrees per mouse count
 const MOUSE_RADIANS = T.MathUtils.degToRad(0.022);
-// on macos, chromium 159 and firefox 162 keep only the last mouse report per frame for unadjustedMovement
-const RAW_INPUT_DEFAULT = typeof navigator === "undefined" || !navigator.platform.startsWith("Mac");
 type BulletImpactData = {
   point: T.Vector3;
   normal?: T.Vector3;
@@ -420,8 +427,6 @@ export class Game {
   probeInverse = new T.Quaternion();
   camera = new T.PerspectiveCamera(sourceVerticalFov(90), innerWidth / innerHeight, 0.05, 110);
   viewCamera = new T.PerspectiveCamera(VIEWMODEL_FOV, innerWidth / innerHeight, 0.01, 10);
-  viewmodelPreviewWeapon = 4;
-  private lastViewmodelPreview?: T.Group;
   private lastSpectatorViewmodel?: T.Group;
   world!: Awaited<ReturnType<typeof loadDust2>>;
   private nativeWorlds = new NativeMapCache<MapId, Awaited<ReturnType<typeof loadDust2>>>(
@@ -709,6 +714,24 @@ export class Game {
       reloading: weapon === this.selected && this.reload > 0,
     };
   }
+  /** Pixels the weapon's inaccuracy adds beyond standing still and rested. */
+  private crosshairSpread() {
+    if (isKnife(this.selected) || this.bombSelected) return 0;
+    const pose = this.playerAccuracyPose();
+    const rested = {
+      ...pose,
+      speed: 0,
+      crouch: 0,
+      grounded: true,
+      ladder: false,
+      reloading: false,
+    };
+    const spread =
+      weaponInaccuracy(this.selected, this.weaponAccuracy[this.selected], pose) -
+      weaponInaccuracy(this.selected, createWeaponAccuracy(), rested);
+    const pixelsPerTangent = innerHeight / 2 / Math.tan(T.MathUtils.degToRad(this.camera.fov / 2));
+    return Math.max(0, spread) * pixelsPerTangent;
+  }
   botAccuracyPose(b: Bot): AccuracyPose {
     const weapon = weapons[b.rig.weaponIndex];
     return {
@@ -802,16 +825,7 @@ export class Game {
   invulnerable = 0;
   settings = {
     ...presentationDefaults,
-    sensitivity: 1.25,
-    sensitivityUnits: "cs2" as const,
-    hudHue: 110,
-    fov: 90,
-    volume: 60,
-    musicVolume: 25,
-    effectsVolume: 100,
-    autoBunnyhop: false,
-    rawInput: RAW_INPUT_DEFAULT,
-    bindings: defaultBindings(),
+    ...coreSettingsDefaults(),
   };
   audio: AudioContext | null = null;
   noise: AudioBuffer | null = null;
@@ -1016,14 +1030,6 @@ export class Game {
   }
   textureQualityApplied = "";
   textureViewCheck = -Infinity;
-  saveViewmodelSettings() {
-    applyViewmodelCamera(this.viewCamera, this.renderSize.x, this.renderSize.y, this.settings);
-    try {
-      localStorage.setItem("cs2go-settings", JSON.stringify(this.settings));
-    } catch {
-      /* Session controls still work. */
-    }
-  }
   saveSettings() {
     applyCrosshair(this.settings);
     document.documentElement.style.setProperty("--hud-hue", String(this.settings.hudHue));
@@ -1393,6 +1399,11 @@ export class Game {
     });
   }
   syncPointerLock() {
+    // a lock requested just before the match ended can be granted after it
+    if (this.endMatch && document.pointerLockElement) {
+      document.exitPointerLock();
+      return;
+    }
     // Keep controls disabled while the map and team previews are prepared.
     if (this.matchLoading) {
       this.locked = false;
@@ -1921,7 +1932,12 @@ export class Game {
     else compile();
   }
   matchLoading = false;
+  private closeEndMatch() {
+    this.endMatch?.close();
+    this.endMatch = undefined;
+  }
   start(mode: Mode, options: { bots?: boolean; lock?: boolean } = {}) {
+    this.closeEndMatch();
     this.chat.reset();
     hideDeathcam();
     this.deathDamage.reset();
@@ -1959,6 +1975,7 @@ export class Game {
     this.teamScores = { t: 0, ct: 0 };
     this.roundHistory = [];
     this.mvpCounts.clear();
+    this.matchStats.reset();
     this.scoreboardSignature = "";
     this.roundPause = 0;
     this.bomb = null;
@@ -1974,15 +1991,7 @@ export class Game {
     this.deathmatchAwardUntil = 0;
     this.primary = null;
     this.dead = 0;
-    for (const id of [
-      "menu",
-      "pause",
-      "result",
-      "loadout",
-      "settings",
-      "skin-menu",
-      "cosmetic-menu",
-    ])
+    for (const id of ["menu", "pause", "loadout", "settings", "skin-menu", "cosmetic-menu"])
       toggle(id, false);
     toggle("hud", true);
     el("killfeed").replaceChildren();
@@ -2003,6 +2012,7 @@ export class Game {
     this.updateUI();
   }
   menu() {
+    this.closeEndMatch();
     this.healthshotHealing.clear();
     this.healthshotAction.cancel();
     this.chat.reset();
@@ -2020,15 +2030,7 @@ export class Game {
     this.setScope(0);
     this.rescope = 0;
     if (document.pointerLockElement === this.canvas) document.exitPointerLock();
-    for (const id of [
-      "hud",
-      "pause",
-      "result",
-      "settings",
-      "loadout",
-      "skin-menu",
-      "cosmetic-menu",
-    ])
+    for (const id of ["hud", "pause", "settings", "loadout", "skin-menu", "cosmetic-menu"])
       toggle(id, false);
     toggle("menu", true);
     this.soundscape.playMusic("menu");
@@ -2161,6 +2163,7 @@ export class Game {
     this.plantLook = 0;
     this.health = 100;
     this.deathDamage.reset();
+    this.matchStats.spawn("player");
     if (this.mode === "deathmatch") this.deathmatchCombat.spawn("player");
     hideDeathcam();
     this.armor = this.teamMode ? (this.rules.freeArmor ? 100 : 0) : 100;
@@ -2520,15 +2523,21 @@ export class Game {
       victim.helmet,
       isKnife(weapon) ? 1.7 : weapons[weapon].armorRatio,
     );
-    if (actor === "player") {
-      if (result.healthDamage > 0) this.groundInventory.invalidateEquipment();
+    if (actor === "player" && result.healthDamage > 0) this.groundInventory.invalidateEquipment();
+    // online, the server tags every player
+    if (!this.network) {
+      const heldSpeed =
+        actor !== "player"
+          ? weapons[actor.rig.weaponIndex].speed
+          : this.healthshotAction.selected
+            ? 250 * 0.0254
+            : (this.scopeLevel && weapons[this.selected].scopedSpeed) ||
+              weapons[this.selected].speed;
       applyTagging(
-        this,
+        victim,
         weaponFlinch(weapon),
-        this.healthshotAction.selected
-          ? 250 * 0.0254
-          : (this.scopeLevel && weapons[this.selected].scopedSpeed) || weapons[this.selected].speed,
-        this.teamMode && this.team === attackerTeam
+        heldSpeed,
+        this.teamMode && victim.team === attackerTeam
           ? friendlyFireScale(this.competitive ? "competitive" : "casual", kind)
           : 1,
       );
@@ -2540,8 +2549,16 @@ export class Game {
   private deathmatchActor(actor: Bot | "player") {
     return actor === "player" ? "player" : this.bots.indexOf(actor);
   }
-  recordDeathDamage(victim: Bot | "player", attacker: Bot | "player", damage: number) {
+  recordDeathDamage(
+    victim: Bot | "player",
+    attacker: Bot | "player",
+    damage: number,
+    utility = false,
+  ) {
     if (victim === attacker) return;
+    const team = (actor: Bot | "player") => (actor === "player" ? this.team : actor.team);
+    if (!this.teamMode || team(victim) !== team(attacker))
+      this.matchStats.hit(attacker, victim, damage, utility);
     if (this.mode === "deathmatch") {
       this.deathmatchCombat.record(
         this.deathmatchActor(victim),
@@ -3197,6 +3214,7 @@ export class Game {
   }
   spawnBot(b: Bot, index: number, preserve = false) {
     this.audioSteps.delete(b);
+    this.matchStats.spawn(b);
     if (this.mode === "deathmatch") this.deathmatchCombat.spawn(index);
     const saved = preserve
       ? {
@@ -3250,6 +3268,8 @@ export class Game {
     b.progressPosition.copy(b.group.position);
     b.goal.copy(b.group.position);
     b.vertical = 0;
+    b.stamina = 0;
+    b.flinchStack = b.velocityModifier = 1;
     b.ladderState = createLadderState();
     b.navCrouch = false;
     b.blockedAreas.clear();
@@ -3766,6 +3786,15 @@ export class Game {
       killerAvatar?: string;
     },
   ) {
+    const actor = (name: string) =>
+      name === "YOU" ? ("player" as const) : this.bots.find((bot) => bot.name === name);
+    const by = actor(killer);
+    const down = actor(victim);
+    if (by && down && by !== down) {
+      const teamOf = (target: Bot | "player") => (target === "player" ? this.team : target.team);
+      if (!this.teamMode || teamOf(by) !== teamOf(down))
+        this.matchStats.kill(by, down, label ? -1 : weapon, head);
+    }
     if (!this.network && this.teamMode && !this.roundPause && !this.freezeTime) {
       const id: RoundActor =
         killer === "YOU" ? "player" : this.bots.findIndex((bot) => bot.name === killer);
@@ -3937,40 +3966,86 @@ export class Game {
     this.firing = false;
     if (this.locked) document.exitPointerLock();
     toggle("pause", false);
-    toggle("result", true);
-    const leader = this.deathmatchStandings[0];
-    const won = this.teamMode
-      ? this.teamScores[this.team] >= this.winTarget
-      : this.mode === "deathmatch"
-        ? leader.id === "player"
-        : this.kills >= 20;
-    el("result-title").textContent = won
-      ? "VICTORY."
-      : this.mode === "practice"
-        ? "TIME’S UP."
-        : "DEFEAT.";
-    if (
-      this.mode === "deathmatch" &&
-      this.deathmatchStandings.filter((row) => row.score === leader.score).length > 1 &&
-      this.deathmatchScore === leader.score
-    )
-      el("result-title").textContent = "DRAW.";
-    if (this.competitive && this.teamScores.t === 12 && this.teamScores.ct === 12)
-      el("result-title").textContent = "DRAW.";
+    hideDeathcam();
     this.soundscape.playMusic("end");
-    el("result").dataset.result = el("result-title").textContent.startsWith("VICTORY")
-      ? "won"
-      : el("result-title").textContent.startsWith("DRAW")
-        ? "draw"
-        : "lost";
-    el("result").dataset.team = this.team;
-    el("result-score").textContent = this.teamMode
-      ? `${this.teamScores[this.team]} : ${this.teamScores[this.team === "ct" ? "t" : "ct"]}`
-      : this.mode === "deathmatch"
-        ? `${this.deathmatchScore} POINTS`
-        : "";
-    el("result-stats").textContent =
-      `${this.kills} eliminations - ${this.deaths} deaths - ${this.deaths ? (this.kills / this.deaths).toFixed(2) : this.kills.toFixed(2)} K/D`;
+    this.scoreboard();
+    this.endMatch?.close();
+    this.endMatch = openEndMatch(this, this.matchResult(), (map) => this.nextMap(map));
+  }
+  /** Set by the app, which owns match loading. */
+  nextMap: (map: MapId) => void = () => {};
+  endMatch?: ReturnType<typeof openEndMatch>;
+  readonly matchStats = new MatchStatsTracker<Bot | "player">();
+  statsOf(actor: Bot | "player") {
+    return this.network?.statsFor(actor) ?? this.matchStats.of(actor);
+  }
+  matchTotals() {
+    return this.scoreRows().map((row) => {
+      const actor = row.id === "player" ? row.id : this.bots[row.id];
+      const stats = this.statsOf(actor);
+      const local = actor === "player";
+      return {
+        actor,
+        local,
+        name: row.name,
+        avatar: row.avatar,
+        team: row.team,
+        agentId: local
+          ? selectedAgentId(this.team)
+          : (actor.rig.agentId ?? defaultAgent(actor.team).id),
+        kills: row.kills,
+        deaths: row.deaths,
+        assists: row.assists,
+        mvps: row.mvps,
+        score: row.score,
+        adr: Math.round(stats.damage / Math.max(1, stats.rounds)),
+        hsp: row.kills > 0 ? Math.min(100, Math.round((stats.headshots / row.kills) * 100)) : 0,
+        stats,
+      };
+    });
+  }
+  private matchResult(): EndMatchResult {
+    const totals = this.matchTotals();
+    const other = this.team === "ct" ? "t" : "ct";
+    const local = this.teamScores[this.team];
+    let outcome: EndMatchResult["outcome"];
+    if (this.teamMode) {
+      const theirs = this.teamScores[other];
+      outcome = local === theirs ? "draw" : local > theirs ? "won" : "lost";
+    } else if (this.mode === "deathmatch") {
+      const top = this.deathmatchStandings[0].score;
+      const leaders = this.deathmatchStandings.filter((row) => row.score === top).length;
+      outcome = this.deathmatchScore < top ? "lost" : leaders > 1 ? "draw" : "won";
+    } else outcome = this.kills >= 20 ? "won" : "lost";
+    const players = this.teamMode
+      ? totals
+          .filter((row) => row.team === this.team)
+          .sort((a, b) => Number(b.local) - Number(a.local) || b.kills - a.kills)
+          .slice(0, 5)
+      : totals.slice(0, this.mode === "deathmatch" ? 3 : 1);
+    const winner = outcome === "draw" ? undefined : outcome === "won" ? this.team : other;
+    return {
+      outcome,
+      title:
+        outcome === "won"
+          ? "VICTORY"
+          : outcome === "draw"
+            ? "TIE"
+            : this.mode === "practice"
+              ? "TIME'S UP"
+              : "DEFEAT",
+      score: this.teamMode ? [local, this.teamScores[other]] : null,
+      team: this.team,
+      mode: this.mode,
+      map: this.mapId,
+      // CS2 plays the defeat animation for the losing team only, so a tie still cheers
+      players: players.map((row) => ({
+        ...row,
+        won: !this.teamMode || winner === undefined || row.team === winner,
+      })),
+      damageKnown: !this.network || !!this.network.statsFor("player"),
+      vote: !this.network,
+    };
   }
   updateDuckInput(dt: number) {
     this.duckCooldown = Math.max(0, this.duckCooldown - dt);
@@ -4871,6 +4946,7 @@ export class Game {
     this.resetBotStrategies();
     this.roundElapsed = 0;
     this.roundHighlights.clear();
+    this.matchStats.startRound();
     this.roundFirstKill = undefined;
     this.roundStartKills = new Map<number | "player", number>([
       ["player", this.kills],
@@ -4912,6 +4988,10 @@ export class Game {
     this.setScope(0);
     this.rescope = this.boltTime = 0;
     this.notices.clearAlert();
+    this.matchStats.endRound([
+      { actor: "player", alive: !this.dead },
+      ...this.bots.map((bot) => ({ actor: bot, alive: bot.health > 0 })),
+    ]);
     const players = [
       { id: "player" as number | "player", name: playerName(), team: this.team, kills: this.kills },
       ...this.bots.map((bot, id) => ({ id, name: bot.name, team: bot.team, kills: bot.kills })),
@@ -6603,6 +6683,9 @@ export class Game {
         Math.abs(this.position.x - pos.x) < 0.6 &&
         Math.abs(this.position.z - pos.z) < 0.6;
       if (supportingPlayer) desired.set(0, 0);
+      b.stamina = recoverStamina(b.stamina ?? 0, dt);
+      recoverTagging(b, dt, b.vertical === 0);
+      desired.multiplyScalar(staminaScale(b.stamina) ** 2 * taggedSpeed(b, b.vertical === 0));
       b.velocity.x = T.MathUtils.damp(b.velocity.x, desired.x, 12, dt);
       b.velocity.y = T.MathUtils.damp(b.velocity.y, desired.y, 12, dt);
       const ladderTarget = b.path[0];
@@ -6655,8 +6738,10 @@ export class Game {
               target.y > pos.y + 0.45 &&
               target.y < pos.y + 1.35 &&
               Math.hypot(target.x - pos.x, target.z - pos.z) < 2)
-          )
-            b.vertical = movement.jumpImpulse;
+          ) {
+            b.vertical = movement.jumpImpulse * staminaScale(b.stamina);
+            b.stamina = jumpStamina(b.stamina, b.vertical);
+          }
         }
         if (this.world.collision && b.vertical !== 0) {
           const fall = fallStep(b.vertical, dt);
@@ -6711,13 +6796,17 @@ export class Game {
           if (Number.isFinite(floor)) {
             if (b.vertical <= 0 && pos.y <= floor + 0.45) {
               pos.y = floor;
-              if (b.vertical < 0)
+              if (b.vertical < 0) {
                 applyLandingInaccuracy(
                   b.weaponAccuracy,
                   b.rig.weaponIndex,
                   this.botAccuracyPose(b).mode,
                   -b.vertical,
                 );
+                b.stamina = landStamina(b.stamina, -b.vertical);
+                const damage = fallDamage(-b.vertical);
+                if (damage > 0) this.worldDamage(index, damage);
+              }
               b.vertical = 0;
               b.group.userData.groundY = floor;
             } else if (b.vertical === 0) b.vertical = -0.01;
@@ -7088,8 +7177,13 @@ export class Game {
       return;
     }
   }
-  scoreboard() {
-    const rows = [
+  private assistsOf(actor: Bot | "player", id: number | "player") {
+    return this.mode === "deathmatch" && !this.network
+      ? this.deathmatchCombat.life(id).assists
+      : this.statsOf(actor).assists;
+  }
+  scoreRows() {
+    return [
       {
         id: "player" as number | "player",
         name: playerName(),
@@ -7098,8 +7192,7 @@ export class Game {
         kills: this.kills,
         deaths: this.deaths,
         score: this.deathmatchScore,
-        assists:
-          this.mode === "deathmatch" ? this.deathmatchCombat.life("player").assists : undefined,
+        assists: this.assistsOf("player", "player"),
         team: this.team,
         alive: !this.dead,
         mvps: this.mvpCounts.get("player") ?? 0,
@@ -7120,7 +7213,7 @@ export class Game {
         kills: b.kills,
         deaths: b.deaths,
         score: b.deathmatchScore,
-        assists: this.mode === "deathmatch" ? this.deathmatchCombat.life(id).assists : undefined,
+        assists: this.assistsOf(b, id),
         team: b.team,
         alive: b.health > 0,
         mvps: this.mvpCounts.get(id) ?? 0,
@@ -7136,6 +7229,9 @@ export class Game {
         b.kills - a.kills ||
         a.deaths - b.deaths,
     );
+  }
+  scoreboard() {
+    const rows = this.scoreRows();
     const seconds = Math.max(
       0,
       Math.ceil(
@@ -7357,42 +7453,6 @@ export class Game {
   private botMuzzleFlash(b: Bot) {
     if (this.dead && this.spectatorMode === "first" && this.spectated === b) return;
     this.worldMuzzleFlash(b.rig.weapon, b.rig.weaponIndex, b.rig.suppressed);
-  }
-  get previewingViewmodel() {
-    return (
-      this.assetsReady &&
-      !el("settings").classList.contains("hidden") &&
-      el("settings").dataset.category === "viewmodel"
-    );
-  }
-  renderViewmodelPreview(clock: number) {
-    const preview = this.viewGun(this.viewmodelPreviewWeapon);
-    if (this.lastViewmodelPreview && this.lastViewmodelPreview !== preview)
-      unregisterGloveModel(this.lastViewmodelPreview);
-    this.lastViewmodelPreview = preview;
-    const parent = preview.parent;
-    const visibility = this.view.children.map((child) => [child, child.visible] as const);
-    for (const child of this.view.children) if (!(child instanceof T.Light)) child.visible = false;
-    this.view.add(preview);
-    preview.visible = true;
-    animateGun(preview, {
-      reload: 0,
-      draw: 0,
-      bolt: 0,
-      recoil: 0,
-      bob: 0,
-      sway: 0,
-      time: clock,
-      clock,
-    });
-    this.updateViewLighting(preview, 1 / 60);
-    this.renderer.clearDepth();
-    this.renderer.render(this.view, this.viewCamera);
-    if (parent !== this.view) {
-      preview.removeFromParent();
-      parent?.add(preview);
-    }
-    for (const [child, visible] of visibility) child.visible = visible;
   }
   applyIronsightView(amount: number) {
     applyIronsightViewmodel(
@@ -7697,7 +7757,7 @@ export class Game {
       }
     } else {
       this.accumulator = 0;
-      if (!this.active && el("result").classList.contains("hidden")) {
+      if (!this.active && !this.endMatch) {
         const angle = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : now * 0.000018;
         if (this.world.collision) {
           // A gentle looping dolly above A site, away from walls and roofs.
@@ -7716,7 +7776,9 @@ export class Game {
     const renderClock = advanceRenderClock(
       this.lastRender,
       now,
-      this.active && this.locked ? this.settings.fpsCap : this.settings.menuFpsCap,
+      (this.active && this.locked) || this.endMatch
+        ? this.settings.fpsCap
+        : this.settings.menuFpsCap,
       this.displayRefresh.interval,
     );
     if (renderClock === null) return;
@@ -7727,10 +7789,6 @@ export class Game {
     this.flashDt = renderDt;
     this.lastRender = renderClock;
     this.frames++;
-    if (!this.previewingViewmodel && this.lastViewmodelPreview) {
-      unregisterGloveModel(this.lastViewmodelPreview);
-      this.lastViewmodelPreview = undefined;
-    }
     if (
       (!this.active || !this.dead || this.spectatorMode !== "first") &&
       this.lastSpectatorViewmodel
@@ -7781,8 +7839,7 @@ export class Game {
           renderDt,
         )
       )
-        this.homeScene.render(this.renderer, this.team, renderDt, !this.previewingViewmodel);
-      if (this.previewingViewmodel) this.renderViewmodelPreview(now / 1000);
+        this.homeScene.render(this.renderer, this.team, renderDt);
       return;
     }
     this.notices.updateAction(
@@ -7852,7 +7909,7 @@ export class Game {
     setStyle(
       "crosshair",
       "--gap",
-      `${this.settings.crosshairGap + (this.settings.crosshairDynamic ? speed * 2 + Math.min(this.shots, 20) * 0.5 + (this.grounded ? 0 : 14) : 0)}px`,
+      `${this.settings.crosshairGap + (this.settings.crosshairDynamic ? this.crosshairSpread() : 0)}px`,
     );
     setStyle("hitmarker", "opacity", this.hit > 0 ? "1" : "0");
     setStyle("damage", "opacity", String(this.damage * 3));
@@ -7914,10 +7971,7 @@ export class Game {
           if (followed && hideFollowed) followed.visible = wasVisible!;
         }
         this.ironsightView = undefined;
-        if (this.previewingViewmodel) {
-          this.applyIronsightView(0);
-          this.renderViewmodelPreview(now / 1000);
-        } else if (
+        if (
           !buying &&
           this.active &&
           !this.dead &&

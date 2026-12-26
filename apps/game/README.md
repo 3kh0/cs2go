@@ -39,11 +39,32 @@ Turborepo remote caching is disabled in the root configuration so builds do not 
 
 Mouse sensitivity uses CS2 units: each mouse count turns the view by `m_yaw`/`m_pitch` (0.022 degrees) times the sensitivity, which defaults to 1.25 and ranges up to 8 like the `sensitivity` convar. Pointer lock requests `unadjustedMovement` so Chromium skips OS pointer acceleration, as CS2's raw input does, and falls back to a plain lock where the browser refuses it. Settings saved before the change (0.002 radians per count) are multiplied by 5.2087 on load, and values above 1.54 in the old scale clamp at 8.
 
-The crosshair defaults to CS2's `cl_crosshair_length` 8, `cl_crosshair_gap` 4, `cl_crosshair_thickness` 2, green (`cl_crosshaircolor_r/g/b` 0, 255, 0) at full alpha, no center dot and a black outline. The values are CSS pixels; CS2 references them to a 1080-pixel screen (`cl_crosshair_screen_height`), which is not applied here. The dynamic gap is not CS2's: it widens with speed, shots fired and air time rather than projecting the weapon's inaccuracy.
+The crosshair defaults to CS2's `cl_crosshair_length` 8, `cl_crosshair_gap` 4, `cl_crosshair_thickness` 2, green (`cl_crosshaircolor_r/g/b` 0, 255, 0) at full alpha, no center dot and a black outline. The values are CSS pixels; CS2 references them to a 1080-pixel screen (`cl_crosshair_screen_height`), which is not applied here. The dynamic gap adds the weapon's current inaccuracy, projected through the camera, beyond its standing value; whether CS2 subtracts that standing value is not verified.
 
 The death banner stays up for the mode's `spec_freeze_time`: 2 seconds in competitive and deathmatch, 3 in casual and practice. The 0.8-second death animation and 0.3-second freeze-cam travel (`spec_freeze_deathanim_time`, `spec_freeze_traveltime`) are not modeled.
 
 Every value above comes from the convar dump pinned in `packages/simulation/README.md` and the mode cfgs in `packages/simulation/src/data/game-modes.json`.
+
+## Settings menu
+
+The tabs, section titles, row names and measurements follow CS2 1.42.0.1's `panorama/layout/settings/*.vxml` and `panorama/scripts/settingsmenu*.vts`. `src/settings-rows.ts` builds the rows from a list and binds them to `game.settings`; `src/settings-tabs.ts` holds the lists. As in CS2, the crosshair page has a preview over map screenshots and the viewmodel has none.
+
+These parts are ours. Browser and performance controls (render scale, occlusion culling, startup CPU use, GPU help) sit in Video. Field of View, the viewmodel sliders, Auto Bunnyhop and Play As sit in Game. The page background is the Play menu's `rgba(20, 20, 20, 0.4)`; CS2's own settings page is darker, at 75% black. The Classic viewmodel position (68, 2.5, 0, -1.5) was entered from memory and is not checked against a CS2 file. Follow Recoil, sniper sight width, the grenade line-up crosshair, Telemetry and the New tab are not implemented.
+
+## Match loading
+
+`src/match-loading-slides.ts` follows `panorama/scripts/loadingscreen.vts`: a random first image that settles from 110% scale, then the next one every 4 seconds with the location name from `loadingscreen_title_*`. CS2 ships no titles for Cache. Image provenance is in `packages/assets/public/ui/loading/source.json`.
+
+## Match end
+
+`src/end-match.ts` plays the sequence from `panorama/layout/endofmatch.vxml` and its `endofmatch-*` panels: a black fade, the result panel for 5 seconds, the local team's top five (top three in deathmatch) with stat cards, then the map vote. `src/end-match-lineup.ts` poses the agents in the loaded map with CS2's `celebrate_*` and `defeat_*` clips. `src/end-match-stage.ts` places them and the camera from each map's `end_of_match` entity and the shared `prefabs/misc/end_of_match` map (`src/data/end-match-stage.json`): a 60 degree 4:3 horizontal FOV, players at even steps along a 260-unit line, and a camera that drifts along a three-node arc for about 29 seconds. The even spacing and the per-node speed easing were read from the 1.42.0.1 `client.dll`. The client's depth of field is not reproduced. Art and sound provenance is in `packages/assets/public/ui/endmatch/source.json`.
+
+- The map vote exists only offline, where the player's pick wins immediately and an expired timer picks at random. The match server has no vote message, so online lobbies keep their own rotation.
+- `MatchStatsTracker` in `packages/simulation/src/match-stats.ts` counts damage, assists and accolade totals for offline play and the match server, which sends them as `PlayerState.stats`. The field is optional: with an older server the cards fall back to kills and deaths.
+- CS2 chooses accolades on its servers and does not ship the rules. `src/match-stats.ts` uses the shipped titles with its own ranking order.
+- An assist needs more than 40 damage, and ADR counts at most 100 damage per enemy life.
+- The scoreboard starts hidden so it does not cover the lineup. Space toggles it.
+- XP, rank and item drop panels are not implemented.
 
 ## Viewmodel animation
 

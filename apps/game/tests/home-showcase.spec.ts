@@ -181,8 +181,8 @@ test("full-page native settings and saved showcase weapons share equipped legacy
   await expect(page.locator("#home-agent-stage")).toHaveAttribute("data-showcase-weapon", "3");
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Controls", exact: true }).click();
+  await page.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
   await page.screenshot({ path: "artifacts/settings-full-page-controls-720.png" });
-  await expect(page.locator("#reset-bindings")).toBeVisible();
+  await expect(page.locator("#settings-reset")).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -112,9 +112,7 @@
   display: grid;
   gap: 6px;
 }
-.home-match-card,
-.home-loadout-card,
-.home-collection-card {
+.home-match-card {
   background: #27323ed9;
   box-shadow: 0 1px 4px #0004;
   text-align: left;
@@ -180,55 +178,6 @@
 #menu #play .arrow {
   font-size: 26px;
   line-height: 1;
-}
-.home-loadout-card,
-.home-collection-card {
-  display: flex;
-  flex-direction: column;
-  padding: 12px;
-}
-.home-card-kicker {
-  font-family: "Stratum2 Condensed", sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #ecf0ed;
-}
-.home-guns {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-}
-.home-guns img {
-  width: calc(50% - 6px);
-  height: 32px;
-  object-fit: contain;
-  opacity: 0.8;
-}
-.home-loadout-card strong,
-.home-collection-card strong {
-  margin: 2px 0 4px;
-  font-size: 15px;
-  font-weight: 500;
-}
-.home-cards small {
-  width: 100%;
-  color: #b8c1c7;
-  font-size: 12px;
-}
-.home-cards small span {
-  float: right;
-}
-.home-collection-card {
-  background: linear-gradient(150deg, #243748e8, #16232dee);
-}
-.home-collection-card > img {
-  width: 88%;
-  height: 50px;
-  margin: 12px auto;
-  object-fit: contain;
-  opacity: 0.85;
-  rotate: -8deg;
 }
 .home-profile {
   position: absolute;
@@ -387,9 +336,6 @@
   font-family: "Stratum2 Monodigit", "Stratum2", sans-serif;
 }
 @media (max-height: 760px) {
-  .home-collection-card {
-    display: none;
-  }
   .home-map-art {
     min-height: 90px;
     padding: 12px;

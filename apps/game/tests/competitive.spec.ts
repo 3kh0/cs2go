@@ -273,7 +273,7 @@ test("competitive purchases, armor parity, friendly fire, round economy, kits an
       };
     }),
   ).toEqual({ active: false, result: false, scores: { ct: 12, t: 12 } });
-  await expect(page.locator("#result-title")).toHaveText("DRAW.");
+  await expect(page.locator("#result-title")).toHaveText("TIE");
   expect(
     await page.evaluate(() => {
       const g = window.__game;

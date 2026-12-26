@@ -23,6 +23,7 @@ test("render budgets survive resizing and quality changes without external asset
   await page.setViewportSize({ width: 3840, height: 2160 });
   await expect.poll(pixels).toBe(1920 * 1080);
   await page.locator("#settings-button").click();
+  await page.getByRole("button", { name: "Advanced Video", exact: true }).click();
   await expect(page.locator("#quality")).toHaveValue("balanced");
   await expect(page.getByLabel("VSync", { exact: true })).toBeDisabled();
   await page.locator("#quality").selectOption("performance");

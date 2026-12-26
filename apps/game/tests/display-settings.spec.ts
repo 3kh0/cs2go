@@ -23,9 +23,6 @@ test("Video aspect stretches world, weapons and UI after reload, with an option 
     ["5:4", 5 / 4],
   ] as const) {
     await page.locator("#settings-button").click();
-    await page.getByRole("tab", { name: "Viewmodel", exact: true }).click();
-    await expect(page.locator("#settings-viewmodel")).not.toContainText("Aspect ratio");
-    await page.getByRole("tab", { name: "Video", exact: true }).click();
     if (aspect === "4:3") await expect(page.locator("#aspect-ratio")).toHaveValue("native");
     const previous = await page.evaluate(() => window.__game.camera.aspect);
     await page.locator("#aspect-ratio").selectOption(aspect);
@@ -34,8 +31,9 @@ test("Video aspect stretches world, weapons and UI after reload, with an option 
     await page.locator("#settings-reload-later").click();
     await expect(page.locator("#settings")).toBeVisible();
     expect(await page.evaluate(() => window.__game.camera.aspect)).toBe(previous);
-    await page.getByRole("tab", { name: "Viewmodel", exact: true }).click();
-    await page.locator("#reset-viewmodel").click();
+    await page.getByRole("tab", { name: "Game", exact: true }).click();
+    await page.locator("#settings-reset").click();
+    await page.locator("#settings-reset-confirm .confirm").click();
     await page.getByRole("tab", { name: "Video", exact: true }).click();
     await expect(page.locator("#aspect-ratio")).toHaveValue(aspect);
     await page.locator("#close-settings").click();

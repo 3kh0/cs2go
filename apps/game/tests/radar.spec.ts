@@ -18,7 +18,7 @@ test("radar settings persist and native map modes share the same projection", as
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await expect(page.locator("#startup")).toHaveCount(0);
   await page.locator("#settings-button").click();
-  await page.locator("#tab-radar").click();
+  await page.locator("#tab-game").click();
   await page.locator("#radarRotate").selectOption("0");
   await page.locator("#radarCentered").selectOption("0");
   await page.locator("#radarTeammateColors").selectOption("2");

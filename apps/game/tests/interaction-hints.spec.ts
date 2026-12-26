@@ -96,10 +96,10 @@ test("native buy-zone and bound-key defuse hints follow availability and active 
   await page.evaluate(() => document.exitPointerLock());
   await expect(page.locator("#pause")).toBeVisible();
   await page.locator("#pause-settings").click();
-  await page.getByRole("tab", { name: "Controls", exact: true }).click();
-  await page.getByRole("button", { name: "Rebind Buy menu", exact: true }).click();
+  await page.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
+  await page.getByRole("button", { name: "Rebind Buy Menu", exact: true }).click();
   await page.keyboard.press("KeyP");
-  await page.getByRole("button", { name: "Rebind Use / plant / defuse", exact: true }).click();
+  await page.getByRole("button", { name: "Rebind Use", exact: true }).click();
   await page.keyboard.press("ArrowDown");
   await page.locator("#close-settings").click();
   await page.locator("#resume").click();

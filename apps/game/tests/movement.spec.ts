@@ -9,17 +9,19 @@ declare global {
 test("auto bunnyhop is a persistent, keyboard-accessible opt-in setting", async ({ page }) => {
   await page.goto("/");
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
-  const toggle = page.getByRole("switch", { name: /Auto bunnyhop/ });
-  await expect(toggle).not.toBeChecked();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
+  const toggle = page.locator("#auto-bunnyhop");
+  await expect(toggle).toHaveValue("0");
   await toggle.focus();
   await page.keyboard.press("Space");
-  await expect(toggle).toBeChecked();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveValue("1");
   await page.reload();
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
-  await expect(toggle).toBeChecked();
-  await toggle.uncheck();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
+  await expect(toggle).toHaveValue("1");
+  await toggle.selectOption("0");
   await page.reload();
   expect(await page.evaluate(() => window.__game.settings.autoBunnyhop)).toBe(false);
 });
@@ -94,8 +96,8 @@ test("held jump hops on landing without friction, while manual jumping requires 
 test("real held Space repeats hops and pointer-lock loss clears it", async ({ page }) => {
   await page.goto("/");
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
-  await page.getByRole("switch", { name: /Auto bunnyhop/ }).check();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
+  await page.locator("#auto-bunnyhop").selectOption("1");
   await page.locator("#close-settings").click();
   // Practice remains an isolated gameplay fixture outside the casual lobby.
   await page.locator("#play").evaluate((button) => {

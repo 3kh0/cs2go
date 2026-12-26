@@ -239,7 +239,7 @@ test.each(["molotov", "incendiary"] as const)(
     utility.areaDamage(effect, 10, 5);
     expect(game.visible).toHaveBeenCalledTimes(1);
     expect(bot.health).toBe(90);
-    expect(game.recordDeathDamage).toHaveBeenCalledWith(bot, "player", 10);
+    expect(game.recordDeathDamage).toHaveBeenCalledWith(bot, "player", 10, true);
 
     collision.setMeshEnabled("cover", true);
     utility.areaDamage(effect, 10, 5);

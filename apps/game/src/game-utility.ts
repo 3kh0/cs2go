@@ -878,7 +878,12 @@ export class GameUtility {
       }
       const attacker = effect.owner === "player" ? "player" : g.bots[effect.owner];
       if (attacker)
-        g.recordDeathDamage(id === "player" ? "player" : g.bots[id], attacker, Math.floor(damage));
+        g.recordDeathDamage(
+          id === "player" ? "player" : g.bots[id],
+          attacker,
+          Math.floor(damage),
+          true,
+        );
       actor.health = Math.max(0, actor.health - Math.floor(damage));
       if (id === "player") {
         g.damage = 0.2;

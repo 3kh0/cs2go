@@ -1,0 +1,34 @@
+{
+  "source": "CS2 1.42.0.1, depot 2347770 manifest 5999080774450858427: end_of_match in maps/de_*/entities/default_ents.vents_c, placed from maps/prefabs/misc/end_of_match.vpk. Source units and degrees, Z up.",
+  "maps": {
+    "dust2": { "origin": [396, -110, 2.198868], "yaw": 43.067501 },
+    "mirage": { "origin": [-224, -1740, -166], "yaw": 281.456177 },
+    "vertigo": { "origin": [-273, -981, 11777], "yaw": 0 },
+    "nuke": { "origin": [960, -2032, -412.542053], "yaw": 333.422211 },
+    "inferno": { "origin": [2505, 2019, 133.374908], "yaw": 241.713196 },
+    "cache": { "origin": [2941, -28.999908, 1608.189453], "yaw": 240.000015 }
+  },
+  "lineup": {
+    "start": { "position": [-98, -90, 0], "yaw": 320 },
+    "end": { "position": [162, -90, 0], "yaw": 220 }
+  },
+  "camera": {
+    "fov": 60,
+    "nodes": [
+      { "position": [-47.4, -280.7, 32], "yaw": 70, "speed": 15, "out": [26.466665, -6.433331, 0] },
+      {
+        "position": [32, -300, 32],
+        "yaw": 90,
+        "speed": 7.5,
+        "in": [-27.237331, 0, 0],
+        "out": [27.237331, 0, 0]
+      },
+      {
+        "position": [111.4, -280.7, 32],
+        "yaw": 110,
+        "speed": 0,
+        "in": [-26.466665, -6.433327, 0]
+      }
+    ]
+  }
+}

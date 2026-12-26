@@ -1,0 +1,123 @@
+{
+  "author": "Valve",
+  "patchVersion": "1.42.0.1",
+  "depot": "2347770",
+  "depotManifest": "5999080774450858427",
+  "vpk": "game/csgo/pak01_dir.vpk",
+  "tool": "Source2Viewer-CLI 21.2",
+  "processing": "SVG paths preserved, XML declaration and comments removed. Textures encoded as WebP quality 86; card.webp reduced to 1024 px. Sounds encoded as 48 kHz Opus with the source channels; event volume and pitch are applied at playback.",
+  "files": [
+    {
+      "resource": "panorama/images/hud/bracket.vsvg_c",
+      "resourceSha256": "c9c762373cd2a5d36454d353c877d680addf9811564e593f01998d92b7d020fe",
+      "file": "bracket.svg",
+      "sha256": "510b303fe881e35a9375904a9cddbc98138107ccf9e66c931384d34e9617dbcd",
+      "bytes": 267
+    },
+    {
+      "resource": "panorama/images/icons/ui/laurel_gold.vsvg_c",
+      "resourceSha256": "f532e1c42add02a2d5fae8a3894732f879ab572c93e4f8548cd625928c4ec90f",
+      "file": "laurel-gold.svg",
+      "sha256": "7b52b995670f0a38b01f87e92cb9262d04a2862399f5c7eee9ddf5a92e3f94cf",
+      "bytes": 12804
+    },
+    {
+      "resource": "panorama/images/icons/ui/laurel_silver.vsvg_c",
+      "resourceSha256": "3b66706eb090b360925fd70f8044b82da41b4ae19d974a6016be8b2f92daa0db",
+      "file": "laurel-silver.svg",
+      "sha256": "fd4dd9743e6f0609ee686c659ae955a44d949bd0bb6e9b010c4b78c19a7c53c2",
+      "bytes": 12704
+    },
+    {
+      "resource": "panorama/images/icons/ui/laurel_bronze.vsvg_c",
+      "resourceSha256": "fb59c79289a5b317a0c7df4fedb239c24f708d6f0743a78e1c1205f94ca39153",
+      "file": "laurel-bronze.svg",
+      "sha256": "04d50ca3ca421aa3fa25bea49737e87a57701f3d9c56e77666f8a59700ca0a29",
+      "bytes": 12703
+    },
+    {
+      "resource": "panorama/images/icons/ui/vote_check.vsvg_c",
+      "resourceSha256": "359bb93fad61edc19c62a08157bd75d779a179e005d11a3baf12bfb0e337132c",
+      "file": "vote-check.svg",
+      "sha256": "dd4cf3738572a28814fcbc963c7bc8bcc25a8d9c4b04ccc44711abda61f09c50",
+      "bytes": 662
+    },
+    {
+      "resource": "panorama/images/stats_cards/stats_card_banner_mask.vsvg_c",
+      "resourceSha256": "347411257a97258b4f294426a7cb5c8c8e617d02e3ae9b4613afc734bc456ece",
+      "file": "banner-mask.svg",
+      "sha256": "8b15fb4a6a9729315280edf7d538eb11000cd9cbd9cb66b95bae536bd199a8da",
+      "bytes": 454
+    },
+    {
+      "resource": "panorama/images/stats_cards/stats_card_banner_0_png.vtex_c",
+      "resourceSha256": "8f5f087b44aafaf8a58ae66941a5ba7df191c4609ed85b8346bc690936feddd6",
+      "file": "banner-0.webp",
+      "sha256": "a14c6623ae503b2bf141a48a3dfe6580498cfe083fbde8d0a8eeed67b0451908",
+      "bytes": 3852
+    },
+    {
+      "resource": "panorama/images/stats_cards/stats_card_banner_1_png.vtex_c",
+      "resourceSha256": "20968351bb643ea9a223a304190fad637d0179ee21ab773cbfb1346eebbf77e2",
+      "file": "banner-1.webp",
+      "sha256": "5b2aea1c831fe4032a5d343fc8524f44a849d3fc9332954305cdfdedb5dcb8d6",
+      "bytes": 4338
+    },
+    {
+      "resource": "panorama/images/stats_cards/stats_card_banner_2_png.vtex_c",
+      "resourceSha256": "0f01eec9958ffc97f3609ee715a26fb20ff3667d2f588d055a535fa211c74406",
+      "file": "banner-2.webp",
+      "sha256": "a7e08959cea413de44092100882ae74f6a58743a91b80fb035826e93ec258ee0",
+      "bytes": 3810
+    },
+    {
+      "resource": "panorama/images/stats_cards/stats_card_banner_3_png.vtex_c",
+      "resourceSha256": "c5f57d6761ee498f590a791433b073802f01028f2d27f098e0cfcfb67bf5ae5c",
+      "file": "banner-3.webp",
+      "sha256": "fc969e4f664f4ec1c90e6f1efbf92b30730cd48bc6217e7dfe5bef2a6f268574",
+      "bytes": 4048
+    },
+    {
+      "resource": "panorama/images/stats_cards/stats_card_banner_4_png.vtex_c",
+      "resourceSha256": "9e66ba2d8e3499b3da5de901ce29c1f749fa1bbe085e6e4f4d9618ff95e5a2a5",
+      "file": "banner-4.webp",
+      "sha256": "5eb40c93344a5feed637bc450ec1d17bc4606b6950dccd7235204680a9325dcb",
+      "bytes": 4120
+    },
+    {
+      "resource": "panorama/images/backgrounds/player_stats_card_csgo_camo_psd.vtex_c",
+      "resourceSha256": "e8932ea5c1261b199d0af453cde59794f9caa9851d77b964123f14fb5818bb72",
+      "file": "card.webp",
+      "sha256": "14b4ca51c82cf9a3389c2c7a7fa0427cbe1ed537bad2bc8a1338dbcf7e7c359a",
+      "bytes": 41610
+    },
+    {
+      "resource": "sounds/ui/panorama/gameover_showpanel_01.vsnd_c",
+      "resourceSha256": "045d8be7d8fa2c84285df0b45feb7261f0b70b76d109aff724b07ffc77058573",
+      "file": "show.ogg",
+      "sha256": "0322b4e084f207ec094635ac56f1036c96185fe4289f5cf866d61b328b32b349",
+      "bytes": 48864
+    },
+    {
+      "resource": "sounds/ui/eom_cardreveal_01.vsnd_c",
+      "resourceSha256": "cce52607f86e0f4c287663f9e3b1b95e88bb761d8a4e3dd3b1d49bbd00b74c25",
+      "file": "card.ogg",
+      "sha256": "6afb6c9fff605f78a9641fbbb0eaff63a8774e8f13900fcf4b452c770aabb9cd",
+      "bytes": 7694
+    },
+    {
+      "resource": "sounds/ui/panorama/submenu_leveloptions_slidein_01.vsnd_c",
+      "resourceSha256": "0a63d7a792ce12d4a266f2537d704255ad838ca8b511044de168559440d8e3d5",
+      "file": "vote-open.ogg",
+      "sha256": "f8814fba93d51cd12164636be30892a2dc159d27808a6f3a8bf620ac71c6639a",
+      "bytes": 18099
+    },
+    {
+      "resource": "sounds/ui/panorama/submenu_leveloptions_select_01.vsnd_c",
+      "resourceSha256": "8810ee34498f10c7476ef6067e6a357203d54e50b64feafc62bef1595680ee24",
+      "file": "vote-select.ogg",
+      "sha256": "f076a08813c2d84ec5cc9d2018b81d35e963658ef87225998f60c898f8ae9156",
+      "bytes": 2829
+    }
+  ]
+}

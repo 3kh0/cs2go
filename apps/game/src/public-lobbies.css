@@ -1,10 +1,10 @@
 #menu[data-session="multi"] .private-match-actions {
-  grid-row: 1;
+  grid-row: 1 / span 2;
   gap: 16px;
 }
 .public-lobbies {
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 3;
   align-self: start;
   min-width: 0;
   margin-top: 24px;
@@ -85,15 +85,6 @@
   flex: 0 0 auto;
   color: #a7dced;
   font-variant-numeric: tabular-nums;
-}
-.lobby-visibility {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 28px 0;
-}
-#multiplayer-options .lobby-visibility label {
-  margin: 0;
 }
 #multiplayer-options #match-visibility {
   flex: 1;

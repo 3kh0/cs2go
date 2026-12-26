@@ -20,6 +20,7 @@ test("styled dropdowns retain keyboard selection and the scenery icon is centere
   await page.locator("#home-scenery-button").focus();
   await page.screenshot({ path: "artifacts/home-scenery-alignment.png" });
   await page.locator("#settings-button").click();
+  await page.getByRole("button", { name: "Advanced Video", exact: true }).click();
   const quality = page.locator("#quality");
   await quality.click();
   await expect.poll(() => quality.evaluate((select) => select.matches(":open"))).toBe(true);

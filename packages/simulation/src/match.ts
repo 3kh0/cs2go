@@ -1,3 +1,4 @@
+import { MatchStatsTracker } from "./match-stats";
 import { HitboxHistory } from "./hitbox-history";
 import { defaultKnife } from "./loadouts";
 import * as T from "three";
@@ -81,6 +82,7 @@ export type Match = {
   doors: DoorWorld;
   ball: WorldBallPhysics;
   firstKill?: { name: string; seconds: number };
+  stats: MatchStatsTracker<string>;
   highlights: Map<string, { headshots: number; knives: number; grenades: number }>;
   receipts: Map<string, Receipts>;
   configurations: Map<string, PlayerConfiguration>;
@@ -125,6 +127,7 @@ export function createMatch(mode: MatchMode, map: DustMap): Match {
     breakables,
     doors,
     ball,
+    stats: new MatchStatsTracker(),
     highlights: new Map(),
     receipts: new Map(),
     configurations: new Map(),
@@ -319,6 +322,8 @@ export function respawn(player: PlayerState, match: Match, preserve = false) {
   match.utility.set(player.id, createUtilityMemory());
   match.receipts.set(player.id, createReceipts());
   match.highlights.set(player.id, { headshots: 0, knives: 0, grenades: 0 });
+  match.stats.spawn(player.id);
+  player.stats = match.stats.of(player.id);
   player.refundableWeapons = [];
   player.allowedWeapons = [...(match.configurations.get(player.id)?.loadouts[player.team] ?? [])];
   player.refundableEquipment = [];
@@ -537,6 +542,7 @@ export function leaveMatch(match: Match, id: string) {
   match.configurations.delete(id);
   match.receipts.delete(id);
   match.highlights.delete(id);
+  match.stats.remove(id);
   match.deathmatchLoadouts.delete(id);
 }
 export function startRound(match: Match) {
@@ -546,6 +552,7 @@ export function startRound(match: Match) {
   match.doors.reset();
   match.ball.reset();
   match.firstKill = undefined;
+  match.stats.startRound();
   match.state.drops = [];
   match.state.projectiles = [];
   match.state.effects = [];
@@ -633,6 +640,7 @@ function startDeathmatch(match: Match) {
     });
     return;
   }
+  match.stats.reset();
   for (const player of match.players.values()) {
     player.kills = player.deaths = player.score = 0;
     respawn(player, match);
@@ -680,6 +688,11 @@ export function endRound(
     timeout: "Time expired",
   }[outcome];
   state.scores[winner]++;
+  match.stats.endRound(
+    [...match.players.values()]
+      .filter((player) => !player.waiting)
+      .map((player) => ({ actor: player.id, alive: player.health > 0 })),
+  );
   for (const player of match.players.values()) {
     const payout =
       player.team === "t" && player.health > 0 && outcome === "timeout"

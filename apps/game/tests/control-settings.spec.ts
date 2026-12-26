@@ -15,7 +15,7 @@ test("key rebinding persists, rejects conflicts and drives gameplay; fullscreen 
   await page.goto("/");
   await expect(page.locator("#play")).toBeEnabled({ timeout: 100_000 });
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Controls", exact: true }).click();
+  await page.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
   const jump = page.locator('[data-binding="Space"]');
   await jump.click();
   await page.keyboard.press("w");
@@ -25,26 +25,26 @@ test("key rebinding persists, rejects conflicts and drives gameplay; fullscreen 
   await jump.click();
   await page.getByRole("tab", { name: "Video", exact: true }).click();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Viewmodel", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Audio", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Audio", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Game", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );
   await expect(jump).toHaveText("J");
   await page.getByRole("tab", { name: "Video", exact: true }).click();
-  await page.locator("#fullscreen-toggle").click();
+  await page.locator("#display-mode").selectOption("fullscreen");
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
   await page.getByRole("tab", { name: "Video", exact: true }).click();
-  await page.locator("#fullscreen-toggle").click();
+  await page.locator("#display-mode").selectOption("windowed");
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
   await page.reload();
   await expect(page.locator("#play")).toBeEnabled({ timeout: 100_000 });
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Controls", exact: true }).click();
+  await page.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
   await expect(jump).toHaveText("J");
   await page.locator("#close-settings").click();
   await page.locator("#home-play").click();
@@ -61,8 +61,9 @@ test("key rebinding persists, rejects conflicts and drives gameplay; fullscreen 
   await page.keyboard.up("j");
   await page.evaluate(() => document.exitPointerLock());
   await page.locator("#pause-settings").click();
-  await page.getByRole("tab", { name: "Controls", exact: true }).click();
-  await page.locator("#reset-bindings").click();
+  await page.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
+  await page.locator("#settings-reset").click();
+  await page.locator("#settings-reset-confirm .confirm").click();
   await expect(jump).toHaveText("Space");
   expect(errors).toEqual([]);
 });
