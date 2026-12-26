@@ -43,7 +43,10 @@ Install browser binaries when needed with `bun run --bun playwright install chro
 - `apps/game/src/weapons.ts`: GLB loading, first-person hands, and sampled weapon animation tracks.
 - `apps/game/src/soldier.ts`: articulated soldiers and walking/death animation.
 - `apps/game/src/agent-animations.ts`, `gloves.ts`, `cosmetic-menu.ts`: native animation packs, per-team gloves/arms and Inventory cosmetics.
-- `apps/game/src/viewmodel-settings.ts`, `viewmodel-controls.ts`: Source viewmodel projection and saved preview controls.
+- `apps/game/src/viewmodel-settings.ts`: Source viewmodel projection, presets and saved ranges.
+- `apps/game/src/settings-tabs.ts`, `settings-rows.ts`, `graphics-controls.ts`: CS2-style settings pages and the row lists behind them.
+- `apps/game/src/end-match.ts`, `end-match-lineup.ts`, `end-match-stage.ts`, `match-stats.ts`: match end sequence, posed agents, CS2's per-map stage and camera, accolades and offline map vote. Damage and assist totals come from `packages/simulation/src/match-stats.ts`, offline and online.
+- `apps/game/src/match-loading.ts`, `match-loading-slides.ts`: map loading screen and its image slideshow.
 - `apps/game/src/audio.ts`: weapon clips and bounded Web Audio voices.
 - `apps/game/src/spatial-audio.ts`: camera-relative HRTF positioning and bounded wall-occlusion filtering.
 - `apps/game/src/bot-tactics.ts`: perception, aim, hit-region, burst, and defuser helpers.

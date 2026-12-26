@@ -20,6 +20,7 @@ export type Cue =
   | BombPlantCue
   | UtilityCue
   | `ui-${UiInteraction}`
+  | `endmatch-${string}`
   | "dry-fire"
   | "revolver-prepare"
   | "knife-deploy"

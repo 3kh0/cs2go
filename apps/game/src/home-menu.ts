@@ -38,12 +38,10 @@ export function homeMenuMarkup() {
               </div>
               ${publicLobbiesMarkup()}
               <div class="private-match-details">
-                <header class="private-match-heading"><img src="${assetUrl("/icons/team-ct.png")}" alt=""><div><span>ONLINE</span><h2>Play together</h2></div></header>
                 <div class="private-match-fields"><div><label for="match-server">SERVER</label><select id="match-server" aria-label="Server"><option value="wss://na1-cs.3kh0.dev/ws">na1-cs.3kh0.dev</option><option value="wss://na2-cs.3kh0.dev/ws">na2-cs.3kh0.dev</option></select></div>
-                <div><label for="match-room">LOBBY PIN</label><input id="match-room" type="text" inputmode="numeric" autocomplete="off" minlength="6" maxlength="6" pattern="[0-9]{6}" placeholder="Enter PIN" aria-describedby="lobby-help"></div></div>
+                <div><label for="match-room">LOBBY PIN</label><input id="match-room" type="text" inputmode="numeric" autocomplete="off" minlength="6" maxlength="6" pattern="[0-9]{6}" placeholder="Enter PIN"></div>
+                <div><label for="match-visibility">CREATE LOBBY AS</label><select id="match-visibility" aria-label="Lobby visibility"><option value="private">Private · PIN only</option><option value="public">Public · listed in browser</option></select></div></div>
                 <div id="custom-server" class="custom-server" hidden><input id="custom-server-url" type="url" autocomplete="off" spellcheck="false" placeholder="wss://your-server.example/ws" aria-label="Custom server address"><button id="custom-server-add" type="button">ADD SERVER</button><button id="custom-server-remove" type="button">FORGET SERVER</button></div>
-                <div class="lobby-visibility"><label for="match-visibility">CREATE LOBBY AS</label><select id="match-visibility" aria-label="Lobby visibility"><option value="private">Private · PIN only</option><option value="public">Public · listed in browser</option></select></div>
-                <p id="lobby-help">Choose the same server as your friends. Jump into a bot lobby, create a match, or enter a six-digit PIN and select GO.</p>
                 <small id="match-status" role="status" aria-live="polite"></small>
               </div>
             </section>
@@ -51,8 +49,6 @@ export function homeMenuMarkup() {
           </div>
           <footer class="match-footer"><p id="mode-description" role="status"></p><button class="deploy" id="play" disabled aria-label="Play casual"><span>GO</span></button></footer>
         </section>
-        <button class="home-loadout-card" id="home-loadout"><span class="home-card-kicker">YOUR LOADOUT</span><span class="home-guns"><img src="/icons/buy/ak47.svg" alt=""><img src="/icons/buy/m4a1_silencer.svg" alt=""></span><strong>Configure your buy menu</strong><small>Customize your buy slots <span>›</span></small></button>
-        <button class="home-collection-card" id="home-collection"><span class="home-card-kicker">PLAY YOUR WAY</span><img src="/icons/buy/awp.svg" alt=""><strong>Weapon finishes</strong><small>Customize your skins<span>›</span></small></button>
       </aside>
       <div class="home-profile"><div class="home-player-identity"><strong id="home-player-name">PLAYER</strong><img id="home-player-avatar" src="${assetUrl("/icons/team-ct.png")}" alt="Profile picture"></div><span id="home-agent-status" role="status"></span></div>
       <aside class="home-social" aria-label="Local session"><img id="home-profile-icon" src="${assetUrl("/icons/team-ct.png")}" alt="Your team"><span class="home-status-dot" title="Local session"></span><button id="steam-account-button" aria-label="Steam account" title="Sign in with Steam"><img id="steam-avatar" alt="Steam avatar" hidden><span id="steam-account-label">SIGN IN</span></button></aside>
@@ -236,8 +232,6 @@ export function setupHomeMenu(game: Game) {
     el("home-scenery-button").setAttribute("aria-expanded", "false");
     el("play").focus();
   };
-  el("home-loadout").onclick = () => el("inventory-button").click();
-  el("home-collection").onclick = () => el("skins-button").click();
   el("store-button").onclick = () => {
     show("Store unavailable", `<p>The Store is not available in this version.</p>`);
   };

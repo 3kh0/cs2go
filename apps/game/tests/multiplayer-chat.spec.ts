@@ -103,10 +103,14 @@ test("team and all chat use server routing, suppress gameplay input, and support
     if (await a.evaluate(() => window.__game.locked))
       await a.evaluate(() => document.exitPointerLock());
     await a.locator("#pause-settings").click();
-    await a.getByRole("tab", { name: "Controls", exact: true }).click();
-    await expect(a.getByRole("button", { name: "Rebind Team chat", exact: true })).toHaveText("T");
-    await expect(a.getByRole("button", { name: "Rebind All chat", exact: true })).toHaveText("Y");
-    await a.getByRole("button", { name: "Rebind Team chat", exact: true }).click();
+    await a.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
+    await expect(a.getByRole("button", { name: "Rebind Team Message", exact: true })).toHaveText(
+      "T",
+    );
+    await expect(a.getByRole("button", { name: "Rebind Chat Message", exact: true })).toHaveText(
+      "Y",
+    );
+    await a.getByRole("button", { name: "Rebind Team Message", exact: true }).click();
     await a.keyboard.press("KeyU");
     await a.locator("#close-settings").click();
     await a.locator("#resume").click();

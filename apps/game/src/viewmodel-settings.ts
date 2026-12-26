@@ -7,6 +7,16 @@ export const viewmodelDefaults = {
   viewmodelOffsetY: 1,
   viewmodelOffsetZ: -1,
 };
+/** CS2's two positions. Classic is CS:GO's cl_viewmodel preset, entered from memory. */
+export const viewmodelPresets = {
+  desktop: viewmodelDefaults,
+  classic: {
+    viewmodelFov: 68,
+    viewmodelOffsetX: 2.5,
+    viewmodelOffsetY: 0,
+    viewmodelOffsetZ: -1.5,
+  },
+};
 export type ViewmodelSettings = typeof viewmodelDefaults;
 export const viewmodelRanges = {
   viewmodelFov: [54, 68],

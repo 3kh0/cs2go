@@ -33,10 +33,13 @@ test("tabbed settings apply crosshair and video detail, persist and keep the mat
   await expect(page.locator("#startup")).toHaveCount(0);
   await page.locator("#settings-button").click();
   await expect(page.getByRole("tab")).toHaveCount(6);
+  await page.getByRole("button", { name: "Advanced Video", exact: true }).click();
   await page.locator("#quality").selectOption("performance");
   await page.locator("#texture-quality").selectOption("high");
   await page.locator("#fps-cap").selectOption("30");
+  await page.getByRole("button", { name: "Video", exact: true }).click();
   await page.locator("#resolutionScale").fill("75");
+  await page.getByRole("button", { name: "Advanced Video", exact: true }).click();
   const source = await page.evaluate(() => {
     let map: { image: { width: number } } | undefined;
     window.__game.scene.traverse((object) => {
@@ -64,15 +67,21 @@ test("tabbed settings apply crosshair and video detail, persist and keep the mat
   await page.locator("#crosshairColor").fill("#ff00ff");
   await page.locator("#crosshairLength").fill("12");
   await page.locator("#crosshairGap").fill("8");
-  await page.locator("#crosshairDynamic").uncheck();
-  await page.locator("#crosshairDot").uncheck();
+  await page.locator("#crosshairDynamic").selectOption("0");
+  await page.locator("#crosshairDot").selectOption("0");
   await expect(page.locator("#crosshair-preview i").first()).toHaveCSS(
     "background-color",
     "rgb(255, 0, 255)",
   );
   await expect(page.locator("#crosshair-preview i").first()).toHaveCSS("width", "12px");
   await expect(page.locator("#crosshair-preview b")).toBeHidden();
+  await page.locator("#crosshairTStyle").selectOption("1");
+  await expect(page.locator("#crosshair-preview i").nth(2)).toBeHidden();
   await page.screenshot({ path: "artifacts/settings-crosshair.png" });
+  await page.getByRole("tab", { name: "Search", exact: true }).click();
+  await page.locator("#settings-query").fill("shadow quality");
+  await page.getByRole("button", { name: "Global Shadow Quality", exact: true }).click();
+  await expect(page.locator("#shadowDetail")).toBeFocused();
   await page.reload();
   await expect(page.locator("#play")).toBeEnabled({ timeout: 100_000 });
   expect(

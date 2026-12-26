@@ -25,7 +25,7 @@ test("native UI cues route trusted nested, forwarded and keyboard actions once a
       original(kind);
     };
   });
-  await page.locator("#home-loadout strong").click();
+  await page.locator("#inventory-button").click();
   await expect(page.locator("#loadout-editor")).toBeVisible();
   expect(await page.evaluate(() => window.uiCalls.filter((cue) => cue === "loadout"))).toEqual([
     "loadout",

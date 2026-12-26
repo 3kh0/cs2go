@@ -2,6 +2,7 @@ import { MAPS, type MapId } from "@cs2go/protocol";
 import type { Game } from "./game";
 import { assetUrl } from "./asset-url";
 import { watchPreparationWork } from "./loading";
+import { openLoadingSlides } from "./match-loading-slides";
 export function openMatchLoading(
   mode: Parameters<Game["start"]>[0] = "casual",
   map: MapId = "dust2",
@@ -24,18 +25,21 @@ export function openMatchLoading(
   const controller = new AbortController();
   overlay.id = "match-loading";
   overlay.dataset.map = map;
-  overlay.style.setProperty("--map-art", `url("${assetUrl(`/ui/home/${map}.webp`)}")`);
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", "match-loading-title");
   overlay.setAttribute("aria-busy", "true");
-  overlay.innerHTML = `<div class="match-loading-scenery"><span>${name}</span></div><aside class="match-loading-panel"><div class="match-loading-content"><img class="map-badge" src="${assetUrl(`/ui/home/${map}-emblem.svg`)}" alt=""><span class="match-loading-map">${name}</span><h1 id="match-loading-title">${title}</h1></div><div class="match-loading-brief">${briefing}</div><footer class="match-loading-footer"><div class="match-loading-progress"><p role="status" aria-live="polite">Preparing ${name}...</p><progress aria-label="Match preparation"></progress></div><button class="text-button" type="button">CANCEL · ESC</button></footer></aside>`;
+  overlay.innerHTML = `<div class="match-loading-scenery" aria-hidden="true"></div><aside class="match-loading-panel"><div class="match-loading-content"><img class="map-badge" src="${assetUrl(`/ui/home/${map}-emblem.svg`)}" alt=""><span class="match-loading-map">${name}</span><h1 id="match-loading-title">${title}</h1></div><div class="match-loading-brief">${briefing}</div><footer class="match-loading-footer"><div class="match-loading-progress"><p role="status" aria-live="polite">Preparing ${name}...</p><progress aria-label="Match preparation"></progress></div><button class="text-button" type="button">CANCEL · ESC</button></footer></aside>`;
   const status = overlay.querySelector<HTMLElement>('[role="status"]')!;
   const progress = overlay.querySelector("progress")!;
   const button = overlay.querySelector("button")!;
   menu.inert = true;
   document.getElementById("app")!.append(overlay);
   button.focus();
+  const closeSlides = openLoadingSlides(
+    overlay.querySelector<HTMLElement>(".match-loading-scenery")!,
+    map,
+  );
   let closed = false,
     hadLock = false,
     failed = false;
@@ -99,6 +103,7 @@ export function openMatchLoading(
   const close = () => {
     if (closed) return;
     closed = true;
+    closeSlides();
     stopProgress();
     document.removeEventListener("keydown", keydown, true);
     document.removeEventListener("pointerlockchange", pointerlock);

@@ -6,7 +6,7 @@ declare global {
     __game: Game;
   }
 }
-test("viewmodel controls preview native projection, preserve world FOV, resize, persist and reset", async ({
+test("viewmodel controls apply native projection, preserve world FOV, resize, persist and reset", async ({
   page,
 }) => {
   test.setTimeout(150_000);
@@ -15,14 +15,15 @@ test("viewmodel controls preview native projection, preserve world FOV, resize, 
   await page.goto("/");
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#settings-button").click();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
   await page.locator("#fov").fill("110");
-  await page.getByRole("tab", { name: "Viewmodel", exact: true }).click();
+  await expect(page.locator("#viewmodel-position")).toHaveValue("desktop");
   await expect(page.locator("#viewmodelFov")).toHaveValue("60");
   await page.locator("#viewmodelFov").fill("68");
   await page.locator("#viewmodelOffsetX").fill("1.3");
   await page.locator("#viewmodelOffsetY").fill("-0.7");
   await page.locator("#viewmodelOffsetZ").fill("-1.8");
-  await page.locator("#viewmodel-preview-weapon").selectOption("44");
+  await expect(page.locator("#viewmodel-position")).toHaveValue("custom");
   const state = await page.evaluate(() => {
     const g = window.__game;
     return {
@@ -31,14 +32,12 @@ test("viewmodel controls preview native projection, preserve world FOV, resize, 
       aspect: g.viewCamera.aspect,
       position: g.viewCamera.position.toArray(),
       selected: g.selected,
-      previewing: g.previewingViewmodel,
     };
   });
   expect(state.world).toBeCloseTo(sourceVerticalFov(110), 8);
   expect(state.view).toBeCloseTo(53.667998865, 8);
   expect(state.aspect).toBeCloseTo(1440 / 900, 8);
   expect(state.position).toEqual([-1.3 * 0.0254, 1.8 * 0.0254, -0.7 * 0.0254]);
-  expect(state.previewing).toBe(true);
   await page.screenshot({ path: "artifacts/viewmodel-settings.png", animations: "disabled" });
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect
@@ -47,9 +46,9 @@ test("viewmodel controls preview native projection, preserve world FOV, resize, 
   await page.reload();
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Viewmodel", exact: true }).click();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
   await expect(page.locator("#viewmodelFov")).toHaveValue("68");
-  await page.locator("#reset-viewmodel").click();
+  await page.locator("#viewmodel-position").selectOption("desktop");
   await expect(page.locator("#viewmodelFov")).toHaveValue("60");
   await expect(page.locator("#viewmodelOffsetX")).toHaveValue("1");
   await expect(page.locator("#viewmodelOffsetY")).toHaveValue("1");

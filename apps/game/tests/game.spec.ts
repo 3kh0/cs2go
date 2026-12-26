@@ -23,9 +23,10 @@ test("menu, saved settings, and offline assets", async ({ page, baseURL }) => {
   await page.locator("#home-play").click();
   await expect(page.locator('[data-mode="casual"]')).toHaveAttribute("aria-pressed", "true");
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Controls", exact: true }).click();
+  await page.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
   await page.locator("#sensitivity").fill("1.7");
   await page.getByRole("tab", { name: "Video", exact: true }).click();
+  await page.getByRole("button", { name: "Advanced Video", exact: true }).click();
   await page.locator("#quality").selectOption("laptop");
   await page.locator("#close-settings").click();
   await page.reload();
@@ -297,7 +298,7 @@ test("bots navigate, damage the player, and respawn resets health and ammunition
     window.__game.deathmatchScore = 9999;
     window.__game.time = 1 / 128;
   });
-  await expect(page.locator("#result-title")).toHaveText("VICTORY.");
+  await expect(page.locator("#result-title")).toHaveText("VICTORY");
   await page.locator("#result-menu").click();
   await expect(page.locator("#menu")).toBeVisible();
 });
@@ -985,7 +986,7 @@ test("agent side selection, independent rigs, and live menu animation", async ({
   await page.goto("/");
   await page.bringToFront();
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
   await page.locator("#agent-team").selectOption("t");
   await page.locator("#close-settings").click();
   // Legacy modes remain useful as isolated gameplay fixtures, outside the lobby.
@@ -1039,7 +1040,7 @@ test("agent side selection, independent rigs, and live menu animation", async ({
   await page.locator("#leave").click();
   await page.locator("#leave-yes").click();
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
   await page.locator("#agent-team").selectOption("ct");
   await page.locator("#close-settings").click();
   // Legacy modes remain useful as isolated gameplay fixtures, outside the lobby.
@@ -1481,7 +1482,7 @@ test("casual bomb interaction, defuse cancellation, elimination and round reset"
   await page.goto("/");
   await page.bringToFront();
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
   await page.locator("#agent-team").selectOption("t");
   await page.locator("#close-settings").click();
   await page.locator("#home-play").click();

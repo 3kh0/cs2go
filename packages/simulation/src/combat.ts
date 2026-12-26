@@ -100,6 +100,8 @@ export function damagePlayer(
     );
   const dealt = Math.floor(result.healthDamage);
   victim.health = Math.max(0, victim.health - dealt);
+  const enemy = !!shooter && shooter !== victim && !allies(match, victim, shooter);
+  if (enemy) match.stats.hit(shooter.id, victim.id, dealt, weapon < 0);
   const hurt: MatchEvent[] =
     dealt > 0 && shooter && shooter !== victim
       ? [{ kind: "hurt", attacker: shooter.id, victim: victim.id, damage: dealt }]
@@ -110,6 +112,7 @@ export function damagePlayer(
   if (match.state.mode !== "deathmatch")
     for (let i = 0; i < 2 && !isKnife(victim.weapon); i++) dropWeapon(match, victim);
   victim.deaths++;
+  if (enemy) match.stats.kill(shooter.id, victim.id, weapon, headshot);
   victim.reloadTime = 0;
   victim.vx = victim.vz = 0;
   if (shooter && shooter !== victim) {

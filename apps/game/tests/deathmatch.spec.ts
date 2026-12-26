@@ -230,7 +230,7 @@ for (const map of ["dust2", "mirage"] as const)
     expect(result.stillPlayingAfterTwenty).toBe(true);
     expect(result.scoreAccrued).toBe(true);
     expect(result.finished).toBe(true);
-    await expect(page.locator("#result-title")).toHaveText("VICTORY.");
+    await expect(page.locator("#result-title")).toHaveText("VICTORY");
     expect(errors).toEqual([]);
     expect(missingIcons).toEqual([]);
   });

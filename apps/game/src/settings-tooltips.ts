@@ -51,13 +51,6 @@ export function setupSettingsTooltips(host: HTMLElement) {
   let index = 0;
   for (const row of host.querySelectorAll<HTMLElement>("[data-settings-help]"))
     attach(row, row.dataset.settingsHelp!, index++);
-  for (const hint of host.querySelectorAll<HTMLElement>(
-    ".hint, .toggle-label small, .hud-hue-setting small",
-  )) {
-    const row = hint.closest<HTMLElement>("label") ?? hint.previousElementSibling;
-    if (row instanceof HTMLElement) attach(row, hint.textContent ?? "", index++);
-    hint.remove();
-  }
   host.addEventListener("scroll", () => reposition?.(), true);
   window.addEventListener("resize", hide);
   document.addEventListener(

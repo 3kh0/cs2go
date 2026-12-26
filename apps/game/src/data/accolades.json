@@ -1,0 +1,74 @@
+{
+  "source": "CS2 1.42.0.1 resource/csgo_english.txt accolade_* tokens",
+  "accolades": {
+    "kills": {
+      "first": ["The Executioner", "Most kills:"],
+      "second": ["The Fragger", "Kills:"]
+    },
+    "adr": {
+      "first": ["The Carry", "Highest ADR:"],
+      "second": ["The Workhorse", "ADR:"]
+    },
+    "headshotkills": {
+      "first": ["The Assassin", "Most headshot kills:"],
+      "second": ["The Headhunter", "Headshot kills:"]
+    },
+    "hsp": {
+      "first": ["The Bullseye", "Highest headshot percentage:"],
+      "second": ["The Good Shot", "Headshot percentage:"],
+      "suffix": "%"
+    },
+    "mvps": {
+      "first": ["The Most Valuable MVP", "Most MVPs:"],
+      "second": ["The Valuable Player", "MVPs:"]
+    },
+    "firstkills": {
+      "first": ["The Entry Fragger", "Most first kills:"],
+      "second": ["The Quick Draw", "First kills:"]
+    },
+    "utilitydamage": {
+      "first": ["The Demo Master", "Most utility damage:"],
+      "second": ["The Demo Expert", "Utility damage:"]
+    },
+    "assists": {
+      "first": ["The Tenderizer", "Most assists:"],
+      "second": ["The Assistant", "Assists:"]
+    },
+    "sniperkills": {
+      "first": ["The Sharpshooter", "Most sniper kills:"],
+      "second": ["The Sniper", "Sniper kills:"]
+    },
+    "pistolkills": {
+      "first": ["The Gunslinger", "Most pistol kills:"],
+      "second": ["The Sidearm", "Pistol kills:"]
+    },
+    "knifekills": {
+      "first": ["Stabby McStabface", "Most knife kills:"],
+      "second": ["Melee Mayhem", "knife kills:"]
+    },
+    "roundssurvived": {
+      "first": ["The Die Hard", "Most rounds survived:"],
+      "second": ["The Survivalist", "Rounds survived:"]
+    },
+    "score": {
+      "first": ["The Score Master", "Highest score:"],
+      "second": ["The Scorer", "Score:"]
+    },
+    "deaths": {
+      "first": ["The Click Bait", "Most deaths:"],
+      "second": ["The Fearless", "Deaths:"]
+    }
+  },
+  "participation": [
+    "The Moral Support",
+    "The Participant",
+    "The Reservist",
+    "The Backup Plan",
+    "The Rearguard",
+    "The Armchair General",
+    "The Jack of all Trades",
+    "The Unknown Soldier",
+    "The Invisible",
+    "The MIA"
+  ]
+}

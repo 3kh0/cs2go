@@ -1,0 +1,328 @@
+{
+  "originalAuthor": "Valve",
+  "source": "Counter-Strike 2 1.42.0.1 game/csgo/pak01_dir.vpk, depot 2347770 manifest 5999080774450858427",
+  "tool": "Source2Viewer-CLI 21.2.0.0 -d; cwebp -q 80 -m 6 -sharp_yuv",
+  "behavior": "panorama/scripts/loadingscreen.vts_c and panorama/styles/loadingscreen.vcss_c",
+  "titles": "loadingscreen_title_* from resource/csgo_english.txt; Cache has none",
+  "files": [
+    {
+      "file": "dust2-0.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_dust2_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "c4ced60f11d565e1002d8b6ace61cfb7366e85b76c1ceb4e276f27c627c78cba",
+      "sha256": "20cfa5abacccac40c216508f902e89b43447f384353ffb1cdf0b8c2c7fd95f8a",
+      "bytes": 203692
+    },
+    {
+      "file": "dust2-1.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_dust2_1_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "b7f347138a6139bd640b7c066c35861b4868fe97e5f8659d9807a79f074c5aa0",
+      "sha256": "fcd04effce0a55de91b4e1b3ed7a2f483a357d9686d5a7d5969c7db2c19f1985",
+      "bytes": 210420
+    },
+    {
+      "file": "dust2-2.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_dust2_2_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "885a36c552c8d493196e8303a78d1db2e0da8c2b2e66f9e2f701e470b000e5c2",
+      "sha256": "32004fa22adb5a7978629fca5c58dc24f561a7b67be9ebfd55e9a3ea4acee697",
+      "bytes": 222978
+    },
+    {
+      "file": "dust2-3.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_dust2_3_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "6bf81f04ecefa58c3d182b5c256a28326ceb3256d46910535c5c02037fe1e993",
+      "sha256": "7119b137a8a42ddb631df0024e1ceef5abc75067de6bab3b9f1f462fb4999ac7",
+      "bytes": 322884
+    },
+    {
+      "file": "mirage-0.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_mirage_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "9652fa469e4e0e136e26d67af6d4e225177c1291f8d6726b96d8ec360cc2c64a",
+      "sha256": "42b922bd00bd6446530233b53c4de79d3ed9e253b9bd511b8bdc89e99bffbfea",
+      "bytes": 262832
+    },
+    {
+      "file": "mirage-1.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_mirage_1_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "c9f5527e9c542102c77237b551c856eca13ebc2899aa10acfede3153812162b0",
+      "sha256": "ab5de7a33042922d810443d66f1240ac317ecf9518f15201966e1c4e7860c7c8",
+      "bytes": 246186
+    },
+    {
+      "file": "mirage-2.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_mirage_2_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "6b61987afef9f3cc11dc1710106062a7e382cfcccc7c4ba5e59936f86102f13f",
+      "sha256": "82dc735d4715f95f3982aa6a1a6d1adebcd23bfeaef502bd680ab652d8b493f9",
+      "bytes": 198836
+    },
+    {
+      "file": "mirage-3.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_mirage_3_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "6a1ae8d5c095c914b45f1334aaae5a9efc5f1c42bd8d1932dfb591ab47591096",
+      "sha256": "3062247df62ce5cbaed7c75cbe720da22d5c549d8fab37fd9448c61d01d94cf8",
+      "bytes": 107918
+    },
+    {
+      "file": "mirage-4.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_mirage_4_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "ea859483b1252009289808789247a2b6ed3ab9308d04290cf50a4dfd625739f7",
+      "sha256": "9b42968cb60bc142f78e16e3295f724308bae91bddba61de1748019e4a4ac23e",
+      "bytes": 88430
+    },
+    {
+      "file": "vertigo-0.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_vertigo_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "40ca24ec68095d08db346d5e6a8602a531d2109ef64c6ea0a8bb7feef767d3e9",
+      "sha256": "33ce0bc1d2c8ddddc4ef6852c9bcfce4d03b022a7dc7e76414f082d6720aa7d5",
+      "bytes": 186346
+    },
+    {
+      "file": "vertigo-1.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_vertigo_1_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "5f5b6eae5364d58f0b942483fd48171dbc5aa30f6a55b05efbff004d1b0c67ee",
+      "sha256": "e207ea5522a276ad3914e9fd85ee9c1dc579c60cef52c135aadbe189cdc5fc3b",
+      "bytes": 151094
+    },
+    {
+      "file": "vertigo-2.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_vertigo_2_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "7af2094e2886a73231fc3ef05081c11937eeb2af6bd0dfd2fefafc02e007a846",
+      "sha256": "fdc3ad0412a22510707109e5907678c0c93669ece3228eb4d25feb9a4c86e755",
+      "bytes": 197856
+    },
+    {
+      "file": "vertigo-3.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_vertigo_3_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "69683d8c4099f95eacb86a5b44e1fb335a2e10138c9fac53d4eabb4780a05991",
+      "sha256": "b7637a4c6c45b5baae15c5c9af3d467e2070c6980d399f61f72d0c54929f0f75",
+      "bytes": 120250
+    },
+    {
+      "file": "vertigo-4.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_vertigo_4_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "98925deaad06d8c6371bf40bef5dc497e17db42f8255a7b8ebf19621242dba0f",
+      "sha256": "94bf70575ccba02194a5fc5002f7a73ce570183789940ebb2a1964d884814d97",
+      "bytes": 116028
+    },
+    {
+      "file": "nuke-0.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_nuke_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "804cc3e16bf46e82d137e26ce057c32c26fca19a682a61fe9b2c5875e4f4fbaf",
+      "sha256": "d96ccc3fab3cab50f70bc31be9bfd07b695e9fc9108b8b2720b0586226ad7383",
+      "bytes": 183806
+    },
+    {
+      "file": "nuke-1.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_nuke_1_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "c1837ff91aeeb54c71fa24a5876d7af55e2b11b53b55a4548d5c8fcfd3a97220",
+      "sha256": "63fe4facd7c64ea284700bb5e648e6ac1397ccb5d5e5366c69ed1ce0e0b2c778",
+      "bytes": 192042
+    },
+    {
+      "file": "nuke-2.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_nuke_2_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "3ee3388ddfa0c5cc62c8247713264b17501f35920a4448555dd4090928bfa1c6",
+      "sha256": "175775e5e06df7264257ea28590717862a9417ad87e13a30ba6ffeb0a39976b4",
+      "bytes": 312994
+    },
+    {
+      "file": "nuke-3.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_nuke_3_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "2333dffb5c5605ff97f54ec63b6d40e733ade5effafa5f3c08cb8666f645b033",
+      "sha256": "dbe2e7efc37a30a98e5cf4a964310c443ca5c3551954211a9a7a022265c47e78",
+      "bytes": 140730
+    },
+    {
+      "file": "nuke-4.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_nuke_4_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "954a5afa45d31331676ebe1d72c0568df43ae922643434ac14f31609ba72f90a",
+      "sha256": "e0aa77197b5a0743e7fb147155813fabbb7802425790a5a33083776d7ac27b36",
+      "bytes": 111276
+    },
+    {
+      "file": "inferno-0.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_inferno_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "8b9c4b449a9efb5cd86b4100e06f14fed97fa0700de0c249a410115535ef32eb",
+      "sha256": "74db5ce1cee49cbe5307223c9660824a57e5fff757fcd19c8feb8b4e6bffbb17",
+      "bytes": 193226
+    },
+    {
+      "file": "inferno-1.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_inferno_1_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "8914e1839cbb15d06d5b859cfe907e07d8fb0048d3cbb588c50c74b9ac6ce5b1",
+      "sha256": "181544862e3820fb8921a8e54dc359ac184f6c006036fce02c8d2c87a4d2b01f",
+      "bytes": 254196
+    },
+    {
+      "file": "inferno-2.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_inferno_2_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "820314dd3f1cbb406fe7e84ea5d8f40b7a0e6638a638971267ed7fc6daee6dd2",
+      "sha256": "d8a3fb07ba6aac2ab01ae1363a0bea6051d351272c4b54ce318d61009970c9a6",
+      "bytes": 196852
+    },
+    {
+      "file": "inferno-3.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_inferno_3_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "4bd77bc9ed8c8771068f550e7f37a5d188211f1a94c895cffd7dd479b91a5811",
+      "sha256": "782b037a1e905b5c1185be1c4a0562b9266ff58dc98f03b70550d943aafc86bf",
+      "bytes": 189496
+    },
+    {
+      "file": "inferno-4.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_inferno_4_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "33bfc33b499c66ae9f0991555d499c45570e5f80c3ae1bea1920810c819c8767",
+      "sha256": "47a287ff0004dc677a5e7d1a13a85ea536bcafda8ef8e52fceffa37b3af2135c",
+      "bytes": 145714
+    },
+    {
+      "file": "cache-0.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_cache_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "affb687eedf5873d6423621437dba66c800f8196424be9cd70b19f29a15a4c4f",
+      "sha256": "8904e27a72c1a8e8adbe2bac9259e92bd06c148aa4ea8208d927ada12cd92018",
+      "bytes": 258016
+    },
+    {
+      "file": "cache-1.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_cache_1_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "86a682921f4c4ab5b91f918ab693d116f7393d790d3a46ae2d85070774f4917c",
+      "sha256": "5a6b2707cd9847dd5199e8aa57a479677cd3597e08587d7c07fb699cca628bf8",
+      "bytes": 352632
+    },
+    {
+      "file": "cache-2.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_cache_2_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "808b0d8b359974d3c946ff401c397db21a2baea4c7f1a58f0514737b6456daf5",
+      "sha256": "91cd655cdc8949942bdb6c00e730f86d19010a4871789d446b47537e857208df",
+      "bytes": 242512
+    },
+    {
+      "file": "cache-3.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_cache_3_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "d7d7ecfef451ebd4985738890641f9a61391da8c8a64ad0b799b2a114bf338c9",
+      "sha256": "9de4368dd2ac614a94717b95a519a0fa41f54a31681c90d1bad5419f92c94f40",
+      "bytes": 271880
+    },
+    {
+      "file": "cache-4.webp",
+      "resource": "panorama/images/map_icons/screenshots/1080p/de_cache_4_png.vtex_c",
+      "size": [
+        1920,
+        1080
+      ],
+      "sourceSha256": "9b67571d90292266a6c7a3ca07d8a445ccd80fce4f4b31379bb67283d025f8ab",
+      "sha256": "6c8c50b01a7e55a8b5b0297588820f6d6e2d5d08f2b8fb1c46679ce024adca7d",
+      "bytes": 188184
+    }
+  ]
+}

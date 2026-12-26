@@ -67,6 +67,13 @@ test("leaving a flashed match clears utility and live overlays for menu and resu
     overlaysClosed: true,
     resultVisible: true,
   });
-  await expect(page.locator("#result")).toBeVisible();
+  await expect(page.locator("#result")).toHaveClass(/revealed/, { timeout: 20_000 });
+  await page.waitForFunction(() => window.__game.teamPreview !== undefined);
+  await expect(page.locator(".eom-card.reveal")).not.toHaveCount(0);
+  await page.locator("[data-vote-map]").first().click({ timeout: 20_000 });
+  await expect(page.locator(".winner .eom-check")).toBeVisible();
+  await page.locator("#result-menu").click();
+  await expect(page.locator("#result")).toBeHidden();
+  expect(await page.evaluate(() => window.__game.teamPreview === undefined)).toBe(true);
   expect(errors).toEqual([]);
 });

@@ -16,6 +16,7 @@ for (const profile of ["balanced", "performance", "cpu4x"] as const) {
     await expect(page.locator("#startup")).toBeHidden({ timeout: 20_000 });
     if (profile === "performance") {
       await page.locator("#settings-button").click();
+      await page.getByRole("button", { name: "Advanced Video", exact: true }).click();
       await page.locator("#quality").selectOption("performance");
       await page.locator("#close-settings").click();
     }

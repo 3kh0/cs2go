@@ -78,3 +78,10 @@ export function loadAudioClip(url: string): Promise<AudioBuffer> {
   decoded.set(url, result);
   return result;
 }
+/** Decode a clip that is too rarely heard to ship in the startup pack. */
+export async function loadAudioFile(url: string) {
+  const response = await assetFetch(url);
+  if (!response.ok) throw new Error(`Audio clip unavailable: ${url}`);
+  decoder ??= new OfflineAudioContext(1, 1, 44100);
+  return decoder.decodeAudioData(await response.arrayBuffer());
+}

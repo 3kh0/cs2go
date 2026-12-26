@@ -261,6 +261,12 @@ export class MultiplayerMatch {
     const id = [...this.peers].find(([, peer]) => peer === bot)?.[0];
     return this.connection.players.find((player) => player.id === id);
   }
+  statsFor(actor: Bot | "player") {
+    const { players, id } = this.connection;
+    return (
+      actor === "player" ? players.find((player) => player.id === id) : this.stateForBot(actor)
+    )?.stats;
+  }
   private receive(message: ServerMessage) {
     if (this.closed) return;
     if (message.type === "welcome") {

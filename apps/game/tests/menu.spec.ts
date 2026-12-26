@@ -16,7 +16,7 @@ test("casual lobby showcases the map and starts a full match", async ({ page }) 
   expect(Math.hypot(...moved.map((value, i) => value - initial[i]!))).toBeGreaterThan(0.1);
   await page.screenshot({ path: "artifacts/casual-menu-pan.png" });
   await page.locator("#settings-button").click();
-  await page.getByRole("tab", { name: "Gameplay", exact: true }).click();
+  await page.getByRole("tab", { name: "Game", exact: true }).click();
   await page.locator("#agent-team").selectOption("t");
   await page.locator("#close-settings").click();
   await page.locator("#home-play").click();

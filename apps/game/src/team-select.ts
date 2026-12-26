@@ -4,16 +4,11 @@ import { createSoldier, disposeSoldier, type Soldier } from "./soldier";
 import type { AgentTeam } from "./soldier";
 import type { Game } from "./game";
 import { prepareTeamAgent, type TeamAgentPose } from "./team-pose";
-import { registerActorLighting, updateActorLighting } from "./actor-lighting";
-import {
-  sampleSourceProbe,
-  sampleSourceProbeSun,
-  sampleSourceProbeLocalShadows,
-} from "./source-lighting";
+import { registerActorLighting } from "./actor-lighting";
+import { compileStage, createStageRenderer, lightStageAgent } from "./agent-stage";
 import { acquireAgentAppearance, selectedAgentId } from "./agent-roster";
 import { assetUrl } from "./asset-url";
 import { teamPreviewGround } from "./team-preview-ground";
-import type { SceneDepthConsumer, SmokeRenderer } from "./smoke-renderer";
 
 export function prepareTeamSelector(onSelect: (team: AgentTeam) => void, size: number, game: Game) {
   const teams = ["t", "ct"] as const;
@@ -42,15 +37,8 @@ export function prepareTeamSelector(onSelect: (team: AgentTeam) => void, size: n
   const poses: TeamAgentPose[] = [];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const groundOffsets: number[] = [];
-  const noSmoke: SmokeRenderer[] = [];
-  const previewDepth: SceneDepthConsumer = {
-    setDepth(texture, viewport, inverseProjection) {
-      game.world.nativeWater?.setDepth(texture, viewport, inverseProjection);
-      game.world.nativeEffects?.setDepth(texture, viewport, inverseProjection);
-    },
-  };
-  const anchor = new T.Vector3(),
-    probe = new T.Vector3();
+  const drawStage = createStageRenderer(game, camera);
+  const anchor = new T.Vector3();
   const up = new T.Vector3(0, 1, 0);
   let layoutWidth = 0,
     layoutHeight = 0;
@@ -88,54 +76,18 @@ export function prepareTeamSelector(onSelect: (team: AgentTeam) => void, size: n
       if (layoutWidth !== width || layoutHeight !== height) layout();
       for (let i = 0; i < soldiers.length; i++) {
         poses[i]!.update(reduced.matches ? 0 : dt);
-        probe.copy(soldiers[i]!.group.position);
-        probe.y += (poses[i]!.bounds.max.y - poses[i]!.bounds.min.y) * 0.55;
-        updateActorLighting(
-          soldiers[i]!.group,
-          probe,
-          game.dust?.sourceLighting ? sampleSourceProbe : undefined,
+        lightStageAgent(
+          game,
+          soldiers[i]!,
+          (poses[i]!.bounds.max.y - poses[i]!.bounds.min.y) * 0.55,
           dt,
-          undefined,
-          sampleSourceProbeSun,
-          sampleSourceProbeLocalShadows,
         );
       }
     } else {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     }
-    renderer.toneMapping = T.CustomToneMapping;
-    renderer.clear();
-    const ball = game.dust?.ball.mesh;
-    const ballVisible = ball?.visible;
-    try {
-      if (ball) ball.visible = false;
-      // Selection retains native coverage, local lighting and linear-HDR
-      // presentation, using its own camera throughout the world passes.
-      game.renderMapFrame(() => {
-        const world = game.world;
-        const water = world.nativeWater;
-        const now = performance.now() / 1000;
-        world.nativeEnvironment?.update(now);
-        world.nativeEffects?.update(now);
-        world.nativeCoverage?.update(now);
-        const waterVisible = water?.needsDepth(camera) ?? false;
-        if (waterVisible) water!.prepareFrame(camera, now, world.sun);
-        const effectsVisible = world.nativeEffects?.needsDepth(camera) ?? false;
-        previewDepth.color = waterVisible ? water!.color : undefined;
-        game.utility.smokeComposite.render(
-          renderer,
-          game.scene,
-          camera,
-          noSmoke,
-          game.settings.effectsDetail === "low",
-          waterVisible || effectsVisible ? previewDepth : undefined,
-          world.nativeCoverage?.renderDepth,
-        );
-      }, camera);
-    } finally {
-      if (ball) ball.visible = ballVisible!;
-    }
+    drawStage();
   };
   const preparation = (async () => {
     const results = await Promise.allSettled(
@@ -162,45 +114,8 @@ export function prepareTeamSelector(onSelect: (team: AgentTeam) => void, size: n
     if (closed) return;
     for (const result of results) if (result.status === "rejected") throw result.reason;
     layout();
-    for (let i = 0; i < soldiers.length; i++) {
-      probe.copy(soldiers[i]!.group.position);
-      probe.y += 1;
-      updateActorLighting(
-        soldiers[i]!.group,
-        probe,
-        game.dust?.sourceLighting ? sampleSourceProbe : undefined,
-        0,
-        undefined,
-        sampleSourceProbeSun,
-        sampleSourceProbeLocalShadows,
-      );
-    }
-    const roots = game.worldPreparationRoots(activeMatch);
-    // Keep one selector compile, without reparenting objects or introducing a
-    // timer per small batch of already-warm materials. The real scene owns lights.
-    const selection = new T.Group();
-    selection.traverseVisible = (visit) => visit(selection);
-    selection.traverse = (visit) => {
-      visit(selection);
-      for (const root of roots) root.traverse(visit);
-    };
-    const previousToneMapping = renderer.toneMapping;
-    let coveragePreparation: Promise<unknown> | undefined;
-    try {
-      renderer.toneMapping = T.CustomToneMapping;
-      previewRoot.visible = true;
-      game.prepareMapFrame(() => {
-        renderer.compile(selection, camera, game.scene);
-        coveragePreparation = game.world.nativeCoverage?.prepare(camera);
-      }, camera);
-    } finally {
-      previewRoot.visible = false;
-      renderer.toneMapping = previousToneMapping;
-    }
-    await coveragePreparation;
-    // Completion is abortable and includes every newly compiled variant, rather
-    // than leaving compileAsync polling disposed preview materials after cancel.
-    await game.finishPrograms(controller.signal);
+    for (const soldier of soldiers) lightStageAgent(game, soldier, 1, 0);
+    await compileStage(game, previewRoot, camera, activeMatch, controller.signal);
     if (closed) return;
     ready = true;
   })();

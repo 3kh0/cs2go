@@ -1,28 +1,48 @@
 import type { Game } from "./game";
 import { bindingActions, defaultBindings, keyLabel, validBinding } from "./key-bindings";
-import "./control-settings.css";
 
-export function setupControlSettings(game: Game) {
-  const host = document.querySelector<HTMLElement>("#settings .settings")!;
-  host.querySelector(".controls")?.remove();
-  const section = document.createElement("section");
-  section.className = "control-settings";
-  section.innerHTML = `<h3>KEYBOARD BINDINGS</h3><button id="fullscreen-toggle" class="secondary">ENTER FULLSCREEN</button><p id="control-status" role="status" aria-live="polite"></p><div class="key-bindings">${bindingActions.map(([code, name]) => `<label><span>${name}</span><button data-binding="${code}" aria-label="Rebind ${name}"></button></label>`).join("")}</div><button id="reset-bindings" class="secondary">RESET KEY BINDINGS</button><p class="hint">Click a binding, then press a key. Escape cancels. Mouse: look, left click fire, right click alternate attack, scroll to switch weapons. Escape opens the live match menu.</p>`;
-  host.append(section);
-  const status = section.querySelector<HTMLElement>("#control-status")!;
+const groups: [string, string[]][] = [
+  [
+    "Movement Keys",
+    ["KeyW", "KeyS", "KeyA", "KeyD", "ShiftLeft", "ControlLeft", "KeyC", "Space", "KeyE"],
+  ],
+  [
+    "Weapon Keys",
+    ["KeyR", "KeyF", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "KeyG", "KeyX", "F3"],
+  ],
+  ["UI Keys", ["KeyB", "Tab", "KeyM", "KeyH"]],
+  ["Communication Options", ["KeyT", "KeyY"]],
+];
+
+export function setupControlSettings(panel: HTMLElement, game: Game) {
+  const names = new Map<string, string>(bindingActions);
+  const section = document.createElement("div");
+  section.className = "key-bindings";
+  section.innerHTML = groups
+    .map(
+      ([title, codes]) =>
+        `<h3 class="settings-section-title">${title}</h3>${codes.map((code) => `<div class="settings-row"><span>${names.get(code)}</span><button type="button" data-binding="${code}" aria-label="Rebind ${names.get(code)}"></button></div>`).join("")}`,
+    )
+    .join("");
+  const status = document.createElement("p");
+  status.id = "control-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  panel.append(section, status);
+  const buttons = section.querySelectorAll<HTMLButtonElement>("[data-binding]");
   let pending: HTMLButtonElement | undefined;
-  const render = () => {
-    for (const button of section.querySelectorAll<HTMLButtonElement>("[data-binding]")) {
+  const sync = () => {
+    for (const button of buttons) {
       button.textContent = keyLabel(game.settings.bindings[button.dataset.binding!]);
       button.classList.toggle("listening", button === pending);
     }
     if (pending) pending.textContent = "Press a key...";
   };
-  for (const button of section.querySelectorAll<HTMLButtonElement>("[data-binding]"))
+  for (const button of buttons)
     button.onclick = () => {
       pending = button;
       status.textContent = "Press a new key, or Escape to cancel.";
-      render();
+      sync();
     };
   document.addEventListener(
     "keydown",
@@ -33,7 +53,7 @@ export function setupControlSettings(game: Game) {
         section.closest("[hidden]")
       ) {
         pending = undefined;
-        render();
+        sync();
         return;
       }
       event.preventDefault();
@@ -41,7 +61,7 @@ export function setupControlSettings(game: Game) {
       if (event.code === "Escape") {
         pending = undefined;
         status.textContent = "Binding unchanged.";
-        render();
+        sync();
         return;
       }
       if (!validBinding(event.code) || event.metaKey) {
@@ -62,34 +82,19 @@ export function setupControlSettings(game: Game) {
       game.saveSettings();
       pending = undefined;
       status.textContent = "Binding saved.";
-      render();
+      sync();
     },
     true,
   );
-  section.querySelector<HTMLButtonElement>("#reset-bindings")!.onclick = () => {
-    pending = undefined;
-    game.settings.bindings = defaultBindings();
-    game.keys.clear();
-    game.saveSettings();
-    status.textContent = "Default bindings restored.";
-    render();
+  sync();
+  return {
+    sync,
+    keys: [],
+    reset() {
+      pending = undefined;
+      game.settings.bindings = defaultBindings();
+      game.keys.clear();
+      status.textContent = "Default bindings restored.";
+    },
   };
-  const fullscreen = section.querySelector<HTMLButtonElement>("#fullscreen-toggle")!;
-  const updateFullscreen = () => {
-    fullscreen.textContent = document.fullscreenElement ? "EXIT FULLSCREEN" : "ENTER FULLSCREEN";
-    fullscreen.setAttribute("aria-pressed", String(!!document.fullscreenElement));
-  };
-  fullscreen.disabled = !document.fullscreenEnabled;
-  fullscreen.onclick = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-      updateFullscreen();
-    } catch {
-      status.textContent = "Fullscreen was not allowed by this browser.";
-    }
-  };
-  document.addEventListener("fullscreenchange", updateFullscreen);
-  render();
-  updateFullscreen();
 }

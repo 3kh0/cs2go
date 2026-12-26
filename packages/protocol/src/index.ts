@@ -208,6 +208,22 @@ export type PlayerState = Vec3 & {
   protection?: number;
   /** Server-controlled bot filling a server lobby. */
   bot?: boolean;
+  /** Match totals; missing from servers that predate them. */
+  stats?: MatchStats;
+};
+export type MatchStats = {
+  /** Rounds finished while this player was in the match. */
+  rounds: number;
+  /** Health removed from enemies, at most 100 per life. */
+  damage: number;
+  utilityDamage: number;
+  assists: number;
+  headshots: number;
+  firstKills: number;
+  sniperKills: number;
+  pistolKills: number;
+  knifeKills: number;
+  roundsSurvived: number;
 };
 export type MatchEvent =
   // Optional additive event: old clients ignore unknown kinds, and new clients
