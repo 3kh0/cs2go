@@ -15,12 +15,41 @@ import { createNativeWorldGun } from "./weapon-motion";
 import { isKnife } from "./physics";
 import { InspectionLighting, prepareInspectionLighting } from "./inspection-lighting";
 import { MenuBackdrop, inspectionBackdropOptions } from "./menu-backdrop";
-import { previewBounds, framePreview } from "./preview-framing";
+import { previewBounds } from "./preview-framing";
+
+// de_dust2_vanity agent camera: 191.9 units from the feet, 46.3 units up
+const agentCamera = { height: 46.3 * 0.0254, distance: 191.9 * 0.0254 };
+const agentCloseup = { height: 60 * 0.0254, distance: 82 * 0.0254 };
+const zoomSeconds = 0.5;
+
+function contactShadow() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const context = canvas.getContext("2d")!;
+  const gradient = context.createRadialGradient(32, 32, 2, 32, 32, 32);
+  gradient.addColorStop(0, "#000b");
+  gradient.addColorStop(0.5, "#0005");
+  gradient.addColorStop(1, "#0000");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 64, 64);
+  const shadow = new T.Mesh(
+    new T.PlaneGeometry(1.3, 0.9),
+    new T.MeshBasicMaterial({
+      map: new T.CanvasTexture(canvas),
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  return shadow;
+}
 
 /** Draft-owned cosmetics use the existing renderer/clock and never write equipment. */
 export class CosmeticPreview {
   private scene = new T.Scene();
   private pivot = new T.Group();
+  private shadow = contactShadow();
   private camera = new T.PerspectiveCamera(30, 1, 0.01, 30);
   private backgroundCamera = new T.PerspectiveCamera();
   private lighting = new InspectionLighting(this.scene, "agent");
@@ -30,6 +59,7 @@ export class CosmeticPreview {
   private mixer?: T.AnimationMixer;
   private release?: () => void;
   private releaseClip?: () => void;
+  private stopFollow?: () => void;
   private action?: T.AnimationAction;
   private hands: {
     target: T.Bone;
@@ -43,7 +73,9 @@ export class CosmeticPreview {
   private version = 0;
   private open = false;
   private bounds = new T.Box3();
-  private fittedAspect = 0;
+  private zoom = 0;
+  zoomed = false;
+  idle = "";
   private team: AgentTeam = "ct";
   private category: "agents" | "gloves" = "agents";
   private view = new T.Vector4();
@@ -58,7 +90,10 @@ export class CosmeticPreview {
   private stage: HTMLElement;
   constructor(stage: HTMLElement) {
     this.stage = stage;
-    this.scene.add(this.pivot);
+    this.scene.add(this.pivot, this.shadow);
+  }
+  get animation() {
+    return this.stage.dataset.animation;
   }
   get inspectionCamera() {
     return this.backgroundCamera;
@@ -66,6 +101,8 @@ export class CosmeticPreview {
   private clear() {
     this.releaseClip?.();
     this.releaseClip = undefined;
+    this.stopFollow?.();
+    this.stopFollow = undefined;
     this.action = undefined;
     this.hands = [];
     this.mixer?.stopAllAction();
@@ -80,6 +117,8 @@ export class CosmeticPreview {
   hide() {
     this.version++;
     this.open = false;
+    this.zoomed = false;
+    this.zoom = 0;
     this.clear();
     this.backdrop.invalidate();
     delete this.stage.dataset.ready;
@@ -94,17 +133,22 @@ export class CosmeticPreview {
   ) {
     const version = ++this.version;
     this.open = true;
-    this.clear();
-    this.team = team;
-    this.category = gloves ? "gloves" : "agents";
     this.stage.dataset.ready = "false";
-    this.stage.dataset.category = this.category;
-    this.lighting.setProfile(gloves ? "gloves" : "agent");
     await Promise.all([this.lighting.load(), prepareInspectionLighting(renderer)]);
     if (version !== this.version) return;
+    // the current model stays on screen until its replacement has loaded
+    const begin = () => {
+      this.clear();
+      this.team = team;
+      this.category = gloves ? "gloves" : "agents";
+      this.stage.dataset.category = this.category;
+      this.lighting.setProfile(gloves ? "gloves" : "agent");
+    };
     if (gloves) {
       const lease = await acquireGloveInspection(gloves, team);
       if (version !== this.version) return lease.release();
+      const editing = this.category === "gloves" && this.stage.dataset.item === gloves.id;
+      begin();
       this.model = lease.model;
       this.release = () => lease.release();
       this.mixer = new T.AnimationMixer(lease.model);
@@ -133,7 +177,7 @@ export class CosmeticPreview {
       this.pivot.add(lease.model);
       this.updateHands();
       this.frame();
-      if (loop && deploy && !this.reduced.matches) {
+      if (loop && deploy && !editing && !this.reduced.matches) {
         this.action?.stop();
         const intro = this.mixer.clipAction(deploy).setLoop(T.LoopOnce, 1).play();
         intro.clampWhenFinished = true;
@@ -149,6 +193,7 @@ export class CosmeticPreview {
     } else {
       const appearance = await acquireAgentAppearance(agent.id);
       if (version !== this.version) return appearance?.release();
+      begin();
       const soldier = createSoldier(-1, team, appearance, false, defaultGloveChoice());
       soldier.group.visible = true;
       soldier.weapon.visible = false;
@@ -156,38 +201,49 @@ export class CosmeticPreview {
       this.soldier = soldier;
       this.mixer = soldier.mixer;
       this.release = () => disposeSoldier(soldier);
-      this.pivot.add(this.model);
-      await this.playAnimation(
-        renderer,
-        `base::${agent.sourcePose ?? (team === "ct" ? "cu_ct_pose01" : "cu_t_pose01")}`,
-      );
+      this.idle = `base::${agent.sourcePose ?? (team === "ct" ? "cu_ct_pose01" : "cu_t_pose01")}`;
+      await this.playAnimation(renderer, this.idle);
       if (version !== this.version) return;
+      this.pivot.add(this.model);
       this.stage.dataset.item = agent.id || defaultAgent(team).id;
       this.frame();
     }
     if (version !== this.version || !this.model) return;
-    this.lighting.configureBackgroundCamera(this.backgroundCamera);
-    this.camera.fov = this.backgroundCamera.fov;
     this.lighting.update(this.model, undefined, renderer);
     this.backdrop.invalidate();
     this.stage.dataset.ready = "true";
   }
   private frame() {
     if (!this.model) return;
+    this.pivot.position.set(0, 0, 0);
+    if (this.category === "agents") {
+      this.model.updateMatrixWorld(true);
+      this.bounds.copy(previewBounds([this.model]));
+      this.pivot.position.y = -this.bounds.min.y;
+    }
+    this.moveCamera();
+  }
+  private moveCamera() {
+    this.lighting.configureBackgroundCamera(this.backgroundCamera);
+    this.camera.fov = this.backgroundCamera.fov;
     if (this.category === "gloves") {
       // The exported viewmodel faces +Z. Inspect from the player's side,
-      // eight Source units behind its origin, rather than fitting an object
-      // camera in front of the hands. Forearms naturally leave the bottom.
+      // eight Source units behind its origin. Forearms leave the bottom.
       this.camera.position.set(0, 0, -8 * 0.0254);
       this.camera.lookAt(0, 0, 1);
-      this.fittedAspect = 0;
-      return;
+    } else {
+      const t = T.MathUtils.smoothstep(this.zoom, 0, 1);
+      const height = T.MathUtils.lerp(agentCamera.height, agentCloseup.height, t);
+      const distance = T.MathUtils.lerp(agentCamera.distance, agentCloseup.distance, t);
+      this.camera.position.set(0, height, distance);
+      this.camera.lookAt(0, height, 0);
+      this.backgroundCamera.translateY(height - agentCamera.height);
+      this.backgroundCamera.translateZ(distance - agentCamera.distance);
+      this.backgroundCamera.updateMatrixWorld(true);
     }
-    this.model.updateMatrixWorld(true);
-    this.bounds.copy(previewBounds([this.model]));
-    this.fittedAspect = 0;
-    this.camera.position.set(0, 0, 3);
-    this.camera.lookAt(0, 0, 0);
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld(true);
+    this.backdrop.invalidate();
   }
   private updateHands() {
     if (!this.hands.length || !this.model) return;
@@ -242,6 +298,27 @@ export class CosmeticPreview {
       this.action.clampWhenFinished = true;
       this.action.play();
       this.mixer!.update(0);
+      const follow = id.startsWith("taunt/")
+        ? clip.pack.definitions
+            .filter((entry) => entry.loop)
+            .map((entry) => clip.pack.clips.get(entry.name)!)
+        : [];
+      this.stopFollow?.();
+      if (follow.length) {
+        const mixer = this.mixer!;
+        let next = 0;
+        const advance = () => {
+          const action = mixer
+            .clipAction(agentClipForModel(follow[next++ % follow.length], soldier.model))
+            .reset();
+          action.setLoop(T.LoopOnce, 1);
+          action.clampWhenFinished = true;
+          action.play().crossFadeFrom(this.action!, 0.3, false);
+          this.action = action;
+        };
+        mixer.addEventListener("finished", advance);
+        this.stopFollow = () => mixer.removeEventListener("finished", advance);
+      }
       this.releaseClip = clip.release;
       this.stage.dataset.animation = id;
     } finally {
@@ -278,6 +355,12 @@ export class CosmeticPreview {
           this.soldier.weapon.scale,
         );
     }
+    const zoom = Number(this.zoomed);
+    if (this.zoom !== zoom) {
+      const step = this.reduced.matches ? 1 : dt / zoomSeconds;
+      this.zoom = T.MathUtils.clamp(this.zoom + (zoom ? step : -step), 0, 1);
+      this.moveCamera();
+    }
     renderer.getSize(this.size);
     renderer.getViewport(this.view);
     renderer.getScissor(this.scissor);
@@ -299,14 +382,13 @@ export class CosmeticPreview {
         const y = ((canvas.bottom - rect.bottom) * this.size.y) / canvas.height;
         const width = (rect.width * this.size.x) / canvas.width;
         const height = (rect.height * this.size.y) / canvas.height;
-        if (this.fittedAspect !== width / height) {
-          if (this.category === "gloves") {
-            this.camera.aspect = width / height;
-            this.camera.updateProjectionMatrix();
-            this.camera.updateMatrixWorld(true);
-          } else framePreview(this.camera, this.bounds, width / height);
-          this.fittedAspect = width / height;
+        if (this.camera.aspect !== width / height) {
+          this.camera.aspect = width / height;
+          this.camera.updateProjectionMatrix();
         }
+        const pelvis = this.soldier?.model.getObjectByName("pelvis");
+        this.shadow.visible = !!pelvis;
+        if (pelvis) this.shadow.position.copy(pelvis.getWorldPosition(this.position)).setY(0.003);
         this.lighting.update(this.model, environment, renderer);
         renderer.autoClear = false;
         renderer.toneMapping = T.CustomToneMapping;

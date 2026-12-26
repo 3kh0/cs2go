@@ -42,7 +42,6 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   setupInventoryTooltip(overlay);
   for (const category of ["agents", "gloves"])
     sections.querySelector<HTMLButtonElement>(`#inventory-${category}`)!.onclick = () => {
-      overlay.classList.add("hidden");
       document.dispatchEvent(new CustomEvent("cs2go-cosmetic-menu", { detail: category }));
     };
   const get = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;

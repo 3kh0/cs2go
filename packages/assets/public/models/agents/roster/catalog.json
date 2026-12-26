@@ -813,7 +813,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-leet-varianta.glb",
     "nativeModel": "agents/models/tm_leet/tm_leet_varianta.vmdl_c",
-    "bytes": 2563804
+    "bytes": 2563804,
+    "image": "/models/agents/inspects/thumbs/5100.webp"
   },
   {
     "id": "agent-5101-t",
@@ -823,7 +824,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-leet-variantb.glb",
     "nativeModel": "agents/models/tm_leet/tm_leet_variantb.vmdl_c",
-    "bytes": 2628260
+    "bytes": 2628260,
+    "image": "/models/agents/inspects/thumbs/5101.webp"
   },
   {
     "id": "agent-5102-t",
@@ -833,7 +835,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-leet-variantc.glb",
     "nativeModel": "agents/models/tm_leet/tm_leet_variantc.vmdl_c",
-    "bytes": 2598772
+    "bytes": 2598772,
+    "image": "/models/agents/inspects/thumbs/5102.webp"
   },
   {
     "id": "agent-5103-t",
@@ -843,7 +846,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-leet-variantd.glb",
     "nativeModel": "agents/models/tm_leet/tm_leet_variantd.vmdl_c",
-    "bytes": 2734848
+    "bytes": 2734848,
+    "image": "/models/agents/inspects/thumbs/5103.webp"
   },
   {
     "id": "agent-5104-t",
@@ -853,7 +857,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-leet-variante.glb",
     "nativeModel": "agents/models/tm_leet/tm_leet_variante.vmdl_c",
-    "bytes": 2757236
+    "bytes": 2757236,
+    "image": "/models/agents/inspects/thumbs/5104.webp"
   },
   {
     "id": "agent-5105-t",
@@ -941,7 +946,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-phoenix-varianta.glb",
     "nativeModel": "agents/models/tm_phoenix/tm_phoenix_varianta.vmdl_c",
-    "bytes": 2358044
+    "bytes": 2358044,
+    "image": "/models/agents/inspects/thumbs/5201.webp"
   },
   {
     "id": "agent-5202-t",
@@ -951,7 +957,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-phoenix-variantb.glb",
     "nativeModel": "agents/models/tm_phoenix/tm_phoenix_variantb.vmdl_c",
-    "bytes": 2310872
+    "bytes": 2310872,
+    "image": "/models/agents/inspects/thumbs/5202.webp"
   },
   {
     "id": "agent-5203-t",
@@ -961,7 +968,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-phoenix-variantc.glb",
     "nativeModel": "agents/models/tm_phoenix/tm_phoenix_variantc.vmdl_c",
-    "bytes": 2379936
+    "bytes": 2379936,
+    "image": "/models/agents/inspects/thumbs/5203.webp"
   },
   {
     "id": "agent-5204-t",
@@ -971,7 +979,8 @@
     "team": "t",
     "model": "/models/agents/roster/tm-phoenix-variantd.glb",
     "nativeModel": "agents/models/tm_phoenix/tm_phoenix_variantd.vmdl_c",
-    "bytes": 2383088
+    "bytes": 2383088,
+    "image": "/models/agents/inspects/thumbs/5204.webp"
   },
   {
     "id": "agent-5205-t",
@@ -1033,7 +1042,8 @@
     "team": "ct",
     "model": "/models/agents/roster/ctm-fbi.glb",
     "nativeModel": "agents/models/ctm_fbi/ctm_fbi.vmdl_c",
-    "bytes": 2510088
+    "bytes": 2510088,
+    "image": "/models/agents/inspects/thumbs/5300.webp"
   },
   {
     "id": "agent-5301-ct",
@@ -1043,7 +1053,8 @@
     "team": "ct",
     "model": "/models/agents/roster/ctm-fbi-varianta.glb",
     "nativeModel": "agents/models/ctm_fbi/ctm_fbi_varianta.vmdl_c",
-    "bytes": 2452376
+    "bytes": 2452376,
+    "image": "/models/agents/inspects/thumbs/5301.webp"
   },
   {
     "id": "agent-5302-ct",
@@ -1053,7 +1064,8 @@
     "team": "ct",
     "model": "/models/agents/roster/ctm-fbi-variantc.glb",
     "nativeModel": "agents/models/ctm_fbi/ctm_fbi_variantc.vmdl_c",
-    "bytes": 2509768
+    "bytes": 2509768,
+    "image": "/models/agents/inspects/thumbs/5302.webp"
   },
   {
     "id": "agent-5303-ct",
@@ -1063,7 +1075,8 @@
     "team": "ct",
     "model": "/models/agents/roster/ctm-fbi-variantd.glb",
     "nativeModel": "agents/models/ctm_fbi/ctm_fbi_variantd.vmdl_c",
-    "bytes": 2692664
+    "bytes": 2692664,
+    "image": "/models/agents/inspects/thumbs/5303.webp"
   },
   {
     "id": "agent-5304-ct",
@@ -1073,7 +1086,8 @@
     "team": "ct",
     "model": "/models/agents/roster/ctm-fbi-variante.glb",
     "nativeModel": "agents/models/ctm_fbi/ctm_fbi_variante.vmdl_c",
-    "bytes": 2685724
+    "bytes": 2685724,
+    "image": "/models/agents/inspects/thumbs/5304.webp"
   },
   {
     "id": "agent-5305-ct",

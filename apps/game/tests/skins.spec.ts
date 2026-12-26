@@ -29,9 +29,11 @@ async function addAndEquip(page: Page, weapon: number, id: string) {
 async function closeInventory(page: Page) {
   if (await page.locator("#skin-form").isVisible())
     await page.locator("#close-item-details").click();
+  await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect");
   if (await page.locator("#skin-search").isVisible())
     await page.locator("#inventory-everything").click();
   await page.keyboard.press("Escape");
+  await expect(page.locator("#skin-menu")).toBeHidden();
 }
 
 async function acquireCurrentFinish(page: Page, weapon: number) {

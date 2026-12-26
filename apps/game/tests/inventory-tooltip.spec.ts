@@ -39,21 +39,23 @@ test("inventory hover details cancel, support focus, stay on screen and do not l
   await expect(page.locator("#skin-menu")).toBeVisible();
   await expect(page.locator("#skin-search")).toBeHidden();
   await expect(page.locator("#inventory-everything")).toHaveAttribute("aria-current", "page");
-  const toolbar = await page.locator("#skin-menu .inventory-toolbar").evaluate((element) => {
-    const sort = element.querySelector("#inventory-sort")!.getBoundingClientRect();
-    const buttons = [...element.querySelectorAll(".inventory-actions button")]
-      .map((button) => button.getBoundingClientRect())
-      .filter((rect) => rect.width && rect.height)
-      .sort((a, b) => a.left - b.left);
-    return {
-      centers: buttons.map((rect) =>
-        Math.abs(rect.top + rect.height / 2 - sort.top - sort.height / 2),
-      ),
-      gaps: buttons.map(
-        (rect, index) => rect.left - (index ? buttons[index - 1].right : sort.right),
-      ),
-    };
-  });
+  const toolbar = await page
+    .locator(".inventory-toolbar:has(#inventory-sort)")
+    .evaluate((element) => {
+      const sort = element.querySelector("#inventory-sort")!.getBoundingClientRect();
+      const buttons = [...element.querySelectorAll(".inventory-actions button")]
+        .map((button) => button.getBoundingClientRect())
+        .filter((rect) => rect.width && rect.height)
+        .sort((a, b) => a.left - b.left);
+      return {
+        centers: buttons.map((rect) =>
+          Math.abs(rect.top + rect.height / 2 - sort.top - sort.height / 2),
+        ),
+        gaps: buttons.map(
+          (rect, index) => rect.left - (index ? buttons[index - 1].right : sort.right),
+        ),
+      };
+    });
   expect(toolbar.centers.length).toBeGreaterThan(0);
   expect(toolbar.centers.every((distance) => distance <= 2)).toBe(true);
   expect(toolbar.gaps.every((gap) => gap >= 0)).toBe(true);

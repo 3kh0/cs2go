@@ -1166,5 +1166,97 @@
       "sha256": "e021d8b8aafb425012c033cd8fbe46269729bf4b2e8a9f51d26d79c07c1179e0",
       "bytes": 503488
     }
+  },
+  "defaultPortraits": {
+    "depotManifest": "2937179926468589707",
+    "patchVersion": "1.42.0.2",
+    "tool": "Source2Viewer CLI 21.2",
+    "conversion": "512x384 PNG decode, resized to 256x192, cwebp -q 82 -alpha_q 90 -m 6",
+    "files": [
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_leet_varianta_png.vtex_c",
+        "decodedSha256": "4152a51f2310ac99adef7b9d5f0198519cecb0f334578076f6d4beeb1e8d7f29",
+        "runtime": "thumbs/5100.webp",
+        "sha256": "8ea45b00cb60b795fcbe69b6965a869e6810c10186a071a3f636b60d52d0cfdb"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_leet_variantb_png.vtex_c",
+        "decodedSha256": "0946720d8279208495e0065673a091b0cc00ccae03607cccfb28aa769cf262ae",
+        "runtime": "thumbs/5101.webp",
+        "sha256": "a414c540e0af566e2d76825ec8650587243d3fe09d7fd2748fd02d8cc4db3592"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_leet_variantc_png.vtex_c",
+        "decodedSha256": "e2cdfcab15397087c017d6705c55924d852380848bda6ad932eeeadd513a0744",
+        "runtime": "thumbs/5102.webp",
+        "sha256": "0b301ede44272558578e7b4fe11155e8faa23e98b770e69894b09c6c0d041698"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_leet_variantd_png.vtex_c",
+        "decodedSha256": "220625952cedcd2b8417567cd8fd00e7e7752edad676670389a0abd3c1b917e0",
+        "runtime": "thumbs/5103.webp",
+        "sha256": "4e94f316a49774292464d7c01648f93b96ebdbbf2ab11880ccacbb71781a038b"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_leet_variante_png.vtex_c",
+        "decodedSha256": "6f1c158408a28f6693e95f87651461abeea72dbba2fdfa742c4217af6d8b3e9c",
+        "runtime": "thumbs/5104.webp",
+        "sha256": "3589913e75eaa88cd4e14bc334e17e0e863ec04c9cc628013283a2a8b3824046"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_phoenix_varianta_png.vtex_c",
+        "decodedSha256": "f23edd741ad22be958d9ee0f39f37926c5d6ecfccb4d14a0139257d8253e7a0e",
+        "runtime": "thumbs/5201.webp",
+        "sha256": "6c6ac195a93adabea2fb5353501382a75e606b2bff4e8c6d443aebac285b1f83"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_phoenix_variantb_png.vtex_c",
+        "decodedSha256": "db33f46f9c7e928e6eb3037c50790437a6f6126caaa6acb176914d51683a9ac6",
+        "runtime": "thumbs/5202.webp",
+        "sha256": "4d97c02cac93f40396c53aa06684982cb12456b1297701799c2db7230c8707c8"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_phoenix_variantc_png.vtex_c",
+        "decodedSha256": "5d0ba31174e5d59e8a23b56945f787abd6a5617854eb5f206ca1a5c0b940b09e",
+        "runtime": "thumbs/5203.webp",
+        "sha256": "28db526e3d1b0a95d63296df1e60dfe2c110daa9247416b9feb3c8b422e042f8"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_tm_phoenix_variantd_png.vtex_c",
+        "decodedSha256": "2a00395c0ec79c82bf7bd24ea539af8de02d8794fa616ac33ff09a2b7f3d59cf",
+        "runtime": "thumbs/5204.webp",
+        "sha256": "d805933e4cede67d85535c28a7ace921909aee3d3f202873f00ca446b4046ffa"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_ctm_fbi_png.vtex_c",
+        "decodedSha256": "aefc289671125707e7447fa2a75fa6d1544f1fda9d0c38e8d9d28bde765c9cd4",
+        "runtime": "thumbs/5300.webp",
+        "sha256": "67b0d45fe41d4fe9cc988670f3543e0272d6b8062ea6f4faa4a9673d0e2b5d53"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_ctm_fbi_varianta_png.vtex_c",
+        "decodedSha256": "9accfa71733e462db59dd6812fabaee6712372ac875778594a6834e538a24285",
+        "runtime": "thumbs/5301.webp",
+        "sha256": "a9519a08e3efa4649a78331025c58b05eb28bb8e3afe0d160b0aeda4139c894f"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_ctm_fbi_variantc_png.vtex_c",
+        "decodedSha256": "0011b6df90cca1d913f4d0231991f6700a46b4fd013cdcf06b8acf45286c00a4",
+        "runtime": "thumbs/5302.webp",
+        "sha256": "0086c23d953896562d2165b37c687b8f1c1164ea8ad3bf58446afcbebc600dd8"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_ctm_fbi_variantd_png.vtex_c",
+        "decodedSha256": "d1b2b02b3c722b0cb803744d07ab8064d2be00805d83a630a678e74be7a63eae",
+        "runtime": "thumbs/5303.webp",
+        "sha256": "9f34b9f608c562bcdc5509ee8aab5e278ae5de15201f39588e88dd6a41a4c039"
+      },
+      {
+        "resource": "panorama/images/econ/characters/customplayer_ctm_fbi_variante_png.vtex_c",
+        "decodedSha256": "5e0a751e84a4cb1d791b7614c63849899db94c01c4cd1424f86d82e7d5e6688c",
+        "runtime": "thumbs/5304.webp",
+        "sha256": "6610f4bfd9efba67b9722e4c383b0a92a177b785b42026f218b765925642186a"
+      }
+    ]
   }
 }

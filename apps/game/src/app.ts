@@ -81,8 +81,6 @@ document.addEventListener(
   (event) => {
     if (!(event.target instanceof Element) || !event.target.closest(".home-header button")) return;
     game.groundInventory.closeLoadout();
-    if (!document.getElementById("cosmetic-menu")!.classList.contains("hidden"))
-      cosmeticMenu.close();
     for (const id of ["skin-menu", "settings", "home-panel"])
       document.getElementById(id)?.classList.add("hidden");
   },

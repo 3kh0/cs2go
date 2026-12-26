@@ -4,19 +4,90 @@ import { weapons } from "./physics";
 import type { Skin } from "./skins";
 import "./inventory-tooltip.css";
 
-const cardSelector = "#skin-grid [data-item-weapon][data-skin]";
+export type TooltipItem = {
+  name: string;
+  rarity: string;
+  collection?: string;
+  rows: [label: string, value: string, color?: string][];
+  descriptions: string[];
+};
+type TooltipSource = {
+  id: string;
+  selector: string;
+  describe: (card: HTMLElement) => Promise<TooltipItem | undefined>;
+};
 // Native Panorama delegates opening to UiToolkitAPI; its engine-side delay is
 // not in the exported tooltip XML. Keep a cancellable half-second hover dwell.
 const hoverDelay = 500;
+
+async function describeWeapon(card: HTMLElement): Promise<TooltipItem | undefined> {
+  let text: InspectText | undefined;
+  let skin: Skin | undefined;
+  try {
+    const [nativeText, skins] = await Promise.all([
+      loadInspectText(),
+      import("./skins").then((module) => module.skinCatalog()),
+    ]);
+    text = nativeText;
+    skin = skins.find(
+      (entry) => entry.id === card.dataset.skin && entry.weapon === Number(card.dataset.itemWeapon),
+    );
+  } catch {
+    // Basic cached card details remain useful if optional text cannot load.
+  }
+  const weapon = Number(card.dataset.itemWeapon);
+  const definition = weapons[weapon];
+  if (!definition) return;
+  const finish = skin?.name ?? card.querySelector("span")?.textContent ?? "";
+  const rarity = card.style.getPropertyValue("--item-rarity") || "#b0c3d9";
+  const type =
+    definition.label === "SIDEARM"
+      ? "Pistol"
+      : definition.label === "ASSAULT RIFLE"
+        ? "Rifle"
+        : definition.label.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+  const rows: TooltipItem["rows"] = [
+    ["Quality", skin ? `${skin.rarity} ${type}` : type, skin ? rarity : undefined],
+  ];
+  const wear = card.hasAttribute("data-wear") ? Number(card.dataset.wear) : NaN;
+  if (skin && Number.isFinite(wear) && wear >= 0 && wear <= 1)
+    rows.push(["Exterior", wearCondition(wear)]);
+  // Gameplay shares knife rules across teams; the two native default
+  // inventory definitions retain their own CT/T availability labels.
+  const team = weapon === 37 ? "ct" : weapon === 38 ? "t" : definition.team;
+  rows.push([
+    "Team",
+    team === "ct" ? "Counter-Terrorists" : team === "t" ? "Terrorists" : "Both Teams",
+  ]);
+  const collection = text?.finishCollections[card.dataset.skin ?? ""];
+  return {
+    name: card.dataset.skin ? `${definition.name} | ${finish}` : definition.name,
+    rarity,
+    collection: collection === undefined ? undefined : text?.collections[collection],
+    rows,
+    descriptions: [
+      text?.weapons[weapon] ?? "",
+      (skin && text?.paints[String(skin.paint)]) ?? "",
+    ].filter(Boolean),
+  };
+}
+const weaponSource: TooltipSource = {
+  id: "inventory-item-tooltip",
+  selector: "#skin-grid [data-item-weapon][data-skin]",
+  describe: describeWeapon,
+};
 
 /** Native inventory hover details, independent of the 3D inspection renderer.
  * Cards can provide data-wear for a real owned item's Exterior. Missing wear
  * stays absent, matching native faux/catalog items rather than inventing it.
  */
-export function setupInventoryTooltip(overlay: HTMLElement): () => void {
+export function setupInventoryTooltip(
+  overlay: HTMLElement,
+  source: TooltipSource = weaponSource,
+): () => void {
   const tooltip = document.createElement("section");
   tooltip.className = "inventory-item-tooltip";
-  tooltip.id = "inventory-item-tooltip";
+  tooltip.id = source.id;
   tooltip.setAttribute("role", "tooltip");
   tooltip.hidden = true;
   document.body.append(tooltip);
@@ -27,7 +98,7 @@ export function setupInventoryTooltip(overlay: HTMLElement): () => void {
   let generation = 0;
 
   const cardFrom = (target: EventTarget | null) =>
-    target instanceof Element ? target.closest<HTMLElement>(cardSelector) : null;
+    target instanceof Element ? target.closest<HTMLElement>(source.selector) : null;
   const available = (card: HTMLElement) =>
     card.isConnected &&
     overlay.contains(card) &&
@@ -36,7 +107,7 @@ export function setupInventoryTooltip(overlay: HTMLElement): () => void {
     !overlay.dataset.inspect &&
     overlay.dataset.musicKits !== "true" &&
     !card.matches(":disabled") &&
-    !overlay.querySelector("#weapon-inspect-context:not([hidden])") &&
+    !overlay.querySelector("[role=menu]:not([hidden])") &&
     card.getClientRects().length > 0;
 
   function hide() {
@@ -70,76 +141,38 @@ export function setupInventoryTooltip(overlay: HTMLElement): () => void {
     tooltip.style.top = `${top}px`;
   }
 
-  function render(card: HTMLElement, skin: Skin | undefined, text?: InspectText) {
-    const weapon = Number(card.dataset.itemWeapon);
-    const definition = weapons[weapon];
-    if (!definition) return;
-    const finish = skin?.name ?? card.querySelector("span")?.textContent ?? "";
-    const name = card.dataset.skin ? `${definition.name} | ${finish}` : definition.name;
-    const rarity = card.style.getPropertyValue("--item-rarity") || "#b0c3d9";
-    tooltip.style.setProperty("--tooltip-rarity", rarity);
+  function render(item: TooltipItem) {
+    tooltip.style.setProperty("--tooltip-rarity", item.rarity);
     tooltip.replaceChildren();
     const heading = document.createElement("h3");
-    heading.textContent = name;
+    heading.textContent = item.name;
     tooltip.append(heading);
-    const collection = text?.finishCollections[card.dataset.skin ?? ""];
-    if (collection !== undefined && text?.collections[collection]) {
+    if (item.collection) {
       const label = document.createElement("p");
       label.className = "inventory-tooltip-collection";
-      label.textContent = text.collections[collection];
+      label.textContent = item.collection;
       tooltip.append(label);
     }
     const facts = document.createElement("dl");
-    const row = (label: string, value: string, color?: string) => {
+    for (const [label, value, color] of item.rows) {
       const dt = document.createElement("dt");
       const dd = document.createElement("dd");
       dt.textContent = `${label}:`;
       dd.textContent = value;
       if (color) dd.style.color = color;
       facts.append(dt, dd);
-    };
-    const type =
-      definition.label === "SIDEARM"
-        ? "Pistol"
-        : definition.label === "ASSAULT RIFLE"
-          ? "Rifle"
-          : definition.label.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
-    row("Quality", skin ? `${skin.rarity} ${type}` : type, skin ? rarity : undefined);
-    const wear = card.hasAttribute("data-wear") ? Number(card.dataset.wear) : NaN;
-    if (skin && Number.isFinite(wear) && wear >= 0 && wear <= 1)
-      row("Exterior", wearCondition(wear));
-    // Gameplay shares knife rules across teams; the two native default
-    // inventory definitions retain their own CT/T availability labels.
-    const team = weapon === 37 ? "ct" : weapon === 38 ? "t" : definition.team;
-    row("Team", team === "ct" ? "Counter-Terrorists" : team === "t" ? "Terrorists" : "Both Teams");
+    }
     tooltip.append(facts);
     const details = document.createElement("div");
     details.className = "inventory-tooltip-description";
-    const weaponDescription = text?.weapons[weapon];
-    if (weaponDescription) appendInspectText(details, weaponDescription, true);
-    const paintDescription = skin ? text?.paints[String(skin.paint)] : undefined;
-    if (paintDescription) appendInspectText(details, paintDescription, true);
+    for (const text of item.descriptions) appendInspectText(details, text, true);
     if (details.childElementCount) tooltip.append(details);
   }
 
   async function show(card: HTMLElement, version: number) {
-    let text: InspectText | undefined;
-    let skin: Skin | undefined;
-    try {
-      const [nativeText, skins] = await Promise.all([
-        loadInspectText(),
-        import("./skins").then((module) => module.skinCatalog()),
-      ]);
-      text = nativeText;
-      skin = skins.find(
-        (entry) =>
-          entry.id === card.dataset.skin && entry.weapon === Number(card.dataset.itemWeapon),
-      );
-    } catch {
-      // Basic cached card details remain useful if optional text cannot load.
-    }
-    if (generation !== version || active !== card || !available(card)) return;
-    render(card, skin, text);
+    const item = await source.describe(card);
+    if (!item || generation !== version || active !== card || !available(card)) return;
+    render(item);
     tooltip.hidden = false;
     described = card;
     const ids = new Set((card.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean));

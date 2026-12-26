@@ -1,0 +1,467 @@
+{
+  "source": {
+    "itemsGameSha256": "d729abae9dc6c52c71753a2556603018cd88f8b2431734c72bfac0a1462e2557",
+    "englishSha256": "20ddca10b22acdfda271dfaf167127e463672553423e19350aa19a7880eb3301"
+  },
+  "agents": {
+    "5200": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5600": {
+      "rarity": "common",
+      "description": "Highly classified and incredibly lethal, Officers in the SAS spend years sharpening their skills through infiltration, hostage rescue, and —REDACTED— missions not fit for the public eye.\n\n<i>Who dares, wins.</i>"
+    },
+    "5100": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5101": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5102": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5103": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5104": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5105": {
+      "rarity": "rare",
+      "description": "An expert in local knowledge for Elite Crew's urban operations, Ground Rebels are known for keeping an ear to the ground.\n\n<i>That's the signal.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5106": {
+      "rarity": "mythical",
+      "description": "Osiris earned his nickname from passing judgement, often too quickly, on his marks. His reasoning is simple: \"When your time is as valuable as mine, why make small talk?\" \n\nConfident, skilled, and quick to act, Osiris takes pleasure in dispatching targets with unrivaled efficiency.\n\n<i>Any objections?</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5107": {
+      "rarity": "legendary",
+      "description": "After graduating Magna Cum Laude, Prof. Shahmat began teaching to impart knowledge. With every class Shahmat realized his pupils didn't have the same revolutionary desires that he did. \n\nRecognizing that his mind was beginning to dull, he decided to seek a new challenge—mastering the art of war.\n\n<i>Watch and learn.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5108": {
+      "rarity": "ancient",
+      "description": "First appeared operating as an 'Acquisitions Consultant' for arms industry magnates, Mr. Muhlik quickly worked his way on to many Most Wanted lists worldwide. Unconfirmed reports suggest he is the last surviving heir to a recently-deposed Middle Eastern monarch. \n\nWith evidence of elite military training, international private education, and numerous international bank accounts, it's suspected Mr. Muhlik is maneuvering to rebuild sovereign power over his family's historical lands.\n\n<i>Pressure and time.</i>",
+      "collection": "Shattered Web Agents",
+      "taunt": "muhlik"
+    },
+    "5109": {
+      "rarity": "rare",
+      "description": "Elite Crew's wetland and jungle based ground rebel. Deadly in the shade(s). \n\n<i>It's dark and I'm wearing sunglasses.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "5201": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5202": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5203": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5204": {
+      "rarity": "common",
+      "description": "A promising young recruit for the Phoenix Connexion. Few know his name, but they'll learn it soon.\n\n<i>What's our next target?</i>"
+    },
+    "5205": {
+      "rarity": "rare",
+      "description": "A capable shooter recruited by Phoenix to assist with Territory Reclamation Campaigns. Soldiers are extremely deadly alone, and even more so in numbers.\n\n<i>When do we shoot?</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5206": {
+      "rarity": "rare",
+      "description": "A multidisciplinary contract hitman for the Phoenix Connexion. Enforcers don't take all assignments, just the ones they find interesting.\n\n<i>Time is money.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5207": {
+      "rarity": "mythical",
+      "description": "Slingshot is a critical component of Phoenix Connexion's dominance in close-range combat.\n\nTightly wound and capable of devastating results with little resources, Slingshot earned his nickname after retaking the Phoenix compound with only an M9 Bayonet and recovered weapons.\n\n<i>If I can knife, I knife.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5208": {
+      "rarity": "rare",
+      "description": "A Phoenix ground force gang with expertise in high density urban environments. Their knowledge of back roads and alleyways are only surpassed by local taxi drivers, which are rumored to make up a significant portion of their numbers.\n\n<i>I know a shortcut.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "5300": {
+      "rarity": "common",
+      "description": "Highly classified and incredibly lethal, Officers in the SAS spend years sharpening their skills through infiltration, hostage rescue, and —REDACTED— missions not fit for the public eye.\n\n<i>Who dares, wins.</i>"
+    },
+    "5301": {
+      "rarity": "common",
+      "description": "Highly classified and incredibly lethal, Officers in the SAS spend years sharpening their skills through infiltration, hostage rescue, and —REDACTED— missions not fit for the public eye.\n\n<i>Who dares, wins.</i>"
+    },
+    "5302": {
+      "rarity": "common",
+      "description": "Highly classified and incredibly lethal, Officers in the SAS spend years sharpening their skills through infiltration, hostage rescue, and —REDACTED— missions not fit for the public eye.\n\n<i>Who dares, wins.</i>"
+    },
+    "5303": {
+      "rarity": "common",
+      "description": "Highly classified and incredibly lethal, Officers in the SAS spend years sharpening their skills through infiltration, hostage rescue, and —REDACTED— missions not fit for the public eye.\n\n<i>Who dares, wins.</i>"
+    },
+    "5304": {
+      "rarity": "common",
+      "description": "Highly classified and incredibly lethal, Officers in the SAS spend years sharpening their skills through infiltration, hostage rescue, and —REDACTED— missions not fit for the public eye.\n\n<i>Who dares, wins.</i>"
+    },
+    "5305": {
+      "rarity": "rare",
+      "description": "Members of the FBI's SWAT team are deployed in high-risk situations. Counterterrorism, hostage rescue, and bomb defusals are a few of the many disciplines FBI SWAT agents specialize in.\n\n<i>Fidelity, Bravery, Integrity.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5306": {
+      "rarity": "mythical",
+      "description": "There's no detail too small for Markus Delrow. Equipment, battle plans, oppositional tactics—you name it—and he's already thought of it twice. \n\nBeing two steps ahead is what he does best, and Delrow takes pride in being the brains of the operation.\n\n<i>All that's left is to execute.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5307": {
+      "rarity": "legendary",
+      "description": "An ex-Division I athlete, Syfers was recruited by the FBI after a catastrophic knee injury ended his sports career early. Yet even in adversity he remained positive. \n\nIt's rare to find someone whose desire to succeed is matched by their desire to do good, but Syfers checks both boxes.\n\n<i>Naturally, I finished my reps.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5308": {
+      "rarity": "ancient",
+      "description": "Initially underestimated, Special Agent Ava soon became her team's ultimate secret weapon. \n\nDespite receiving three out of five possible FBI Honorary Medals, Ava is surprisingly indifferent to her accomplishments. The way she sees it, it's nothing compared to growing up with four older brothers in urban New Jersey. \n\nSpecial Agent Ava takes pleasure from the simple things: clean wins, cold beer, and turning bad guys into thin crust pizza pie. \n\n<i>They see me. They're confused. And then they're dead.</i>",
+      "collection": "Shattered Web Agents",
+      "taunt": "ava"
+    },
+    "5400": {
+      "rarity": "rare",
+      "description": "An elite soldier from Germany's Kommando Spezialkräfte, members of 3rd Commando Company are hand-picked to be part of KSK's Operational Forces.\n\n<i>This is not relevant to the task at hand.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5401": {
+      "rarity": "rare",
+      "description": "Combat-ready and hungry for wins, SEAL Team 6 soldiers know how to get the job done.\n\n<i>I'm just happy to be here.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5402": {
+      "rarity": "mythical",
+      "description": "Known as SEAL Team's \"Weapons Sommelier\" Buckshot has thoroughly field-tested and reviewed almost every available military weapon in staggering depth. ST6 relies on Buckshot's knowledge of lesser-known guns for edge case advantages in ground based operations—but in the interest of time, they strenuously avoid casual conversation on the topic.\n\n<i>They talk to me. The guns. They have feelings.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5403": {
+      "rarity": "legendary",
+      "description": "'Two Times' McCoy earned his nickname by completing TACP's field training twice. Official records mark this up to a scheduling mix-up, but his teammates report restraining him from completing the trifecta.\n\nWith inhuman reserves of physical and mental stamina, McCoy often finds himself the last person standing at the end of any conflict—physical and verbal alike. \n\n<i>Yep. Still here.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5404": {
+      "rarity": "ancient",
+      "description": "Lt. Commander Ricksaw's comically laissez-faire attitude toward heavy combat keeps his SEAL team calm and deadly in the most dire situations. \n\nHaving lead more special ops than any other SEAL to date, Ricksaw knows life is short, and encourages his team to make the most of the time they have—including cheerfully serving up bullets and frag grenades to high- value targets at any and all occasions.\n\n<i>Hotdogs, hellcats and hand grenades. Hooya!</i>",
+      "collection": "Shattered Web Agents",
+      "taunt": "ricksaw"
+    },
+    "4619": {
+      "rarity": "mythical",
+      "description": "Known as SEAL Team's \"Weapons Sommelier\" Buckshot has thoroughly field-tested and reviewed almost every available military weapon in staggering depth. ST6 relies on Buckshot's knowledge of lesser-known guns for edge case advantages in ground based operations.\n\nSeen here sporting the classic NUE Type 1 uniform otherwise known as 'blueberries'. \n\n<i>They talk to me. The guns. They have feelings.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4680": {
+      "rarity": "legendary",
+      "description": "'Two Times' McCoy earned his nickname by completing TACP's field training twice. Official records mark this up to a scheduling mix-up, but his teammates report restraining him from completing the trifecta.\n\nWith inhuman reserves of physical and mental stamina, McCoy often finds himself the last person standing at the end of any conflict—physical and verbal alike.\n\nHis yellow scarf is a tribute to his time with 1st Cavalry Division.\n\n<i>Yep. Still here.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "5405": {
+      "rarity": "rare",
+      "description": "As a combat survival specialist in deep jungle operations, the Brazilian 1st Battalion sharpen their teeth alongside the banks of the mighty Amazon River.   \n\n<i>Surprises welcome.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "5500": {
+      "rarity": "mythical",
+      "description": "A man of few words, Dragomir is disturbingly patient. Known for holding position for days at a time, some say he's one of Sabre's best marksman. Others say he's napping. No one really knows. No one left alive, anyway.\n\n<i>...I wait.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5501": {
+      "rarity": "mythical",
+      "description": "Motivated by a simmering inner rage and a lifelong obsession with vengeance for transgressions large, small, and seemingly insignificant, Maximus is Sabre's first choice for close quarter mission support. No grudge is too small to be repaid in blood.\n\n<i>No, YOU overreacted.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5502": {
+      "rarity": "legendary",
+      "description": "An expert grenadier and the once-celebrated author of The Joy of Preparedness, Rezan The Ready is Sabre's self-appointed Head of Operations.\n\nHis fiery temper when things get out of hand has earned him the alternative nickname Rezan the Red—but never to his face.\n\n<i>I take great pride in my work.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5503": {
+      "rarity": "legendary",
+      "description": "Blackwolf stalks Sabre's enemies with preternatural determination and focus. Raised deep within the bitter forests of Eastern Europe, he can sense human presence with exceptional accuracy—and he knows what to do when he's sensed it. \n\n<i>I don't need to see them to kill them.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5504": {
+      "rarity": "ancient",
+      "description": "After expertly smuggling pharmaceuticals across disputed borders for over 30 years, the 'doctor' now leads Sabre's Utility Disruption Operations. Rumoured to be responsible for the synchronized destruction of several UN power facilities, Romanov is known by his enemies to be calculating, deliberate, and frighteningly precise. Of course, his mother says he's just mixed up with the wrong crowd.\n\n<i>It's simple. We make a plan and the plan is to win.</i>",
+      "collection": "Shattered Web Agents",
+      "taunt": "doctor"
+    },
+    "4718": {
+      "rarity": "legendary",
+      "description": "An expert grenadier and the once-celebrated author of The Joy of Preparedness, Rezan the Redshirt is Sabre's self-appointed Head of Operations.\n\nOver time, Rezan has learned to control his fiery temper—now he wears his explosive rage on his sleeves.\n\n<i>I take great pride in my work.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "5505": {
+      "rarity": "rare",
+      "description": "Sabre has noticed that enemies seem to die quite frequently around Dragomir, even though they've never actually seen him shoot his gun. They're happy to keep him around... for now. \n\n<i>...I wait.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "5601": {
+      "rarity": "rare",
+      "description": "Highly classified and incredibly lethal, Officers in the SAS spend years sharpening their skills through infiltration, hostage rescue, and —REDACTED— missions not fit for the public eye.\n\n<i>Who dares, wins.</i>",
+      "collection": "Shattered Web Agents"
+    },
+    "5602": {
+      "rarity": "rare",
+      "description": "Highly classified and incredibly lethal, Officers in the SAS spend years sharpening their skills through infiltration, hostage rescue, and —REDACTED— missions not fit for the public eye.\n\n<i>Who dares, wins.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4711": {
+      "rarity": "ancient",
+      "description": "Cmdr. 'Dead Cold' Jamison has just about seen it all. Skeptical and wry in the midst of deadly combat, others could mistake her for being nonchalant about the chaos at hand. They would be wrong. Nothing gets past Dead Cold, not bad guys with AK-47s, junior officers that call her 'Ma'am,' or an opportunity to make elite officers smirk under pressure.\n\n<i>You're gonna find out.</i>",
+      "collection": "Broken Fang Agents",
+      "taunt": "mae"
+    },
+    "4712": {
+      "rarity": "legendary",
+      "description": "Smart as a whip and relentlessly polite, 1st Lieutenant Farlow is one of the most beloved and respected officers in SWAT. A master tactician in hostage and barricade situations, Farlow quickly climbed the SWAT ranks. Don't be fooled by her overwhelmingly cheerful nature--she can dispatch bad guys in the blink of an eye and not think twice about it.\n\n<i>What are they doing over there? Drinking milkshakes?</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4713": {
+      "rarity": "mythical",
+      "description": "John 'Van Healen' Kask is one of SWATs best tactical defence units and on-site military paramedics. He also shreds a mean guitar—sometimes mid-operation. He says it helps get his teammates' blood pumping just as effectively as an AED, which he keeps ready in case of emergency. \n\n<i>I can bring you back to life, but I can't make you live.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4714": {
+      "rarity": "rare",
+      "description": "The SWAT's Biological Hazard Specialists are trained to handle worst case bio warfare situations. Terrorists planning to unleash a bio hazard attack upon unsuspecting civilians do not want to deal with these guys.\n\n<i>Tacita Sed Mortiferum.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4715": {
+      "rarity": "mythical",
+      "description": "Tyler Bobson earned his moniker after becoming SWAT's go-to officer for efficient Explosive Ordnance Disposal. With his uncanny ability to locate even the most well hidden IEDs, Bombson's keen hearing is outclassed only by the noble Greater Wax Moth.\n\n<i>Yeah, I heard that.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4716": {
+      "rarity": "rare",
+      "description": "The SWAT Chemical Hazard Specialists are able to survive and succeed in toxic environment operations for hours at a time. Where others run away, they run in.\n\n<i>Feels like home.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4756": {
+      "rarity": "mythical",
+      "description": "No one else knows how to enjoy combat ops that require sunscreen, mosquito repellant and M4A4 assault rifles quite like Farlow does. \n\n<i>Kinda nice to get out of the cold don't ya think?</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4726": {
+      "rarity": "ancient",
+      "description": "The leader of 'The Professionals' can be described as cocky, wisecracking, and scarily indifferent with regards to the suffering of others. He would say he's just a bloke—a bloke that likes to have a bit of fun on the weekend with the local armed tax collectors. He downplays the severity of any heavy situations that come his way, even if he's the last man standing, riddled with bullets, with only seconds left to blow the safe.\n\nThis white hockey mask and floral shirt were popular choices during his Vice phase. \n\n<i>Got my hair combed back and my sunglasses on.</i>",
+      "collection": "Broken Fang Agents",
+      "taunt": "darryl"
+    },
+    "4733": {
+      "rarity": "ancient",
+      "description": "The leader of 'The Professionals' can be described as cocky, wisecracking, and scarily indifferent with regards to the suffering of others. He would say he's just a bloke—a bloke that likes to have a bit of fun on the weekend with the local armed tax collectors. He downplays the severity of any heavy situations that come his way, even if he's the last man standing, riddled with bullets, with only seconds left to blow the safe.\n\nThis 'Vow of Silence' mask was Darryl's response to organizational complaints about his logorrhea. \n\n<i>...</i>",
+      "collection": "Broken Fang Agents",
+      "taunt": "darryl"
+    },
+    "4734": {
+      "rarity": "ancient",
+      "description": "The leader of 'The Professionals' can be described as cocky, wisecracking, and scarily indifferent with regards to the suffering of others. He would say he's just a bloke—a bloke that likes to have a bit of fun on the weekend with the local armed tax collectors. He downplays the severity of any heavy situations that come his way, even if he's the last man standing, riddled with bullets, with only seconds left to blow the safe.\n\nThis black mask has been painted with a white skull, a useful bit of intimidation back when The Professionals were just getting started. \n\n<i>Are we gonna bloody finish this thing or what?!</i>",
+      "collection": "Broken Fang Agents",
+      "taunt": "darryl"
+    },
+    "4735": {
+      "rarity": "ancient",
+      "description": "The leader of 'The Professionals' can be described as cocky, wisecracking, and scarily indifferent with regards to the suffering of others. He would say he's just a bloke—a bloke that likes to have a bit of fun on the weekend with the local armed tax collectors. He downplays the severity of any heavy situations that come his way, even if he's the last man standing, riddled with bullets, with only seconds left to blow the safe.\n\nThis gold mask with a crown stencil commemorates The Professionals' first visit to Monaco. \n\n<i>Do you know what they call a cheeseburger in Monaco?</i>",
+      "collection": "Broken Fang Agents",
+      "taunt": "darryl"
+    },
+    "4736": {
+      "rarity": "ancient",
+      "description": "The leader of 'The Professionals' can be described as cocky, wisecracking, and scarily indifferent with regards to the suffering of others. He would say he's just a bloke—a bloke that likes to have a bit of fun on the weekend with the local armed tax collectors. He downplays the severity of any heavy situations that come his way, even if he's the last man standing, riddled with bullets, with only seconds left to blow the safe.\n\nThis mask has been painted with clown makeup, perfect for taking candy from rich spoiled babies. \n\n<i>...The crying on the inside kind, I guess.</i>",
+      "collection": "Broken Fang Agents",
+      "taunt": "darryl"
+    },
+    "4727": {
+      "rarity": "legendary",
+      "description": "Weird, quirky, unhinged; a few words that describe The Professionals' safecracker and technical mastermind. When she is not mumbling to herself about the flawed assumptions inherent within the profit maximization paradox, Safecracker serves as a morally questionable but highly efficient 'fundraising expert.' She enjoys short walks on pavement, the sound of cable ties being fastened, and testing explosive prototypes under immense pressure.\n\n<i>Don't blow it. DO blow the bomb though, okay? We do want that.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4728": {
+      "rarity": "mythical",
+      "description": "The Professional who makes heavy weapons look weightless, Little Kev is the soft spoken 'little' brother of Sir Bloody Darryl. His older brother's bodyguard since age 5, Little Kev developed a knack for quelling 'people problems' before they arise. Sir Darryl assigned him Human Resources Manager for the entire Professionals organization.  \n\n<i>We're getting this done either way.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4732": {
+      "rarity": "legendary",
+      "description": "In his 'Wealth Acquisition Specialist' application form, Number K wrote the letter 'K' in every number field, but his talent with handguns made him more than qualified for the position. Number K keeps the details of his life private—none of his colleagues have seen his face—making him one of The Professionals' most feared heist managers.\n\n<i>Don't count us down. Just say go.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4730": {
+      "rarity": "mythical",
+      "description": "Small enough to hide in plain sight but loud enough to frighten the biggest enemies, Getaway Sally is The Professionals' first pick for tight quarter Wealth Acquisition Projects.  A talented weaver of controlled chaos, Getaway Sally has the improvisational skills to turn the tables on any dire heist and hostage situations. \n\n<i>Now you don't see me, and now you still don't.</i>",
+      "collection": "Broken Fang Agents"
+    },
+    "4613": {
+      "rarity": "legendary",
+      "description": "Before he was leader of the heist gang 'The Professionals' Sir Bloody Darryl was more simply called, Bloody Darryl. Still your friendly neighborhood psychopath in every sense of the word. Not actually Australian according to Australians. \n\n<i>I'm just gonna give them a bit of Razzle Dazzle.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4749": {
+      "rarity": "mythical",
+      "description": "Medics of the Gendarmerie National have a well-deserved reputation for providing life saving interventions using anything at their disposal. From improvised AEDs to jungle medicine to precise covering fire, the medics of the Gendarm have your back—no matter what. \n\n<i> It is better to prevent than to heal.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4750": {
+      "rarity": "legendary",
+      "description": "As leader for Chemical and BioHazard combat operations in populated areas, the Gendarmerie Chem-Haz Capitaine plays a crucial role within the organization. Celebrated for orchestrating the successful rescue of an entire domestic airport's civilian occupancy in the infamous sarin gas attack of 1997, the Chem-Haz Capitaine is the epitome of preparedness and composure.    \n\n<i>Don't forget to breathe.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4751": {
+      "rarity": "ancient",
+      "description": "Born into an old aristocratic family, Rouchard enlisted in the Gendarmerie Nationale at her first opportunity as a way to avoid compulsory enrollment at a notorious Swiss finishing school for young women. As Aspirant in the Gendarmerie, Rouchard quickly impressed her senior ranks by excelling in offensive strategy and hostage negotiations, but most of all, blade-based combat. Several promotions later she is best known by her moniker 'Le Couteau' (The Knife), although some would say this is because she can be a bit blunt at times. Today, Rouchard gets called in when no one else knows what to do. \n\n<i>It is but a scratch.</i>",
+      "collection": "Operation Riptide Agents",
+      "taunt": "rouchard"
+    },
+    "4752": {
+      "rarity": "rare",
+      "description": "Aspirants of the Gendarmerie are highly trained military police cadets responsible for assisting in rural combat operations. To say most are eager for action in the field is an understatement.   \n\n<i>C'est la vie.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4753": {
+      "rarity": "mythical",
+      "description": "A highly decorated Officer for the Gendarmerie, Beltram was awarded the Legion of Honor for swapping places with a hostage and thwarting terrorist activity on more than one occasion. Beltram is a hero, a single father, and a passionate consumer of pain au chocolate at all times of day.  \n\n<i>We do what we have to do.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4757": {
+      "rarity": "ancient",
+      "description": "Possessing an exquisite mammalian dive reflex, Cmdr. Fernandez is able to slow her heart rate to undetectable levels and navigate darkness, ice, and deep sea defense systems. She excels in her human aquatic potential and her skill as an elite marksman and soldier. 'Goggles' earned her nickname when a bullet struck her left eye—or would have—if it weren't for 'Wet Sox' reminding her to grab her full kit 'for the last time!' Despite her occasional forgetfulness, Cmdr. Fernandez is one of two elite combat diver SEALs to be awarded The Navy Cross for classified underwater operations. \n\n<i>Be still my beating heart.</i>",
+      "collection": "Operation Riptide Agents",
+      "taunt": "goggles"
+    },
+    "4771": {
+      "rarity": "ancient",
+      "description": "First on deck and last off it, Cmdr. Frank Baroud is a third generation SEAL and second combat diver ever to receive The Navy Cross medal; 'Goggles' was the first. Count on Baroud to solve the most complicated underwater and ground based conflict situations, like the time he defused several IED's which were planted in a network of flooded caves beneath a US embassy. Baroud chalks it up to his impeccable attention to detail, because after all, when your life depends on the equipment you're wearing, a simple mistake may be the last one you make. His uncompromising attention to detail earned him the nickname 'Wet Sox'.\n\n<i>Double check it. Then triple check it. Then check it again.</i>",
+      "collection": "Operation Riptide Agents",
+      "taunt": "wet_sox"
+    },
+    "4772": {
+      "rarity": "legendary",
+      "description": "Lieutenant Krikey is a prime choice for all jungle and wetlands combat operations. His expertise in handling wild reptiles big and small has saved both him and his fellow frogmen on more than one occasion.\n\n<i>I'm just an apex predator that enjoys meeting other apex predators.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4773": {
+      "rarity": "legendary",
+      "description": "On a hot summer day on the outskirt islands of the Caribbean, Solman, relaxing on a small yet expensive vacation tour, was taken hostage by the infamous Guerrilla Warfare (GW). Overhearing his captors talk about the division of ransom money, Solman negotiated his own release if he delivered three additional hostages within 24 hours. And deliver he did, armed with only money, charm, and a way with words reserved for the world's most horrific cult leaders. Stunned by his lack of empathy for his fellow tourists and his ability to deliver a steady supply of 'ransom units' (people) the GW negotiated a position for Solman among them. Taking the highest percentage of hostage random money of any member of the GW, Solman had won the game before it even started.\n\n<i>You only need three things to fix a bad situation: money, charm, and a loaded weapon.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4774": {
+      "rarity": "ancient",
+      "description": "Former Navy SEAL Capt. Crasswater was taken prisoner by the Guerrilla Warfare (GW) while serving in the Middle East during the 1990's. After a botched rescue attempt by ST6 and subsequent military cover-up, the US Navy declared Crasswater deceased. Over the years of his imprisonment, his patriotism and 'no man left behind' mantra eroded into bitter hatred for all things USA. Newly armed with a severe case of Stockholm Syndrome, Crasswater joined the Trappers of the GW. After a series of 'trust building' attacks on western embassies, Crasswater became GW's most valuable asset—bringing military discipline and organization to an otherwise chaotic gang of rebel fighters. In recent years Crasswater has grown new GW cells at undisclosed locations across Central America. \n\n<i>Just one more forget-me-not.</i>",
+      "collection": "Operation Riptide Agents",
+      "taunt": "crasswater"
+    },
+    "4775": {
+      "rarity": "legendary",
+      "description": "Disgraced heavyweight boxing champion, Arno The Overgrown was discovered by Guerrilla Warfare (GW) Trappers living out of a cave. Over the years Arno had become an expert survivalist and big-game hunter—able to live off the land for an indefinite amount of time carrying only his flint stick and sharpened hunting knife. Rumors of Arno eventually spread to nearby townships where he came to attention of Guerrilla Warfare (GW). Wanting to recruit Arno's flawless hunting and fighting skills, the GW failed to coax Arno from his habitat, that is, until they threatened to stop visiting him with hot fresh Milk Tarts every month. \n\n<i>It isn't the loneliness that kills you, it's the absence of Melk Tarts.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4776": {
+      "rarity": "mythical",
+      "description": "Early in his life Col. Mangos Dabisi was trained and promoted within Ugandan military. He ended his military career with a rare Dishonorable Discharge for intimidating his subordinates into paying him 'sleep well money'—promising a good night's sleep to those who paid him. Turns out, a good night's sleep was merely a lack of intentional injuries inflicted by Dabisi himself. Dabisi's imposing stature and military skill made him an attractive acquisition for the Guerrilla Warfare (GW). Constantly over-using force and needing to be reined in, Dabisi's reputation as a GW powerhouse is well deserved.\n\n<i>I chop your doller or your neck. You choose.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4777": {
+      "rarity": "ancient",
+      "description": "A notorious rebel and brilliant improviser, Vypa is one of twelve sisters born into poverty and left to fend for themselves at the age of seven. Vypa's solo attacks against her country's military dictatorship were so prolific the military assumed her work was the result of a small team of people. At one point, Vypa mistook a remote Guerrilla Warfare (GW) training ground for a government outpost. Shortly after invoking one of her infamous 'sting and choke' maneuvers on the camp she realized her mistake, but not before she had Capt. Crasswater tied up to a tree and threatened at knife point. Impressed and a little frightened, Crasswater recruited Vypa and her sisters into the GW. Together they now lead all jungle-based GW missions and 'government awareness' campaigns. \n\n<i>Don't worry, it's just me.</i>",
+      "collection": "Operation Riptide Agents",
+      "taunt": "vypa"
+    },
+    "4778": {
+      "rarity": "rare",
+      "description": "The experienced and cunning Trapper Aggressors utilize ruthless efficiency in capturing and securing tourists as hostages. As experts in wetland and jungle-based guerrilla tactics, any rescue missions involving Trapper Aggressors are doomed to fail. \n\n<i>The promise of air conditioning and iced tea. It works every time.</i>",
+      "collection": "Operation Riptide Agents"
+    },
+    "4780": {
+      "rarity": "ancient",
+      "description": "Former Navy SEAL Capt. Crasswater was taken prisoner by the Guerrilla Warfare (GW) while serving in the Middle East during the 1990's. After a botched rescue attempt by ST6 and subsequent military cover-up, the US Navy declared Crasswater deceased. Over the years of his imprisonment, his patriotism and 'no man left behind' mantra eroded into bitter hatred for all things USA. Newly armed with a severe case of Stockholm Syndrome, Crasswater joined the Trappers of the GW. After a series of 'trust building' attacks on western embassies, Crasswater became GW's most valuable asset—bringing military discipline and organization to an otherwise chaotic gang of rebel fighters. In recent years Crasswater has grown new GW cells at undisclosed locations across Central America. \n\n<i>Just one more forget-me-not.</i>",
+      "collection": "Operation Riptide Agents",
+      "taunt": "crasswater"
+    },
+    "4781": {
+      "rarity": "mythical",
+      "description": "Sharp, stealthy, and the bane of organised military units everywhere, the Trappers are rarely seen before they are felt.  \n\n<i>We hunt you.</i>",
+      "collection": "Operation Riptide Agents"
+    }
+  },
+  "gloves": {
+    "items": {
+      "5030": "Synthetic fabrics make these athletic gloves durable and eye-catching.",
+      "5034": "Durable, breathable, and stylish; these gloves are designed to take (and give) a beating.",
+      "5031": "These driving gloves offer protection from the elements while still maintaining tactile sensation.",
+      "5029": "General-purpose tactical combat gloves designed for military or security personnel.",
+      "5028": "<i>Never be afraid to get blood on your hands. – Valeria Jenner, Revolutionary</i>",
+      "5035": "These fingerless gloves have been decorated with metal studs and the Operation Hydra logo.",
+      "5033": "These bulky hard knuckled gloves can protect the wearers hands from road rash at 60 mph.",
+      "5032": "Preferred by hand-to-hand fighters, these wraps protect the knuckles and stabilize the wrist when punching.",
+      "5027": "These fingerless gloves have been decorated with metal studs and the Operation Bloodhound logo.",
+      "4725": "These fingerless gloves have been decorated with metal studs and the Operation Broken Fang logo."
+    },
+    "paints": {
+      "10060": "These vegan leather gloves have been printed with a variegated metallic pattern.",
+      "10059": "It was crafted from a mix of leather, snakeskin, and brass.",
+      "10058": "It was crafted from a mix of leather, synthetic mesh, and brass.",
+      "10057": "It was crafted out of classic black supple leather with a varnished green emblem.",
+      "10064": "These wintery gloves would be at home on the ski hill.",
+      "10063": "These multicolored gloves have metallic accents.",
+      "10062": "These practical gloves would be at home in a hunting blind.",
+      "10061": "These red and grey gloves have been printed with a rubberized webs pattern.",
+      "10035": "The white and black gloves have been given orange accents\n\n<i>Rumor has it that Tortue was inspired by the Asiimov line of firearms</i>",
+      "10034": "The back of the gloves have been given a spiderweb pattern.\n\n<i>Discipline begets success</i>",
+      "10033": "This pair of black gloves has been accented with a stark red diamond pattern.\n\n<i>Start seeing red</i>",
+      "10030": "The hand stitched leather has been paired with rugged DDPAT printed fabric.\n\n<i>Some people don't like getting their hands dirty</i>",
+      "10052": "It has been constructed from a mix of man-made materials and leather in various shades of blue.",
+      "10051": "This pair has a subtle digital camo.",
+      "10050": "This green and grey pair has bright orange accents.",
+      "10049": "This pair has been covered in brightly colored comic book onomatopoeia.",
+      "10028": "The soft blue leather has been accented with arctic colored geometric designs.\n\n<i>Combat has never felt so refreshing.</i>",
+      "10027": "This pair has been covered in comic book onomatopoeia.\n\n<i>POW! BOOM! BIFF!</i>",
+      "10026": "White leather and red stitching make these gloves as stylish as they are comfortable.\n\n<i>For what he's charging us, you'd think Huxley could at least throw in a tin of mints... - Felix Riley, Commanding Officer</i>",
+      "10024": "This is the original classic black design that made Tortue a household name.\n\n<i>Don't call it a midlife crisis</i>",
+      "10056": "These bias-tape handwraps have been dyed with a forest camo pattern.",
+      "10055": "These scavenged hand-wraps are surprisingly durable but not especially breathable.",
+      "10054": "These black bias-tape handwraps have been printed with rubberized geometric patterns.",
+      "10053": "These blue bias-tape handwraps are printed with skull motifs.",
+      "10036": "This DIY hand protection is made of scavenged materials.\n\n<i>Felix turns a blind eye towards the Colation Taskforce's unsanctioned boxing league</i>",
+      "10021": "Dyed crimson, these wraps make it hard to see where the fabric ends and the bloodstains begin\n\n<i>Who doesn't love working with their hands?</i>",
+      "10010": "The outer wrap is fabric screen printed with grey digital camo.\n\n<i>Some people say they're tough... others show it</i>",
+      "10009": "They are made of leather, gauze, and wicked intent.\n\n<i>Become notorious</i>",
+      "10044": "This pair of green gloves has been accented with woven grey leather in a chevron pattern.",
+      "10043": "Speed is of the essence with these classic black and tan leather gloves.",
+      "10042": "This pair of flannel and leather gloves has an imperial hue.",
+      "10041": "It has been crafted out of white leather and snakeskin.",
+      "10040": "It has been crafted out of a mix of tan leather, black leather, and snakeskin.\n\n<i>Standard issue is for suckers... - Imogen, Arms Dealer In Training</i>",
+      "10016": "Black suede has been interwoven with scarlet leather to give these gloves a timeless look.\n\n<i>Leave your mark, not your fingerprints</i>",
+      "10015": "It has been made with a mix of brown soft leather and dyed suede.\n\n<i>Sometimes discretion is called for</i>",
+      "10013": "Midnight blue suede has been interwoven with jet black leather to give these gloves a timeless look.\n\n<i>Keeps the blood off your hands...metaphorically speaking</i>",
+      "10048": "These synthetic gloves are crafted from a striking mix pink and blue technical fabrics.",
+      "10047": "These synthetic black gloves have strong yellow accents.",
+      "10046": "These synthetic red and green gloves are quick drying and breathable.",
+      "10045": "These synthetic blue and white gloves are quick drying and breathable.",
+      "10038": "The green and white gloves were manufactured by Icarus Athletics.\n\n<i>Only cowards fear flying close to the sun</i>",
+      "10037": "The black and purple gloves have a subtle pattern printed on the palms.\n\n<i>A must have for any demolitions expert with sweaty palms</i>",
+      "10019": "Multiple shades of brown and a subtle camo print give these gloves a distinguished look.\n\n<i>If we're going to be heroes, we may as well look the part... - Rona Sabri, Rising Star</i>",
+      "10018": "The blue and black gloves are ideal for those who wish to be phenomenal.\n\n<i>They don't want none</i>",
+      "10039": "It was made with a mix of brown leather and synthetic leather with a camo print.\n\n<i>Valeria plans on retribution, of that there can be no doubt... - Sebastien Hennequet, Sniper</i>",
+      "10008": "The leather has been dyed gun metal and bronze.\n\n<i>Operation Bloodhound marked the end of rouge sniper Chase Turner</i>",
+      "10007": "It was crafted with a mix of leather and snakeskin.\n\n<i>Let's be honest... no one misses Sergei - Hans Kriegeld, Phoenix Tactician</i>",
+      "10006": "It was crafted out of classic black supple leather.\n\n<i>Challenge coins are great, but they don't draw blood when you backfist someone - Carmen Cocinero, Extraction Expert</i>"
+    }
+  }
+}

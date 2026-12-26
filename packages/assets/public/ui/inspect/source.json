@@ -5,5 +5,23 @@
   "runtime": "info.svg",
   "sha256": "e2d4997ff638e241aa6f5866ebbb0d8348b052f8cd523d90e32eed7d6c6aba07",
   "conversion": "Unchanged native Source2Viewer CLI20.1 decoded output bytes",
-  "nativeResourceSha256": "80360941b999a6804dd0ed475962ebaaceae72bd4bf520f1cb69994b6b34d90e"
+  "nativeResourceSha256": "80360941b999a6804dd0ed475962ebaaceae72bd4bf520f1cb69994b6b34d90e",
+  "agentButtons": {
+    "depotManifest": "2937179926468589707",
+    "patchVersion": "1.42.0.2",
+    "tool": "Source2Viewer CLI 21.2",
+    "conversion": "Unchanged decoded output bytes",
+    "files": [
+      {
+        "resource": "panorama/images/icons/ui/cheer.vsvg_c",
+        "runtime": "cheer.svg",
+        "sha256": "ccd42b3aa910a3512ea1c624cba01eae2ebde0125bc20b23dfbffd7d7d065f24"
+      },
+      {
+        "resource": "panorama/images/icons/ui/defeat_anim.vsvg_c",
+        "runtime": "defeat_anim.svg",
+        "sha256": "3a6cf90ae876fdf1be96e4720bbb57efc3c9c5c1b0a1d4b12b55a1195d011d90"
+      }
+    ]
+  }
 }

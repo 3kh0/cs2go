@@ -611,27 +611,31 @@ test("native agents and team gloves replicate, survive agent replacement, and fo
     await b.evaluate(() => document.exitPointerLock());
     await b.locator("#pause-skins").click();
     await b.locator("#inventory-agents").click();
-    await expect(b.locator("#cosmetic-search")).toBeFocused();
-    await b.locator("#reset-cosmetic").click();
+    await b.locator('[data-cosmetic-item="default-t"]').click();
+    await b.locator('#cosmetic-context [data-equip-team="t"]').click();
     await expect(b.locator("#cosmetic-status")).toContainText("equipped for Terrorists");
     await expectBindings(a, ct.id, first.ct, "default-t", second.t);
     expect((await bindings(a)).peerModel).not.toBe(nativeModel);
     await b.bringToFront();
     await b.locator(`[data-cosmetic-item="${t.id}"]`).click();
-    await b.locator("#equip-cosmetic").click();
+    await b.locator('#cosmetic-context [data-equip-team="t"]').click();
     await expect(b.locator("#cosmetic-status")).toContainText("equipped for Terrorists");
     await expectBindings(a, ct.id, first.ct, t.id, second.t);
     // Changing gloves in a live connection must publish the updated team choice to the peer.
     await b.bringToFront();
-    await b.locator('[data-cosmetic-category="gloves"]').click();
-    await expect(b.locator("#cosmetic-search")).toBeFocused();
+    await b.locator('#cosmetic-menu [data-cosmetic-category="gloves"]').click();
     await b.locator(`[data-cosmetic-item="${updated.id}"]`).click();
+    await b.locator("#edit-cosmetic").click();
+    await expect(b.locator("#cosmetic-options")).toBeVisible({ timeout: 60_000 });
     await b.locator("#glove-float").fill(String(updated.wear));
     await b.locator("#glove-seed").fill(String(updated.seed));
-    await b.locator("#equip-cosmetic").click();
+    await b.locator('#cosmetic-options [data-equip-team="t"]').click();
     await expect(b.locator("#cosmetic-status")).toContainText("equipped for Terrorists", {
       timeout: 30_000,
     });
+    await b.keyboard.press("Escape");
+    await b.locator("#close-cosmetic").click();
+    await expect(b.locator("#skin-menu[data-inspect]")).toHaveCount(0);
     await b.keyboard.press("Escape");
     await expectBindings(a, ct.id, first.ct, t.id, updated);
     await expectBindings(b, t.id, updated, ct.id, first.ct);

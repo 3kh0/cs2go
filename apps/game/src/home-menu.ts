@@ -91,7 +91,7 @@ export function setupHomeMenu(game: Game) {
     };
     const active = visible("loadout-editor")
       ? "inventory-button"
-      : visible("skin-menu") || visible("cosmetic-menu")
+      : visible("skin-menu")
         ? "skins-button"
         : visible("settings")
           ? "settings-button"
@@ -113,9 +113,7 @@ export function setupHomeMenu(game: Game) {
         active === "inventory-button"
           ? document.getElementById("loadout-editor")
           : active === "skins-button"
-            ? document.querySelector<HTMLElement>(
-                "#skin-menu:not(.hidden), #cosmetic-menu:not(.hidden)",
-              )
+            ? document.querySelector<HTMLElement>("#skin-menu:not(.hidden)")
             : active === "settings-button"
               ? document.getElementById("settings")
               : active === "home-play"
@@ -155,13 +153,13 @@ export function setupHomeMenu(game: Game) {
   const navigationObserver = new MutationObserver((records) => {
     for (const record of records)
       for (const node of record.addedNodes)
-        if (node instanceof HTMLElement && ["skin-menu", "cosmetic-menu"].includes(node.id))
+        if (node instanceof HTMLElement && node.id === "skin-menu")
           navigationObserver.observe(node, { attributes: true, attributeFilter: ["class"] });
     syncNavigation();
   });
   navigationObserver.observe(document.body, { childList: true });
   navigationObserver.observe(el("app"), { childList: true });
-  for (const id of ["menu", "skin-menu", "cosmetic-menu", "settings", "home-panel"]) {
+  for (const id of ["menu", "skin-menu", "settings", "home-panel"]) {
     const node = document.getElementById(id);
     if (node)
       navigationObserver.observe(node, {

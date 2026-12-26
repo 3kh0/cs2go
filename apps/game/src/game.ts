@@ -1197,7 +1197,6 @@ export class Game {
       if (this.matchLoading || this.chat.open) return;
       if (
         !el("settings").classList.contains("hidden") ||
-        document.getElementById("cosmetic-menu")?.classList.contains("hidden") === false ||
         document.getElementById("skin-menu")?.classList.contains("hidden") === false
       )
         return;
@@ -1991,8 +1990,7 @@ export class Game {
     this.deathmatchAwardUntil = 0;
     this.primary = null;
     this.dead = 0;
-    for (const id of ["menu", "pause", "loadout", "settings", "skin-menu", "cosmetic-menu"])
-      toggle(id, false);
+    for (const id of ["menu", "pause", "loadout", "settings", "skin-menu"]) toggle(id, false);
     toggle("hud", true);
     el("killfeed").replaceChildren();
     this.magazines = weapons.map((w) => ({ ammo: w.mag, reserve: w.reserve }));
@@ -2030,8 +2028,7 @@ export class Game {
     this.setScope(0);
     this.rescope = 0;
     if (document.pointerLockElement === this.canvas) document.exitPointerLock();
-    for (const id of ["hud", "pause", "settings", "loadout", "skin-menu", "cosmetic-menu"])
-      toggle(id, false);
+    for (const id of ["hud", "pause", "settings", "loadout", "skin-menu"]) toggle(id, false);
     toggle("menu", true);
     this.soundscape.playMusic("menu");
     this.bots.forEach((b) => (b.group.visible = false));
@@ -3956,8 +3953,7 @@ export class Game {
     this.notices.reset();
     document.body.classList.remove("match-menu-open");
     document.getElementById("loadout-editor")?.remove();
-    for (const id of ["scoreboard", "settings", "skin-menu", "cosmetic-menu", "loadout"])
-      toggle(id, false);
+    for (const id of ["scoreboard", "settings", "skin-menu", "loadout"]) toggle(id, false);
     this.utility.blind.clear();
     this.utility.flashBlindness.clear();
     this.setScope(0);

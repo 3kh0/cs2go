@@ -52,7 +52,10 @@ function uniforms(gpu: GPUDevice, layout: Uniform[], vars: Variables, size: numb
     int = new Int32Array(buffer);
   for (const item of layout) {
     const value = vars[item.name] ?? 0;
-    const values = Array.isArray(value) ? value : [value];
+    let values = Array.isArray(value) ? value : [value];
+    // paint matrices are stored by row, wgsl reads them by column
+    if (item.type === "Float4x4" && values.length === 16)
+      values = values.map((_, i) => (value as number[])[(i % 4) * 4 + (i >> 2)]);
     (item.type.startsWith("Float") ? float : int).set(values, item.dest);
   }
   const out = gpu.createBuffer({

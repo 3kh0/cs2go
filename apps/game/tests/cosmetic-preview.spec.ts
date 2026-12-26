@@ -27,17 +27,22 @@ test("draft agents and gloves render native poses without equipping and close cl
   await page.locator("#skins-button").click();
   await page.locator("#inventory-gloves").click();
   const stage = page.locator("#cosmetic-preview-stage");
-  await expect(stage).toHaveAttribute("data-ready", "true", { timeout: 60_000 });
+  const inspecting = page.locator("#skin-menu[data-inspect]");
+  const inspect = async (id: string) => {
+    await page.locator(`[data-cosmetic-item="${id}"]`).click();
+    await page.locator("#inspect-cosmetic").click();
+  };
   const glove = await page.evaluate(async () => {
     const path = "/src/gloves.ts";
     const { loadGloveCatalog } = (await import(path)) as typeof import("../src/gloves");
     return (await loadGloveCatalog()).find((item) => /Pandora/i.test(item.name))!;
   });
-  await page.locator(`[data-cosmetic-item="${glove.id}"]`).click();
+  await inspect(glove.id);
+  await expect(inspecting).toBeVisible({ timeout: 60_000 });
   await expect(stage).toHaveAttribute("data-item", glove.id, { timeout: 60_000 });
   await expect(stage).toHaveAttribute("data-ready", "true");
   await expect(stage).toHaveAttribute("data-animation", /pedestal_gloves_loop/);
-  await page.locator("#glove-details summary").click();
+  await page.locator("#cosmetic-customize").click();
   await page.locator("#glove-float").fill("0.123456");
   await page.locator("#glove-seed").fill("749");
   await expect(stage).toHaveAttribute("data-wear", "0.123456", { timeout: 60_000 });
@@ -64,18 +69,17 @@ test("draft agents and gloves render native poses without equipping and close cl
   expect(hands[0][0]).toBeLessThan(hands[1][0]);
   expect(hands.every((hand) => hand[2] > -1 && hand[2] < 1)).toBe(true);
   await page.screenshot({ path: "artifacts/cosmetic-gloves-native-preview.png" });
-  await page.locator('[data-cosmetic-category="agents"]').click();
-  await expect(stage).toHaveAttribute("data-ready", "true", { timeout: 60_000 });
+  await page.locator("#close-cosmetic").click();
+  await expect(inspecting).toHaveCount(0);
+  await page.locator('#cosmetic-menu [data-cosmetic-category="agents"]').click();
   const team = original.team === "ct" ? "t" : "ct";
-  await page.locator("#cosmetic-team").selectOption(team);
-  await expect(stage).toHaveAttribute("data-ready", "true", { timeout: 60_000 });
-  await expect(page.locator("#agent-animation-controls")).not.toHaveAttribute("open");
-  await expect(page.locator("#agent-animation")).toBeHidden();
+  await page.locator("#cosmetic-filter").selectOption(team);
   const agent = await page
     .locator("#cosmetic-items [data-cosmetic-item]")
     .nth(1)
     .getAttribute("data-cosmetic-item");
-  await page.locator(`[data-cosmetic-item="${agent}"]`).click();
+  await inspect(agent!);
+  await expect(inspecting).toBeVisible({ timeout: 60_000 });
   await expect(stage).toHaveAttribute("data-item", agent!, { timeout: 60_000 });
   await expect(stage).toHaveAttribute("data-ready", "true");
   await page.screenshot({ path: "artifacts/cosmetic-agent-draft-preview.png" });
@@ -86,12 +90,13 @@ test("draft agents and gloves render native poses without equipping and close cl
       team: (window as unknown as { __game: { team: string } }).__game.team,
     })),
   ).toEqual(original);
+  await page.locator("#cosmetic-customize").click();
+  await expect(page.locator("#agent-animation")).toBeHidden();
   await page.locator("#agent-animation-controls summary").click();
   const animation = team === "ct" ? "weapon/ak::ct_buymenu_ak" : "weapon/ak::t_buymenu_ak_03";
   await page.locator("#agent-animation").selectOption(animation);
   await page.locator("#play-agent-animation").click();
-  await expect(page.locator("#cosmetic-status")).toContainText("Playing", { timeout: 60_000 });
-  await expect(stage).toHaveAttribute("data-animation", animation);
+  await expect(stage).toHaveAttribute("data-animation", animation, { timeout: 60_000 });
   expect(
     await page.locator("#close-cosmetic").evaluate((element) => {
       const r = element.getBoundingClientRect();
@@ -99,7 +104,7 @@ test("draft agents and gloves render native poses without equipping and close cl
     }),
   ).toBe(true);
   await page.locator("#close-cosmetic").click();
-  await expect(page.locator("#cosmetic-menu")).toBeHidden();
+  await expect(inspecting).toHaveCount(0);
   await expect(stage).not.toHaveAttribute("data-ready");
   // Close while a real, uncached model is in flight; its late completion must
   // release its lease and must not resurrect the preview or change equipment.
@@ -117,11 +122,10 @@ test("draft agents and gloves render native poses without equipping and close cl
     await gate;
     await route.continue();
   });
-  await page.locator("#skins-button").click();
-  await page.locator("#inventory-gloves").click();
-  await page.locator(`[data-cosmetic-item="${delayed.id}"]`).click();
+  await page.locator('#cosmetic-menu [data-cosmetic-category="gloves"]').click();
+  await inspect(delayed.id);
   await arrived;
-  await page.locator("#close-cosmetic").click();
+  await page.keyboard.press("Escape");
   release();
   await page.waitForTimeout(1200);
   await expect(page.locator("#cosmetic-menu")).toBeHidden();
