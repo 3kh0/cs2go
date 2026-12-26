@@ -143,7 +143,7 @@ test("native homepage presents both agents, local navigation and a working match
   await page.getByRole("button", { name: "Change Main Menu Scenery", exact: true }).click();
   await page
     .locator("#home-background-options")
-    .getByRole("button", { name: "Dust II - Close-up", exact: true })
+    .getByRole("button", { name: "Dust II", exact: true })
     .click();
   await expect(page.locator("#home-scenery")).toBeHidden();
   await page.locator("#home-scenery-button").click();

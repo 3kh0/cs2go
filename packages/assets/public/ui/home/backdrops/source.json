@@ -1,0 +1,235 @@
+{
+  "maps": {
+    "mirage": {
+      "image": "f5f15aecfab7e03f82a7e974c38d4a21b993f70dff4008de4b097591a54fc679",
+      "environment": "a25b3fc899563f3bed4c77b63a2b706be3871f73c4ce6437e0eb247330785c78",
+      "scene": "e0d48faf39d887e1f3cfafd6488316df9b76d024e959e81681766220eabd2178",
+      "exposure": 1.3239,
+      "irradiance": [
+        [
+          2.0518,
+          1.7357,
+          1.5346
+        ],
+        [
+          1.6962,
+          1.6785,
+          1.7887
+        ],
+        [
+          1.242,
+          1.624,
+          2.3387
+        ],
+        [
+          2.4874,
+          1.9106,
+          1.3556
+        ],
+        [
+          2.3861,
+          1.9472,
+          1.5863
+        ],
+        [
+          1.2504,
+          1.239,
+          1.3343
+        ]
+      ]
+    },
+    "inferno": {
+      "image": "a5bb761370607d2410f0abdde46e7d309bcafe5a9005683d21a4a7a7d517cfc5",
+      "environment": "ba31069fe4b15105a09c63f05852710db0e1efec86a9444b5f30ec30bb3b1e51",
+      "scene": "75735c32ccf71a4ac124974a6e490b74b5b28aa74e00e6e29b0bee0c1528d98b",
+      "exposure": 1.4412,
+      "irradiance": [
+        [
+          1.7544,
+          1.5579,
+          1.4587
+        ],
+        [
+          2.0645,
+          1.8428,
+          1.7195
+        ],
+        [
+          1.7166,
+          1.7378,
+          2.0549
+        ],
+        [
+          2.7434,
+          2.3584,
+          1.9939
+        ],
+        [
+          2.0471,
+          1.7599,
+          1.5039
+        ],
+        [
+          1.1762,
+          1.0137,
+          0.9195
+        ]
+      ]
+    },
+    "nuke": {
+      "image": "b154253b2904f58a4343d83e97f4d7c2e743e9bea18aa934f9e4486915af023a",
+      "environment": "ca465fbc18b94a9ec2659fe4cb73904589fe77a98110461553cfc51a1c135980",
+      "scene": "7d761086d1e6603a09791a01fcc544678ddead3692afa33af7d73e15be560c20",
+      "exposure": 1.0894,
+      "irradiance": [
+        [
+          1.2296,
+          1.004,
+          0.7595
+        ],
+        [
+          1.3897,
+          1.2824,
+          1.1252
+        ],
+        [
+          0.9882,
+          0.8879,
+          0.7356
+        ],
+        [
+          1.5545,
+          1.3277,
+          1.177
+        ],
+        [
+          1.1517,
+          0.9821,
+          0.8139
+        ],
+        [
+          1.2907,
+          1.1282,
+          0.9841
+        ]
+      ]
+    },
+    "vertigo": {
+      "image": "c91f5c7a356e7ce2dc5fb2827e349b3872979260a7b661debd4c1a882a486ef5",
+      "environment": "5490978eeae132fba49b97b6864818de8dc1c884abc5108da87a6fa0d7d4bccf",
+      "scene": "fe7f49523fc0b16964ec263a5bd76be2259f98ac42c33b7abde83a57ab91094d",
+      "exposure": 1.6085,
+      "irradiance": [
+        [
+          2.44,
+          3.6072,
+          5.6485
+        ],
+        [
+          2.2444,
+          2.7242,
+          3.8744
+        ],
+        [
+          1.1559,
+          2.5422,
+          5.5374
+        ],
+        [
+          2.947,
+          2.6946,
+          2.6295
+        ],
+        [
+          2.8754,
+          4.2284,
+          6.5761
+        ],
+        [
+          2.0329,
+          2.3837,
+          3.3707
+        ]
+      ]
+    },
+    "cache": {
+      "image": "43be1fe3ca310e174c06782f1dd6b93dd17d7b56ff047fc511a79afdf914b40c",
+      "environment": "c523be3280205ce07d96c7df0c013c3ab00bb94d69bc40ba94c4dfe84774edb9",
+      "scene": "545cf19e2573a8c171546a09f7a6a6bfd6fb067abe793cd51a1911fe86048ebf",
+      "exposure": 1.3618,
+      "irradiance": [
+        [
+          2.0216,
+          2.0278,
+          1.9928
+        ],
+        [
+          2.674,
+          2.872,
+          3.1143
+        ],
+        [
+          2.6379,
+          3.1984,
+          3.9508
+        ],
+        [
+          1.8952,
+          1.6766,
+          1.4218
+        ],
+        [
+          3.2108,
+          3.1681,
+          2.8935
+        ],
+        [
+          2.5608,
+          2.5583,
+          2.5773
+        ]
+      ]
+    },
+    "dust2": {
+      "image": "214d0c53178e96e63d31a7a0073e4c1ac6f10800c62a2b2d3d92a05e5805de2d",
+      "environment": "825cb400b3d7126ba49590a304b496137f754b5f9ec1572ae08065810b7fea78",
+      "scene": "ad73964714c79dc5b728d8b97b999fc50f48ff0d0caf985fb68d39e359444d1c",
+      "exposure": 1.0904,
+      "irradiance": [
+        [
+          1.2601,
+          1.2571,
+          1.343
+        ],
+        [
+          1.1758,
+          1.2767,
+          1.4003
+        ],
+        [
+          0.6624,
+          1.1252,
+          1.742
+        ],
+        [
+          1.4952,
+          1.3108,
+          1.1776
+        ],
+        [
+          1.1432,
+          1.2161,
+          1.3433
+        ],
+        [
+          1.2223,
+          1.1997,
+          1.2517
+        ]
+      ]
+    }
+  },
+  "generator": "scripts/bake-home-backdrops/bake.py",
+  "description": "Stills of CS2's maps/de_<map>_vanity.vpk taken in CS2 from its [PR#]cam_default camera, joined and blurred with distance. The .hdr.gz is the light around the menu agent, from a Blender render of the same scene.",
+  "source": "CS2 1.42.0.2 (build 27459479), exported with Source2Viewer-CLI 21.2; rendered with Blender 5.3.1"
+}

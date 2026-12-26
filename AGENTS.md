@@ -46,6 +46,7 @@ Install browser binaries when needed with `bun run --bun playwright install chro
 - `apps/game/src/viewmodel-settings.ts`: Source viewmodel projection, presets and saved ranges.
 - `apps/game/src/settings-tabs.ts`, `settings-rows.ts`, `graphics-controls.ts`: CS2-style settings pages and the row lists behind them.
 - `apps/game/src/end-match.ts`, `end-match-lineup.ts`, `end-match-stage.ts`, `match-stats.ts`: match end sequence, posed agents, CS2's per-map stage and camera, accolades and offline map vote. Damage and assist totals come from `packages/simulation/src/match-stats.ts`, offline and online.
+- `apps/game/src/home-scene.ts`, `home-backdrop.ts`, `home-backdrop-stage.ts`: homepage agent and per-map scenery; rebake images with `uv run scripts/bake-home-backdrops/bake.py <map>`.
 - `apps/game/src/match-loading.ts`, `match-loading-slides.ts`: map loading screen and its image slideshow.
 - `apps/game/src/audio.ts`: weapon clips and bounded Web Audio voices.
 - `apps/game/src/spatial-audio.ts`: camera-relative HRTF positioning and bounded wall-occlusion filtering.
@@ -56,7 +57,7 @@ Install browser binaries when needed with `bun run --bun playwright install chro
 - `packages/assets/manifest.json`: checked-in SHA-256 release manifest; regenerate with `bun run assets:prepare` after any change under `packages/assets/public/` (READMEs included). `bun run check` fails while it is stale; see `packages/assets/README.md`.
 - `apps/game/`: Vite app workspace and frontend container.
 - `turbo.json`: task inputs, cache outputs, and environment configuration.
-- `scripts/`: only the active asset build plugin (`build-assets.mjs`), service worker (`service-worker.js`), container smoke check (`smoke-container.py`), asset server sync, and the map visibility baker (`bake-visibility.mjs`). Recover historical import/conversion and diagnostic tools with `git show 98ab4b7:scripts/<filename>`; their recorded generator names in asset provenance describe historical runs.
+- `scripts/`: only the active asset build plugin (`build-assets.mjs`), service worker (`service-worker.js`), container smoke check (`smoke-container.py`), asset server sync, the map visibility baker (`bake-visibility.mjs`) and the homepage scenery baker (`bake-home-backdrops/`). Recover historical import/conversion and diagnostic tools with `git show 98ab4b7:scripts/<filename>`; their recorded generator names in asset provenance describe historical runs.
 - `apps/game/tests/game.spec.ts`: browser integration checks. Unit tests live beside source files.
 
 ## Gameplay and performance

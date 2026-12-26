@@ -12,6 +12,7 @@ const icon = (name: string) => `<img src="${assetUrl(`/ui/home/${name}.svg`)}" a
 
 export function homeMenuMarkup() {
   return `<div id="menu" data-page="home">
+    <div id="home-fade"></div>
     <header class="home-header">
       <div class="home-tools">
         <button id="home-button" aria-label="Home" title="Home">${icon("home")}</button>
@@ -58,7 +59,9 @@ export function homeMenuMarkup() {
         <div class="home-scenery-branch"><button aria-expanded="false" aria-controls="home-weapon-options">Change Weapon</button><div id="home-weapon-options" class="home-scenery-options" hidden></div></div>
         <button id="home-switch-team">Show Equipped T Agent</button>
         <button id="home-view-loadout">View Agent in Loadout</button>
-        <select id="home-background" hidden><option value="dust2">Dust II</option><option value="close">Dust II - Close-up</option></select>
+        <select id="home-background" hidden>${MAP_IDS.map(
+          (map) => `<option value="${map}">${MAPS[map].name}</option>`,
+        ).join("")}</select>
       </div>
     </main>
     <section id="home-panel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="home-panel-title"><div class="home-popup"><div id="home-panel-content"></div><div class="home-popup-actions"><button id="home-panel-close">OK</button></div></div></section>
@@ -292,8 +295,8 @@ export function setupHomeMenu(game: Game) {
   };
   const background = el("home-background") as HTMLSelectElement;
   try {
-    background.value =
-      localStorage.getItem("cs2go-home-background") === "close" ? "close" : "dust2";
+    const saved = localStorage.getItem("cs2go-home-background");
+    if ([...background.options].some((option) => option.value === saved)) background.value = saved!;
   } catch {
     /* Optional storage. */
   }

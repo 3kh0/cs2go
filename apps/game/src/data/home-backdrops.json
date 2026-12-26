@@ -1,0 +1,95 @@
+{
+  "source": "[PR#]cam_default and [PR#]vanity_character in CS2 1.42.0.1 maps/de_<map>_vanity.vpk (depot 2347770 manifest 5999080774450858427). Source inches and degrees; focus is dof_far_crisp to dof_far_blurry. Nuke is indoors, so its sun is the light_barn beside the camera and its brightness is matched by eye.",
+  "maps": {
+    "dust2": {
+      "camera": [1305.921753, 725.599976, 28.755077],
+      "pitch": -1,
+      "yaw": 75.346497,
+      "fov": 30,
+      "focus": [210, 2000],
+      "agent": [1355.757812, 925.05896, -9.674049],
+      "turn": 248.180099,
+      "sun": {
+        "pitch": 49.999996,
+        "yaw": 42.999992,
+        "color": [248, 230, 213],
+        "brightness": 2.5
+      }
+    },
+    "mirage": {
+      "camera": [111.118439, -1576.24707, -133.095505],
+      "pitch": -1,
+      "yaw": 209.018341,
+      "fov": 33,
+      "focus": [150, 2000],
+      "agent": [-43.083878, -1664.351318, -167.960449],
+      "turn": 21.851807,
+      "sun": {
+        "pitch": 58.439838,
+        "yaw": 263.799133,
+        "color": [255, 227, 197],
+        "brightness": 2.65
+      }
+    },
+    "vertigo": {
+      "camera": [-30.673218, -1055.741943, 11811.176758],
+      "pitch": -1.25,
+      "yaw": 135.575974,
+      "fov": 55,
+      "focus": [95, 515],
+      "agent": [-109, -985, 11776.022461],
+      "turn": 307.364929,
+      "sun": {
+        "pitch": 61.999989,
+        "yaw": 65.520287,
+        "color": [255, 235, 195],
+        "brightness": 2.0
+      }
+    },
+    "nuke": {
+      "camera": [640, 940.876953, -446],
+      "pitch": -4,
+      "yaw": 270,
+      "fov": 49,
+      "focus": [95, 1100],
+      "agent": [644, 834, -480],
+      "turn": 79.699997,
+      "sun": {
+        "pitch": 47.977928,
+        "yaw": 272.588959,
+        "color": [255, 237, 222],
+        "brightness": 2.0
+      }
+    },
+    "inferno": {
+      "camera": [-581.385864, -130.81781, 59.307816],
+      "pitch": -1,
+      "yaw": 0.403302,
+      "fov": 25,
+      "focus": [210, 1500],
+      "agent": [-375.828339, -127.128174, 21.628685],
+      "turn": 173.236847,
+      "sun": {
+        "pitch": 60.267666,
+        "yaw": 339.25293,
+        "color": [255, 247, 235],
+        "brightness": 3.0
+      }
+    },
+    "cache": {
+      "camera": [2627.825684, 82.007675, 1640.25],
+      "pitch": -3,
+      "yaw": 340.575836,
+      "fov": 50,
+      "focus": [95, 600],
+      "agent": [2729.691162, 44.578182, 1607.349976],
+      "turn": 152.364853,
+      "sun": {
+        "pitch": 35.441807,
+        "yaw": 66.752304,
+        "color": [255, 235, 203],
+        "brightness": 2.5
+      }
+    }
+  }
+}

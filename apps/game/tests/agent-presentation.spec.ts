@@ -20,7 +20,7 @@ test("bulky homepage agents keep their grips and use repaired cloth materials", 
   await expect(page.locator("#home-agent-stage")).toHaveAttribute("data-agent", "agent-5305-ct", {
     timeout: 30000,
   });
-  await selectHomeScenery(page, "Dust II - Close-up");
+  await selectHomeScenery(page, "Dust II");
   // Render each grip, including the native home idle and handgun poses.
   for (const index of [9, 1, 2]) {
     await selectHomeWeapon(page, String(index));

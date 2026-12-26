@@ -251,6 +251,22 @@ export class HomeAtmosphere {
     }
   }
 
+  /** Depth of the hidden street, so blowing paper passes behind a flat backdrop's walls. */
+  drawOccluders(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera) {
+    const { overrideMaterial } = scene;
+    const { autoUpdate } = renderer.shadowMap;
+    this.root.visible = false;
+    scene.overrideMaterial = this.depthMaterial;
+    renderer.shadowMap.autoUpdate = false;
+    try {
+      renderer.render(scene, camera);
+    } finally {
+      this.root.visible = true;
+      scene.overrideMaterial = overrideMaterial;
+      renderer.shadowMap.autoUpdate = autoUpdate;
+    }
+  }
+
   dispose() {
     this.debris?.dispose();
     this.haze.traverse((object) => {

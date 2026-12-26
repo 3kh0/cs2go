@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "9038b933cd7872f1410cfbe2cc4ea0bf6b9a775f0eba794303d364c1290bb85f",
+  "release": "d162c31be20b862ff4bead2c1010718cd6f08d7f9fdcc3e8ac8aeaefcb8b1429",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -157181,6 +157181,89 @@
         "bytes": 2770
       },
       "object": "objects/2ba5cf9f879179062b269f0584199a7572d5303bb5c457c32e3c35173eccc39c.ogg.br"
+    },
+    "ui/home/backdrops/cache.hdr.gz": {
+      "sha256": "c523be3280205ce07d96c7df0c013c3ab00bb94d69bc40ba94c4dfe84774edb9",
+      "bytes": 25722,
+      "decodedSha256": "36e03762b84c9c9d6bf386b53c57c1b9157fd9e0d2bb62f2362afd7ed55b5cd8",
+      "object": "objects/c523be3280205ce07d96c7df0c013c3ab00bb94d69bc40ba94c4dfe84774edb9.gz"
+    },
+    "ui/home/backdrops/cache.webp": {
+      "sha256": "43be1fe3ca310e174c06782f1dd6b93dd17d7b56ff047fc511a79afdf914b40c",
+      "bytes": 622522,
+      "object": "objects/43be1fe3ca310e174c06782f1dd6b93dd17d7b56ff047fc511a79afdf914b40c.webp"
+    },
+    "ui/home/backdrops/dust2.hdr.gz": {
+      "sha256": "825cb400b3d7126ba49590a304b496137f754b5f9ec1572ae08065810b7fea78",
+      "bytes": 23548,
+      "decodedSha256": "b6b300bffbec94c12996a5288db07cb64cf804e8ae3c268ae134f8ca87ca940b",
+      "object": "objects/825cb400b3d7126ba49590a304b496137f754b5f9ec1572ae08065810b7fea78.gz"
+    },
+    "ui/home/backdrops/dust2.webp": {
+      "sha256": "214d0c53178e96e63d31a7a0073e4c1ac6f10800c62a2b2d3d92a05e5805de2d",
+      "bytes": 619812,
+      "object": "objects/214d0c53178e96e63d31a7a0073e4c1ac6f10800c62a2b2d3d92a05e5805de2d.webp"
+    },
+    "ui/home/backdrops/inferno.hdr.gz": {
+      "sha256": "ba31069fe4b15105a09c63f05852710db0e1efec86a9444b5f30ec30bb3b1e51",
+      "bytes": 25671,
+      "decodedSha256": "2d4dbadd8605410626dc017cc8b6018db1d0dbe9a97d951b5e1e934f7871c3f8",
+      "object": "objects/ba31069fe4b15105a09c63f05852710db0e1efec86a9444b5f30ec30bb3b1e51.gz"
+    },
+    "ui/home/backdrops/inferno.webp": {
+      "sha256": "a5bb761370607d2410f0abdde46e7d309bcafe5a9005683d21a4a7a7d517cfc5",
+      "bytes": 613536,
+      "object": "objects/a5bb761370607d2410f0abdde46e7d309bcafe5a9005683d21a4a7a7d517cfc5.webp"
+    },
+    "ui/home/backdrops/mirage.hdr.gz": {
+      "sha256": "a25b3fc899563f3bed4c77b63a2b706be3871f73c4ce6437e0eb247330785c78",
+      "bytes": 19773,
+      "decodedSha256": "ca9ab0f4be05543c60023fc6e19d040c1fb4fac0a632c24afd15273221bf9708",
+      "object": "objects/a25b3fc899563f3bed4c77b63a2b706be3871f73c4ce6437e0eb247330785c78.gz"
+    },
+    "ui/home/backdrops/mirage.webp": {
+      "sha256": "f5f15aecfab7e03f82a7e974c38d4a21b993f70dff4008de4b097591a54fc679",
+      "bytes": 396616,
+      "object": "objects/f5f15aecfab7e03f82a7e974c38d4a21b993f70dff4008de4b097591a54fc679.webp"
+    },
+    "ui/home/backdrops/nuke.hdr.gz": {
+      "sha256": "ca465fbc18b94a9ec2659fe4cb73904589fe77a98110461553cfc51a1c135980",
+      "bytes": 25350,
+      "decodedSha256": "0fd9519a41c1aab30cac6733f589efadb60a4fdc62aa71c3e3201ba356d2dd72",
+      "object": "objects/ca465fbc18b94a9ec2659fe4cb73904589fe77a98110461553cfc51a1c135980.gz"
+    },
+    "ui/home/backdrops/nuke.webp": {
+      "sha256": "b154253b2904f58a4343d83e97f4d7c2e743e9bea18aa934f9e4486915af023a",
+      "bytes": 300468,
+      "object": "objects/b154253b2904f58a4343d83e97f4d7c2e743e9bea18aa934f9e4486915af023a.webp"
+    },
+    "ui/home/backdrops/source.json": {
+      "sha256": "c7478fd688baa6407b1d4823f85d79b7cf4f330a063615c464b1bc4212c4bed5",
+      "bytes": 5064,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "728f0eac743df735c02eb09d131033b69b207635739cea3edd5da2ea873d2ed1",
+        "bytes": 1411
+      },
+      "object": "objects/728f0eac743df735c02eb09d131033b69b207635739cea3edd5da2ea873d2ed1.json.br"
+    },
+    "ui/home/backdrops/vertigo.hdr.gz": {
+      "sha256": "5490978eeae132fba49b97b6864818de8dc1c884abc5108da87a6fa0d7d4bccf",
+      "bytes": 22092,
+      "decodedSha256": "7cf6697671b2bcdc8a1d2f2c8c3ffee9e50b65cb11767d8624916ac33f1b1ee3",
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "98ea1aec049718f300a67c69248ada43494458326b08137406b84a986bb7bb41",
+        "bytes": 22002
+      },
+      "object": "objects/98ea1aec049718f300a67c69248ada43494458326b08137406b84a986bb7bb41.gz.br"
+    },
+    "ui/home/backdrops/vertigo.webp": {
+      "sha256": "c91f5c7a356e7ce2dc5fb2827e349b3872979260a7b661debd4c1a882a486ef5",
+      "bytes": 399236,
+      "object": "objects/c91f5c7a356e7ce2dc5fb2827e349b3872979260a7b661debd4c1a882a486ef5.webp"
     },
     "ui/home/cache-emblem.svg": {
       "sha256": "f7ce0d355a4f854108e100a0f5014f150f07195c45a0df9f45d880f5edb51371",

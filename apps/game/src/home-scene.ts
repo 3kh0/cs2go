@@ -7,6 +7,7 @@ import {
   selectedAgentId,
   type AgentAppearance,
 } from "./agent-roster";
+import type { MapId } from "@cs2go/protocol";
 import * as T from "three";
 import { fetchGzipped } from "./gltf";
 import { createSoldier, disposeSoldier, type Soldier, type AgentTeam } from "./soldier";
@@ -45,6 +46,8 @@ import { createWeaponInstance } from "./weapon-instance";
 import { isKnife, weaponSlot } from "./physics";
 import { createGrenadeModel } from "./grenade-models";
 import { HomeAtmosphere } from "./home-atmosphere";
+import { loadHomeBackdrop, type HomeBackdrop } from "./home-backdrop";
+import { towardSun } from "./home-backdrop-stage";
 import { chooseHomeAnimation } from "./home-animation";
 import { AgentWeaponAnimation } from "./agent-weapon-animation";
 import { withoutSourceColorCorrection } from "./map-color";
@@ -52,6 +55,10 @@ import { withoutNativeMapGrade } from "./native-map-color";
 import { withoutSourceFog } from "./source-fog";
 import type { MapCollision } from "./map-collision";
 
+const agentSpot = new T.Vector3(1355.757812, -9.674049, -925.05896).multiplyScalar(0.0254);
+// The agent's local +Z faces forward; native Source yaw 248.18 faces the camera.
+const agentTurn = T.MathUtils.degToRad(90 + 248.180099);
+const SCENERY_FADE_MS = 250;
 // uimodel_walkup.vnmgraph: linear, completion-driven transitions.
 const homeBlendSeconds = 0.2;
 
@@ -111,6 +118,16 @@ export class HomeScene {
   }
   private reflectionLoad?: Promise<void>;
   private atmosphere?: HomeAtmosphere;
+  /** The live Dust II street: the inspectors' backdrop, and depth for the menu's haze. */
+  private street = new T.Group();
+  private sun = new T.DirectionalLight();
+  private groundShadow = new T.Mesh(
+    new T.PlaneGeometry(8, 8),
+    new T.ShadowMaterial({ opacity: 0.55, depthWrite: false }),
+  );
+  private backdrop?: HomeBackdrop;
+  private wantedScenery?: string;
+  private sceneryLoad?: Promise<void>;
   private lightPosition = new T.Vector3();
   get backgroundCamera() {
     return this.camera;
@@ -133,7 +150,6 @@ export class HomeScene {
   private reduced = matchMedia("(prefers-reduced-motion: reduce)");
   private current?: AgentTeam;
   private cameraPosition = new T.Vector3();
-  private cameraDirection = new T.Vector3();
   private cameraRotation = new T.Quaternion();
   private pointer = new T.Vector2();
   private parallax = new T.Vector2();
@@ -450,10 +466,11 @@ export class HomeScene {
     background.traverse((object) => {
       if (object instanceof T.Mesh || object instanceof T.Light) object.castShadow = false;
     });
-    this.scene.add(background);
+    this.scene.add(this.street);
+    this.street.add(background);
     background.updateMatrixWorld(true);
     const ground = new T.Raycaster(
-      new T.Vector3(1355.757812 * 0.0254, 2, -925.05896 * 0.0254),
+      new T.Vector3(agentSpot.x, 2, agentSpot.z),
       new T.Vector3(0, -1, 0),
       0,
       5,
@@ -463,7 +480,7 @@ export class HomeScene {
     // compileAsync: swapping env-map defines during parallel shader warm-up
     // can leave it waiting on a program that has already been released.
     const probe = nearestSourceProbe(
-      this.lightPosition.set(1355.757812 * 0.0254, this.floor + 1, -925.05896 * 0.0254),
+      this.lightPosition.set(agentSpot.x, this.floor + 1, agentSpot.z),
     );
     if (probe !== null)
       this.reflectionLoad = loadSourceReflection(probe)
@@ -497,8 +514,12 @@ export class HomeScene {
       }),
     );
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.set(1355.757812 * 0.0254, this.floor + 0.005, -925.05896 * 0.0254);
-    this.scene.add(shadow);
+    shadow.position.set(agentSpot.x, this.floor + 0.005, agentSpot.z);
+    this.groundShadow.rotation.x = -Math.PI / 2;
+    this.groundShadow.position.copy(shadow.position);
+    this.groundShadow.receiveShadow = true;
+    this.groundShadow.visible = false;
+    this.scene.add(shadow, this.groundShadow);
 
     this.scene.background = new T.Color("#cbd2d1");
     // The complete vanity entity lump has no fog controller. Its haze is the
@@ -511,19 +532,9 @@ export class HomeScene {
     registerActorLighting(atmosphere.paper);
     // Use Dust II's native sun and probe irradiance instead of studio fill.
     // Three's Lambertian BRDF includes 1/pi; the Source intensity does not.
-    const sun = new T.DirectionalLight(0xffdebd, 2.5 * Math.PI);
+    const sun = this.sun;
     sun.target.position.set(34.435, 0.65, -23.497);
-    const sunPitch = T.MathUtils.degToRad(50),
-      sunYaw = T.MathUtils.degToRad(43);
-    sun.position
-      .copy(sun.target.position)
-      .add(
-        new T.Vector3(
-          -Math.cos(sunPitch) * Math.cos(sunYaw),
-          Math.sin(sunPitch),
-          Math.cos(sunPitch) * Math.sin(sunYaw),
-        ).multiplyScalar(10),
-      );
+    this.lightStreet();
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, {
@@ -552,8 +563,64 @@ export class HomeScene {
           ),
         ),
     );
-    this.camera.getWorldDirection(this.cameraDirection);
     this.cameraRotation.copy(this.camera.quaternion);
+  }
+  private aimSun(direction: T.Vector3, color: T.ColorRepresentation, intensity: number) {
+    this.sun.color.set(color);
+    this.sun.intensity = intensity;
+    this.sun.position.copy(this.sun.target.position).addScaledVector(direction, 10);
+  }
+  private lightStreet() {
+    this.aimSun(towardSun(50, 43), 0xffdebd, 2.5 * Math.PI);
+  }
+  private get drifting() {
+    return !this.backdrop || this.backdrop.map === "dust2";
+  }
+  /** Follow the chosen scenery; the old one fades out and stays until the next is ready. */
+  private syncBackdrop() {
+    const wanted = (document.getElementById("home-background") as HTMLSelectElement).value;
+    if (wanted === this.wantedScenery) return this.sceneryLoad;
+    const fade = document.getElementById("home-fade")!;
+    const faded = this.wantedScenery
+      ? new Promise((resolve) => setTimeout(resolve, SCENERY_FADE_MS))
+      : undefined;
+    if (faded) fade.classList.add("dark");
+    this.wantedScenery = wanted;
+    this.sceneryLoad = this.changeScenery(wanted, faded).finally(() => {
+      if (this.wantedScenery === wanted) fade.classList.remove("dark");
+    });
+    return this.sceneryLoad;
+  }
+  private async changeScenery(wanted: string, faded?: Promise<unknown>) {
+    let next: HomeBackdrop | undefined;
+    try {
+      next = await loadHomeBackdrop(
+        this.renderer,
+        wanted as MapId,
+        agentSpot.clone().setY(this.floor),
+        agentTurn,
+      );
+    } catch (error) {
+      console.error("Menu scenery failed to load", error);
+      return;
+    }
+    await faded;
+    if (this.wantedScenery !== wanted) {
+      next?.dispose();
+      return;
+    }
+    this.backdrop?.dispose();
+    this.backdrop = next;
+    this.street.visible = !next;
+    if (this.atmosphere) this.atmosphere.root.visible = this.drifting;
+    if (next) {
+      this.scene.add(next.plate);
+      this.aimSun(next.sun.direction, next.sun.color, next.sun.intensity);
+    } else this.lightStreet();
+    this.groundShadow.visible = !!next;
+    if (next) this.groundShadow.material.color.copy(next.shadow);
+    this.atmosphere?.invalidateDepth();
+    document.getElementById("home-agent-stage")!.dataset.scenery = wanted;
   }
   private create(
     team: AgentTeam,
@@ -627,9 +694,8 @@ export class HomeScene {
       }
     }
     soldier.group.visible = true;
-    soldier.group.position.set(1355.757812 * 0.0254, -9.674049 * 0.0254, -925.05896 * 0.0254);
-    // The agent's local +Z faces forward; native Source yaw 248.18 faces the camera.
-    soldier.group.rotation.y = T.MathUtils.degToRad(90 + 248.180099);
+    soldier.group.position.copy(agentSpot);
+    soldier.group.rotation.y = agentTurn;
     const weapon = this.createWeapon(index, pose.weaponBones);
     weapon.name = "home-showcase-weapon";
     const grip = new T.Group();
@@ -803,7 +869,7 @@ export class HomeScene {
     return previous;
   }
   async prepare(renderer: T.WebGLRenderer) {
-    await this.reflectionLoad;
+    await Promise.all([this.reflectionLoad, this.syncBackdrop()]);
     if (!this.reduced.matches) {
       const teams = ["ct", "t"] as const;
       const appearances = await Promise.all(
@@ -837,6 +903,10 @@ export class HomeScene {
     }));
     const toneMapping = renderer.toneMapping;
     for (const preview of visible) preview.group.visible = false;
+    const { backdrop } = this;
+    this.street.visible = true;
+    if (this.atmosphere) this.atmosphere.root.visible = true;
+    if (backdrop) backdrop.plate.visible = false;
     this.atmosphere?.invalidateDepth();
     try {
       // Ordinary offscreen targets intentionally skip Three's tone mapping.
@@ -848,12 +918,17 @@ export class HomeScene {
       });
     } finally {
       for (const preview of visible) preview.group.visible = preview.visible;
+      this.street.visible = !backdrop;
+      if (this.atmosphere) this.atmosphere.root.visible = this.drifting;
+      if (backdrop) backdrop.plate.visible = true;
       renderer.toneMapping = toneMapping;
       this.atmosphere?.invalidateDepth();
     }
   }
 
   render(renderer: T.WebGLRenderer, team: AgentTeam, dt: number, showAgent = true) {
+    void this.syncBackdrop();
+    const { backdrop } = this;
     const preview = this.preview(team);
     const loading = this.pendingAgents.has(team);
     const weaponLoading = this.pendingWeapons.has(this.weapons[team]);
@@ -957,20 +1032,18 @@ export class HomeScene {
       }
     }
     preview.secondary?.update();
-    this.camera.position.copy(this.cameraPosition);
-    this.camera.quaternion.copy(this.cameraRotation);
+    this.camera.position.copy(backdrop?.position ?? this.cameraPosition);
+    this.camera.quaternion.copy(backdrop?.orientation ?? this.cameraRotation);
     if (!this.reduced.matches) {
       this.parallax.lerp(this.pointer, Math.min(1, dt * 5));
     }
-    if ((document.getElementById("home-background") as HTMLSelectElement).value === "close")
-      this.camera.position.addScaledVector(this.cameraDirection, 1.2);
     this.camera.aspect = renderer.domElement.width / renderer.domElement.height;
     // Bounds are sampled only when the appearance/pose changes. Fit their eight
     // corners cheaply so close backgrounds and tall agents retain headroom.
     const bounds = this.framing.get(preview);
     this.camera.updateMatrixWorld(true);
-    let tangent = Math.tan(T.MathUtils.degToRad(15));
-    if (bounds)
+    let tangent = backdrop?.tangent ?? Math.tan(T.MathUtils.degToRad(15));
+    if (bounds && !backdrop)
       for (let corner = 0; corner < 8; corner++) {
         const point = this.framingPoint
           .set(
@@ -986,7 +1059,8 @@ export class HomeScene {
             Math.abs(point.x) / (-point.z * this.camera.aspect * 0.8),
           );
       }
-    this.camera.fov = T.MathUtils.radToDeg(2 * Math.atan(tangent / 1.1));
+    if (!backdrop) tangent /= 1.1;
+    this.camera.fov = T.MathUtils.radToDeg(2 * Math.atan(tangent));
     this.camera.updateProjectionMatrix();
     // Fit at the neutral angle so pointer movement never changes zoom or pitch.
     if (!this.reduced.matches)
@@ -996,20 +1070,36 @@ export class HomeScene {
       );
     this.lightPosition.copy(preview.soldier.group.position);
     this.lightPosition.y += 1;
-    updateActorLighting(
-      preview.soldier.group,
-      this.lightPosition,
-      sampleSourceProbe,
-      dt,
-      undefined,
-      sampleSourceProbeSun,
-      sampleSourceProbeLocalShadows,
-    );
-    setActorReflection(preview.soldier.group, this.reflection?.texture);
-    this.atmosphere?.update(dt, this.reduced.matches);
-    if (this.atmosphere)
+    if (backdrop)
       updateActorLighting(
-        this.atmosphere.paper,
+        preview.soldier.group,
+        this.lightPosition,
+        backdrop.sample,
+        dt,
+        undefined,
+        () => 1,
+        undefined,
+        null,
+      );
+    else
+      updateActorLighting(
+        preview.soldier.group,
+        this.lightPosition,
+        sampleSourceProbe,
+        dt,
+        undefined,
+        sampleSourceProbeSun,
+        sampleSourceProbeLocalShadows,
+      );
+    setActorReflection(
+      preview.soldier.group,
+      (backdrop ?? { reflection: this.reflection?.texture }).reflection,
+    );
+    const atmosphere = this.drifting ? this.atmosphere : undefined;
+    atmosphere?.update(dt, this.reduced.matches);
+    if (atmosphere)
+      updateActorLighting(
+        atmosphere.paper,
         this.lightPosition,
         sampleSourceProbe,
         dt,
@@ -1018,8 +1108,17 @@ export class HomeScene {
         sampleSourceProbeLocalShadows,
       );
     renderer.toneMapping = T.CustomToneMapping;
-    this.atmosphere?.captureDepth(renderer, this.scene, this.camera, this.reduced.matches);
+    this.street.visible = !!atmosphere;
+    if (backdrop) backdrop.plate.visible = false;
+    atmosphere?.captureDepth(renderer, this.scene, this.camera, this.reduced.matches);
     renderer.clear();
+    if (atmosphere && backdrop) {
+      preview.soldier.group.visible = false;
+      atmosphere.drawOccluders(renderer, this.scene, this.camera);
+      preview.soldier.group.visible = showAgent;
+      this.street.visible = false;
+    }
+    if (backdrop) backdrop.plate.visible = true;
     withoutSourceFog(() => withoutNativeMapGrade(() => renderer.render(this.scene, this.camera)));
     preview.soldier.model.getObjectByName("pelvis")!.getWorldPosition(this.namePosition);
     this.framingPoint.copy(this.namePosition);

@@ -4,7 +4,9 @@
   --social-rail: max(52px, calc(64 * var(--menu-unit)));
 }
 #menu {
-  background: linear-gradient(0deg, #19222b45, transparent 45%);
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 50%), transparent 25%),
+    linear-gradient(0deg, rgb(0 0 0 / 33%), transparent 20%);
 }
 #menu > .home-header {
   position: absolute;
@@ -95,6 +97,19 @@
   position: relative;
   flex: 1;
   min-height: 0;
+}
+#home-fade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease-out;
+}
+#home-fade.dark {
+  opacity: 1;
+  transition: opacity 0.25s ease-in;
 }
 #home-agent-stage {
   position: absolute;

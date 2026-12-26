@@ -51,6 +51,23 @@ The tabs, section titles, row names and measurements follow CS2 1.42.0.1's `pano
 
 These parts are ours. Browser and performance controls (render scale, occlusion culling, startup CPU use, GPU help) sit in Video. Field of View, the viewmodel sliders, Auto Bunnyhop and Play As sit in Game. The page background is the Play menu's `rgba(20, 20, 20, 0.4)`; CS2's own settings page is darker, at 75% black. The Classic viewmodel position (68, 2.5, 0, -1.5) was entered from memory and is not checked against a CS2 file. Follow Recoil, sniper sight width, the grenade line-up crosshair, Telemetry and the New tab are not implemented.
 
+## Homepage scenery
+
+Each map's background is one still of CS2's own menu scene, `maps/de_<map>_vanity.vpk`, seen from the scene's `cam_default` camera, because that camera barely moves. The stills are taken in CS2, so color, light and static haze are the game's own. `src/home-backdrop.ts` places the still, sun and measured light around the live agent, and the menu fades to black while it switches. Dust II also draws its drifting haze, dust and blowing paper live over the still, with the hidden street model supplying depth.
+
+To rebake, export the scenes with Source2Viewer-CLI into the ignored `artifacts/cs2/vanity/`, next to a full CS2 install so every material resolves:
+
+- `<map>/`: `-i maps/de_<map>_vanity.vpk -f maps/de_<map>_vanity.vmap_c -d --gltf_export_format glb --gltf_export_materials --gltf_textures_adapt`
+- `entities/<map>.txt`: the decompiled `default_ents.vents_c` from the same VPK
+- `files/`: the `.vpost` files named in `bake.py` and the sky materials named in `scene.py`, decompiled with `-d` from `pak01_dir.vpk`
+- `textures/`: PNGs of any `g_tColor*` and `g_tHeight*` textures the glTF export leaves out, in one flat folder
+- `tiles/<map>-<0..19>.png`: overlapping zoomed stills. Start CS2 windowed at 1920x1080 with `-insecure -netconport 29017`, then run `python3 scripts/bake-home-backdrops/capture.py "<grab command>" [map ...]`, where the grab command saves CS2's screen under the name it is given
+
+Then run `uv run scripts/bake-home-backdrops/bake.py [map ...]` and `bun run assets:prepare`. `BLENDER` sets the Blender binary, and `--keep-render` reuses the last renders.
+
+- Blender renders only the depth, which drives the blur of distant parts, and the light around the agent. The blur radius was matched to CS2's menu by eye.
+- Plants, water and smoke do not move, and the menu pet is left out.
+
 ## Match loading
 
 `src/match-loading-slides.ts` follows `panorama/scripts/loadingscreen.vts`: a random first image that settles from 110% scale, then the next one every 4 seconds with the location name from `loadingscreen_title_*`. CS2 ships no titles for Cache. Image provenance is in `packages/assets/public/ui/loading/source.json`.
