@@ -68,6 +68,20 @@ Then run `uv run scripts/bake-home-backdrops/bake.py [map ...]` and `bun run ass
 - Blender renders only the depth, which drives the blur of distant parts, and the light around the agent. The blur radius was matched to CS2's menu by eye.
 - Plants, water and smoke do not move, and the menu pet is left out.
 
+## Inspect scenery
+
+The picture button on the inspect bar lists CS2's 15 inspect scenes, and `cs2go-inspect-scenery` in local storage keeps the choice. "Main menu" follows the homepage scenery, as in CS2. `src/inspect-scenery.ts` draws the background and `src/inspection-lighting.ts` lights the item from `packages/assets/public/models/inspection-lighting/`.
+
+A background is a still taken in CS2 with the camera of the item on show. `inspect.js` gives guns seven cameras by class (`weaponCameras` in `src/data/weapon-inspect-cameras.json`), and the first-person view uses a wider lens with everything in focus. A weapon's character view has its own camera, `cam_char_inspect_wide_intro`. `placement` in the same JSON file shifts items that CS2 does not center, measured from its screenshots. Water, plants and dust do not move.
+
+To rebuild, fill `artifacts/cs2/inspect-src/` with Source2Viewer-CLI output:
+
+- `maps/<map>_vanity/`: from `maps/<map>_vanity.vpk`, `entities/default_ents.vents_c` decompiled and the `cubemaps/` array as EXR
+- `lighting/`: the `.vpost` files the entities name, decompiled, with each color correction as `.raw` next to it
+- `plates/<map>-<shot>.png` and `-wide.png`: start CS2 as for the homepage tiles, then run `uv run --with numpy --with openexr --with pillow scripts/bake-inspect-scenery/capture.py "<grab command>" [map ...]`
+
+Then run `uv run scripts/bake-inspect-scenery/bake.py [map ...]` and `bun run assets:prepare`.
+
 ## Match loading
 
 `src/match-loading-slides.ts` follows `panorama/scripts/loadingscreen.vts`: a random first image that settles from 110% scale, then the next one every 4 seconds with the location name from `loadingscreen_title_*`. CS2 ships no titles for Cache. Image provenance is in `packages/assets/public/ui/loading/source.json`.

@@ -1,38 +1,30 @@
 import { assetUrl } from "./asset-url";
 import type { Game } from "./game";
 import { defaultMusicKitId, loadMusicKits, musicEventLabels, type MusicKit } from "./music-kits";
-import "./music-kit-menu.css";
+import { inspectButton, placeMenu, sceneryMarkup, setupScenery, shrinkText } from "./inspect-bar";
 
 /** Inventory actions and the native-style, streamed music inspection view. */
 export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   const overlay = document.getElementById("skin-menu")!;
   const dialog = document.createElement("section");
-  dialog.className = "music-kit-dialog";
+  dialog.id = "music-kit-menu";
+  dialog.className = "skin-dialog";
   dialog.setAttribute("aria-label", "Music kits");
-  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category">
-    <button id="music-kit-weapons" type="button">EVERYTHING</button>
-    <button id="music-kit-agents" type="button">AGENTS</button>
-    <button id="music-kit-gloves" type="button">GLOVES</button>
-    <button type="button" aria-current="page">MUSIC KITS</button>
-  </nav>
-  <section class="music-kit-browser">
-    <label class="music-kit-search">Find a music kit<input id="music-kit-search" type="search" placeholder="Search music kits…" autocomplete="off"></label>
-    <div id="music-kit-items" role="group" aria-label="Available music kits"></div>
-    <p id="music-kit-status" role="status" aria-live="polite"></p>
-  </section>
-  <div id="music-kit-context" class="music-kit-popup" role="menu" aria-label="Music kit actions" hidden>
-    <button id="inspect-music-kit" type="button" role="menuitem">Inspect</button>
-    <button id="equip-music-kit" type="button" role="menuitem">Equip Music Kit</button>
-  </div>
-  <section id="music-kit-inspect" role="dialog" aria-modal="true" aria-labelledby="music-kit-name" hidden>
-    <h2 id="music-kit-name"></h2>
-    <div id="music-kit-stage" tabindex="0" role="img" aria-label="3D music kit. Drag to rotate; arrow keys rotate; Home resets."><span id="music-kit-model-status" role="status"></span></div>
-    <div class="music-kit-inspect-description"><p>This Music Kit will replace all of the music in the game.<br>It also includes an MVP Anthem that plays when you are MVP.</p><p>The Music Kit replaces the following music:<br>- Main Menu<br>- Round Start and End<br>- Map Objective<br>- Ten Second Warning<br>- Death Camera<br>- MVP Anthem</p><p id="music-kit-description"></p></div>
-    <footer class="music-kit-inspect-footer">
-      <div class="music-kit-audio-control"><button id="music-kit-audio" type="button" aria-label="Preview music tracks" aria-expanded="false" aria-controls="music-kit-tracks"><img src="${assetUrl("/models/music-kit/audio.svg")}" alt=""></button><div id="music-kit-tracks" class="music-kit-popup" role="menu" aria-label="Music events and tracks" hidden></div></div>
-      <span id="music-kit-playing" role="status" aria-live="polite"></span>
-      <button id="close-music-kit-inspect" type="button">CLOSE</button>
-    </footer>
+  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="music-kit-search-toggle" class="inventory-search-toggle" aria-label="Search inventory" aria-expanded="false"><img src="${assetUrl("/icons/menu/search.svg")}" alt=""></button><button id="music-kit-weapons" type="button">EVERYTHING</button><button id="music-kit-agents" type="button">AGENTS</button><button id="music-kit-gloves" type="button">GLOVES</button><button type="button" aria-current="page">MUSIC KITS</button></nav>
+  <div class="inventory-toolbar"><span id="music-kit-status" role="status" aria-live="polite"></span></div>
+  <label class="inventory-search" hidden><span class="visually-hidden">Search music kits</span><input id="music-kit-search" type="search" placeholder="Search Items" autocomplete="off"></label>
+  <div id="music-kit-items" class="inventory-grid" role="group" aria-label="Available music kits"></div>
+  <div id="music-kit-context" class="item-menu" role="menu" aria-label="Music kit actions" hidden><button id="inspect-music-kit" type="button" role="menuitem">Inspect</button><div class="item-menu-separator"></div><button id="equip-music-kit" type="button" role="menuitem">Equip Music Kit</button></div>
+  <section id="music-kit-inspect" class="inspect-panel" role="dialog" aria-modal="true" aria-labelledby="music-kit-name" hidden>
+    <div id="music-kit-stage" class="inspect-stage" tabindex="0" role="img" aria-label="3D music kit. Drag to rotate; arrow keys rotate; Home resets."><span id="music-kit-model-status" role="status"></span></div>
+    <div class="inspect-heading" style="--item-rarity:#4b69ff"><div class="inspect-heading-text"><h3 id="music-kit-name"></h3></div></div>
+    <div class="inspect-description"><p>This Music Kit will replace all of the music in the game.<br>It also includes an MVP Anthem that plays when you are MVP.</p><p>The Music Kit replaces the following music:<br>- Main Menu<br>- Round Start and End<br>- Map Objective<br>- Ten Second Warning<br>- Death Camera<br>- MVP Anthem</p><p id="music-kit-description"></p></div>
+    <div class="inspect-bar">
+      <div class="inspect-tracks">${inspectButton("music-kit-audio", "/models/music-kit/audio.svg", "Preview music tracks", 'aria-expanded="false" aria-controls="music-kit-tracks"')}<div id="music-kit-tracks" class="item-menu inspect-options" role="menu" aria-label="Music events and tracks" hidden></div></div>
+      ${sceneryMarkup("music-kit-scenery")}
+      <p id="music-kit-playing" class="inspect-status" role="status" aria-live="polite"></p>
+      <button id="close-music-kit-inspect" class="inspect-close" type="button">CLOSE</button>
+    </div>
   </section>`;
   overlay.append(dialog);
   const get = <E extends HTMLElement>(id: string) => dialog.querySelector<E>(`#${id}`)!;
@@ -47,7 +39,23 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   const audioButton = get<HTMLButtonElement>("music-kit-audio");
   const title = get("music-kit-name");
   const equip = get<HTMLButtonElement>("equip-music-kit");
-  const inspectButton = get<HTMLButtonElement>("inspect-music-kit");
+  const inspectAction = get<HTMLButtonElement>("inspect-music-kit");
+  const scenery = setupScenery(
+    get<HTMLButtonElement>("music-kit-scenery"),
+    () => game,
+    () => game.musicKitPreview!.changeScenery(game.renderer),
+  );
+  const searchToggle = get("music-kit-search-toggle");
+  const searchBox = search.parentElement!;
+  function setSearch(open: boolean) {
+    searchBox.hidden = !open;
+    searchToggle.setAttribute("aria-expanded", String(open));
+    if (open) return search.focus();
+    if (!search.value) return;
+    search.value = "";
+    list();
+  }
+  searchToggle.onclick = () => setSearch(!!searchBox.hidden);
   let kits: MusicKit[] = [];
   let defaultId = "";
   let selected: MusicKit | undefined;
@@ -57,23 +65,18 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   const equippedId = () => (player.kitId === defaultMusicKitId ? defaultId : player.kitId);
   const isOpen = () =>
     overlay.dataset.musicKits === "true" && !overlay.classList.contains("hidden");
-  function fitTitle() {
-    if (inspect.hidden || !isOpen()) return;
-    title.style.fontSize = "";
-    const size = Number.parseFloat(getComputedStyle(title).fontSize);
-    if (title.clientWidth > 0 && title.scrollWidth > title.clientWidth)
-      title.style.fontSize = `${(size * title.clientWidth) / title.scrollWidth}px`;
-  }
+  const fitTitle = () => {
+    if (!inspect.hidden && isOpen()) shrinkText(title);
+  };
   new ResizeObserver(fitTitle).observe(overlay);
   function closeTracks() {
     tracks.hidden = true;
     audioButton.setAttribute("aria-expanded", "false");
   }
   function state() {
-    equip.disabled = !selected || selected.id === equippedId();
-    equip.textContent = selected?.id === equippedId() ? "Equipped" : "Equip Music Kit";
+    equip.hidden = !selected || selected.id === equippedId();
     for (const card of items.querySelectorAll<HTMLButtonElement>("[data-music-kit]"))
-      card.dataset.equipped = String(card.dataset.musicKit === equippedId());
+      card.dataset.equipped = card.dataset.musicKit === equippedId() ? "any" : "";
     for (const button of tracks.querySelectorAll<HTMLButtonElement>("[data-music-event]")) {
       const active = player.previewing;
       button.setAttribute(
@@ -91,15 +94,15 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     game.ensureAudio();
     player.preview(kit, event, index);
     const count = kit.events[event]?.tracks.length ?? kit.extraTracks?.length ?? 1;
-    playing.textContent = `${musicEventLabels[event] ?? event}${count > 1 ? ` · ${index + 1}` : ""}`;
+    playing.textContent = `${musicEventLabels[event] ?? event}${count > 1 ? ` - ${index + 1}` : ""}`;
     state();
   }
   function cancelPreparation() {
     generation++;
     if (context.getAttribute("aria-busy") === "true") status.textContent = "";
     context.removeAttribute("aria-busy");
-    inspectButton.disabled = false;
-    inspectButton.removeAttribute("aria-disabled");
+    inspectAction.disabled = false;
+    inspectAction.removeAttribute("aria-disabled");
   }
   function prepare(kit: MusicKit) {
     previewLoad ??= import("./music-kit-preview")
@@ -117,6 +120,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     inspect.hidden = true;
     delete overlay.dataset.musicInspect;
     closeTracks();
+    scenery.close();
     player.stopPreview();
     game.musicKitPreview?.hide();
     playing.textContent = "";
@@ -130,12 +134,12 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     const token = ++generation;
     context.setAttribute("aria-busy", "true");
     // Keep keyboard focus inside the popup so Escape cancels only this action.
-    inspectButton.setAttribute("aria-disabled", "true");
-    status.textContent = "Loading music kit…";
+    inspectAction.setAttribute("aria-disabled", "true");
+    status.textContent = "Loading music kit...";
     try {
       await prepare(kit);
       if (token !== generation || !isOpen() || context.hidden || selected?.id !== kit.id) return;
-      await game.musicKitPreview!.show(kit.id);
+      await game.musicKitPreview!.show(game.renderer, kit.id);
       if (token !== generation || !isOpen()) return;
     } catch {
       if (token === generation)
@@ -144,8 +148,8 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     } finally {
       if (token === generation) {
         context.removeAttribute("aria-busy");
-        inspectButton.disabled = false;
-        inspectButton.removeAttribute("aria-disabled");
+        inspectAction.disabled = false;
+        inspectAction.removeAttribute("aria-disabled");
       }
     }
     status.textContent = "";
@@ -167,7 +171,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
         button.setAttribute("role", "menuitem");
         button.dataset.musicEvent = event;
         button.dataset.musicTrack = String(index);
-        button.textContent = `${musicEventLabels[event] ?? event}${cue.tracks.length > 1 ? ` · ${index + 1}` : ""}`;
+        button.textContent = `${musicEventLabels[event] ?? event}${cue.tracks.length > 1 ? ` - ${index + 1}` : ""}`;
         button.onclick = () => {
           play(kit, event, index);
           closeTracks();
@@ -186,13 +190,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     status.textContent = "";
     void prepare(kit).catch(() => {});
     state();
-    context.hidden = false;
-    const rect = overlay.getBoundingClientRect();
-    const bounds = card.getBoundingClientRect();
-    const scaleX = rect.width / overlay.clientWidth;
-    const scaleY = rect.height / overlay.clientHeight;
-    context.style.left = `${Math.max(0, Math.min((event?.clientX ?? bounds.left) - rect.left, rect.width - context.offsetWidth * scaleX)) / scaleX}px`;
-    context.style.top = `${Math.max(0, Math.min((event?.clientY ?? bounds.bottom) - rect.top, rect.height - context.offsetHeight * scaleY)) / scaleY}px`;
+    placeMenu(context, overlay, card, event);
     get("inspect-music-kit").focus();
   }
   function list() {
@@ -203,19 +201,14 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
       if (!`${kit.name} ${kit.artist ?? ""}`.toLocaleLowerCase().includes(query)) continue;
       const card = document.createElement("button");
       card.type = "button";
+      card.className = "inventory-tile";
+      card.style.setProperty("--item-rarity", "#4b69ff");
       card.dataset.musicKit = kit.id;
       card.setAttribute("aria-label", kit.name);
       card.setAttribute("aria-haspopup", "menu");
-      const image = document.createElement("img");
-      image.src = assetUrl(kit.image);
-      image.alt = "";
-      image.loading = "lazy";
-      image.decoding = "async";
-      const name = document.createElement("b");
-      name.textContent = kit.name;
-      const artist = document.createElement("span");
-      artist.textContent = kit.artist ?? "";
-      card.append(image, name, artist);
+      card.innerHTML = `<div class="inventory-item-art"><img loading="lazy" decoding="async" alt=""><div class="item-dots"><i data-dot="any"></i></div></div><b>Music Kit</b><span></span>`;
+      card.querySelector("img")!.src = assetUrl(kit.image);
+      card.querySelector("span")!.textContent = kit.name;
       card.onclick = (event) => choose(kit, card, event.detail ? event : undefined);
       card.oncontextmenu = (event) => {
         event.preventDefault();
@@ -231,9 +224,10 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     overlay.dataset.musicKits = "true";
     delete overlay.dataset.inspect;
     overlay.classList.remove("hidden");
-    search.focus();
+    setSearch(false);
+    searchToggle.focus();
     if (!kits.length) {
-      status.textContent = "Loading music kits…";
+      status.textContent = "Loading music kits...";
       loading ??= loadMusicKits()
         .then((catalog) => {
           kits = catalog.kits;
@@ -287,6 +281,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
       status.textContent =
         error instanceof Error ? error.message : "This music kit could not load.";
     }
+    equip.disabled = false;
     context.hidden = true;
     state();
   };
@@ -318,7 +313,10 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
         context.hidden = true;
         if (selected)
           items.querySelector<HTMLButtonElement>(`[data-music-kit="${selected.id}"]`)?.focus();
+      } else if (scenery.dismiss()) {
+        // only the scenery list was open
       } else if (!inspect.hidden) closeInspect();
+      else if (!searchBox.hidden) setSearch(false);
       else return;
       event.preventDefault();
       event.stopPropagation();
@@ -331,7 +329,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
       if (context.getAttribute("aria-busy") === "true") cancelPreparation();
       context.hidden = true;
     }
-    if (!get("music-kit-audio").parentElement!.contains(target)) closeTracks();
+    if (!audioButton.parentElement!.contains(target)) closeTracks();
   });
   player.addEventListener("change", state);
   player.addEventListener("error", () => {

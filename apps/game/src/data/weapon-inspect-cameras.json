@@ -7,7 +7,6 @@
     "panorama": "panorama/scripts/inspect.vts_c",
     "panoramaReadableSha256": "51fedd21906b65e351dad2b5e1e17540199dc513e336f07e6f055c4bab772ac1",
     "selection": "m_CameraSettingsPerWeapon and SetItemCameraByWeaponType; secondary falls back to cam_0, SMG to cam_2, other guns to cam_3",
-    "framingAdaptation": "Authored camera distance and item scale; centered posed browser models retain a rotation-safe fit.",
     "resourceSha256": "532e9eaecbe94fd25b0f7f20f06490d4e155a59d2b7a56a3136fafcd49066b0f",
     "resourceCrc32": "50fbb079"
   },
@@ -174,12 +173,54 @@
     "captureSha256": "30b9557f35a78fce78d4f2e407e928e8be466aea2a8e1954cb3fda10271d9761",
     "nativeAwpWidthFraction": [0.64, 0.72],
     "effectiveGunItemScale": 1,
-    "note": "The native preview panel applies runtime placement/auto-scaling beyond the authored entity scale 1.5 (model_scale is 0). Effective scale 1 reproduces the observed AWP screen width in the browser-normalized placement; authored itemScale values remain recorded unchanged. Knife authored/effective scale stays 1 pending a native comparison."
+    "note": "The native preview panel applies runtime placement/auto-scaling beyond the authored entity scale 1.5 (model_scale is 0). Effective scale 1 reproduces the observed AWP screen width in the browser-normalized placement; authored itemScale values remain recorded unchanged. Knives also match CS2 at scale 1."
   },
   "intro": {
     "holdSeconds": 0.25,
     "transitionSeconds": 1,
     "source": "inspect.js _TransitionCamera: transition to cam_<id>_intro immediately, schedule .25 then TransitionToCamera(cam_<id>,1).",
     "adaptation": "Object-camera distance follows the authored intro/rest distance ratio on the game clock. Linear interpolation approximates the unexposed engine transition easing; the blurred background remains a retained native rest-camera plate."
+  },
+  "placement": {
+    "measured": "shift of the item from the middle of its bounds in Source units, right, up and toward the camera, fitted to CS2 screenshots at three points of the idle turn",
+    "units": {
+      "0": [0, -0.19, -0.5],
+      "1": [-0.37, -0.25, -0.45],
+      "2": [0.61, 0.42, 0],
+      "3": [0.43, 0.34, -0.68],
+      "4": [-0.29, 0.83, 0],
+      "5": [1.03, 0, 0],
+      "6": [2.35, 0, -0.33],
+      "8": [0, -0.16, 0],
+      "9": [0, -0.42, 0],
+      "10": [-0.11, 0.26, 0],
+      "11": [3.37, -0.76, 0],
+      "17": [2.24, -0.6, 0.36],
+      "18": [0.1, 0, 0],
+      "19": [0.28, -0.21, 0],
+      "20": [0.18, -0.78, 0],
+      "22": [-0.13, 0.99, -0.35],
+      "23": [-0.61, 0, -0.71],
+      "28": [0, 0.23, 0],
+      "30": [0.39, 0.89, 0],
+      "31": [0, 0, -0.3],
+      "32": [0, 0, -0.3],
+      "34": [0.17, 0, 0],
+      "36": [0.67, -0.94, 0],
+      "37": [0.13, 0, 0],
+      "38": [0, -0.36, 0],
+      "41": [0.47, 0, 0],
+      "42": [-0.81, 0.1, 0],
+      "43": [0.68, 0.12, 0],
+      "44": [1.05, 0.1, 0],
+      "45": [0.34, 0, 0],
+      "46": [0.11, 0.24, 0],
+      "48": [-0.1, 0, 0],
+      "50": [0.53, 0, 0],
+      "51": [0, 0, 0],
+      "52": [0.33, 0, 0],
+      "53": [2.58, 0.12, -0.3],
+      "55": [0.62, 0.5, 0]
+    }
   }
 }

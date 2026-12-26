@@ -2,8 +2,8 @@
   "format": 1,
   "generator": "python3 packages/assets/prepare-audio-pack.py",
   "description": "Lossless concatenation of existing encoded Ogg effects and native PCM WAV effects. Original payloads and curated firearm/utility URLs are preserved byte-for-byte. Effect provenance remains in source/manifest.json and source/map-door-sounds.json and source/prop-break-sounds.json; footstep provenance is in footsteps/source.json; music streams separately.",
-  "bytes": 7656459,
-  "sha256": "4ba3b1efc3eb50983305ce06727d9007d95911a6f8594a75b5a5b78df9e5fd17",
+  "bytes": 7764814,
+  "sha256": "6455ba99f9928da668c5b92f46a98f8f369e78259da0971c3709a130e9793cea",
   "clips": [
     {
       "url": "/audio/ak47-1.ogg",
@@ -3514,6 +3514,42 @@
       "offset": 7558863,
       "length": 7243,
       "sha256": "29bcfbfa44ab5832102d17f7c9f1e22e8e2ba1b47cac1b0aef20cdddefa6d234"
+    },
+    {
+      "url": "/audio/source/ui-inspect-weapon.ogg",
+      "offset": 7566106,
+      "length": 36844,
+      "sha256": "4951bfc8cf50569d9baf258d8ab9ff3daab9f6be5df2955ced4e2e4fb564b912"
+    },
+    {
+      "url": "/audio/source/ui-inspect-knife.ogg",
+      "offset": 7602950,
+      "length": 29420,
+      "sha256": "9b6ea3b2a1c5d116ce99c9843808aae0df33e4c83e70b4758fb4fdaad862deb1"
+    },
+    {
+      "url": "/audio/source/ui-inspect-item.ogg",
+      "offset": 7632370,
+      "length": 34545,
+      "sha256": "388efbb645e24e8ed4c0f660d41a67d56b11f1d47a62979698a918b32f20ffc8"
+    },
+    {
+      "url": "/audio/source/ui-item-menu.ogg",
+      "offset": 7666915,
+      "length": 4386,
+      "sha256": "cf7a176d02b5e98ef17da2d99942fd307113c6a8fa617214f10f276703600a08"
+    },
+    {
+      "url": "/audio/source/ui-item-hover.ogg",
+      "offset": 7671301,
+      "length": 1032,
+      "sha256": "e7656e859fbfa42aa7cce7d92a7936c7fedee613f3e0879ab4083381b9e643da"
+    },
+    {
+      "url": "/audio/source/ui-menu-hover.ogg",
+      "offset": 7672333,
+      "length": 1223,
+      "sha256": "0dbfd8b47f35928baa5ea348570b4ebab78b592a80ab86ceca0c0520c2d29a30"
     }
   ]
 }

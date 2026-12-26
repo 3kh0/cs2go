@@ -2,6 +2,7 @@ import { selectHomeTeam, selectHomeWeapon } from "./home-controls";
 import { expect, test } from "@playwright/test";
 import type { Game } from "../src/game";
 import type * as T from "three";
+import { equipItem } from "./inventory";
 declare global {
   interface Window {
     __game: Game;
@@ -61,14 +62,13 @@ test("full-page native settings and saved showcase weapons share equipped legacy
     await page.locator("#inventory-search").click();
     await page.locator("#skin-search").fill("");
     await page.locator(`[data-skin="${id}"]`).click();
-    await page.locator("#weapon-action-customize").click();
     if (id) {
+      await page.locator("#weapon-action-customize").click();
       await page.locator("#skin-float").fill("0.012345");
       await page.locator("#skin-seed").fill("661");
     }
-    await page.locator("#apply-skin").click();
-    await expect(page.locator("#skin-status")).toContainText("Applied", { timeout: 30_000 });
-    await page.locator("#close-item-details").click();
+    await equipItem(page);
+    if (id) await page.locator("#close-item-details").click();
     await page.locator("#inventory-everything").click();
     await page.keyboard.press("Escape");
     const readProof = () =>

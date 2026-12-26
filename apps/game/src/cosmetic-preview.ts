@@ -3,6 +3,8 @@ import { acquireAgentAppearance, defaultAgent, type AgentDefinition } from "./ag
 import {
   acquireAgentAnimation,
   agentAnimationWeaponIndex,
+  agentWeaponAnimationPacks,
+  loadAgentAnimations,
   agentClipForModel,
   completeAgentClip,
   ensureAgentAnimationBones,
@@ -10,17 +12,43 @@ import {
 import { acquireGloveInspection, defaultGloveChoice, type GloveChoice } from "./gloves";
 import { createSoldier, disposeSoldier, type Soldier, type AgentTeam } from "./soldier";
 import { applyBuyPose, buyPoseToken } from "./buy-poses";
+import { InspectPlate, drawInspection } from "./inspect-scenery";
+import { bindWeaponInstance } from "./skins";
+import type { WeaponInstance } from "./weapon-instance";
 import { createWorldGun, disposeWorldGun, loadWeaponModels } from "./weapons";
 import { createNativeWorldGun } from "./weapon-motion";
 import { isKnife } from "./physics";
 import { InspectionLighting, prepareInspectionLighting } from "./inspection-lighting";
-import { MenuBackdrop, inspectionBackdropOptions } from "./menu-backdrop";
 import { previewBounds } from "./preview-framing";
 
 // de_dust2_vanity agent camera: 191.9 units from the feet, 46.3 units up
 const agentCamera = { height: 46.3 * 0.0254, distance: 191.9 * 0.0254 };
+// a weapon's character view rests on cam_char_inspect_wide_intro: inspect.js never moves that panel on
+const heldCamera = {
+  position: new T.Vector3(-6.854, 36.3, 202.04).multiplyScalar(0.0254),
+  rotation: new T.Euler(T.MathUtils.degToRad(2.754), T.MathUtils.degToRad(-2.456), 0, "YXZ"),
+};
 const agentCloseup = { height: 60 * 0.0254, distance: 82 * 0.0254 };
 const zoomSeconds = 0.5;
+type HeldWeapon = { weapon: number; instance: WeaponInstance };
+
+/** The menu idle CS2 gives an agent holding this weapon. */
+async function heldIdle(weapon: number, team: AgentTeam) {
+  const knife = isKnife(weapon);
+  const token = buyPoseToken(weapon) === "push" ? "pushknife" : "knife";
+  const packs = new Set(await agentWeaponAnimationPacks(weapon));
+  for (const clip of await loadAgentAnimations())
+    if (
+      packs.has(clip.pack) &&
+      clip.team === team &&
+      clip.source === "main_menu" &&
+      !clip.additive &&
+      clip.name.includes("_idle") &&
+      clip.equipped === (knife ? "knife" : "weapon") &&
+      (knife ? clip.token === token : (await agentAnimationWeaponIndex(clip.id, weapon)) === weapon)
+    )
+      return clip.id;
+}
 
 function contactShadow() {
   const canvas = document.createElement("canvas");
@@ -51,9 +79,9 @@ export class CosmeticPreview {
   private pivot = new T.Group();
   private shadow = contactShadow();
   private camera = new T.PerspectiveCamera(30, 1, 0.01, 30);
-  private backgroundCamera = new T.PerspectiveCamera();
-  private lighting = new InspectionLighting(this.scene, "agent");
-  private backdrop = new MenuBackdrop(inspectionBackdropOptions(this.lighting.postProcessing));
+  private lighting = new InspectionLighting(this.scene);
+  private plate = new InspectPlate();
+  private held?: HeldWeapon;
   private model?: T.Object3D;
   private soldier?: Soldier;
   private mixer?: T.AnimationMixer;
@@ -78,9 +106,6 @@ export class CosmeticPreview {
   idle = "";
   private team: AgentTeam = "ct";
   private category: "agents" | "gloves" = "agents";
-  private view = new T.Vector4();
-  private scissor = new T.Vector4();
-  private size = new T.Vector2();
   private matrix = new T.Matrix4();
   private parent = new T.Matrix4();
   private position = new T.Vector3();
@@ -95,8 +120,19 @@ export class CosmeticPreview {
   get animation() {
     return this.stage.dataset.animation;
   }
-  get inspectionCamera() {
-    return this.backgroundCamera;
+  turn(angle: number) {
+    if (this.category === "agents") this.pivot.rotation.y += angle;
+  }
+  private light() {
+    this.lighting.setProfile(this.category === "gloves" ? "gloves" : "agent");
+    this.moveCamera();
+  }
+  async changeScenery(renderer: T.WebGLRenderer) {
+    await Promise.all([
+      prepareInspectionLighting(renderer),
+      this.plate.load(this.shot(this.category === "gloves", !!this.held)),
+    ]);
+    if (this.model) this.light();
   }
   private clear() {
     this.releaseClip?.();
@@ -120,7 +156,8 @@ export class CosmeticPreview {
     this.zoomed = false;
     this.zoom = 0;
     this.clear();
-    this.backdrop.invalidate();
+    this.held = undefined;
+    this.pivot.rotation.y = 0;
     delete this.stage.dataset.ready;
     delete this.stage.dataset.item;
     delete this.stage.dataset.animation;
@@ -130,11 +167,15 @@ export class CosmeticPreview {
     team: AgentTeam,
     agent: AgentDefinition,
     gloves?: GloveChoice,
+    held?: HeldWeapon,
   ) {
     const version = ++this.version;
     this.open = true;
     this.stage.dataset.ready = "false";
-    await Promise.all([this.lighting.load(), prepareInspectionLighting(renderer)]);
+    await Promise.all([
+      prepareInspectionLighting(renderer),
+      this.plate.load(this.shot(!!gloves, !!held)),
+    ]);
     if (version !== this.version) return;
     // the current model stays on screen until its replacement has loaded
     const begin = () => {
@@ -142,7 +183,8 @@ export class CosmeticPreview {
       this.team = team;
       this.category = gloves ? "gloves" : "agents";
       this.stage.dataset.category = this.category;
-      this.lighting.setProfile(gloves ? "gloves" : "agent");
+      this.held = held;
+      this.light();
     };
     if (gloves) {
       const lease = await acquireGloveInspection(gloves, team);
@@ -194,14 +236,23 @@ export class CosmeticPreview {
       const appearance = await acquireAgentAppearance(agent.id);
       if (version !== this.version) return appearance?.release();
       begin();
-      const soldier = createSoldier(-1, team, appearance, false, defaultGloveChoice());
+      const soldier = createSoldier(
+        -1,
+        team,
+        appearance,
+        false,
+        held ? undefined : defaultGloveChoice(),
+      );
       soldier.group.visible = true;
       soldier.weapon.visible = false;
       this.model = soldier.group;
       this.soldier = soldier;
       this.mixer = soldier.mixer;
       this.release = () => disposeSoldier(soldier);
-      this.idle = `base::${agent.sourcePose ?? (team === "ct" ? "cu_ct_pose01" : "cu_t_pose01")}`;
+      const pose = held && (await heldIdle(held.weapon, team));
+      if (version !== this.version) return;
+      this.idle =
+        pose ?? `base::${agent.sourcePose ?? (team === "ct" ? "cu_ct_pose01" : "cu_t_pose01")}`;
       await this.playAnimation(renderer, this.idle);
       if (version !== this.version) return;
       this.pivot.add(this.model);
@@ -209,41 +260,43 @@ export class CosmeticPreview {
       this.frame();
     }
     if (version !== this.version || !this.model) return;
-    this.lighting.update(this.model, undefined, renderer);
-    this.backdrop.invalidate();
+    this.lighting.update(this.model);
     this.stage.dataset.ready = "true";
+  }
+  private shot(gloves: boolean, held: boolean) {
+    return gloves ? "gloves" : held ? "character" : "agent";
   }
   private frame() {
     if (!this.model) return;
     this.pivot.position.set(0, 0, 0);
     if (this.category === "agents") {
       this.model.updateMatrixWorld(true);
-      this.bounds.copy(previewBounds([this.model]));
+      this.bounds.copy(previewBounds([this.soldier?.model ?? this.model]));
       this.pivot.position.y = -this.bounds.min.y;
     }
     this.moveCamera();
   }
   private moveCamera() {
-    this.lighting.configureBackgroundCamera(this.backgroundCamera);
-    this.camera.fov = this.backgroundCamera.fov;
+    this.camera.fov = this.lighting.view.fov;
     if (this.category === "gloves") {
       // The exported viewmodel faces +Z. Inspect from the player's side,
       // eight Source units behind its origin. Forearms leave the bottom.
       this.camera.position.set(0, 0, -8 * 0.0254);
       this.camera.lookAt(0, 0, 1);
+    } else if (this.held) {
+      this.camera.position.copy(heldCamera.position);
+      this.camera.rotation.copy(heldCamera.rotation);
     } else {
       const t = T.MathUtils.smoothstep(this.zoom, 0, 1);
-      const height = T.MathUtils.lerp(agentCamera.height, agentCloseup.height, t);
-      const distance = T.MathUtils.lerp(agentCamera.distance, agentCloseup.distance, t);
-      this.camera.position.set(0, height, distance);
-      this.camera.lookAt(0, height, 0);
-      this.backgroundCamera.translateY(height - agentCamera.height);
-      this.backgroundCamera.translateZ(distance - agentCamera.distance);
-      this.backgroundCamera.updateMatrixWorld(true);
+      this.camera.position.set(
+        0,
+        T.MathUtils.lerp(agentCamera.height, agentCloseup.height, t),
+        T.MathUtils.lerp(agentCamera.distance, agentCloseup.distance, t),
+      );
+      this.camera.rotation.set(0, 0, 0);
     }
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld(true);
-    this.backdrop.invalidate();
   }
   private updateHands() {
     if (!this.hands.length || !this.model) return;
@@ -266,7 +319,10 @@ export class CosmeticPreview {
     let index = 0;
     try {
       if (clip.definition.equipped !== "none") {
-        index = await agentAnimationWeaponIndex(id, this.team === "ct" ? 9 : 0);
+        index = await agentAnimationWeaponIndex(
+          id,
+          this.held?.weapon ?? (this.team === "ct" ? 9 : 0),
+        );
         await loadWeaponModels(renderer, [index]);
       }
       if (version !== this.version || soldier !== this.soldier) return;
@@ -279,10 +335,15 @@ export class CosmeticPreview {
         soldier.weapon = isKnife(index)
           ? createWorldGun(index)
           : createNativeWorldGun(index, true, buy.weaponBones, true);
+        if (this.held?.weapon === index) bindWeaponInstance(soldier.weapon, this.held.instance);
         soldier.group.add(soldier.weapon);
+        ensureAgentAnimationBones(soldier.model, clip.pack.scene);
+        const anchor = clip.clip.tracks.some((track) => /^wpn(?:Pivot)?\./.test(track.name))
+          ? soldier.model.getObjectByName("wpn")
+          : undefined;
         this.attachment = {
-          hand: buy.hand,
-          matrix: buy.matrix,
+          hand: anchor ?? buy.hand,
+          matrix: anchor ? new T.Matrix4() : buy.matrix,
           inverse: new T.Matrix4().fromArray(soldier.weapon.userData.buyGrip).invert(),
         };
       }
@@ -325,10 +386,8 @@ export class CosmeticPreview {
       if (this.releaseClip !== clip.release) clip.release();
     }
   }
-  render(renderer: T.WebGLRenderer, capture: () => void, environment?: T.Texture | null, dt = 0) {
+  render(renderer: T.WebGLRenderer, dt = 0) {
     if (!this.open || !this.stage.checkVisibility()) return false;
-    const rect = this.stage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return false;
     // Helpers descend from weighted bones: restore the original skin pose before
     // sampling their transforms, then snapshot every helper before retargeting.
     for (const hand of this.hands) {
@@ -361,50 +420,17 @@ export class CosmeticPreview {
       this.zoom = T.MathUtils.clamp(this.zoom + (zoom ? step : -step), 0, 1);
       this.moveCamera();
     }
-    renderer.getSize(this.size);
-    renderer.getViewport(this.view);
-    renderer.getScissor(this.scissor);
-    const auto = renderer.autoClear,
-      tone = renderer.toneMapping,
-      test = renderer.getScissorTest();
-    try {
-      renderer.setScissorTest(false);
-      const aspect = this.size.x / this.size.y;
-      if (this.backgroundCamera.aspect !== aspect) {
-        this.backgroundCamera.aspect = aspect;
-        this.backgroundCamera.updateProjectionMatrix();
-        this.backdrop.invalidate();
-      }
-      this.backdrop.render(renderer, capture, this.team);
-      if (this.model) {
-        const canvas = renderer.domElement.getBoundingClientRect();
-        const x = ((rect.left - canvas.left) * this.size.x) / canvas.width;
-        const y = ((canvas.bottom - rect.bottom) * this.size.y) / canvas.height;
-        const width = (rect.width * this.size.x) / canvas.width;
-        const height = (rect.height * this.size.y) / canvas.height;
-        if (this.camera.aspect !== width / height) {
-          this.camera.aspect = width / height;
-          this.camera.updateProjectionMatrix();
-        }
-        const pelvis = this.soldier?.model.getObjectByName("pelvis");
-        this.shadow.visible = !!pelvis;
-        if (pelvis) this.shadow.position.copy(pelvis.getWorldPosition(this.position)).setY(0.003);
-        this.lighting.update(this.model, environment, renderer);
-        renderer.autoClear = false;
-        renderer.toneMapping = T.CustomToneMapping;
-        renderer.setViewport(x, y, width, height);
-        renderer.setScissor(x, y, width, height);
-        renderer.setScissorTest(true);
-        renderer.clearDepth();
-        renderer.render(this.scene, this.camera);
-      }
-    } finally {
-      renderer.autoClear = auto;
-      renderer.toneMapping = tone;
-      renderer.setViewport(this.view);
-      renderer.setScissor(this.scissor);
-      renderer.setScissorTest(test);
+    if (!this.model) {
+      drawInspection(renderer, this.plate, this.camera);
+      return true;
     }
+    const pelvis = this.soldier?.model.getObjectByName("pelvis");
+    this.shadow.visible = !!pelvis;
+    if (pelvis) this.shadow.position.copy(pelvis.getWorldPosition(this.position)).setY(0.003);
+    // a held weapon's finish and optional body arrive after the agent
+    this.lighting.update(this.model, !!this.held);
+    const close = T.MathUtils.smoothstep(this.zoom, 0, 1);
+    drawInspection(renderer, this.plate, this.camera, this.scene, 1 + close * 0.12, close * 0.02);
     return true;
   }
 }

@@ -50,7 +50,6 @@ import { loadHomeBackdrop, type HomeBackdrop } from "./home-backdrop";
 import { towardSun } from "./home-backdrop-stage";
 import { chooseHomeAnimation } from "./home-animation";
 import { AgentWeaponAnimation } from "./agent-weapon-animation";
-import { withoutSourceColorCorrection } from "./map-color";
 import { withoutNativeMapGrade } from "./native-map-color";
 import { withoutSourceFog } from "./source-fog";
 import type { MapCollision } from "./map-collision";
@@ -112,13 +111,9 @@ type Preview = {
 export class HomeScene {
   private scene = new T.Scene();
   private reflection?: T.WebGLRenderTarget;
-  /** Shared native stage probe; inspectors borrow it without owning/disposal. */
-  get inspectionEnvironment() {
-    return this.reflection?.texture;
-  }
   private reflectionLoad?: Promise<void>;
   private atmosphere?: HomeAtmosphere;
-  /** The live Dust II street: the inspectors' backdrop, and depth for the menu's haze. */
+  /** The live Dust II street, for the depth behind the menu's haze. */
   private street = new T.Group();
   private sun = new T.DirectionalLight();
   private groundShadow = new T.Mesh(
@@ -895,37 +890,6 @@ export class HomeScene {
     }
     await programs;
   }
-  /** Capture the shared world from an authored inspection camera, without refitting it. */
-  renderInspectionBackdrop(renderer: T.WebGLRenderer, camera: T.PerspectiveCamera) {
-    const visible = Array.from(this.previews.values(), (preview) => ({
-      group: preview.soldier.group,
-      visible: preview.soldier.group.visible,
-    }));
-    const toneMapping = renderer.toneMapping;
-    for (const preview of visible) preview.group.visible = false;
-    const { backdrop } = this;
-    this.street.visible = true;
-    if (this.atmosphere) this.atmosphere.root.visible = true;
-    if (backdrop) backdrop.plate.visible = false;
-    this.atmosphere?.invalidateDepth();
-    try {
-      // Ordinary offscreen targets intentionally skip Three's tone mapping.
-      // Keep linear HDR here; the inspector applies its own native VPOST/LUT.
-      withoutSourceColorCorrection(() => {
-        this.atmosphere?.captureDepth(renderer, this.scene, camera, this.reduced.matches);
-        renderer.clear();
-        withoutSourceFog(() => withoutNativeMapGrade(() => renderer.render(this.scene, camera)));
-      });
-    } finally {
-      for (const preview of visible) preview.group.visible = preview.visible;
-      this.street.visible = !backdrop;
-      if (this.atmosphere) this.atmosphere.root.visible = this.drifting;
-      if (backdrop) backdrop.plate.visible = true;
-      renderer.toneMapping = toneMapping;
-      this.atmosphere?.invalidateDepth();
-    }
-  }
-
   render(renderer: T.WebGLRenderer, team: AgentTeam, dt: number, showAgent = true) {
     void this.syncBackdrop();
     const { backdrop } = this;

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { addItem } from "./inventory";
 
 test("separate team loadouts filter, accept drops and persist spawned skins", async ({ page }) => {
   test.setTimeout(180_000);
@@ -176,8 +177,7 @@ test("separate team loadouts filter, accept drops and persist spawned skins", as
   const id = await skin.getAttribute("data-skin");
   await skin.click();
   await page.locator("#weapon-action-customize").click();
-  await page.locator("#apply-skin").click();
-  await expect(page.locator("#skin-status")).toContainText("Added to your inventory");
+  await addItem(page);
   await expect(page.locator("#skin-grid [data-skin]")).toHaveCount(2);
   await page.locator("#inventory-weapon").selectOption("all");
   await expect(page.locator("#skin-grid [data-skin]")).toHaveCount(defaults + 1);
@@ -190,7 +190,8 @@ test("separate team loadouts filter, accept drops and persist spawned skins", as
   expect(boxes[7].top).toBeGreaterThanOrEqual(boxes[0].bottom);
   const tile = await page.locator("#skin-grid button").first().boundingBox();
   expect(tile!.width).toBeCloseTo((192 * 1200) / 1080, 0);
-  expect(tile!.height).toBeCloseTo((190 * 1200) / 1080, 0);
+  expect(tile!.height).toBeCloseTo((184 * 1200) / 1080, 0);
+  expect(boxes[7].top - boxes[0].top).toBeCloseTo((190 * 1200) / 1080, 0);
   await page.screenshot({ path: "artifacts/inventory-collection.png" });
   await page.reload();
   await page.locator("#skins-button").click();

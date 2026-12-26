@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "032bbb2322df81f6b35a0807f2500b25d9a31bf03103ed4040616f715471d696",
+  "release": "4b7a5ec6812d1d78617342bcd244079e282ab9891a938b5b9d48c6f812d9fc26",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -333,15 +333,15 @@
       "object": "objects/0144a580c5b45848b60b2fa797d1861b932601c9826ddb7f066bff55c7693c04.json.br"
     },
     "audio/cs2-ui-source.json": {
-      "sha256": "2c89f24e59c1746e691f543329f6bf4d5328207d6c3cd7ee6e6841fe29877fa6",
-      "bytes": 24543,
+      "sha256": "97c66b68af9353fa521ccecf11d5f80871b47d72bdd4e738f46dacde59fcbab9",
+      "bytes": 32956,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "3523228cfaedb9a424a49c7d83400fbfcfeeed909bb971b501f0d14e54876ae8",
-        "bytes": 4334
+        "sha256": "431ebd2d28caf54acefcc1c4e31e8a1ff44578bb05a8778084aa69ec6de3799c",
+        "bytes": 5585
       },
-      "object": "objects/3523228cfaedb9a424a49c7d83400fbfcfeeed909bb971b501f0d14e54876ae8.json.br"
+      "object": "objects/431ebd2d28caf54acefcc1c4e31e8a1ff44578bb05a8778084aa69ec6de3799c.json.br"
     },
     "audio/cs2-weapons-source.json": {
       "sha256": "fd2f5bb83a34be45975d0cfdfc475493f4729242e34edf744e1c2350446eca01",
@@ -14564,15 +14564,15 @@
       "object": "objects/d99c0ca3b7f2b96f87d2c7c910b686c88346e2923b70d00048e1e29b97812075.ogg.br"
     },
     "audio/source/manifest.json": {
-      "sha256": "91d7261cbe25dbbbd23e30a55ccccced1bfb6342daf0311a3b680126b9b8a520",
-      "bytes": 105576,
+      "sha256": "41bf8ad6a79be283ca8939315641186886692c2443344a2e5aa9a46d3476baec",
+      "bytes": 109561,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "d16fe135c5f82cca04d7b43f749e46a17ec7383845a08fce90f12129c55c59f5",
-        "bytes": 16146
+        "sha256": "e075a73709640a66a1bfd06439f9b63565c0ebbbc4a39731d78b1573c0b096ee",
+        "bytes": 16955
       },
-      "object": "objects/d16fe135c5f82cca04d7b43f749e46a17ec7383845a08fce90f12129c55c59f5.json.br"
+      "object": "objects/e075a73709640a66a1bfd06439f9b63565c0ebbbc4a39731d78b1573c0b096ee.json.br"
     },
     "audio/source/map-break-glass-2.ogg": {
       "sha256": "678175bdd0d637543db07e92a1820cd1105830908844df592d1d89dbaaf19bca",
@@ -15245,6 +15245,21 @@
       },
       "object": "objects/e62c5c703d25a3628d844211b0f9a53cd226ccbefa4f3e7fbf98588f80e3bcf0.ogg.br"
     },
+    "audio/source/ui-inspect-item.ogg": {
+      "sha256": "388efbb645e24e8ed4c0f660d41a67d56b11f1d47a62979698a918b32f20ffc8",
+      "bytes": 34545,
+      "object": "objects/388efbb645e24e8ed4c0f660d41a67d56b11f1d47a62979698a918b32f20ffc8.ogg"
+    },
+    "audio/source/ui-inspect-knife.ogg": {
+      "sha256": "9b6ea3b2a1c5d116ce99c9843808aae0df33e4c83e70b4758fb4fdaad862deb1",
+      "bytes": 29420,
+      "object": "objects/9b6ea3b2a1c5d116ce99c9843808aae0df33e4c83e70b4758fb4fdaad862deb1.ogg"
+    },
+    "audio/source/ui-inspect-weapon.ogg": {
+      "sha256": "4951bfc8cf50569d9baf258d8ab9ff3daab9f6be5df2955ced4e2e4fb564b912",
+      "bytes": 36844,
+      "object": "objects/4951bfc8cf50569d9baf258d8ab9ff3daab9f6be5df2955ced4e2e4fb564b912.ogg"
+    },
     "audio/source/ui-inventory.ogg": {
       "sha256": "9059cac6626b413e4d86b06df1fe6999b0e92310ad5af58d91b12cf0ba0466e0",
       "bytes": 18017,
@@ -15255,6 +15270,28 @@
         "bytes": 17889
       },
       "object": "objects/c1505668d2fea8e269c19e76d9fa82ea992353153746547410729f48274fb1c1.ogg.br"
+    },
+    "audio/source/ui-item-hover.ogg": {
+      "sha256": "e7656e859fbfa42aa7cce7d92a7936c7fedee613f3e0879ab4083381b9e643da",
+      "bytes": 1032,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "a5a4e15f151d83b71c27251f005017807eaae95fc2c43c83615146f8d05bed76",
+        "bytes": 974
+      },
+      "object": "objects/a5a4e15f151d83b71c27251f005017807eaae95fc2c43c83615146f8d05bed76.ogg.br"
+    },
+    "audio/source/ui-item-menu.ogg": {
+      "sha256": "cf7a176d02b5e98ef17da2d99942fd307113c6a8fa617214f10f276703600a08",
+      "bytes": 4386,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "fc22a1b35aa9c08c31820762bffc4beef976b892b254acfc6db7e16b6031e71c",
+        "bytes": 4349
+      },
+      "object": "objects/fc22a1b35aa9c08c31820762bffc4beef976b892b254acfc6db7e16b6031e71c.ogg.br"
     },
     "audio/source/ui-loadout.ogg": {
       "sha256": "07c1ec448f3258b247016f26da69a5f31f6581e102583bf2569b3fe5736c0f33",
@@ -15277,6 +15314,17 @@
         "bytes": 1265
       },
       "object": "objects/3cb49142d2e213b7da70385aedb665fcf5243efd33bdfcba30aaacc3e457c445.ogg.br"
+    },
+    "audio/source/ui-menu-hover.ogg": {
+      "sha256": "0dbfd8b47f35928baa5ea348570b4ebab78b592a80ab86ceca0c0520c2d29a30",
+      "bytes": 1223,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "59c83d5238ab6f97b56044eb4cecb673c2a6e09f273616bba2a9b3fed143852a",
+        "bytes": 1199
+      },
+      "object": "objects/59c83d5238ab6f97b56044eb4cecb673c2a6e09f273616bba2a9b3fed143852a.ogg.br"
     },
     "audio/source/ui-news.ogg": {
       "sha256": "80e7297b1ff8b05bea1f22bea484bf3e725434e78860ddafc79f8af478df0d3d",
@@ -15444,26 +15492,26 @@
       "object": "objects/f26c6d34ff4b398ecbfd357da1b2b4ebf972def2a172e380df5745c745453991.ogg.br"
     },
     "audio/startup-source.json": {
-      "sha256": "dcb27426ab7a7b0597f7e2f6fd232060bf115fb0a8283b3ef200416017e2a846",
-      "bytes": 115484,
+      "sha256": "fea19509264f591ba2f97d7dffb51a92fa50611a602a43962d2a5acebbc1a1c9",
+      "bytes": 116641,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "07bce2e18498fdbc074dc74ce0317c47b3de73b1a21e4fb1b4670873c6de4112",
-        "bytes": 25928
+        "sha256": "7601bebd70c60963776e8907dbfcad62de2fc41d55ebe8d3a424e9809749c67a",
+        "bytes": 26207
       },
-      "object": "objects/07bce2e18498fdbc074dc74ce0317c47b3de73b1a21e4fb1b4670873c6de4112.json.br"
+      "object": "objects/7601bebd70c60963776e8907dbfcad62de2fc41d55ebe8d3a424e9809749c67a.json.br"
     },
     "audio/startup.bin": {
-      "sha256": "4ba3b1efc3eb50983305ce06727d9007d95911a6f8594a75b5a5b78df9e5fd17",
-      "bytes": 7656459,
+      "sha256": "6455ba99f9928da668c5b92f46a98f8f369e78259da0971c3709a130e9793cea",
+      "bytes": 7764814,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "c2d629e43435d99197d51ce6613d5a6d4ffc53048bfbf54f1059afc448735d3a",
-        "bytes": 6395217
+        "sha256": "8061859083828a947f917ef09653a7513c95ad071ea4f3b07a7fa9e23833dc1f",
+        "bytes": 6501361
       },
-      "object": "objects/c2d629e43435d99197d51ce6613d5a6d4ffc53048bfbf54f1059afc448735d3a.bin.br"
+      "object": "objects/8061859083828a947f917ef09653a7513c95ad071ea4f3b07a7fa9e23833dc1f.bin.br"
     },
     "audio/suppressor-1-silencerscrew1.ogg": {
       "sha256": "df6fd216b22f0869285152774ba9150b772eda491c4ac7e0ddc4e1c1f511a771",
@@ -16778,16 +16826,47 @@
       },
       "object": "objects/587e6c5978333e3ba9f083ebd02e517169173247fc6b61650600a63f02a164ba.json.br"
     },
-    "fonts/cs2/source.json": {
-      "sha256": "8b902a5746b01cd9c529c8711e3163670c4598e3fa96bd5b5c0c43c4602134a0",
-      "bytes": 20790,
+    "fonts/cs2/notosans-bold.woff2": {
+      "sha256": "cbed1fdc0efd38be24f4b917a6a7ee8fd04b7dfe37cc791cecb8c7b15f0aa7ac",
+      "bytes": 39468,
+      "object": "objects/cbed1fdc0efd38be24f4b917a6a7ee8fd04b7dfe37cc791cecb8c7b15f0aa7ac.woff2"
+    },
+    "fonts/cs2/notosans-bolditalic.woff2": {
+      "sha256": "0464f4e8e1f6deeab06d527823fd5d53903b83c2a2ddc0930c1a56c8644bc777",
+      "bytes": 37640,
+      "object": "objects/0464f4e8e1f6deeab06d527823fd5d53903b83c2a2ddc0930c1a56c8644bc777.woff2"
+    },
+    "fonts/cs2/notosans-italic.woff2": {
+      "sha256": "7085b1ba1f8dfae2a0d502bd7a83da568784f74abe4cf23c6f63eaa36c093e6f",
+      "bytes": 35860,
+      "object": "objects/7085b1ba1f8dfae2a0d502bd7a83da568784f74abe4cf23c6f63eaa36c093e6f.woff2"
+    },
+    "fonts/cs2/NotoSans-OFL.txt": {
+      "sha256": "5c4543d7fcc340e3be176ef0439f66011e63bf1083de3b5038c9601d3383eacc",
+      "bytes": 4363,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "50780cf1fd90b33ba8d168ec42f5758420cd53ed02238c5b093c77f7165f2e30",
-        "bytes": 2790
+        "sha256": "7b9d767e4ed4d947d1f8aaf4f59cba3852bf2292f66d23bfcff91b77deb2f205",
+        "bytes": 1420
       },
-      "object": "objects/50780cf1fd90b33ba8d168ec42f5758420cd53ed02238c5b093c77f7165f2e30.json.br"
+      "object": "objects/7b9d767e4ed4d947d1f8aaf4f59cba3852bf2292f66d23bfcff91b77deb2f205.txt.br"
+    },
+    "fonts/cs2/notosans-regular.woff2": {
+      "sha256": "d20d2800fa9310607d2ace2d9c5c8c824ba8a590589d41c00be632b90b98ae45",
+      "bytes": 39028,
+      "object": "objects/d20d2800fa9310607d2ace2d9c5c8c824ba8a590589d41c00be632b90b98ae45.woff2"
+    },
+    "fonts/cs2/source.json": {
+      "sha256": "0f7442802020e67370e83ddcca3b3647ac2717971fa560ee0dba9684679d2678",
+      "bytes": 21976,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "7dddee3b71d3d01cdfb1fa1843edaf13793101ec398b7e59c2cce5e70fecb831",
+        "bytes": 3203
+      },
+      "object": "objects/7dddee3b71d3d01cdfb1fa1843edaf13793101ec398b7e59c2cce5e70fecb831.json.br"
     },
     "fonts/cs2/stratum2-black.woff2": {
       "sha256": "e1ee290df62b919d17e06ab46a92afaddef9f8c3f41b9b43bccb3bc404136121",
@@ -24049,7 +24128,110 @@
       },
       "object": "objects/451416012691bcdad6cffbe535db59d665282cd30c59beb5d8f9625301a1d773.json.br"
     },
-    "models/inspection-lighting/dust2-color-correction.bin": {
+    "models/inspection-lighting/ancient_night-0.hdr.gz": {
+      "sha256": "7c571622b8e4378cdd0c36f56e7bb24e7ecf1ce2670bf11234ee995d45332424",
+      "bytes": 358159,
+      "decodedSha256": "417ff3875f6d5a447aa40b5dd76f9bb9152efaaaf2340d3fba27f9aace447dd0",
+      "object": "objects/7c571622b8e4378cdd0c36f56e7bb24e7ecf1ce2670bf11234ee995d45332424.gz"
+    },
+    "models/inspection-lighting/ancient_night-1.hdr.gz": {
+      "sha256": "996b9da7dd1a2a05d943a670dfaf5645b055e661ba8af42f4338350aef14522e",
+      "bytes": 378329,
+      "decodedSha256": "96670ad2e48503d5349116edc5cb154d9821249663908a928f472c699bea8fe5",
+      "object": "objects/996b9da7dd1a2a05d943a670dfaf5645b055e661ba8af42f4338350aef14522e.gz"
+    },
+    "models/inspection-lighting/ancient_night.lut.bin": {
+      "sha256": "634506e4b38589d578aa6325821b3bb2dfda31f2d8bb21674c1e46b830651329",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "456d21db4c71d75f37bdbe04a718027b8ea02b8978af71a837ed8050e6468238",
+        "bytes": 23406
+      },
+      "object": "objects/456d21db4c71d75f37bdbe04a718027b8ea02b8978af71a837ed8050e6468238.bin.br"
+    },
+    "models/inspection-lighting/ancient-0.hdr.gz": {
+      "sha256": "b53c6086573fed645c8dd83ead517b864b75facb4af796e4112f8999d6d1f431",
+      "bytes": 366114,
+      "decodedSha256": "ef001d241f72377658369e0bb1820c6c5b30c1f3a1ed4c0754319f3ac0647a6c",
+      "object": "objects/b53c6086573fed645c8dd83ead517b864b75facb4af796e4112f8999d6d1f431.gz"
+    },
+    "models/inspection-lighting/ancient-1.hdr.gz": {
+      "sha256": "96d148a4ef2122d4ef916f690168fbfc12a59c427b9faa25180244f0f04923dd",
+      "bytes": 382527,
+      "decodedSha256": "8cd5db93f1b53b052b80134a37f5f209499bcda2deee9477b90e9a7365ecbae0",
+      "object": "objects/96d148a4ef2122d4ef916f690168fbfc12a59c427b9faa25180244f0f04923dd.gz"
+    },
+    "models/inspection-lighting/ancient.lut.bin": {
+      "sha256": "634506e4b38589d578aa6325821b3bb2dfda31f2d8bb21674c1e46b830651329",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "456d21db4c71d75f37bdbe04a718027b8ea02b8978af71a837ed8050e6468238",
+        "bytes": 23406
+      },
+      "object": "objects/456d21db4c71d75f37bdbe04a718027b8ea02b8978af71a837ed8050e6468238.bin.br"
+    },
+    "models/inspection-lighting/anubis-0.hdr.gz": {
+      "sha256": "0a4c992e1ef19bed5347c3bdd6285585aa514e1074e8d07d07e342b2c754cfc0",
+      "bytes": 318683,
+      "decodedSha256": "b1304d9000eaaee2127c2d85e95e2ec0144c73e8c2951c472770c58b386e6235",
+      "object": "objects/0a4c992e1ef19bed5347c3bdd6285585aa514e1074e8d07d07e342b2c754cfc0.gz"
+    },
+    "models/inspection-lighting/anubis.lut.bin": {
+      "sha256": "b55983187b18dc1a03da597e130344ddad9df47b859280be9cf31e6871ed1de8",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "654775649b73b2433fe7ccb6d50ef52141b96adc8f6939febae3f21eae4f0f96",
+        "bytes": 22177
+      },
+      "object": "objects/654775649b73b2433fe7ccb6d50ef52141b96adc8f6939febae3f21eae4f0f96.bin.br"
+    },
+    "models/inspection-lighting/baggage-0.hdr.gz": {
+      "sha256": "72a73bb25eaa6922072ad0a02a4792c4637bb6bff1d35bbfb39048bc8db8505a",
+      "bytes": 312916,
+      "decodedSha256": "8476a11e4116e43599473e2587888c9c36707226042f75af36910ab02e337fb1",
+      "object": "objects/72a73bb25eaa6922072ad0a02a4792c4637bb6bff1d35bbfb39048bc8db8505a.gz"
+    },
+    "models/inspection-lighting/baggage.lut.bin": {
+      "sha256": "7e4fc63ceccbacd9f055aefe3ab2b0bc4c7a7af7bc9d94884740ee1dd22ab185",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "ea7446063b6abaf4bf41594c2c153d307f3a2d707b0bdf38617ddf94bcbefe4a",
+        "bytes": 25703
+      },
+      "object": "objects/ea7446063b6abaf4bf41594c2c153d307f3a2d707b0bdf38617ddf94bcbefe4a.bin.br"
+    },
+    "models/inspection-lighting/cache-0.hdr.gz": {
+      "sha256": "d3b476c3836657bad213a1bb241b89835a8db37b50fbb756cf6efc5e7759325d",
+      "bytes": 366955,
+      "decodedSha256": "89a24022d7d7b107c5757a599b3750b97c5d0a0cd242352fa9426cb0c2041bd9",
+      "object": "objects/d3b476c3836657bad213a1bb241b89835a8db37b50fbb756cf6efc5e7759325d.gz"
+    },
+    "models/inspection-lighting/cache.lut.bin": {
+      "sha256": "24891f414209c1e7be186c0558ba23fc4916275bfd04288174e115eb44a5ead7",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "6878065761740b8da0bda49ee3d1814dc066313aa197b0b3f285200450bb9b4e",
+        "bytes": 26450
+      },
+      "object": "objects/6878065761740b8da0bda49ee3d1814dc066313aa197b0b3f285200450bb9b4e.bin.br"
+    },
+    "models/inspection-lighting/dust2-0.hdr.gz": {
+      "sha256": "b31fc6ec0e411ac4f25a101ec6813dee3d652cb729d67196144ae20c67ebb8fb",
+      "bytes": 303321,
+      "decodedSha256": "d3051c791bbb5e2556d4b85cd673ef533f9723040883c7b2d229e8f64be388d4",
+      "object": "objects/b31fc6ec0e411ac4f25a101ec6813dee3d652cb729d67196144ae20c67ebb8fb.gz"
+    },
+    "models/inspection-lighting/dust2.lut.bin": {
       "sha256": "bd4d38bc13fcb4c53ec6d19e0ca37428332d0ab264198b561085b18f5c2d7c01",
       "bytes": 131072,
       "transport": {
@@ -24060,49 +24242,180 @@
       },
       "object": "objects/3ce5b50821d7e861bf491b3373b514f8f14577b321bf5d6df049d391ebe8dd70.bin.br"
     },
-    "models/inspection-lighting/dust2-profiles.json": {
-      "sha256": "55b1e5c6d63564da3d04fca1d7f91e46de9ec4611570c3995610af49f5102d99",
-      "bytes": 18475,
-      "transport": {
-        "encoding": "br",
-        "quality": 11,
-        "sha256": "1595542b418a69f12dced5234a69e91efe2437b8f9abeb550a6e2810d2c78bd3",
-        "bytes": 2298
-      },
-      "object": "objects/1595542b418a69f12dced5234a69e91efe2437b8f9abeb550a6e2810d2c78bd3.json.br"
+    "models/inspection-lighting/inferno-0.hdr.gz": {
+      "sha256": "745445d054eedff5582b42e5c71e4ee3594a3c724b7ba3728ad5191734e40114",
+      "bytes": 369549,
+      "decodedSha256": "c90db3af2f3bab1a28882aceb552e369d4333d76bf2f09b23f08edadb8014f3e",
+      "object": "objects/745445d054eedff5582b42e5c71e4ee3594a3c724b7ba3728ad5191734e40114.gz"
     },
-    "models/inspection-lighting/dust2-reflection.exr": {
-      "sha256": "1915425933a3862d198c51d7eef6cd966bb62ccc9307a22430525404207010b8",
-      "bytes": 1386787,
+    "models/inspection-lighting/inferno.lut.bin": {
+      "sha256": "eca7ac14e07cc8b5bd7a0a3ad3e324b791b193f7ef616cdd11c904fc3300f499",
+      "bytes": 131072,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "e87310c2e3963b2c0f6c5b0ff997ae436c3b70f0844e92ff5b18fee76ca81c5c",
-        "bytes": 1385692
+        "sha256": "e92c3e3381d584542bbce11b3c1f2333e213a884803d06838d6f92a7c9d18199",
+        "bytes": 27767
       },
-      "object": "objects/e87310c2e3963b2c0f6c5b0ff997ae436c3b70f0844e92ff5b18fee76ca81c5c.exr.br"
+      "object": "objects/e92c3e3381d584542bbce11b3c1f2333e213a884803d06838d6f92a7c9d18199.bin.br"
+    },
+    "models/inspection-lighting/italy-0.hdr.gz": {
+      "sha256": "5b3e3c7c2d5415812c1c2dc6b62a3a0c753bf1f64e491a4bda1d52b395cb19f0",
+      "bytes": 375170,
+      "decodedSha256": "ccc05ee8d27c33cc4df9a37742fdf12b0aee6af8df899cee0106063b85f6b59f",
+      "object": "objects/5b3e3c7c2d5415812c1c2dc6b62a3a0c753bf1f64e491a4bda1d52b395cb19f0.gz"
+    },
+    "models/inspection-lighting/italy.lut.bin": {
+      "sha256": "f2160716cc79b8029b4b9b80e1a9357238ae9b979bc70c98e61b7fc6e05f5a84",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "8a6fbe31c589f1281abf65e5cbee26e519396dad6c06cd90aec82113baa18068",
+        "bytes": 16757
+      },
+      "object": "objects/8a6fbe31c589f1281abf65e5cbee26e519396dad6c06cd90aec82113baa18068.bin.br"
+    },
+    "models/inspection-lighting/mirage-0.hdr.gz": {
+      "sha256": "d2802b91c016fa6e28dc321eb265e1b0448392b288e2f4cbffb170850f3a499b",
+      "bytes": 265857,
+      "decodedSha256": "26ebb60d794fe87b3dfb74f6be4c8e5e790e43cabf85c84eb27bb8242a9b02c0",
+      "object": "objects/d2802b91c016fa6e28dc321eb265e1b0448392b288e2f4cbffb170850f3a499b.gz"
+    },
+    "models/inspection-lighting/mirage.lut.bin": {
+      "sha256": "7afba5583e414c7f704012b3f24288e1d57a1c5144d713d51e2945e6fd5b2bfe",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "4748155c10ed54d6aab01d51a9e3faf7d640216ba75a74e30eef3b6bd907d051",
+        "bytes": 24454
+      },
+      "object": "objects/4748155c10ed54d6aab01d51a9e3faf7d640216ba75a74e30eef3b6bd907d051.bin.br"
+    },
+    "models/inspection-lighting/nuke-2.hdr.gz": {
+      "sha256": "25b3920598756edaa1d139c0703f5fba00b61216fd681dfc5061b5e383781bed",
+      "bytes": 348042,
+      "decodedSha256": "1c2a02c4807e96898f5a60615e543009d3a7df2e28144da6b375f0a934438469",
+      "object": "objects/25b3920598756edaa1d139c0703f5fba00b61216fd681dfc5061b5e383781bed.gz"
+    },
+    "models/inspection-lighting/nuke.lut.bin": {
+      "sha256": "cb879308b8431b5eebfcf7532870ac39411170eb325248bd76f2afd15ca28779",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f08d3dbb3ce2a42dc4e6c800e70c4b20d26e0bfdc6931f6e9aa46d67ef28fc06",
+        "bytes": 29135
+      },
+      "object": "objects/f08d3dbb3ce2a42dc4e6c800e70c4b20d26e0bfdc6931f6e9aa46d67ef28fc06.bin.br"
+    },
+    "models/inspection-lighting/office-0.hdr.gz": {
+      "sha256": "171ea2af65adc972a023a57cdd3fc8284bbccc96ef1913a82639f4a93bcad7d7",
+      "bytes": 326699,
+      "decodedSha256": "d106229d532ae678cafdec7f7e4d32b6f8db96939d133bd38bb0e077c7845274",
+      "object": "objects/171ea2af65adc972a023a57cdd3fc8284bbccc96ef1913a82639f4a93bcad7d7.gz"
+    },
+    "models/inspection-lighting/office.lut.bin": {
+      "sha256": "4f37810c9f5c549f61d151d220ec43c28ffc61085a5c7f205643a0e6f4e5a5e1",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "7abf2416cdb06a2b37761a213d000384368f298d105155a5a0cfcaffd3b7ffb3",
+        "bytes": 24902
+      },
+      "object": "objects/7abf2416cdb06a2b37761a213d000384368f298d105155a5a0cfcaffd3b7ffb3.bin.br"
+    },
+    "models/inspection-lighting/overpass-0.hdr.gz": {
+      "sha256": "447d312b8c88051ff13c8496dd5c32e5116de0e31717d32f34eca04b6591c724",
+      "bytes": 265856,
+      "decodedSha256": "c601ddb2f8332c0e035f650cecf8624a0321d882ed3211d9ae9f405c36fa928e",
+      "object": "objects/447d312b8c88051ff13c8496dd5c32e5116de0e31717d32f34eca04b6591c724.gz"
     },
     "models/inspection-lighting/README.md": {
-      "sha256": "a3043a3da690d4b31b4189120a3ddd7e99068b9ceb282782d51ef0334134c6a1",
-      "bytes": 4316,
+      "sha256": "7618ac37a913d46027d21df3be023710c756f8a919a7717659be045e94d741fa",
+      "bytes": 1742,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "9ecd9e1c1e988294097204daea985259e42d6f6c3ca6d3c7b9d702eb0cc03acd",
-        "bytes": 1727
+        "sha256": "b3d491fa4f09f5fe42d50775ff6cfa9bec155ce1d92fd84280f6eb891c2eb9d0",
+        "bytes": 781
       },
-      "object": "objects/9ecd9e1c1e988294097204daea985259e42d6f6c3ca6d3c7b9d702eb0cc03acd.md.br"
+      "object": "objects/b3d491fa4f09f5fe42d50775ff6cfa9bec155ce1d92fd84280f6eb891c2eb9d0.md.br"
+    },
+    "models/inspection-lighting/scenes.json": {
+      "sha256": "8f7a816acc1fecf95fef380bb64887e4837b9ebae136efd8e35f32124bdac47a",
+      "bytes": 36798,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "84686c537afae15841aec4110c1b645a481e8ad817edff893e038e2ca9760b34",
+        "bytes": 5673
+      },
+      "object": "objects/84686c537afae15841aec4110c1b645a481e8ad817edff893e038e2ca9760b34.json.br"
     },
     "models/inspection-lighting/source.json": {
-      "sha256": "422b60a12fea38bca90f2f3f1cf408afc1093455c51c1cd509d8a6c78b9b3d86",
-      "bytes": 10632,
+      "sha256": "14357c730a02d23733455dcce2a9ecba22ad26db1e607512f2aa7c82c1988d99",
+      "bytes": 25691,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "3bb68e290c264dc4ee92bb1c08640068c53976046daa622c1e80a24e935c1083",
-        "bytes": 2735
+        "sha256": "b97d76e04b33d0edb09f0f7fc48270dbd234675bbbdc0cefd47bedf61046e2bb",
+        "bytes": 9124
       },
-      "object": "objects/3bb68e290c264dc4ee92bb1c08640068c53976046daa622c1e80a24e935c1083.json.br"
+      "object": "objects/b97d76e04b33d0edb09f0f7fc48270dbd234675bbbdc0cefd47bedf61046e2bb.json.br"
+    },
+    "models/inspection-lighting/train-0.hdr.gz": {
+      "sha256": "5e4055123be254d90aabedf64e63a8ff74ff1da52bb56930e9c2fe75189dba7e",
+      "bytes": 358593,
+      "decodedSha256": "eefd32258a9d7a0f8517fabf7b830cf29e727e25c4b5a29d6135c55d002a84b7",
+      "object": "objects/5e4055123be254d90aabedf64e63a8ff74ff1da52bb56930e9c2fe75189dba7e.gz"
+    },
+    "models/inspection-lighting/train.lut.bin": {
+      "sha256": "a246b9649ffecf9a4d29005161f4d5eaf431750dc5780725ff16247255b07e89",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "2db905c040b69a35f39ae91344650c0df571077425d79d19481a796752c5261e",
+        "bytes": 27578
+      },
+      "object": "objects/2db905c040b69a35f39ae91344650c0df571077425d79d19481a796752c5261e.bin.br"
+    },
+    "models/inspection-lighting/vertigo-0.hdr.gz": {
+      "sha256": "c50d5fd17098f4a6432f73b9b9d39ed84b310eef81ce6a3c61c9847f664657d1",
+      "bytes": 281639,
+      "decodedSha256": "b14532e8ddd0c5e9d0a71ce728055138576ff628b2864027e7b88b6fc6067225",
+      "object": "objects/c50d5fd17098f4a6432f73b9b9d39ed84b310eef81ce6a3c61c9847f664657d1.gz"
+    },
+    "models/inspection-lighting/vertigo.lut.bin": {
+      "sha256": "b3414747782222044a75627fdff26d87e12abfa991f4da95c4b6519cfcc881b1",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "44b29be8e3d0b5919339277c0e8e7ef7e8598090f18c45eddb0039a0f36fe2a6",
+        "bytes": 27711
+      },
+      "object": "objects/44b29be8e3d0b5919339277c0e8e7ef7e8598090f18c45eddb0039a0f36fe2a6.bin.br"
+    },
+    "models/inspection-lighting/warehouse-0.hdr.gz": {
+      "sha256": "09976ff6205ed1c661dff222cd80e436c34cce886d76ea6682f3b432954223e9",
+      "bytes": 340064,
+      "decodedSha256": "31af8538c0852dff125bd4d11e3840eb922446eb655a5652197a6b06202f224c",
+      "object": "objects/09976ff6205ed1c661dff222cd80e436c34cce886d76ea6682f3b432954223e9.gz"
+    },
+    "models/inspection-lighting/warehouse.lut.bin": {
+      "sha256": "64a232da2ba27763869770715f37e360cfddda96dec85ba92cdc850f2316db99",
+      "bytes": 131072,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "2975d73b2ccc501361c504e2a321be9b3519fb60b32eb4fbc745f0d6cf04bbbe",
+        "bytes": 19537
+      },
+      "object": "objects/2975d73b2ccc501361c504e2a321be9b3519fb60b32eb4fbc745f0d6cf04bbbe.bin.br"
     },
     "models/m4a1_s.glb.gz": {
       "sha256": "85e3d30b2dd3ba7fd86af3c5886e296eef1651a50dcf2254e12d4dbbd128cac6",
@@ -157547,6 +157860,17 @@
       },
       "object": "objects/fbee3a56e5fc512fe5f544947e94576a8a395ba611109b8cfec1cd0c3c6fe989.svg.br"
     },
+    "ui/inspect/ct_silhouette.svg": {
+      "sha256": "34bde1e4140faa22194ab2d61da16c50919a25a4e7812c426013ca2f97aa9ed7",
+      "bytes": 5400,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "944bfc2c577027221511442a5b8edc08a39f0ea498e52bd243cdbd80ac5379e9",
+        "bytes": 1954
+      },
+      "object": "objects/944bfc2c577027221511442a5b8edc08a39f0ea498e52bd243cdbd80ac5379e9.svg.br"
+    },
     "ui/inspect/defeat_anim.svg": {
       "sha256": "3a6cf90ae876fdf1be96e4720bbb57efc3c9c5c1b0a1d4b12b55a1195d011d90",
       "bytes": 9113,
@@ -157557,6 +157881,17 @@
         "bytes": 3048
       },
       "object": "objects/b06d198a948ad82247f9e2e5623af3eed7fd319fcd12b9c1cfa02e1d70f372da.svg.br"
+    },
+    "ui/inspect/first_person.svg": {
+      "sha256": "a8ac7e981fad3207017db1c42473f24e4d8ca87dc4db61cf936a36a592006974",
+      "bytes": 6527,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "89fe2d48bbd9d168aaa9a7f86ab4cc926bc3d55f3b63c6cb3e3c5afa67119611",
+        "bytes": 2372
+      },
+      "object": "objects/89fe2d48bbd9d168aaa9a7f86ab4cc926bc3d55f3b63c6cb3e3c5afa67119611.svg.br"
     },
     "ui/inspect/info.svg": {
       "sha256": "e2d4997ff638e241aa6f5866ebbb0d8348b052f8cd523d90e32eed7d6c6aba07",
@@ -157569,16 +157904,1099 @@
       },
       "object": "objects/b5f20dea380741c6a707e659574f32ed355f9ae069dcbff50519acce4ed3498c.svg.br"
     },
-    "ui/inspect/source.json": {
-      "sha256": "9ac5d09349a0e7b3fac3266f9c6ea1646c55a0a6657c7108d5eabe9d5774ab1e",
-      "bytes": 1094,
+    "ui/inspect/moreoptions.svg": {
+      "sha256": "6f8eccfea3551dbccb5feb3dc554f9ff34b4042ac41a7963c4394b9d1718b0bf",
+      "bytes": 659,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "4c66a7d6283fa34d7b89939c9d3906b31c5a17882a4da204da5ff723aab85531",
-        "bytes": 492
+        "sha256": "54abe2b68e0be3db09f422d96de9e8c95cdcf24113c69e26180e1caacc856a66",
+        "bytes": 308
       },
-      "object": "objects/4c66a7d6283fa34d7b89939c9d3906b31c5a17882a4da204da5ff723aab85531.json.br"
+      "object": "objects/54abe2b68e0be3db09f422d96de9e8c95cdcf24113c69e26180e1caacc856a66.svg.br"
+    },
+    "ui/inspect/p250.svg": {
+      "sha256": "4d5fe1ee88db7bd595480150139359ae952b5fbe9163e1611e90d920f04a4587",
+      "bytes": 20461,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "caa6900f27bac518a55e004022206eaef2235995e053cf442eb315206bc9e2ba",
+        "bytes": 4083
+      },
+      "object": "objects/caa6900f27bac518a55e004022206eaef2235995e053cf442eb315206bc9e2ba.svg.br"
+    },
+    "ui/inspect/picture.svg": {
+      "sha256": "826d1091a3b72dc23cb75f1663da020da89b237a2ea05627deacc11ef0854f7f",
+      "bytes": 859,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "f95b88652bbe92f5b5baf043d439a0b0cf0a0a0922725f7d6ea0dc25e410721e",
+        "bytes": 409
+      },
+      "object": "objects/f95b88652bbe92f5b5baf043d439a0b0cf0a0a0922725f7d6ea0dc25e410721e.svg.br"
+    },
+    "ui/inspect/scenery/ancient_night-agent.webp": {
+      "sha256": "12ba1727153793235196c50ebf9c8c442dec1c7644db7f469a64f0876b44c290",
+      "bytes": 184270,
+      "object": "objects/12ba1727153793235196c50ebf9c8c442dec1c7644db7f469a64f0876b44c290.webp"
+    },
+    "ui/inspect/scenery/ancient_night-character.webp": {
+      "sha256": "98d67a3e35e5d35f8c46312f06bbb3c2254e6dae1b47b938491cfe768c85a807",
+      "bytes": 184588,
+      "object": "objects/98d67a3e35e5d35f8c46312f06bbb3c2254e6dae1b47b938491cfe768c85a807.webp"
+    },
+    "ui/inspect/scenery/ancient_night-gloves.webp": {
+      "sha256": "228f296f507943ea5b842593d7971eda962aab4b87a9bbaee605f11e9d3fda6b",
+      "bytes": 271280,
+      "object": "objects/228f296f507943ea5b842593d7971eda962aab4b87a9bbaee605f11e9d3fda6b.webp"
+    },
+    "ui/inspect/scenery/ancient_night-melee-look.webp": {
+      "sha256": "07c2d6c82198ac8a7032a0e58572ffe71492e0c0e0653d687c78910952316950",
+      "bytes": 415784,
+      "object": "objects/07c2d6c82198ac8a7032a0e58572ffe71492e0c0e0653d687c78910952316950.webp"
+    },
+    "ui/inspect/scenery/ancient_night-melee.webp": {
+      "sha256": "f3bc2a3423b47f377fc13f6ffbba4809b50d1b6beb2b37c20285ff56b583c356",
+      "bytes": 194332,
+      "object": "objects/f3bc2a3423b47f377fc13f6ffbba4809b50d1b6beb2b37c20285ff56b583c356.webp"
+    },
+    "ui/inspect/scenery/ancient_night-music.webp": {
+      "sha256": "6125eff4643abcd182bc2e5b52a6f49fbfb1a224b2d721c58f8292748af6bca7",
+      "bytes": 201634,
+      "object": "objects/6125eff4643abcd182bc2e5b52a6f49fbfb1a224b2d721c58f8292748af6bca7.webp"
+    },
+    "ui/inspect/scenery/ancient_night-weapon-0.webp": {
+      "sha256": "a1c2ac2e74e32c4921aa16ec59ff62d5aac2d967ad8bcd0938e3a75c1e801954",
+      "bytes": 224606,
+      "object": "objects/a1c2ac2e74e32c4921aa16ec59ff62d5aac2d967ad8bcd0938e3a75c1e801954.webp"
+    },
+    "ui/inspect/scenery/ancient_night-weapon-2.webp": {
+      "sha256": "e99623f8ba99285ce47aaa91171d0d5ef32875812aef698d9b934f3ae90e9f61",
+      "bytes": 227252,
+      "object": "objects/e99623f8ba99285ce47aaa91171d0d5ef32875812aef698d9b934f3ae90e9f61.webp"
+    },
+    "ui/inspect/scenery/ancient_night-weapon-3.webp": {
+      "sha256": "a80cb6080decbc41a38f989e269945a8749b4c4c7f4f44fd3ca41238c9e4337c",
+      "bytes": 227122,
+      "object": "objects/a80cb6080decbc41a38f989e269945a8749b4c4c7f4f44fd3ca41238c9e4337c.webp"
+    },
+    "ui/inspect/scenery/ancient_night-weapon-4.webp": {
+      "sha256": "9ffd37107ee1f8817c024981a407146eb02b88a4ce6b74a12da17f99e3cef867",
+      "bytes": 226212,
+      "object": "objects/9ffd37107ee1f8817c024981a407146eb02b88a4ce6b74a12da17f99e3cef867.webp"
+    },
+    "ui/inspect/scenery/ancient_night-weapon-5.webp": {
+      "sha256": "e56593435be09c593d953aacc89776ca2c0fb6145e23c17d2dd2ab7c6f60d763",
+      "bytes": 222444,
+      "object": "objects/e56593435be09c593d953aacc89776ca2c0fb6145e23c17d2dd2ab7c6f60d763.webp"
+    },
+    "ui/inspect/scenery/ancient_night-weapon-6.webp": {
+      "sha256": "5eaf656494d92f71cecafecf9e7ab0959a2f362bcaf232ea834b8fd01204e5ed",
+      "bytes": 221562,
+      "object": "objects/5eaf656494d92f71cecafecf9e7ab0959a2f362bcaf232ea834b8fd01204e5ed.webp"
+    },
+    "ui/inspect/scenery/ancient_night-weapon-7.webp": {
+      "sha256": "2b7fea9b856a14fb572b40f8718268a2dd483ae8b3adeb3c4223abee68efac29",
+      "bytes": 222682,
+      "object": "objects/2b7fea9b856a14fb572b40f8718268a2dd483ae8b3adeb3c4223abee68efac29.webp"
+    },
+    "ui/inspect/scenery/ancient_night-weapon-look.webp": {
+      "sha256": "02240ed1ebe06f92c7136b8c6fcc110c3e5095a46f1d623218c91caa3e103b90",
+      "bytes": 412944,
+      "object": "objects/02240ed1ebe06f92c7136b8c6fcc110c3e5095a46f1d623218c91caa3e103b90.webp"
+    },
+    "ui/inspect/scenery/ancient-agent.webp": {
+      "sha256": "6458768eefa589e7cedb098d3903ac928553e32334f8b1207620bcc08d0ca019",
+      "bytes": 172674,
+      "object": "objects/6458768eefa589e7cedb098d3903ac928553e32334f8b1207620bcc08d0ca019.webp"
+    },
+    "ui/inspect/scenery/ancient-character.webp": {
+      "sha256": "1d3cd29410158a0031c66a9fa3e0ce22b415c2cd774f92584737b8a489030156",
+      "bytes": 170256,
+      "object": "objects/1d3cd29410158a0031c66a9fa3e0ce22b415c2cd774f92584737b8a489030156.webp"
+    },
+    "ui/inspect/scenery/ancient-gloves.webp": {
+      "sha256": "bdf4b2ee99ff49bea9ec4c0f430252ef581f16dbe36e31a7fea83245958dfa25",
+      "bytes": 226588,
+      "object": "objects/bdf4b2ee99ff49bea9ec4c0f430252ef581f16dbe36e31a7fea83245958dfa25.webp"
+    },
+    "ui/inspect/scenery/ancient-melee-look.webp": {
+      "sha256": "3dd47b7f988862afeb7d27ec43d7d0c6bb3666845afec0e4d6f3974984e3e164",
+      "bytes": 526646,
+      "object": "objects/3dd47b7f988862afeb7d27ec43d7d0c6bb3666845afec0e4d6f3974984e3e164.webp"
+    },
+    "ui/inspect/scenery/ancient-melee.webp": {
+      "sha256": "d8cdd8dd8b475e9c4ea68a14f1e91fc4b3b125802842478c373c741abe1e019e",
+      "bytes": 149256,
+      "object": "objects/d8cdd8dd8b475e9c4ea68a14f1e91fc4b3b125802842478c373c741abe1e019e.webp"
+    },
+    "ui/inspect/scenery/ancient-music.webp": {
+      "sha256": "f0d86becd9d754505448e3f445c42c82d6b669d55c0d18a191f60d9c5f08f174",
+      "bytes": 180278,
+      "object": "objects/f0d86becd9d754505448e3f445c42c82d6b669d55c0d18a191f60d9c5f08f174.webp"
+    },
+    "ui/inspect/scenery/ancient-weapon-0.webp": {
+      "sha256": "d20b30102ab129e997120ce524850dad2d636398e1f80a6aefd984e88e1bee4a",
+      "bytes": 174578,
+      "object": "objects/d20b30102ab129e997120ce524850dad2d636398e1f80a6aefd984e88e1bee4a.webp"
+    },
+    "ui/inspect/scenery/ancient-weapon-2.webp": {
+      "sha256": "2d600b8015ebd559d706badde0aced6b5899d63e9acb96982c3b05d1cfa23d2f",
+      "bytes": 171820,
+      "object": "objects/2d600b8015ebd559d706badde0aced6b5899d63e9acb96982c3b05d1cfa23d2f.webp"
+    },
+    "ui/inspect/scenery/ancient-weapon-3.webp": {
+      "sha256": "e7dbcc1982f2e2d62c1820ec5c42765c058ce5ce8a31e71a537215e955f4a1bb",
+      "bytes": 175032,
+      "object": "objects/e7dbcc1982f2e2d62c1820ec5c42765c058ce5ce8a31e71a537215e955f4a1bb.webp"
+    },
+    "ui/inspect/scenery/ancient-weapon-4.webp": {
+      "sha256": "8521177f8327954e129d79cda8dcd93cfa50477b242179244aa53df2892838ae",
+      "bytes": 173054,
+      "object": "objects/8521177f8327954e129d79cda8dcd93cfa50477b242179244aa53df2892838ae.webp"
+    },
+    "ui/inspect/scenery/ancient-weapon-5.webp": {
+      "sha256": "a4a4364b691211816f2713fcf25d5eac229f9b932713d77f3a526fa5bc4a2fe6",
+      "bytes": 175118,
+      "object": "objects/a4a4364b691211816f2713fcf25d5eac229f9b932713d77f3a526fa5bc4a2fe6.webp"
+    },
+    "ui/inspect/scenery/ancient-weapon-6.webp": {
+      "sha256": "14634d03178603198ef05c3d5a4f2e89f865d0eed91c77ee0f285429236d54fa",
+      "bytes": 160836,
+      "object": "objects/14634d03178603198ef05c3d5a4f2e89f865d0eed91c77ee0f285429236d54fa.webp"
+    },
+    "ui/inspect/scenery/ancient-weapon-7.webp": {
+      "sha256": "0785168380d9e8b28fbc6a72ef8eda37385851ec5600bfc950f5f14508fc76c3",
+      "bytes": 161074,
+      "object": "objects/0785168380d9e8b28fbc6a72ef8eda37385851ec5600bfc950f5f14508fc76c3.webp"
+    },
+    "ui/inspect/scenery/ancient-weapon-look.webp": {
+      "sha256": "990bf9c138ff28e30b36e085a9e5c7af25fc008821ab2725f78f0aa74c5d0d71",
+      "bytes": 547242,
+      "object": "objects/990bf9c138ff28e30b36e085a9e5c7af25fc008821ab2725f78f0aa74c5d0d71.webp"
+    },
+    "ui/inspect/scenery/anubis-agent.webp": {
+      "sha256": "b6bd33bfc16d41438fcaa6f04ab133459d936c23aa7e7dab812709941a797a07",
+      "bytes": 121938,
+      "object": "objects/b6bd33bfc16d41438fcaa6f04ab133459d936c23aa7e7dab812709941a797a07.webp"
+    },
+    "ui/inspect/scenery/anubis-character.webp": {
+      "sha256": "9a8ea406cb2edb52af0266e9ae76d0650521d37cf75c08385f52738d2540f5b0",
+      "bytes": 134760,
+      "object": "objects/9a8ea406cb2edb52af0266e9ae76d0650521d37cf75c08385f52738d2540f5b0.webp"
+    },
+    "ui/inspect/scenery/anubis-gloves.webp": {
+      "sha256": "c1c5da5919a91a32a65c739656ff1d90a6cb9b7f3133ac302b1dfe864652a948",
+      "bytes": 109012,
+      "object": "objects/c1c5da5919a91a32a65c739656ff1d90a6cb9b7f3133ac302b1dfe864652a948.webp"
+    },
+    "ui/inspect/scenery/anubis-melee-look.webp": {
+      "sha256": "3e7f7101e42d53b7f3d64ea561c2d6a0b0b2f543cdbf961065da523f647dbb92",
+      "bytes": 328912,
+      "object": "objects/3e7f7101e42d53b7f3d64ea561c2d6a0b0b2f543cdbf961065da523f647dbb92.webp"
+    },
+    "ui/inspect/scenery/anubis-melee.webp": {
+      "sha256": "c27f983efb957efe204b0eb8618d4b2b0d7a9b0b3b7db520333089dc99e81192",
+      "bytes": 98006,
+      "object": "objects/c27f983efb957efe204b0eb8618d4b2b0d7a9b0b3b7db520333089dc99e81192.webp"
+    },
+    "ui/inspect/scenery/anubis-music.webp": {
+      "sha256": "05acd479f30cd489198636cefe7b2b5864003714ea43163cf9cea302912f4bf3",
+      "bytes": 91496,
+      "object": "objects/05acd479f30cd489198636cefe7b2b5864003714ea43163cf9cea302912f4bf3.webp"
+    },
+    "ui/inspect/scenery/anubis-weapon-0.webp": {
+      "sha256": "34e6e99afefd4e9ba5f6229c67f5fd557b86d82fe2b2c2296b1d06173f1423f1",
+      "bytes": 97200,
+      "object": "objects/34e6e99afefd4e9ba5f6229c67f5fd557b86d82fe2b2c2296b1d06173f1423f1.webp"
+    },
+    "ui/inspect/scenery/anubis-weapon-2.webp": {
+      "sha256": "d84a934e44ee6c6245e363e38d10a9b5b68aa5ff9150684c600d76005dd1d520",
+      "bytes": 99264,
+      "object": "objects/d84a934e44ee6c6245e363e38d10a9b5b68aa5ff9150684c600d76005dd1d520.webp"
+    },
+    "ui/inspect/scenery/anubis-weapon-3.webp": {
+      "sha256": "6de26df0799b0493834119479fdec3ee038d7a878d42ab7ae4ee9dd992986a68",
+      "bytes": 97694,
+      "object": "objects/6de26df0799b0493834119479fdec3ee038d7a878d42ab7ae4ee9dd992986a68.webp"
+    },
+    "ui/inspect/scenery/anubis-weapon-4.webp": {
+      "sha256": "7822208e994b0268653f78802f603daa804f9862cb04b8fe8d4c84bf2620905b",
+      "bytes": 98494,
+      "object": "objects/7822208e994b0268653f78802f603daa804f9862cb04b8fe8d4c84bf2620905b.webp"
+    },
+    "ui/inspect/scenery/anubis-weapon-5.webp": {
+      "sha256": "baaee343ab64265babb4c82e282cda56f3421702b0f3c94c5aa2f5c1a043ed49",
+      "bytes": 97350,
+      "object": "objects/baaee343ab64265babb4c82e282cda56f3421702b0f3c94c5aa2f5c1a043ed49.webp"
+    },
+    "ui/inspect/scenery/anubis-weapon-6.webp": {
+      "sha256": "3780a649a75733808349a1fb0b6720a9d32752b92d06e0209bb2605fc309bc32",
+      "bytes": 104276,
+      "object": "objects/3780a649a75733808349a1fb0b6720a9d32752b92d06e0209bb2605fc309bc32.webp"
+    },
+    "ui/inspect/scenery/anubis-weapon-7.webp": {
+      "sha256": "84e9e697156961dfb3eb198f8b8bc30438275d6b9a40088448a905c3a882a773",
+      "bytes": 103914,
+      "object": "objects/84e9e697156961dfb3eb198f8b8bc30438275d6b9a40088448a905c3a882a773.webp"
+    },
+    "ui/inspect/scenery/anubis-weapon-look.webp": {
+      "sha256": "3f827b49bd7ebb461080b7cfac1bd7a304e5c74db52be3857a50df5f1e19869c",
+      "bytes": 331324,
+      "object": "objects/3f827b49bd7ebb461080b7cfac1bd7a304e5c74db52be3857a50df5f1e19869c.webp"
+    },
+    "ui/inspect/scenery/baggage-agent.webp": {
+      "sha256": "eb2c4869f46ff6ccede22d7da755a43ce6dae5cb85965586d67ca8d71a724eda",
+      "bytes": 135278,
+      "object": "objects/eb2c4869f46ff6ccede22d7da755a43ce6dae5cb85965586d67ca8d71a724eda.webp"
+    },
+    "ui/inspect/scenery/baggage-character.webp": {
+      "sha256": "e3d7933a1548de254e312c1f120b720f840e618238f645a11550a3e3f8ceac95",
+      "bytes": 132268,
+      "object": "objects/e3d7933a1548de254e312c1f120b720f840e618238f645a11550a3e3f8ceac95.webp"
+    },
+    "ui/inspect/scenery/baggage-gloves.webp": {
+      "sha256": "a30dbe27f24a1603f7b3a8ec3775589f95e681f15ad8b4620a0bfaa3360c9506",
+      "bytes": 134494,
+      "object": "objects/a30dbe27f24a1603f7b3a8ec3775589f95e681f15ad8b4620a0bfaa3360c9506.webp"
+    },
+    "ui/inspect/scenery/baggage-melee-look.webp": {
+      "sha256": "67c62b436433e39585a7ad791a41a7d23d449ca2268798a63f51e78df46771bd",
+      "bytes": 224168,
+      "object": "objects/67c62b436433e39585a7ad791a41a7d23d449ca2268798a63f51e78df46771bd.webp"
+    },
+    "ui/inspect/scenery/baggage-melee.webp": {
+      "sha256": "bbb7ba6e7c28ddb35ab087915f512d3eab9270879d9cccbf01e1674ea5559697",
+      "bytes": 107564,
+      "object": "objects/bbb7ba6e7c28ddb35ab087915f512d3eab9270879d9cccbf01e1674ea5559697.webp"
+    },
+    "ui/inspect/scenery/baggage-music.webp": {
+      "sha256": "afcad66ab758e405afa76f821096f1d1b03069314f7eca4304e9927a9857be98",
+      "bytes": 114860,
+      "object": "objects/afcad66ab758e405afa76f821096f1d1b03069314f7eca4304e9927a9857be98.webp"
+    },
+    "ui/inspect/scenery/baggage-weapon-0.webp": {
+      "sha256": "2f2cd22567c6b663108d30e15adee9c80905f7b12cbbc8e3950daf1c8587de62",
+      "bytes": 140070,
+      "object": "objects/2f2cd22567c6b663108d30e15adee9c80905f7b12cbbc8e3950daf1c8587de62.webp"
+    },
+    "ui/inspect/scenery/baggage-weapon-2.webp": {
+      "sha256": "4b56e0944a67a88d7c331bc3079bf85f342518d64ae26030a8a1218464270ddf",
+      "bytes": 130972,
+      "object": "objects/4b56e0944a67a88d7c331bc3079bf85f342518d64ae26030a8a1218464270ddf.webp"
+    },
+    "ui/inspect/scenery/baggage-weapon-3.webp": {
+      "sha256": "aa254378e0f1516827da637333bf7e05e17cff8e542a1b0b86577bf48771d22c",
+      "bytes": 129712,
+      "object": "objects/aa254378e0f1516827da637333bf7e05e17cff8e542a1b0b86577bf48771d22c.webp"
+    },
+    "ui/inspect/scenery/baggage-weapon-4.webp": {
+      "sha256": "ee6e8ac8163acef76309e8ac405bc720eed19868513c0e5e3b260e105d77ba86",
+      "bytes": 128856,
+      "object": "objects/ee6e8ac8163acef76309e8ac405bc720eed19868513c0e5e3b260e105d77ba86.webp"
+    },
+    "ui/inspect/scenery/baggage-weapon-5.webp": {
+      "sha256": "609e803c32fac10f06d6aa2ce2818f0f4dc7e27357e8565d39aa7543e13459bc",
+      "bytes": 129486,
+      "object": "objects/609e803c32fac10f06d6aa2ce2818f0f4dc7e27357e8565d39aa7543e13459bc.webp"
+    },
+    "ui/inspect/scenery/baggage-weapon-6.webp": {
+      "sha256": "bb70d6cdf21118040266178ca766b12c418c3a6f03da8fe59c244e65cc62ec3d",
+      "bytes": 127920,
+      "object": "objects/bb70d6cdf21118040266178ca766b12c418c3a6f03da8fe59c244e65cc62ec3d.webp"
+    },
+    "ui/inspect/scenery/baggage-weapon-7.webp": {
+      "sha256": "dfbdddd32ad99cb5ddcffe64545a8981f7b8b0725b881d7d8a4ea0884476ec03",
+      "bytes": 131122,
+      "object": "objects/dfbdddd32ad99cb5ddcffe64545a8981f7b8b0725b881d7d8a4ea0884476ec03.webp"
+    },
+    "ui/inspect/scenery/baggage-weapon-look.webp": {
+      "sha256": "5fa37134a496b2851e7491ded23724d6ce2807cfa1aae581d3828af681c8b17f",
+      "bytes": 246680,
+      "object": "objects/5fa37134a496b2851e7491ded23724d6ce2807cfa1aae581d3828af681c8b17f.webp"
+    },
+    "ui/inspect/scenery/cache-agent.webp": {
+      "sha256": "90db58c900c7c285f578493d2d2386db09e07304c0b2edfdef67a9d90d1c9c5c",
+      "bytes": 122496,
+      "object": "objects/90db58c900c7c285f578493d2d2386db09e07304c0b2edfdef67a9d90d1c9c5c.webp"
+    },
+    "ui/inspect/scenery/cache-character.webp": {
+      "sha256": "e0fbd87bc7e8e2338a6e0e9db39d33bc021fd7de6c0fa4c87121257066473e7f",
+      "bytes": 106814,
+      "object": "objects/e0fbd87bc7e8e2338a6e0e9db39d33bc021fd7de6c0fa4c87121257066473e7f.webp"
+    },
+    "ui/inspect/scenery/cache-gloves.webp": {
+      "sha256": "421d6717e41602f013aeac3c5412432c6b3c5439512547220902e8013f79c287",
+      "bytes": 119762,
+      "object": "objects/421d6717e41602f013aeac3c5412432c6b3c5439512547220902e8013f79c287.webp"
+    },
+    "ui/inspect/scenery/cache-melee-look.webp": {
+      "sha256": "bc32774b8a50f8fbd878126a1450812324753fb46ca3f70f6ef28d9ae29e113d",
+      "bytes": 471232,
+      "object": "objects/bc32774b8a50f8fbd878126a1450812324753fb46ca3f70f6ef28d9ae29e113d.webp"
+    },
+    "ui/inspect/scenery/cache-melee.webp": {
+      "sha256": "0d34823df4ca733bc7043841ca527380b94c9955e993fe0b4f354d5e22831f0c",
+      "bytes": 138554,
+      "object": "objects/0d34823df4ca733bc7043841ca527380b94c9955e993fe0b4f354d5e22831f0c.webp"
+    },
+    "ui/inspect/scenery/cache-music.webp": {
+      "sha256": "adaed3bcd6218cf657ff6ee202611d6c2e0897cfc0e64e36236b3349ebd82541",
+      "bytes": 99292,
+      "object": "objects/adaed3bcd6218cf657ff6ee202611d6c2e0897cfc0e64e36236b3349ebd82541.webp"
+    },
+    "ui/inspect/scenery/cache-weapon-0.webp": {
+      "sha256": "73e4582efe44d983da7ff05af8086ef011f286e420dee9f5abc31f2a163f5223",
+      "bytes": 111492,
+      "object": "objects/73e4582efe44d983da7ff05af8086ef011f286e420dee9f5abc31f2a163f5223.webp"
+    },
+    "ui/inspect/scenery/cache-weapon-2.webp": {
+      "sha256": "2ae62b1a3a05e61caf6d11143bb4c09eb418b244e639720edd5a6c221250f666",
+      "bytes": 111466,
+      "object": "objects/2ae62b1a3a05e61caf6d11143bb4c09eb418b244e639720edd5a6c221250f666.webp"
+    },
+    "ui/inspect/scenery/cache-weapon-3.webp": {
+      "sha256": "ee47074d87a869867f2fc3ed231386bcbc588ed321b91a18310edbd0e0561763",
+      "bytes": 111530,
+      "object": "objects/ee47074d87a869867f2fc3ed231386bcbc588ed321b91a18310edbd0e0561763.webp"
+    },
+    "ui/inspect/scenery/cache-weapon-4.webp": {
+      "sha256": "70785231640ace6a094f2512d1af81bf8fd9e8c645fced85224ecdc8fe165b7c",
+      "bytes": 111966,
+      "object": "objects/70785231640ace6a094f2512d1af81bf8fd9e8c645fced85224ecdc8fe165b7c.webp"
+    },
+    "ui/inspect/scenery/cache-weapon-5.webp": {
+      "sha256": "9ba521899303d50e387223371568644b5a01850b42991551a0818a4a58686b9d",
+      "bytes": 112026,
+      "object": "objects/9ba521899303d50e387223371568644b5a01850b42991551a0818a4a58686b9d.webp"
+    },
+    "ui/inspect/scenery/cache-weapon-6.webp": {
+      "sha256": "6a3a8e61dde2532734fbebbfc45e17b091b0301780b1741864ef12776e9f84ae",
+      "bytes": 111592,
+      "object": "objects/6a3a8e61dde2532734fbebbfc45e17b091b0301780b1741864ef12776e9f84ae.webp"
+    },
+    "ui/inspect/scenery/cache-weapon-7.webp": {
+      "sha256": "97d819fd58ac70c659e48f6013b684abb5c12e7e45c52aab904a52c5de4b17b7",
+      "bytes": 110678,
+      "object": "objects/97d819fd58ac70c659e48f6013b684abb5c12e7e45c52aab904a52c5de4b17b7.webp"
+    },
+    "ui/inspect/scenery/cache-weapon-look.webp": {
+      "sha256": "db2b3abdabaaae822f7e541b2e5bd9b0bd243ace8136d79bb89522b215ee2efe",
+      "bytes": 380060,
+      "object": "objects/db2b3abdabaaae822f7e541b2e5bd9b0bd243ace8136d79bb89522b215ee2efe.webp"
+    },
+    "ui/inspect/scenery/dust2-agent.webp": {
+      "sha256": "acfb683cb37af42fa5278113cd7b7bbe8fab74468811d255eab93359eff5474e",
+      "bytes": 119062,
+      "object": "objects/acfb683cb37af42fa5278113cd7b7bbe8fab74468811d255eab93359eff5474e.webp"
+    },
+    "ui/inspect/scenery/dust2-character.webp": {
+      "sha256": "867d89d9eac08ded797ea08bb84241d6c1a3caebfed2c5a497c023f59e46f609",
+      "bytes": 121664,
+      "object": "objects/867d89d9eac08ded797ea08bb84241d6c1a3caebfed2c5a497c023f59e46f609.webp"
+    },
+    "ui/inspect/scenery/dust2-gloves.webp": {
+      "sha256": "e689f7b63e2505a0048b74a5c6e6bacc541e73b3013fd60b7572342139467a8f",
+      "bytes": 127084,
+      "object": "objects/e689f7b63e2505a0048b74a5c6e6bacc541e73b3013fd60b7572342139467a8f.webp"
+    },
+    "ui/inspect/scenery/dust2-melee-look.webp": {
+      "sha256": "aefbaa3446420130c4ee015ecbe45b5ffe52a4287e6bd5874e736416f5e6c7ca",
+      "bytes": 305240,
+      "object": "objects/aefbaa3446420130c4ee015ecbe45b5ffe52a4287e6bd5874e736416f5e6c7ca.webp"
+    },
+    "ui/inspect/scenery/dust2-melee.webp": {
+      "sha256": "94b2f5fe97e38db8694da6ca1ef38f3b04b702d895636766accb86bcf906d6f6",
+      "bytes": 96942,
+      "object": "objects/94b2f5fe97e38db8694da6ca1ef38f3b04b702d895636766accb86bcf906d6f6.webp"
+    },
+    "ui/inspect/scenery/dust2-music.webp": {
+      "sha256": "049a4f1432a660b6facf88f13164137eb56eca0d099a8e6f6ff991450d5c4cad",
+      "bytes": 94210,
+      "object": "objects/049a4f1432a660b6facf88f13164137eb56eca0d099a8e6f6ff991450d5c4cad.webp"
+    },
+    "ui/inspect/scenery/dust2-weapon-0.webp": {
+      "sha256": "a64b56371f4d699ddea590d58a2fe093e7aa7d5000a72ccee242a7702875895c",
+      "bytes": 108758,
+      "object": "objects/a64b56371f4d699ddea590d58a2fe093e7aa7d5000a72ccee242a7702875895c.webp"
+    },
+    "ui/inspect/scenery/dust2-weapon-2.webp": {
+      "sha256": "56c95aeff5669428b592d05f2237f7de36091cd894426dad241c977b9be98e7f",
+      "bytes": 103322,
+      "object": "objects/56c95aeff5669428b592d05f2237f7de36091cd894426dad241c977b9be98e7f.webp"
+    },
+    "ui/inspect/scenery/dust2-weapon-3.webp": {
+      "sha256": "f1530287adb8e35f6586fad2de020285094ec99e9c55f463eb04d9d9917e1194",
+      "bytes": 103012,
+      "object": "objects/f1530287adb8e35f6586fad2de020285094ec99e9c55f463eb04d9d9917e1194.webp"
+    },
+    "ui/inspect/scenery/dust2-weapon-4.webp": {
+      "sha256": "f633c759528523ff9ca56fb1a04d534fa5916bd4270a3242cf35c8c1d342a367",
+      "bytes": 103314,
+      "object": "objects/f633c759528523ff9ca56fb1a04d534fa5916bd4270a3242cf35c8c1d342a367.webp"
+    },
+    "ui/inspect/scenery/dust2-weapon-5.webp": {
+      "sha256": "d45c93acdeee2ac4aa5a9a42d0276b96edf252ffe1538a2ece60fd3f991a6185",
+      "bytes": 105024,
+      "object": "objects/d45c93acdeee2ac4aa5a9a42d0276b96edf252ffe1538a2ece60fd3f991a6185.webp"
+    },
+    "ui/inspect/scenery/dust2-weapon-6.webp": {
+      "sha256": "3b88a5ae9e2aa4f096727deba0d9e2382c37495cbda26255e4b0714d5ca106d8",
+      "bytes": 108258,
+      "object": "objects/3b88a5ae9e2aa4f096727deba0d9e2382c37495cbda26255e4b0714d5ca106d8.webp"
+    },
+    "ui/inspect/scenery/dust2-weapon-7.webp": {
+      "sha256": "7e128725b7c332dd55c1d1d05410812b1a2a414a784d91a615263d42ba50847f",
+      "bytes": 105896,
+      "object": "objects/7e128725b7c332dd55c1d1d05410812b1a2a414a784d91a615263d42ba50847f.webp"
+    },
+    "ui/inspect/scenery/dust2-weapon-look.webp": {
+      "sha256": "a94519e979d616e9592d124eeb2a79bbe3fb1df6fcc4cef808f0720bdd54472a",
+      "bytes": 305776,
+      "object": "objects/a94519e979d616e9592d124eeb2a79bbe3fb1df6fcc4cef808f0720bdd54472a.webp"
+    },
+    "ui/inspect/scenery/inferno-agent.webp": {
+      "sha256": "d37923af47953da78515a077d3fa7ae73d5c302862b8d9f4427027f4ec165ce3",
+      "bytes": 169826,
+      "object": "objects/d37923af47953da78515a077d3fa7ae73d5c302862b8d9f4427027f4ec165ce3.webp"
+    },
+    "ui/inspect/scenery/inferno-character.webp": {
+      "sha256": "e5cf5f32f6c4a70629edbe986854ed6545460e6a4e6eccbf3a3d321cd72c3505",
+      "bytes": 165030,
+      "object": "objects/e5cf5f32f6c4a70629edbe986854ed6545460e6a4e6eccbf3a3d321cd72c3505.webp"
+    },
+    "ui/inspect/scenery/inferno-gloves.webp": {
+      "sha256": "063b7fa09f8342cb11581858006f823d4d91cd962e8a20d5ce01165db5d9537d",
+      "bytes": 190384,
+      "object": "objects/063b7fa09f8342cb11581858006f823d4d91cd962e8a20d5ce01165db5d9537d.webp"
+    },
+    "ui/inspect/scenery/inferno-melee-look.webp": {
+      "sha256": "03663bb802b4a426b7789611de74b2c8cdd3c9e60a1e32194ffbec40003a0cfc",
+      "bytes": 426444,
+      "object": "objects/03663bb802b4a426b7789611de74b2c8cdd3c9e60a1e32194ffbec40003a0cfc.webp"
+    },
+    "ui/inspect/scenery/inferno-melee.webp": {
+      "sha256": "987224d21bd5f2d760e82b7f0d44bb44bd11d7e04deceb6b1210b1f0ec151d91",
+      "bytes": 119056,
+      "object": "objects/987224d21bd5f2d760e82b7f0d44bb44bd11d7e04deceb6b1210b1f0ec151d91.webp"
+    },
+    "ui/inspect/scenery/inferno-music.webp": {
+      "sha256": "a18ff7b115b5ee29ddd9038bab96320bd5c5ca88a79dce2c6edd919cc18780aa",
+      "bytes": 144802,
+      "object": "objects/a18ff7b115b5ee29ddd9038bab96320bd5c5ca88a79dce2c6edd919cc18780aa.webp"
+    },
+    "ui/inspect/scenery/inferno-weapon-0.webp": {
+      "sha256": "735f61663a4b303dd87428dbe43a40b11745fe92e97a9e2c96b89c1b7b6df309",
+      "bytes": 170182,
+      "object": "objects/735f61663a4b303dd87428dbe43a40b11745fe92e97a9e2c96b89c1b7b6df309.webp"
+    },
+    "ui/inspect/scenery/inferno-weapon-2.webp": {
+      "sha256": "a6badc1d5410194d357dbb20ddefe2b73e87e4ae2b6eee6d0e9688093a69d316",
+      "bytes": 175558,
+      "object": "objects/a6badc1d5410194d357dbb20ddefe2b73e87e4ae2b6eee6d0e9688093a69d316.webp"
+    },
+    "ui/inspect/scenery/inferno-weapon-3.webp": {
+      "sha256": "a1fdb735d72082ad319b4240d7980a4851d2af3efc7045534b521753070146fc",
+      "bytes": 166288,
+      "object": "objects/a1fdb735d72082ad319b4240d7980a4851d2af3efc7045534b521753070146fc.webp"
+    },
+    "ui/inspect/scenery/inferno-weapon-4.webp": {
+      "sha256": "5e9c87242be07c231c06ad50d737966dd9632c0a0cea778a481481e4ea97086f",
+      "bytes": 156054,
+      "object": "objects/5e9c87242be07c231c06ad50d737966dd9632c0a0cea778a481481e4ea97086f.webp"
+    },
+    "ui/inspect/scenery/inferno-weapon-5.webp": {
+      "sha256": "ebe6a466c9bd3abb4ef681d563bc14fbabe45023509c1dba033e97d8673aa230",
+      "bytes": 160860,
+      "object": "objects/ebe6a466c9bd3abb4ef681d563bc14fbabe45023509c1dba033e97d8673aa230.webp"
+    },
+    "ui/inspect/scenery/inferno-weapon-6.webp": {
+      "sha256": "eb488c7dd963571b0e4c450a6008f709b73365196e2a9ea7ef1cbad8f280cf3c",
+      "bytes": 147674,
+      "object": "objects/eb488c7dd963571b0e4c450a6008f709b73365196e2a9ea7ef1cbad8f280cf3c.webp"
+    },
+    "ui/inspect/scenery/inferno-weapon-7.webp": {
+      "sha256": "f82e75512399b4eba000fcf636f377a62c014eeef1a40a8d24143f55fe8523aa",
+      "bytes": 149488,
+      "object": "objects/f82e75512399b4eba000fcf636f377a62c014eeef1a40a8d24143f55fe8523aa.webp"
+    },
+    "ui/inspect/scenery/inferno-weapon-look.webp": {
+      "sha256": "b78ba0446743f36b4f63b2d402465afaf2032c346a18b16fb3260072f923525d",
+      "bytes": 421120,
+      "object": "objects/b78ba0446743f36b4f63b2d402465afaf2032c346a18b16fb3260072f923525d.webp"
+    },
+    "ui/inspect/scenery/italy-agent.webp": {
+      "sha256": "b0fafef84b181bf48bd9345c8bd75df5ad0848d00dad246e8321bb0b77adc4f8",
+      "bytes": 205460,
+      "object": "objects/b0fafef84b181bf48bd9345c8bd75df5ad0848d00dad246e8321bb0b77adc4f8.webp"
+    },
+    "ui/inspect/scenery/italy-character.webp": {
+      "sha256": "21c5eaf49a46b131300f99a9c0c48b62b4c2aed73d7f4b0fe606538a41b5e459",
+      "bytes": 195950,
+      "object": "objects/21c5eaf49a46b131300f99a9c0c48b62b4c2aed73d7f4b0fe606538a41b5e459.webp"
+    },
+    "ui/inspect/scenery/italy-gloves.webp": {
+      "sha256": "ca091774bc494dc8bf589e4765fff7229e3d1c27ecc6659d6e8b03824e274e11",
+      "bytes": 183208,
+      "object": "objects/ca091774bc494dc8bf589e4765fff7229e3d1c27ecc6659d6e8b03824e274e11.webp"
+    },
+    "ui/inspect/scenery/italy-melee-look.webp": {
+      "sha256": "366338480597e444fef0eaf2a010b2ef3ce06aff719a1adb04d22600e5b3515e",
+      "bytes": 415392,
+      "object": "objects/366338480597e444fef0eaf2a010b2ef3ce06aff719a1adb04d22600e5b3515e.webp"
+    },
+    "ui/inspect/scenery/italy-melee.webp": {
+      "sha256": "f0000da11e6f4b307cd358172e2a7f3c865f6ed2f0e2a9b7e9fe63ade391c3c2",
+      "bytes": 146324,
+      "object": "objects/f0000da11e6f4b307cd358172e2a7f3c865f6ed2f0e2a9b7e9fe63ade391c3c2.webp"
+    },
+    "ui/inspect/scenery/italy-music.webp": {
+      "sha256": "e05f1e18c7c12d10fdbe0bfca3c5e16fcec5fc5285aaba32c26d5825f49f6de6",
+      "bytes": 141928,
+      "object": "objects/e05f1e18c7c12d10fdbe0bfca3c5e16fcec5fc5285aaba32c26d5825f49f6de6.webp"
+    },
+    "ui/inspect/scenery/italy-weapon-0.webp": {
+      "sha256": "2cd0bb419ed2a727eca355a480855f7db07ea8d2213974dab3917e3226da4b52",
+      "bytes": 154960,
+      "object": "objects/2cd0bb419ed2a727eca355a480855f7db07ea8d2213974dab3917e3226da4b52.webp"
+    },
+    "ui/inspect/scenery/italy-weapon-2.webp": {
+      "sha256": "8eb07cab3dc1965d9e7c9c6e91cacb6643d8f6e0eb52789da084173514a39d26",
+      "bytes": 155924,
+      "object": "objects/8eb07cab3dc1965d9e7c9c6e91cacb6643d8f6e0eb52789da084173514a39d26.webp"
+    },
+    "ui/inspect/scenery/italy-weapon-3.webp": {
+      "sha256": "de1e5b73e5235cffd29bfa0dbeeb622efc8ba519bcd1864aaa23e76db0f82489",
+      "bytes": 156252,
+      "object": "objects/de1e5b73e5235cffd29bfa0dbeeb622efc8ba519bcd1864aaa23e76db0f82489.webp"
+    },
+    "ui/inspect/scenery/italy-weapon-4.webp": {
+      "sha256": "84e182b7034cbb2245cccccfbc67580a41cef7bc06bd4025e9b86501536cc10e",
+      "bytes": 155408,
+      "object": "objects/84e182b7034cbb2245cccccfbc67580a41cef7bc06bd4025e9b86501536cc10e.webp"
+    },
+    "ui/inspect/scenery/italy-weapon-5.webp": {
+      "sha256": "95dfeb56acbc32cf9bbd2731817cbe121f9f8d842c54c88b57fb891261db42e8",
+      "bytes": 156260,
+      "object": "objects/95dfeb56acbc32cf9bbd2731817cbe121f9f8d842c54c88b57fb891261db42e8.webp"
+    },
+    "ui/inspect/scenery/italy-weapon-6.webp": {
+      "sha256": "c09c509f99085913325267f0c22b3cb4fe218ea4c334364d62cb84046f4427a8",
+      "bytes": 156920,
+      "object": "objects/c09c509f99085913325267f0c22b3cb4fe218ea4c334364d62cb84046f4427a8.webp"
+    },
+    "ui/inspect/scenery/italy-weapon-7.webp": {
+      "sha256": "b842ea5d64b721b1f47cb2b825a4f3d7861b6ce49fc86b7d92792c835c250c60",
+      "bytes": 159538,
+      "object": "objects/b842ea5d64b721b1f47cb2b825a4f3d7861b6ce49fc86b7d92792c835c250c60.webp"
+    },
+    "ui/inspect/scenery/italy-weapon-look.webp": {
+      "sha256": "0a0e6f847de9e769b4a4045ed2c80d89ba0fb8e91e31000953585218139a3321",
+      "bytes": 418364,
+      "object": "objects/0a0e6f847de9e769b4a4045ed2c80d89ba0fb8e91e31000953585218139a3321.webp"
+    },
+    "ui/inspect/scenery/mirage-agent.webp": {
+      "sha256": "ca3eeb578c15a717ab83a9020101c73298f596e4a1b8430d98d948eaa70b8060",
+      "bytes": 96518,
+      "object": "objects/ca3eeb578c15a717ab83a9020101c73298f596e4a1b8430d98d948eaa70b8060.webp"
+    },
+    "ui/inspect/scenery/mirage-character.webp": {
+      "sha256": "f2021105d3ae3c183861cc462ed18af660740f62db37d4f49a5bb0ed596b2733",
+      "bytes": 98550,
+      "object": "objects/f2021105d3ae3c183861cc462ed18af660740f62db37d4f49a5bb0ed596b2733.webp"
+    },
+    "ui/inspect/scenery/mirage-gloves.webp": {
+      "sha256": "23841bbaba028961a7aba9e206fe4f360bec2b235190bc7286a12ec145913fba",
+      "bytes": 95808,
+      "object": "objects/23841bbaba028961a7aba9e206fe4f360bec2b235190bc7286a12ec145913fba.webp"
+    },
+    "ui/inspect/scenery/mirage-melee-look.webp": {
+      "sha256": "e647e28efd011d0e078a472d33b9ea27b3d5c83c82bd4c87eba743ce73bc6f72",
+      "bytes": 280216,
+      "object": "objects/e647e28efd011d0e078a472d33b9ea27b3d5c83c82bd4c87eba743ce73bc6f72.webp"
+    },
+    "ui/inspect/scenery/mirage-melee.webp": {
+      "sha256": "c316ea42646d74307cca35c5f47fd2e84d4e6434d8e3f88d68fb2ca2a1c176da",
+      "bytes": 80906,
+      "object": "objects/c316ea42646d74307cca35c5f47fd2e84d4e6434d8e3f88d68fb2ca2a1c176da.webp"
+    },
+    "ui/inspect/scenery/mirage-music.webp": {
+      "sha256": "8b06b82135116e14d7d65670024b6ca4fabbc1fa9be6aec553bdf2419e857ddf",
+      "bytes": 84274,
+      "object": "objects/8b06b82135116e14d7d65670024b6ca4fabbc1fa9be6aec553bdf2419e857ddf.webp"
+    },
+    "ui/inspect/scenery/mirage-weapon-0.webp": {
+      "sha256": "f21085747777417681f236768645ea59020ccf8392aca46521bf3ae500ace1d7",
+      "bytes": 84464,
+      "object": "objects/f21085747777417681f236768645ea59020ccf8392aca46521bf3ae500ace1d7.webp"
+    },
+    "ui/inspect/scenery/mirage-weapon-2.webp": {
+      "sha256": "6929245ebb4b25e735ee8cce45e4c9059a1feed4a62c85298bbd417842e6ec9d",
+      "bytes": 79236,
+      "object": "objects/6929245ebb4b25e735ee8cce45e4c9059a1feed4a62c85298bbd417842e6ec9d.webp"
+    },
+    "ui/inspect/scenery/mirage-weapon-3.webp": {
+      "sha256": "3c41f27690365826453a9a69cadb9771b3e56ecf2bd44115d4a20d31ad1b3fae",
+      "bytes": 86244,
+      "object": "objects/3c41f27690365826453a9a69cadb9771b3e56ecf2bd44115d4a20d31ad1b3fae.webp"
+    },
+    "ui/inspect/scenery/mirage-weapon-4.webp": {
+      "sha256": "dc4a51aa5f07aa5eb982641c6ba91082d06afbe2c6168e0733a97f1c68ee5d8b",
+      "bytes": 87858,
+      "object": "objects/dc4a51aa5f07aa5eb982641c6ba91082d06afbe2c6168e0733a97f1c68ee5d8b.webp"
+    },
+    "ui/inspect/scenery/mirage-weapon-5.webp": {
+      "sha256": "1fd844cb0f37c3cdc43973875fad282e64d7dc032d46673f14cf362cd6649210",
+      "bytes": 87300,
+      "object": "objects/1fd844cb0f37c3cdc43973875fad282e64d7dc032d46673f14cf362cd6649210.webp"
+    },
+    "ui/inspect/scenery/mirage-weapon-6.webp": {
+      "sha256": "6a462dff6c391cd89a0a5843d42db3875cf4bb75e633f09a6c50d45c9fc88a06",
+      "bytes": 89234,
+      "object": "objects/6a462dff6c391cd89a0a5843d42db3875cf4bb75e633f09a6c50d45c9fc88a06.webp"
+    },
+    "ui/inspect/scenery/mirage-weapon-7.webp": {
+      "sha256": "382eda81561dd367caf687ec30179ab26588da25b51eee16d0d1185e2159b3ef",
+      "bytes": 88958,
+      "object": "objects/382eda81561dd367caf687ec30179ab26588da25b51eee16d0d1185e2159b3ef.webp"
+    },
+    "ui/inspect/scenery/mirage-weapon-look.webp": {
+      "sha256": "d21fac7d3a3539d9a3f15a0d098a71d15575f831d9635d72ba736c5ea90deb16",
+      "bytes": 278672,
+      "object": "objects/d21fac7d3a3539d9a3f15a0d098a71d15575f831d9635d72ba736c5ea90deb16.webp"
+    },
+    "ui/inspect/scenery/nuke-agent.webp": {
+      "sha256": "be1ac1c41417e22af27d6178e68bd29d6989b7d8a463b3fc0ebb85b8a68fae97",
+      "bytes": 173360,
+      "object": "objects/be1ac1c41417e22af27d6178e68bd29d6989b7d8a463b3fc0ebb85b8a68fae97.webp"
+    },
+    "ui/inspect/scenery/nuke-character.webp": {
+      "sha256": "3e4c5eb980a9cba95152a382e8a173602c93634dba783ebe436e8beb8dcc0948",
+      "bytes": 170572,
+      "object": "objects/3e4c5eb980a9cba95152a382e8a173602c93634dba783ebe436e8beb8dcc0948.webp"
+    },
+    "ui/inspect/scenery/nuke-gloves.webp": {
+      "sha256": "b7b2b5e2b7c31f2609c091d12dc88c4652b4db023d171cec77ded8bcfd0157f3",
+      "bytes": 173478,
+      "object": "objects/b7b2b5e2b7c31f2609c091d12dc88c4652b4db023d171cec77ded8bcfd0157f3.webp"
+    },
+    "ui/inspect/scenery/nuke-melee-look.webp": {
+      "sha256": "4721130a8f4c4d49b8b2401f6cd2dd9ddcc43afda470b6875f5e34059e640e07",
+      "bytes": 279664,
+      "object": "objects/4721130a8f4c4d49b8b2401f6cd2dd9ddcc43afda470b6875f5e34059e640e07.webp"
+    },
+    "ui/inspect/scenery/nuke-melee.webp": {
+      "sha256": "58a212843a20aa9560ae6db049c40e4d04ad9af72f075a97005874c88de54375",
+      "bytes": 146998,
+      "object": "objects/58a212843a20aa9560ae6db049c40e4d04ad9af72f075a97005874c88de54375.webp"
+    },
+    "ui/inspect/scenery/nuke-music.webp": {
+      "sha256": "a6765f2a72529652cf2b1abb361ff830fac34f2f5e7ac86638b7160ed1a9589d",
+      "bytes": 149824,
+      "object": "objects/a6765f2a72529652cf2b1abb361ff830fac34f2f5e7ac86638b7160ed1a9589d.webp"
+    },
+    "ui/inspect/scenery/nuke-weapon-0.webp": {
+      "sha256": "51d3334685f598f2f8d8026ddec57e79b6922c3c0d24b78504025644edeb4212",
+      "bytes": 155064,
+      "object": "objects/51d3334685f598f2f8d8026ddec57e79b6922c3c0d24b78504025644edeb4212.webp"
+    },
+    "ui/inspect/scenery/nuke-weapon-2.webp": {
+      "sha256": "1dcc3a97df208dc10c5b99a01395fd55d23dbb0ac4f97331dd2e20a84c641a5b",
+      "bytes": 153696,
+      "object": "objects/1dcc3a97df208dc10c5b99a01395fd55d23dbb0ac4f97331dd2e20a84c641a5b.webp"
+    },
+    "ui/inspect/scenery/nuke-weapon-3.webp": {
+      "sha256": "30e0d7de53df3b679c1d85acf6235c230701d6ebec83a3bc9e28f8f5e786b435",
+      "bytes": 151252,
+      "object": "objects/30e0d7de53df3b679c1d85acf6235c230701d6ebec83a3bc9e28f8f5e786b435.webp"
+    },
+    "ui/inspect/scenery/nuke-weapon-4.webp": {
+      "sha256": "ece2ac7ba8c730ce58286fb952a5cf1c4cca495936753fab249414177e114cab",
+      "bytes": 150838,
+      "object": "objects/ece2ac7ba8c730ce58286fb952a5cf1c4cca495936753fab249414177e114cab.webp"
+    },
+    "ui/inspect/scenery/nuke-weapon-5.webp": {
+      "sha256": "ee9e80ec90d2a6b0b09d6f3a7add077400b386022c45dae69d4c37e5636738b2",
+      "bytes": 150854,
+      "object": "objects/ee9e80ec90d2a6b0b09d6f3a7add077400b386022c45dae69d4c37e5636738b2.webp"
+    },
+    "ui/inspect/scenery/nuke-weapon-6.webp": {
+      "sha256": "2296cb6cdababf3ff312c12d0f0f87287a3f7338abf0541f5909f4f46e063e64",
+      "bytes": 149212,
+      "object": "objects/2296cb6cdababf3ff312c12d0f0f87287a3f7338abf0541f5909f4f46e063e64.webp"
+    },
+    "ui/inspect/scenery/nuke-weapon-7.webp": {
+      "sha256": "e923b00d7ba4945b4e263bb9fe1194048d862f0d29a9ceb30efeb0f123aa9885",
+      "bytes": 147140,
+      "object": "objects/e923b00d7ba4945b4e263bb9fe1194048d862f0d29a9ceb30efeb0f123aa9885.webp"
+    },
+    "ui/inspect/scenery/nuke-weapon-look.webp": {
+      "sha256": "6d0ba901250a800537ed0833f35395f10281a47ece3d9d58a7e01c0e96f96232",
+      "bytes": 285300,
+      "object": "objects/6d0ba901250a800537ed0833f35395f10281a47ece3d9d58a7e01c0e96f96232.webp"
+    },
+    "ui/inspect/scenery/office-agent.webp": {
+      "sha256": "ce45a6fbeb61cbf8bbfd914dde8d84d5d76efaa84cd5b9f0aab7f530a9182b59",
+      "bytes": 217816,
+      "object": "objects/ce45a6fbeb61cbf8bbfd914dde8d84d5d76efaa84cd5b9f0aab7f530a9182b59.webp"
+    },
+    "ui/inspect/scenery/office-character.webp": {
+      "sha256": "9d9d5708509a69984dddb22fa6f967c6f47f47455119ad4db2d88ec04e350a72",
+      "bytes": 195632,
+      "object": "objects/9d9d5708509a69984dddb22fa6f967c6f47f47455119ad4db2d88ec04e350a72.webp"
+    },
+    "ui/inspect/scenery/office-gloves.webp": {
+      "sha256": "0a1d30e1e34f0ca2c6d01e03e60d091eb2d5f5930ef13e248480e4891faeef16",
+      "bytes": 219794,
+      "object": "objects/0a1d30e1e34f0ca2c6d01e03e60d091eb2d5f5930ef13e248480e4891faeef16.webp"
+    },
+    "ui/inspect/scenery/office-melee-look.webp": {
+      "sha256": "624f3df5f8a2381ce052f362e51493e6ff53cb81943cbd04291453dd276e69e8",
+      "bytes": 362502,
+      "object": "objects/624f3df5f8a2381ce052f362e51493e6ff53cb81943cbd04291453dd276e69e8.webp"
+    },
+    "ui/inspect/scenery/office-melee.webp": {
+      "sha256": "bee43ddc45c745b30feeaf59a5f464e4e0b47e7df40cfdb9d5908cf41c00d5a0",
+      "bytes": 221904,
+      "object": "objects/bee43ddc45c745b30feeaf59a5f464e4e0b47e7df40cfdb9d5908cf41c00d5a0.webp"
+    },
+    "ui/inspect/scenery/office-music.webp": {
+      "sha256": "606690fbc03a40bf0f9e0d1f67327c039aa3ecd85ae954a84380fadf04d1f7a2",
+      "bytes": 218030,
+      "object": "objects/606690fbc03a40bf0f9e0d1f67327c039aa3ecd85ae954a84380fadf04d1f7a2.webp"
+    },
+    "ui/inspect/scenery/office-weapon-0.webp": {
+      "sha256": "c1137f15ffa2e06084d8af50b65b1418f1f1a1254f932ce75653ab32d17b3e4b",
+      "bytes": 200600,
+      "object": "objects/c1137f15ffa2e06084d8af50b65b1418f1f1a1254f932ce75653ab32d17b3e4b.webp"
+    },
+    "ui/inspect/scenery/office-weapon-2.webp": {
+      "sha256": "fcc7081d441e9a9618bde4ed6cd410f2bf96c41092770126d3901490037d85b5",
+      "bytes": 199896,
+      "object": "objects/fcc7081d441e9a9618bde4ed6cd410f2bf96c41092770126d3901490037d85b5.webp"
+    },
+    "ui/inspect/scenery/office-weapon-3.webp": {
+      "sha256": "b2b5b1967666d04d8553aaba82e8e2b06b9a7957004c36e5874d7ce2133d8108",
+      "bytes": 201984,
+      "object": "objects/b2b5b1967666d04d8553aaba82e8e2b06b9a7957004c36e5874d7ce2133d8108.webp"
+    },
+    "ui/inspect/scenery/office-weapon-4.webp": {
+      "sha256": "16acdaf1ae2a51baf93eeaf8dc96897e79ba4b8c2c6b2e96348d345bc9db8e8d",
+      "bytes": 202244,
+      "object": "objects/16acdaf1ae2a51baf93eeaf8dc96897e79ba4b8c2c6b2e96348d345bc9db8e8d.webp"
+    },
+    "ui/inspect/scenery/office-weapon-5.webp": {
+      "sha256": "0a51dfafa45eb16118fdac2168997171273059319bf89812e0807791954aeb93",
+      "bytes": 201500,
+      "object": "objects/0a51dfafa45eb16118fdac2168997171273059319bf89812e0807791954aeb93.webp"
+    },
+    "ui/inspect/scenery/office-weapon-6.webp": {
+      "sha256": "052c238a15b6cd1d76593a74b5e9934ead5c4c104821df30f206d7f5f48c2082",
+      "bytes": 201760,
+      "object": "objects/052c238a15b6cd1d76593a74b5e9934ead5c4c104821df30f206d7f5f48c2082.webp"
+    },
+    "ui/inspect/scenery/office-weapon-7.webp": {
+      "sha256": "2d89e4a2582a982659ca69d24731fce9c65699dd5b45f1bef592dede6529bd88",
+      "bytes": 198684,
+      "object": "objects/2d89e4a2582a982659ca69d24731fce9c65699dd5b45f1bef592dede6529bd88.webp"
+    },
+    "ui/inspect/scenery/office-weapon-look.webp": {
+      "sha256": "4792f477a67b453c377278e9ab1dbd44cc602e9e709cdc30abac0118449631ee",
+      "bytes": 303840,
+      "object": "objects/4792f477a67b453c377278e9ab1dbd44cc602e9e709cdc30abac0118449631ee.webp"
+    },
+    "ui/inspect/scenery/overpass-agent.webp": {
+      "sha256": "7ca584d4d0b99139c36887b705b796a1c5d150ae2f72c2f9185baabf62f1d54e",
+      "bytes": 167696,
+      "object": "objects/7ca584d4d0b99139c36887b705b796a1c5d150ae2f72c2f9185baabf62f1d54e.webp"
+    },
+    "ui/inspect/scenery/overpass-character.webp": {
+      "sha256": "1221f0e2b55354c62629cd9d2526e0368c0cef7c76c37a4c7ea98847244bab88",
+      "bytes": 173642,
+      "object": "objects/1221f0e2b55354c62629cd9d2526e0368c0cef7c76c37a4c7ea98847244bab88.webp"
+    },
+    "ui/inspect/scenery/overpass-gloves.webp": {
+      "sha256": "82fd889ccd258b15186871e6cfc9f5c116f300262f418708b08ee58944cb4d1a",
+      "bytes": 182094,
+      "object": "objects/82fd889ccd258b15186871e6cfc9f5c116f300262f418708b08ee58944cb4d1a.webp"
+    },
+    "ui/inspect/scenery/overpass-melee-look.webp": {
+      "sha256": "0410f8fb7d24d891ad8fb2e2deae3673b747ef52f2356185965ac604be8a224d",
+      "bytes": 310124,
+      "object": "objects/0410f8fb7d24d891ad8fb2e2deae3673b747ef52f2356185965ac604be8a224d.webp"
+    },
+    "ui/inspect/scenery/overpass-melee.webp": {
+      "sha256": "b7d3f55962c93e17fdb1d77af1241a242e28cbc3646d6277a3d2c9801a54f384",
+      "bytes": 155794,
+      "object": "objects/b7d3f55962c93e17fdb1d77af1241a242e28cbc3646d6277a3d2c9801a54f384.webp"
+    },
+    "ui/inspect/scenery/overpass-music.webp": {
+      "sha256": "b0de906eee3589a137c31b1133263e8fb6f5b4c787f90e1119a8dcaccd38155a",
+      "bytes": 162712,
+      "object": "objects/b0de906eee3589a137c31b1133263e8fb6f5b4c787f90e1119a8dcaccd38155a.webp"
+    },
+    "ui/inspect/scenery/overpass-weapon-0.webp": {
+      "sha256": "ae6bb46c716b28ee1cc21c3ae9a8c1604e11e685383e2c5b0a6e901c0d2d482b",
+      "bytes": 158174,
+      "object": "objects/ae6bb46c716b28ee1cc21c3ae9a8c1604e11e685383e2c5b0a6e901c0d2d482b.webp"
+    },
+    "ui/inspect/scenery/overpass-weapon-2.webp": {
+      "sha256": "ea56f748abb158ef59e00953377b3857642ecffb05f99c67215b0a341ba6f485",
+      "bytes": 159844,
+      "object": "objects/ea56f748abb158ef59e00953377b3857642ecffb05f99c67215b0a341ba6f485.webp"
+    },
+    "ui/inspect/scenery/overpass-weapon-3.webp": {
+      "sha256": "5fff5324e3c63c9aba78aaa38b87d03d5043d9040931ee4c3cdd2d796515271c",
+      "bytes": 166194,
+      "object": "objects/5fff5324e3c63c9aba78aaa38b87d03d5043d9040931ee4c3cdd2d796515271c.webp"
+    },
+    "ui/inspect/scenery/overpass-weapon-4.webp": {
+      "sha256": "ee1bef5f7b05863b56d4d1f5fbd19a29f687b54422fd0d8df3d9434982d09810",
+      "bytes": 168120,
+      "object": "objects/ee1bef5f7b05863b56d4d1f5fbd19a29f687b54422fd0d8df3d9434982d09810.webp"
+    },
+    "ui/inspect/scenery/overpass-weapon-5.webp": {
+      "sha256": "b5aea7bb8454eceb33cc3d47606c46e6ca85586d9bf906310633127808794af6",
+      "bytes": 163900,
+      "object": "objects/b5aea7bb8454eceb33cc3d47606c46e6ca85586d9bf906310633127808794af6.webp"
+    },
+    "ui/inspect/scenery/overpass-weapon-6.webp": {
+      "sha256": "116436520472d97977ba4af91fc8ae8c9edbd9562c1bc95415f86f114aec1727",
+      "bytes": 168412,
+      "object": "objects/116436520472d97977ba4af91fc8ae8c9edbd9562c1bc95415f86f114aec1727.webp"
+    },
+    "ui/inspect/scenery/overpass-weapon-7.webp": {
+      "sha256": "9762f90e006f49000cd7bd2563ac76654508d178fce8d28d4584f8aa83662e2e",
+      "bytes": 166276,
+      "object": "objects/9762f90e006f49000cd7bd2563ac76654508d178fce8d28d4584f8aa83662e2e.webp"
+    },
+    "ui/inspect/scenery/overpass-weapon-look.webp": {
+      "sha256": "cc086724135fdcec9df40db5919ab5e220ebe63f7523d40528cf92fe205ef6ac",
+      "bytes": 305152,
+      "object": "objects/cc086724135fdcec9df40db5919ab5e220ebe63f7523d40528cf92fe205ef6ac.webp"
+    },
+    "ui/inspect/scenery/train-agent.webp": {
+      "sha256": "1c382339347b61f02f305690de2a8ed8d3b82333a8857828684350d9cfd161cb",
+      "bytes": 216542,
+      "object": "objects/1c382339347b61f02f305690de2a8ed8d3b82333a8857828684350d9cfd161cb.webp"
+    },
+    "ui/inspect/scenery/train-character.webp": {
+      "sha256": "14b742b64801783e3216573799eeb3901322d749b26cfe29f134d2b2436aa6cf",
+      "bytes": 203986,
+      "object": "objects/14b742b64801783e3216573799eeb3901322d749b26cfe29f134d2b2436aa6cf.webp"
+    },
+    "ui/inspect/scenery/train-gloves.webp": {
+      "sha256": "4a5ab2ae077cd1e1896ad533410c3c9073c1ac5ab1920e9d29f984bfe2af2601",
+      "bytes": 216168,
+      "object": "objects/4a5ab2ae077cd1e1896ad533410c3c9073c1ac5ab1920e9d29f984bfe2af2601.webp"
+    },
+    "ui/inspect/scenery/train-melee-look.webp": {
+      "sha256": "ea27561ce6ffb5c09753964b41f099f6e62135a272e385961dee6427d3ab1f1a",
+      "bytes": 331394,
+      "object": "objects/ea27561ce6ffb5c09753964b41f099f6e62135a272e385961dee6427d3ab1f1a.webp"
+    },
+    "ui/inspect/scenery/train-melee.webp": {
+      "sha256": "21ce19d8f6f5bb9ae832d447daed554f494c593d6820d080d3f159c2c35415fb",
+      "bytes": 165646,
+      "object": "objects/21ce19d8f6f5bb9ae832d447daed554f494c593d6820d080d3f159c2c35415fb.webp"
+    },
+    "ui/inspect/scenery/train-music.webp": {
+      "sha256": "7c8ec00b65368d83b8911adb91bcdf4aee98cedb404f95043a2cd46fae360ae2",
+      "bytes": 237492,
+      "object": "objects/7c8ec00b65368d83b8911adb91bcdf4aee98cedb404f95043a2cd46fae360ae2.webp"
+    },
+    "ui/inspect/scenery/train-weapon-0.webp": {
+      "sha256": "67af7e450aa1c9e9a01149602117124687c3c9b06c586cae16307c09daef9dd8",
+      "bytes": 234196,
+      "object": "objects/67af7e450aa1c9e9a01149602117124687c3c9b06c586cae16307c09daef9dd8.webp"
+    },
+    "ui/inspect/scenery/train-weapon-2.webp": {
+      "sha256": "aba28789caaf6a43e6f475c15f3b6ff786840abbcc7eab579cb178f57a2b76ed",
+      "bytes": 203748,
+      "object": "objects/aba28789caaf6a43e6f475c15f3b6ff786840abbcc7eab579cb178f57a2b76ed.webp"
+    },
+    "ui/inspect/scenery/train-weapon-3.webp": {
+      "sha256": "39a9e4d3995216da5b41db1787c50aa9c23ab9a48a0a6e0e313b8fe457b5e044",
+      "bytes": 205856,
+      "object": "objects/39a9e4d3995216da5b41db1787c50aa9c23ab9a48a0a6e0e313b8fe457b5e044.webp"
+    },
+    "ui/inspect/scenery/train-weapon-4.webp": {
+      "sha256": "567edcd7ef4ced51d3edf2ed9e5ef30b67c820f2636d708a96096b33ad2a93a5",
+      "bytes": 204462,
+      "object": "objects/567edcd7ef4ced51d3edf2ed9e5ef30b67c820f2636d708a96096b33ad2a93a5.webp"
+    },
+    "ui/inspect/scenery/train-weapon-5.webp": {
+      "sha256": "4812b13388283c98f5a78f9c008703d527cddb47395f9d9c408422605759d27e",
+      "bytes": 210512,
+      "object": "objects/4812b13388283c98f5a78f9c008703d527cddb47395f9d9c408422605759d27e.webp"
+    },
+    "ui/inspect/scenery/train-weapon-6.webp": {
+      "sha256": "4fa443bf9a5a6e9f74ec8fb920daf836879e80d078656c08042701e5cb58b40a",
+      "bytes": 207384,
+      "object": "objects/4fa443bf9a5a6e9f74ec8fb920daf836879e80d078656c08042701e5cb58b40a.webp"
+    },
+    "ui/inspect/scenery/train-weapon-7.webp": {
+      "sha256": "c3d918c54126aced7721785f7671a9053beea0e8f9e3a6415a7f83f92ceaf09c",
+      "bytes": 220532,
+      "object": "objects/c3d918c54126aced7721785f7671a9053beea0e8f9e3a6415a7f83f92ceaf09c.webp"
+    },
+    "ui/inspect/scenery/train-weapon-look.webp": {
+      "sha256": "a17982d2c141173d12ab580d9e488491ed5dba39138a8952f492a25c34b2f50a",
+      "bytes": 322958,
+      "object": "objects/a17982d2c141173d12ab580d9e488491ed5dba39138a8952f492a25c34b2f50a.webp"
+    },
+    "ui/inspect/scenery/vertigo-agent.webp": {
+      "sha256": "266e3ea4bb161d9def582c9fc7e96923bb20db956901311d7ff347d024cf8e57",
+      "bytes": 144488,
+      "object": "objects/266e3ea4bb161d9def582c9fc7e96923bb20db956901311d7ff347d024cf8e57.webp"
+    },
+    "ui/inspect/scenery/vertigo-character.webp": {
+      "sha256": "7656fdabe84ecdadd0ef9fb6276831ad35954325370a3a18c567411bfbbe7cf7",
+      "bytes": 144368,
+      "object": "objects/7656fdabe84ecdadd0ef9fb6276831ad35954325370a3a18c567411bfbbe7cf7.webp"
+    },
+    "ui/inspect/scenery/vertigo-gloves.webp": {
+      "sha256": "5f50cecbc027ed7b5ab3e206e64c965c0b6aec582ddf7cdb568f2c1afc21c711",
+      "bytes": 376386,
+      "object": "objects/5f50cecbc027ed7b5ab3e206e64c965c0b6aec582ddf7cdb568f2c1afc21c711.webp"
+    },
+    "ui/inspect/scenery/vertigo-melee-look.webp": {
+      "sha256": "bcd62d8b29f9dad36c019971ff75b937a29627a0e61a1b95596c4343b278f2de",
+      "bytes": 405244,
+      "object": "objects/bcd62d8b29f9dad36c019971ff75b937a29627a0e61a1b95596c4343b278f2de.webp"
+    },
+    "ui/inspect/scenery/vertigo-melee.webp": {
+      "sha256": "c1d0192fa036f626e3badfed35b70d6bb4196b00e68a6c8b6358f42a31a20472",
+      "bytes": 157956,
+      "object": "objects/c1d0192fa036f626e3badfed35b70d6bb4196b00e68a6c8b6358f42a31a20472.webp"
+    },
+    "ui/inspect/scenery/vertigo-music.webp": {
+      "sha256": "ea5293978c6eee6dc837aadb7a04dbf33164d921e2aa573cadeb50e8fb0065c2",
+      "bytes": 92110,
+      "object": "objects/ea5293978c6eee6dc837aadb7a04dbf33164d921e2aa573cadeb50e8fb0065c2.webp"
+    },
+    "ui/inspect/scenery/vertigo-weapon-0.webp": {
+      "sha256": "eb40fce78312d46a8a80ce0d54fbe5bcea53e4653cd10f6f55a00ba5f1fa7a35",
+      "bytes": 404144,
+      "object": "objects/eb40fce78312d46a8a80ce0d54fbe5bcea53e4653cd10f6f55a00ba5f1fa7a35.webp"
+    },
+    "ui/inspect/scenery/vertigo-weapon-2.webp": {
+      "sha256": "45ce227cae6b8405a078a89607c578dd60a830b45617e21e2176b2206b33aa11",
+      "bytes": 370414,
+      "object": "objects/45ce227cae6b8405a078a89607c578dd60a830b45617e21e2176b2206b33aa11.webp"
+    },
+    "ui/inspect/scenery/vertigo-weapon-3.webp": {
+      "sha256": "6f8bac51eb227eb917513b17abbab0d11250cc054052cee65c67bcefc7e7fd80",
+      "bytes": 302640,
+      "object": "objects/6f8bac51eb227eb917513b17abbab0d11250cc054052cee65c67bcefc7e7fd80.webp"
+    },
+    "ui/inspect/scenery/vertigo-weapon-4.webp": {
+      "sha256": "c21d2fe0e5b7f1c165a1a8fb8257c7e432fadbbefa1f8db34dab479433214ffe",
+      "bytes": 250638,
+      "object": "objects/c21d2fe0e5b7f1c165a1a8fb8257c7e432fadbbefa1f8db34dab479433214ffe.webp"
+    },
+    "ui/inspect/scenery/vertigo-weapon-5.webp": {
+      "sha256": "378adf7a0e0e975053ed3fc9bd04c3fc5cbab9b7a74b745233d94c2b3297a659",
+      "bytes": 269748,
+      "object": "objects/378adf7a0e0e975053ed3fc9bd04c3fc5cbab9b7a74b745233d94c2b3297a659.webp"
+    },
+    "ui/inspect/scenery/vertigo-weapon-6.webp": {
+      "sha256": "50b18632711b8d1cf0f9a79adf3bb9eb9e9a44f21495b58c276e1a12c30cd625",
+      "bytes": 208956,
+      "object": "objects/50b18632711b8d1cf0f9a79adf3bb9eb9e9a44f21495b58c276e1a12c30cd625.webp"
+    },
+    "ui/inspect/scenery/vertigo-weapon-7.webp": {
+      "sha256": "df64bd115541efb5bfd8a481afe18a75bd9efd348c0ddc083c51a6462f168f44",
+      "bytes": 201304,
+      "object": "objects/df64bd115541efb5bfd8a481afe18a75bd9efd348c0ddc083c51a6462f168f44.webp"
+    },
+    "ui/inspect/scenery/vertigo-weapon-look.webp": {
+      "sha256": "80e5af9c2e7a4541848a84020192108585e17bb1ba68ba4ade4b298645b492b3",
+      "bytes": 408820,
+      "object": "objects/80e5af9c2e7a4541848a84020192108585e17bb1ba68ba4ade4b298645b492b3.webp"
+    },
+    "ui/inspect/scenery/warehouse-agent.webp": {
+      "sha256": "0c83fc795b660bb0e5da525624f5bdfd1b363a91e58c35eab7c69cd3907e6667",
+      "bytes": 190668,
+      "object": "objects/0c83fc795b660bb0e5da525624f5bdfd1b363a91e58c35eab7c69cd3907e6667.webp"
+    },
+    "ui/inspect/scenery/warehouse-character.webp": {
+      "sha256": "76fa3ce195f880f4abc68497d77f7d9c4447eeed174bf5a80e34c6113e6bffac",
+      "bytes": 189350,
+      "object": "objects/76fa3ce195f880f4abc68497d77f7d9c4447eeed174bf5a80e34c6113e6bffac.webp"
+    },
+    "ui/inspect/scenery/warehouse-gloves.webp": {
+      "sha256": "4acea650adf7359ab8af3b0cd0f8ccf5da92e404c5ee55f3938f1cbfbd8315ce",
+      "bytes": 250888,
+      "object": "objects/4acea650adf7359ab8af3b0cd0f8ccf5da92e404c5ee55f3938f1cbfbd8315ce.webp"
+    },
+    "ui/inspect/scenery/warehouse-melee-look.webp": {
+      "sha256": "45530dbb9db8aede372cbd727a0c9040a27884a73221691bd4f37134065ccb09",
+      "bytes": 374682,
+      "object": "objects/45530dbb9db8aede372cbd727a0c9040a27884a73221691bd4f37134065ccb09.webp"
+    },
+    "ui/inspect/scenery/warehouse-melee.webp": {
+      "sha256": "60bda56855a73d47ecc01df71d02d53668e8cd81c75957e0d4a3fd2efe6f9f19",
+      "bytes": 238338,
+      "object": "objects/60bda56855a73d47ecc01df71d02d53668e8cd81c75957e0d4a3fd2efe6f9f19.webp"
+    },
+    "ui/inspect/scenery/warehouse-music.webp": {
+      "sha256": "c1092bcab574549042fd7b659b982e3dee0030751b493cd083531b65b78d9efd",
+      "bytes": 195372,
+      "object": "objects/c1092bcab574549042fd7b659b982e3dee0030751b493cd083531b65b78d9efd.webp"
+    },
+    "ui/inspect/scenery/warehouse-weapon-0.webp": {
+      "sha256": "2b2e83257de5964f3191b870a4b463680521afec8807aa81293609202c2832c1",
+      "bytes": 233454,
+      "object": "objects/2b2e83257de5964f3191b870a4b463680521afec8807aa81293609202c2832c1.webp"
+    },
+    "ui/inspect/scenery/warehouse-weapon-2.webp": {
+      "sha256": "61df4548b3d4e4119a463fd745f3cc700e0ac9e708dd3eee2d744f3a58cf41ae",
+      "bytes": 258414,
+      "object": "objects/61df4548b3d4e4119a463fd745f3cc700e0ac9e708dd3eee2d744f3a58cf41ae.webp"
+    },
+    "ui/inspect/scenery/warehouse-weapon-3.webp": {
+      "sha256": "2ef82bc1bcddd12a10825b5ff6f063fa9c62217b8ca8dd9911e32beea39ab133",
+      "bytes": 236728,
+      "object": "objects/2ef82bc1bcddd12a10825b5ff6f063fa9c62217b8ca8dd9911e32beea39ab133.webp"
+    },
+    "ui/inspect/scenery/warehouse-weapon-4.webp": {
+      "sha256": "bdf9770da8b725184804174a0001b579ee9061fbea5461fb2de58873bfa5e1a5",
+      "bytes": 237970,
+      "object": "objects/bdf9770da8b725184804174a0001b579ee9061fbea5461fb2de58873bfa5e1a5.webp"
+    },
+    "ui/inspect/scenery/warehouse-weapon-5.webp": {
+      "sha256": "8cb132c8935b341acd6aa65d24478c3cdbc7e6e7f87f9c25919ff5fd559ba5b1",
+      "bytes": 234974,
+      "object": "objects/8cb132c8935b341acd6aa65d24478c3cdbc7e6e7f87f9c25919ff5fd559ba5b1.webp"
+    },
+    "ui/inspect/scenery/warehouse-weapon-6.webp": {
+      "sha256": "d418e88b644c66fbbd5d42439060c71869eddba1bce22153d0218187e1d92306",
+      "bytes": 239884,
+      "object": "objects/d418e88b644c66fbbd5d42439060c71869eddba1bce22153d0218187e1d92306.webp"
+    },
+    "ui/inspect/scenery/warehouse-weapon-7.webp": {
+      "sha256": "439dea79e06a31661b96dd6d3f04762c190eac7aa2e854d1390027819094845d",
+      "bytes": 240422,
+      "object": "objects/439dea79e06a31661b96dd6d3f04762c190eac7aa2e854d1390027819094845d.webp"
+    },
+    "ui/inspect/scenery/warehouse-weapon-look.webp": {
+      "sha256": "b8555a684488d959123c665e9370e1798ee9f9a51685c3b7603e29c40be488dd",
+      "bytes": 373816,
+      "object": "objects/b8555a684488d959123c665e9370e1798ee9f9a51685c3b7603e29c40be488dd.webp"
+    },
+    "ui/inspect/source.json": {
+      "sha256": "8bffdd8fc4395bcc1ec441f7a2e708f57a39f7e4a7051d4789349b42d62f5a75",
+      "bytes": 2328,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "985a72b5e89f2a386d53f45e12b02c499c0bbd607baa4ee9e4f3ee711aa529c2",
+        "bytes": 752
+      },
+      "object": "objects/985a72b5e89f2a386d53f45e12b02c499c0bbd607baa4ee9e4f3ee711aa529c2.json.br"
     },
     "ui/loading/cache-0.webp": {
       "sha256": "8904e27a72c1a8e8adbe2bac9259e92bd06c148aa4ea8208d927ada12cd92018",

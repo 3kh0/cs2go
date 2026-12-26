@@ -7796,44 +7796,14 @@ export class Game {
       this.teamPreview(renderDt);
       return;
     }
-    if (
-      this.cosmeticPreview?.render(
-        this.renderer,
-        () =>
-          this.homeScene.renderInspectionBackdrop(
-            this.renderer,
-            this.cosmeticPreview!.inspectionCamera,
-          ),
-        this.homeScene.inspectionEnvironment,
-        renderDt,
-      )
-    )
-      return;
+    if (this.cosmeticPreview?.render(this.renderer, renderDt)) return;
     if (!this.active && !el("menu").classList.contains("hidden")) {
       this.renderer.toneMapping = T.ACESFilmicToneMapping;
       if (document.getElementById("loadout-editor"))
         this.groundInventory.renderPreviews(this.renderer);
       else if (
-        !this.weaponInspectPreview?.render(
-          this.renderer,
-          () =>
-            this.homeScene.renderInspectionBackdrop(
-              this.renderer,
-              this.weaponInspectPreview!.inspectionCamera,
-            ),
-          this.homeScene.inspectionEnvironment,
-          renderDt,
-        ) &&
-        !this.musicKitPreview?.render(
-          this.renderer,
-          () =>
-            this.homeScene.renderInspectionBackdrop(
-              this.renderer,
-              this.musicKitPreview!.inspectionCamera,
-            ),
-          this.homeScene.inspectionEnvironment,
-          renderDt,
-        )
+        !this.weaponInspectPreview?.render(this.renderer, renderDt) &&
+        !this.musicKitPreview?.render(this.renderer, renderDt)
       )
         this.homeScene.render(this.renderer, this.team, renderDt);
       return;
@@ -8016,27 +7986,7 @@ export class Game {
         : 0,
     );
     if (this.assetsReady) this.buyPreview.render(this.renderer, this.team, this.selected);
-    if (
-      !this.weaponInspectPreview?.render(
-        this.renderer,
-        () =>
-          this.homeScene.renderInspectionBackdrop(
-            this.renderer,
-            this.weaponInspectPreview!.inspectionCamera,
-          ),
-        this.homeScene.inspectionEnvironment,
-        renderDt,
-      )
-    )
-      this.musicKitPreview?.render(
-        this.renderer,
-        () =>
-          this.homeScene.renderInspectionBackdrop(
-            this.renderer,
-            this.musicKitPreview!.inspectionCamera,
-          ),
-        this.homeScene.inspectionEnvironment,
-        renderDt,
-      );
+    if (!this.weaponInspectPreview?.render(this.renderer, renderDt))
+      this.musicKitPreview?.render(this.renderer, renderDt);
   }
 }

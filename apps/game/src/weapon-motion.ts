@@ -830,10 +830,11 @@ export function ensureScopeShade(
 }
 
 // Freeze a native idle pose for carried models: baked once, shared by all bots.
+type BuyPose = Record<string, { p: number[]; q: number[]; s: number }>;
 export function createNativeWorldGun(
   index: number,
   suppressed = true,
-  buyPose?: Record<string, { p: number[]; q: number[]; s: number }>,
+  buyPose?: BuyPose,
   customizable = false,
   rigged = false,
 ) {
@@ -923,7 +924,7 @@ export const nativeWorldRig = (group: T.Object3D) => worldRigs.get(group);
 function bakeWorldGun(
   index: number,
   suppressed: boolean,
-  buyPose: Record<string, { p: number[]; q: number[]; s: number }> | undefined,
+  buyPose: BuyPose | undefined,
   customizable: boolean,
   body?: T.Group,
   rigged = false,
@@ -955,7 +956,7 @@ function bakeWorldGun(
         .premultiply(nativeAttachment)
         .premultiply(target.parent!.matrixWorld.clone().invert());
       transform.decompose(target.position, target.quaternion, target.scale);
-      target.updateWorldMatrix(false, false);
+      target.updateWorldMatrix(false, true);
     }
   }
   const result = new T.Group();

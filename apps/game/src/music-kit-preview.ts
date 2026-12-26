@@ -1,8 +1,7 @@
 import * as T from "three";
 import { assetUrl } from "./asset-url";
 import { loadModel } from "./gltf";
-import { MenuBackdrop, inspectionBackdropOptions } from "./menu-backdrop";
-import { framePreview } from "./preview-framing";
+import { InspectPlate, drawInspection } from "./inspect-scenery";
 import {
   InspectionLighting,
   drawInspectionLoading,
@@ -13,33 +12,23 @@ import { yieldLoadingWork } from "./loading";
 /** A lazy inventory inspection, drawn by the game's existing renderer and clock. */
 export class MusicKitPreview {
   private scene = new T.Scene();
-  private lighting = new InspectionLighting(this.scene, "music");
+  private lighting = new InspectionLighting(this.scene);
   private camera = new T.PerspectiveCamera(35, 1, 0.01, 20);
   private pivot = new T.Group();
-  private backdrop = new MenuBackdrop(inspectionBackdropOptions(this.lighting.postProcessing));
-  private backgroundCamera = new T.PerspectiveCamera(35, 1, 4 * 0.0254, 10000 * 0.0254);
-  get inspectionCamera() {
-    return this.backgroundCamera;
-  }
+  private plate = new InspectPlate();
   private loading?: Promise<void>;
   private cover?: T.Texture;
   private sleeve?: T.MeshStandardMaterial;
   private textureLoader = new T.TextureLoader();
-  private bounds = new T.Box3();
-  private viewport = new T.Vector4();
-  private scissor = new T.Vector4();
-  private size = new T.Vector2();
   private generation = 0;
   private open = false;
   private dragging?: { id: number; x: number; y: number };
-  private fittedAspect = 0;
   private stage: HTMLElement;
   private idleElapsed = 0;
   private idleRunning = true;
   private reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   private coverId = "";
   private requestedKitId = "";
-  private backgroundReady = false;
   private assetGeneration = 0;
   private assetWork?: { id: string; promise: Promise<boolean> };
   private preparationGeneration = 0;
@@ -229,13 +218,7 @@ export class MusicKitPreview {
             material.needsUpdate = true;
           });
           for (const texture of obsolete) texture.dispose();
-          this.bounds.setFromObject(model);
-          model.position.sub(this.bounds.getCenter(new T.Vector3()));
           this.pivot.add(model);
-          this.bounds.setFromObject(this.pivot);
-          this.camera.position.set(0, 0, 2);
-          this.camera.lookAt(0, 0, 0);
-          this.fittedAspect = 0;
         },
       )
       .catch((error: unknown) => {
@@ -253,20 +236,13 @@ export class MusicKitPreview {
     const generation = ++this.assetGeneration;
     const promise = Promise.allSettled([
       this.load(),
-      this.lighting.load(),
-      // Start the one intended sleeve alongside shared assets, not a second
-      // network round trip after the EXR and geometry have finished loading.
+      // Start the one intended sleeve alongside the geometry, not after it.
       this.texture(`covers/${kitId}.png`),
     ] as const)
-      .then(([model, lighting, cover]) => {
-        if (
-          model.status === "rejected" ||
-          lighting.status === "rejected" ||
-          cover.status === "rejected"
-        ) {
+      .then(([model, cover]) => {
+        if (model.status === "rejected" || cover.status === "rejected") {
           if (cover.status === "fulfilled") cover.value.dispose();
-          const failed = [model, lighting, cover].find((result) => result.status === "rejected");
-          throw failed?.reason;
+          throw [model, cover].find((result) => result.status === "rejected")?.reason;
         }
         if (generation !== this.assetGeneration) {
           cover.value.dispose();
@@ -281,8 +257,6 @@ export class MusicKitPreview {
         this.cover?.dispose();
         this.cover = cover.value;
         this.coverId = kitId;
-        this.lighting.configureBackgroundCamera(this.backgroundCamera);
-        this.backgroundReady = true;
         return true;
       })
       .finally(() => {
@@ -307,9 +281,11 @@ export class MusicKitPreview {
       const [ready] = await Promise.all([
         this.ensureKit(kitId),
         prepareInspectionLighting(renderer),
+        this.plate.load("music"),
       ]);
       if (!ready || generation !== this.preparationGeneration) return;
-      this.lighting.update(this.pivot, undefined, renderer);
+      this.light();
+      this.lighting.update(this.pivot);
       await yieldLoadingWork();
       const programs = new Set(renderer.info.programs ?? []);
       const toneMapping = renderer.toneMapping;
@@ -346,16 +322,25 @@ export class MusicKitPreview {
     return promise;
   }
 
-  async show(kitId: string) {
+  private light() {
+    this.lighting.setProfile("music");
+    this.camera.position.copy(this.lighting.view.position);
+    this.camera.fov = this.lighting.view.fov;
+    this.camera.updateProjectionMatrix();
+  }
+  async changeScenery(renderer: T.WebGLRenderer) {
+    await Promise.all([prepareInspectionLighting(renderer), this.plate.load("music")]);
+    this.light();
+  }
+  async show(renderer: T.WebGLRenderer, kitId: string) {
     const generation = ++this.generation;
     this.open = true;
     this.requestedKitId = kitId;
     this.reset();
     this.stage.dataset.loading = "true";
     delete this.stage.dataset.kit;
-    const ready = await this.ensureKit(kitId);
+    const [ready] = await Promise.all([this.ensureKit(kitId), this.changeScenery(renderer)]);
     if (!ready || generation !== this.generation) return;
-    this.backdrop.invalidate();
     this.stage.dataset.kit = kitId;
     delete this.stage.dataset.loading;
   }
@@ -370,15 +355,13 @@ export class MusicKitPreview {
     delete this.stage.dataset.loading;
   }
 
-  render(renderer: T.WebGLRenderer, capture?: () => void, environment?: T.Texture, dt = 0) {
+  render(renderer: T.WebGLRenderer, dt = 0) {
     if (!this.open || !this.stage.checkVisibility()) return false;
-    if (!this.stage.dataset.kit && !this.backgroundReady) {
+    if (!this.stage.dataset.kit) {
       drawInspectionLoading(renderer);
       return true;
     }
-    const rect = this.stage.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return false;
-    if (this.idleRunning && !this.reducedMotion.matches && this.stage.dataset.kit) {
+    if (this.idleRunning && !this.reducedMotion.matches) {
       // Native inspect.js: auto_rotate_x10, period20s; auto_rotate_y0.
       // Horizontal X means yaw. Sinusoidal phase/easing approximates the engine;
       // elapsed time comes only from the existing visible game render clock.
@@ -393,47 +376,8 @@ export class MusicKitPreview {
       this.pivot.rotation.x = 0;
       this.syncRotation();
     }
-    this.lighting.update(this.pivot, environment, renderer);
-    const autoClear = renderer.autoClear;
-    const toneMapping = renderer.toneMapping;
-    const scissorTest = renderer.getScissorTest();
-    renderer.getViewport(this.viewport);
-    renderer.getScissor(this.scissor);
-    renderer.getSize(this.size);
-    const backgroundAspect = this.size.x / this.size.y;
-    if (this.backgroundCamera.aspect !== backgroundAspect) {
-      this.backgroundCamera.aspect = backgroundAspect;
-      this.backgroundCamera.updateProjectionMatrix();
-      this.backdrop.invalidate();
-    }
-    try {
-      renderer.setScissorTest(false);
-      if (capture) this.backdrop.render(renderer, capture, "ct");
-      // CSS is measured in layout pixels; the renderer applies its own pixel ratio.
-      const canvas = renderer.domElement.getBoundingClientRect();
-      const x = ((rect.left - canvas.left) * this.size.x) / canvas.width;
-      const y = ((canvas.bottom - rect.bottom) * this.size.y) / canvas.height;
-      const width = (rect.width * this.size.x) / canvas.width;
-      const height = (rect.height * this.size.y) / canvas.height;
-      const aspect = width / height;
-      if (aspect !== this.fittedAspect && !this.bounds.isEmpty()) {
-        framePreview(this.camera, this.bounds, aspect);
-        this.fittedAspect = aspect;
-      }
-      renderer.autoClear = false;
-      renderer.toneMapping = T.CustomToneMapping;
-      renderer.setViewport(x, y, width, height);
-      renderer.setScissor(x, y, width, height);
-      renderer.setScissorTest(true);
-      renderer.clearDepth();
-      if (this.stage.dataset.kit) renderer.render(this.scene, this.camera);
-    } finally {
-      renderer.autoClear = autoClear;
-      renderer.toneMapping = toneMapping;
-      renderer.setViewport(this.viewport);
-      renderer.setScissor(this.scissor);
-      renderer.setScissorTest(scissorTest);
-    }
+    this.lighting.update(this.pivot);
+    drawInspection(renderer, this.plate, this.camera, this.scene);
     return true;
   }
 }

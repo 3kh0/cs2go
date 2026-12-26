@@ -1,322 +1,322 @@
 {
-  "nativeMap": "de_dust2_vanity",
-  "nativeResource": "lighting/postprocessing/de_dust2_prefab/de_dust2_vanity.vpost_c",
-  "decodedSource": "artifacts/native-home-reference/home-parity/decoded/lighting/postprocessing/de_dust2_prefab/de_dust2_vanity.json",
-  "decodedSourceSha256": "b8416b38189dee8c4076f315b74305a2c3d0b5ceb97abd7042f59dcc3b71621c",
-  "colorCorrection": {
-    "enabled": true,
-    "dimensions": 32,
-    "channels": "RGBA",
-    "componentType": "unsigned8",
-    "runtime": "dust2-color-correction.bin",
-    "bytes": 131072,
-    "sha256": "bd4d38bc13fcb4c53ec6d19e0ca37428332d0ab264198b561085b18f5c2d7c01",
-    "conversion": "Exact binary_hex bytes from native VPOST DATA block, no grading/resampling"
-  },
-  "tonemap": {
-    "m_flExposureBias": 0.0,
-    "m_flShoulderStrength": 0.0,
-    "m_flLinearStrength": 0.0010000000474974513,
-    "m_flLinearAngle": 0.0010000000474974513,
-    "m_flToeStrength": 1.0,
-    "m_flToeNum": 1.0,
-    "m_flToeDenom": 1.0,
-    "m_flWhitePoint": 1.4985569715499878,
-    "m_flLuminanceSource": 0.0,
-    "m_flExposureBiasShadows": 0.0,
-    "m_flExposureBiasHighlights": 0.0,
-    "m_flMinShadowLum": 0.0,
-    "m_flMaxShadowLum": 0.5,
-    "m_flMinHighlightLum": 2.0,
-    "m_flMaxHighlightLum": 8.0
-  },
-  "limitations": "Native data is exact. Three.js shader integration and displayed calibration are separate validation requirements. Not ACES Filmic.",
-  "reflection": {
-    "runtime": "dust2-reflection.exr",
-    "bytes": 1386787,
-    "sha256": "1915425933a3862d198c51d7eef6cd966bb62ccc9307a22430525404207010b8",
-    "nativeResource": "maps/de_dust2_vanity/cubemaps/env_cubemap_array.vtex_c",
-    "nativeResourceSha256": "92baa528f4fca2737ed5bdfc15f73c31a5d6b9bbcd00686b0e2419cc33e65139",
-    "nativeResourceCrc32": "06120326",
-    "nativeArchive": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\maps\\de_dust2_vanity.vpk",
-    "source": "artifacts/weapon-inspection-lighting/native/de_dust2_vanity/readable/maps/de_dust2_vanity/cubemaps/env_cubemap_array.exr",
-    "conversion": "Official S2V float32 latlong exported from the native cubemap, then encoded as ZIP16 half-float using the exact Uint16Array produced by the pinned Three.js EXRLoader(HalfFloatType). Every GPU half bit is preserved; the untouched native float32 export remains outside runtime assets.",
-    "width": 1024,
-    "height": 512,
-    "channels": "RGBAhalf16",
-    "compression": "ZIP16",
-    "volume": {
-      "source_line": 1609,
-      "lightprobetexture_sh2_l1": "",
-      "lightprobetexture_sh2_dc": "",
-      "lightprobetexture_dlshd": "maps/de_dust2_vanity/lightmaps/env_light_probe_volume_atlas_dlshd.vtex",
-      "lightprobetexture": "maps/de_dust2_vanity/lightmaps/env_light_probe_volume_atlas.vtex",
-      "clientSideEntity": "1",
-      "edge_fade_dists": [
-        16.0,
-        16.0,
-        16.0
-      ],
-      "indoor_outdoor_level": 0,
-      "voxelize": true,
-      "flood_fill": true,
-      "voxel_size": "24.0",
-      "box_maxs": [
-        870.114624,
-        3369.681641,
-        664.0
-      ],
-      "box_mins": [
-        -1141.198364,
-        -736.318604,
-        -232.0
-      ],
-      "bakefarz": 64000.0,
-      "cubemaptexture": "maps/de_dust2_vanity/cubemaps/env_cubemap_array.vtex",
-      "StartDisabled": false,
-      "useLocalOffset": false,
-      "local.scales": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "local.angles": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "local.origin": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "parentAttachmentName": "",
-      "parentname": "",
-      "vscripts": "",
-      "targetname": "[PR#]cm_street1",
-      "classname": "env_combined_light_probe_volume",
-      "compile_source_id": 798,
-      "origin": [
-        1422.0,
-        846.000061,
-        40.0
-      ],
-      "angles": [
-        0.0,
-        0.280974,
-        0.0
-      ],
-      "scales": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "hammerUniqueId": "18320",
-      "handshake": 409813445,
-      "light_probe_size_x": 62,
-      "light_probe_size_y": 128,
-      "light_probe_size_z": 28,
-      "array_index": 0,
-      "light_probe_atlas_x": 1,
-      "light_probe_atlas_Y": 1,
-      "light_probe_atlas_Z": 1
-    },
-    "limitations": "Native specular reflection image, not complete diffuse irradiance or Source BRDF. Three PMREM filtering and camera-space projection are runtime approximations until visually compared.",
-    "originalDecoded": {
-      "source": "artifacts/weapon-inspection-lighting/native/de_dust2_vanity/readable/maps/de_dust2_vanity/cubemaps/env_cubemap_array.exr",
-      "preservedSource": "artifacts/weapon-inspection-lighting/preserved/dust2-reflection-native-float32.exr",
-      "bytes": 5968436,
-      "sha256": "732dda28a4d42a4a7538c806fab5c4b368e31a42920816f5952e30314f90770d",
-      "channels": "RGBAfloat32",
-      "compression": "ZIP16",
-      "conversion": "Official Source2Viewer CLI20.1 --decompile, float32 linear cubemap faces sampled into latlong via TextureExtract.CreateLatLongFromCubemapFaces; unchanged decoded EXR output bytes"
-    },
-    "delivery": {
-      "encoder": "packages/assets/encode-inspection-reflection.mjs",
-      "sourceSha256": "732dda28a4d42a4a7538c806fab5c4b368e31a42920816f5952e30314f90770d",
-      "decodedGpuSha256": "4ace77bfe2a9b45788eeba4af8f84fffce2a0149bbe82a98fa6cc30e4a3512a2",
-      "decodedElements": 2097152,
-      "gpuBitIdentical": true,
-      "validation": "Decoded the native input and runtime output through Three.js EXRLoader(HalfFloatType); compared all 2097152 Uint16 elements before publishing atomically.",
-      "runtime": "Bun 1.4.4",
-      "zlib": "12731092979c6d07f42da27da673a9f6c7b13586",
-      "sourceBytes": 5968436,
-      "runtimeBytes": 1386787,
-      "savedBytes": 4581649
-    }
-  },
-  "scene": {
-    "entitiesSource": "artifacts/weapon-inspection-lighting/native/de_dust2_vanity/entities-all.json",
-    "items": [
-      {
-        "source_line": 2867,
-        "expand_render_bounds_to_include_cloth": false,
-        "reset_model_on_spawn": false,
-        "add_modifier": "",
-        "add_attribute": "",
-        "model_scale": 0.0,
-        "lightmapstatic": 0,
-        "rendertocubemaps": false,
-        "object_culling": 0,
-        "fademaxdist": 0.0,
-        "fademindist": -1.0,
-        "disablereceiveshadows": false,
-        "rendercolor": [
-          255,
-          255,
-          255
-        ],
-        "renderamt": 255,
-        "rendermode": "kRenderNormal",
-        "renderfx": "kRenderFxNone",
-        "disableshadows": 0,
-        "bodygroups": "",
-        "skin": "default",
-        "weapon_state": "inspect",
-        "animgraph": "weapons/models/knife/knife_bowie/animgraph/weapon_knife_bowie_all.vanmgrph",
-        "DefaultAnim": "",
-        "model": "",
-        "targetname": "[PR#]item8",
-        "classname": "csgo_item_previewmodel",
-        "compile_source_id": 861,
-        "origin": [
-          1364.0,
-          936.0,
-          40.0
-        ],
-        "angles": [
-          0.0,
-          164.999924,
-          0.0
-        ],
-        "scales": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "hammerUniqueId": "18533:3"
-      },
-      {
-        "source_line": 3298,
-        "expand_render_bounds_to_include_cloth": false,
-        "reset_model_on_spawn": false,
-        "targetname": "[PR#]item",
-        "model": "",
-        "animgraph": "",
-        "weapon_state": "inspect",
-        "model_scale": 0.0,
-        "skin": "default",
-        "bodygroups": "",
-        "disableshadows": 0,
-        "DefaultAnim": "",
-        "renderfx": "kRenderFxNone",
-        "rendermode": "kRenderNormal",
-        "mincpulevel": "0",
-        "maxcpulevel": "0",
-        "mingpulevel": "0",
-        "maxgpulevel": "0",
-        "disableX360": "0",
-        "renderamt": 255,
-        "rendercolor": [
-          255,
-          255,
-          255
-        ],
-        "disablereceiveshadows": false,
-        "lightgroup": "",
-        "fademindist": -1.0,
-        "fademaxdist": 0.0,
-        "object_culling": 0,
-        "rendertocubemaps": false,
-        "lightmapstatic": 0,
-        "add_attribute": "",
-        "add_modifier": "",
-        "classname": "csgo_item_previewmodel",
-        "compile_source_id": 869,
-        "origin": [
-          1360.880615,
-          937.458374,
-          40.0
-        ],
-        "angles": [
-          0.0,
-          164.999924,
-          0.0
-        ],
-        "scales": [
-          1.5,
-          1.5,
-          1.5
-        ],
-        "hammerUniqueId": "18475:3"
-      },
-      {
-        "source_line": 6473,
-        "expand_render_bounds_to_include_cloth": false,
-        "reset_model_on_spawn": false,
-        "add_modifier": "",
-        "add_attribute": "",
-        "targetname": "[PR#]item4",
-        "model": "",
-        "animgraph": "",
-        "weapon_state": "",
-        "DefaultAnim": "inventory_inspect",
-        "skin": "default",
-        "bodygroups": "",
-        "disableshadows": 0,
-        "model_scale": 0.0,
-        "renderfx": "kRenderFxNone",
-        "rendermode": "kRenderNormal",
-        "mincpulevel": "0",
-        "maxcpulevel": "0",
-        "mingpulevel": "0",
-        "maxgpulevel": "0",
-        "disableX360": "0",
-        "renderamt": 255,
-        "rendercolor": [
-          255,
-          255,
-          255
-        ],
-        "disablereceiveshadows": false,
-        "lightgroup": "",
-        "fademindist": -1.0,
-        "fademaxdist": 0.0,
-        "object_culling": 0,
-        "rendertocubemaps": false,
-        "lightmapstatic": 0,
-        "classname": "csgo_item_previewmodel",
-        "compile_source_id": 950,
-        "origin": [
-          1366.198975,
-          1091.498047,
-          40.0
-        ],
-        "angles": [
-          0.0,
-          162.968155,
-          0.0
-        ],
-        "scales": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "hammerUniqueId": "18529:3"
+  "description": "CS2's inspect scenes: entities, reflection probes and color grading decoded from maps/<map>_vanity.vpk and lighting/postprocessing with Source2Viewer-CLI 21.2. Plates are stills taken in CS2 at each scene's inspect cameras. Source inches and degrees.",
+  "build": "CS2 1.42.0.2",
+  "maps": {
+    "baggage": {
+      "map": "maps/ar_baggage_vanity.vpk",
+      "files": {
+        "baggage-0.hdr.gz": "72a73bb25eaa6922072ad0a02a4792c4637bb6bff1d35bbfb39048bc8db8505a",
+        "baggage.lut.bin": "7e4fc63ceccbacd9f055aefe3ab2b0bc4c7a7af7bc9d94884740ee1dd22ab185",
+        "baggage-agent.webp": "eb2c4869f46ff6ccede22d7da755a43ce6dae5cb85965586d67ca8d71a724eda",
+        "baggage-character.webp": "e3d7933a1548de254e312c1f120b720f840e618238f645a11550a3e3f8ceac95",
+        "baggage-gloves.webp": "a30dbe27f24a1603f7b3a8ec3775589f95e681f15ad8b4620a0bfaa3360c9506",
+        "baggage-melee-look.webp": "67c62b436433e39585a7ad791a41a7d23d449ca2268798a63f51e78df46771bd",
+        "baggage-melee.webp": "bbb7ba6e7c28ddb35ab087915f512d3eab9270879d9cccbf01e1674ea5559697",
+        "baggage-music.webp": "afcad66ab758e405afa76f821096f1d1b03069314f7eca4304e9927a9857be98",
+        "baggage-weapon-0.webp": "2f2cd22567c6b663108d30e15adee9c80905f7b12cbbc8e3950daf1c8587de62",
+        "baggage-weapon-2.webp": "4b56e0944a67a88d7c331bc3079bf85f342518d64ae26030a8a1218464270ddf",
+        "baggage-weapon-3.webp": "aa254378e0f1516827da637333bf7e05e17cff8e542a1b0b86577bf48771d22c",
+        "baggage-weapon-4.webp": "ee6e8ac8163acef76309e8ac405bc720eed19868513c0e5e3b260e105d77ba86",
+        "baggage-weapon-5.webp": "609e803c32fac10f06d6aa2ce2818f0f4dc7e27357e8565d39aa7543e13459bc",
+        "baggage-weapon-6.webp": "bb70d6cdf21118040266178ca766b12c418c3a6f03da8fe59c244e65cc62ec3d",
+        "baggage-weapon-7.webp": "dfbdddd32ad99cb5ddcffe64545a8981f7b8b0725b881d7d8a4ea0884476ec03",
+        "baggage-weapon-look.webp": "5fa37134a496b2851e7491ded23724d6ce2807cfa1aae581d3828af681c8b17f"
       }
-    ],
-    "lightmapVersion": 8,
-    "lightmapGameVersion": 2
-  },
-  "evidence": {
-    "thread": "T-01a1be87-6545-7610-b0d5-f80d369e1ab8",
-    "bundle": "artifacts/weapon-inspection-lighting/scene-probes-current.zip",
-    "bundleSha256": "a31821f6b648e85e5ab7cbf6c04d7648bb69142953aaad933a2f60a8edbf8e4f"
-  },
-  "profiles": {
-    "runtime": "dust2-profiles.json",
-    "sha256": "fef52cdb1e64c4a7d1686c721bf22b96386349f7308a3fd6eff769715b624c40",
-    "source": "artifacts/weapon-inspection-lighting/native/de_dust2_vanity/entities-all.json",
-    "selection": "Active item indices and corresponding light_item target naming from native Panorama inspect.js; native entity values retained without unit conversion"
+    },
+    "italy": {
+      "map": "maps/cs_italy_vanity.vpk",
+      "files": {
+        "italy-0.hdr.gz": "5b3e3c7c2d5415812c1c2dc6b62a3a0c753bf1f64e491a4bda1d52b395cb19f0",
+        "italy.lut.bin": "f2160716cc79b8029b4b9b80e1a9357238ae9b979bc70c98e61b7fc6e05f5a84",
+        "italy-agent.webp": "b0fafef84b181bf48bd9345c8bd75df5ad0848d00dad246e8321bb0b77adc4f8",
+        "italy-character.webp": "21c5eaf49a46b131300f99a9c0c48b62b4c2aed73d7f4b0fe606538a41b5e459",
+        "italy-gloves.webp": "ca091774bc494dc8bf589e4765fff7229e3d1c27ecc6659d6e8b03824e274e11",
+        "italy-melee-look.webp": "366338480597e444fef0eaf2a010b2ef3ce06aff719a1adb04d22600e5b3515e",
+        "italy-melee.webp": "f0000da11e6f4b307cd358172e2a7f3c865f6ed2f0e2a9b7e9fe63ade391c3c2",
+        "italy-music.webp": "e05f1e18c7c12d10fdbe0bfca3c5e16fcec5fc5285aaba32c26d5825f49f6de6",
+        "italy-weapon-0.webp": "2cd0bb419ed2a727eca355a480855f7db07ea8d2213974dab3917e3226da4b52",
+        "italy-weapon-2.webp": "8eb07cab3dc1965d9e7c9c6e91cacb6643d8f6e0eb52789da084173514a39d26",
+        "italy-weapon-3.webp": "de1e5b73e5235cffd29bfa0dbeeb622efc8ba519bcd1864aaa23e76db0f82489",
+        "italy-weapon-4.webp": "84e182b7034cbb2245cccccfbc67580a41cef7bc06bd4025e9b86501536cc10e",
+        "italy-weapon-5.webp": "95dfeb56acbc32cf9bbd2731817cbe121f9f8d842c54c88b57fb891261db42e8",
+        "italy-weapon-6.webp": "c09c509f99085913325267f0c22b3cb4fe218ea4c334364d62cb84046f4427a8",
+        "italy-weapon-7.webp": "b842ea5d64b721b1f47cb2b825a4f3d7861b6ce49fc86b7d92792c835c250c60",
+        "italy-weapon-look.webp": "0a0e6f847de9e769b4a4045ed2c80d89ba0fb8e91e31000953585218139a3321"
+      }
+    },
+    "office": {
+      "map": "maps/cs_office_vanity.vpk",
+      "files": {
+        "office-0.hdr.gz": "171ea2af65adc972a023a57cdd3fc8284bbccc96ef1913a82639f4a93bcad7d7",
+        "office.lut.bin": "4f37810c9f5c549f61d151d220ec43c28ffc61085a5c7f205643a0e6f4e5a5e1",
+        "office-agent.webp": "ce45a6fbeb61cbf8bbfd914dde8d84d5d76efaa84cd5b9f0aab7f530a9182b59",
+        "office-character.webp": "9d9d5708509a69984dddb22fa6f967c6f47f47455119ad4db2d88ec04e350a72",
+        "office-gloves.webp": "0a1d30e1e34f0ca2c6d01e03e60d091eb2d5f5930ef13e248480e4891faeef16",
+        "office-melee-look.webp": "624f3df5f8a2381ce052f362e51493e6ff53cb81943cbd04291453dd276e69e8",
+        "office-melee.webp": "bee43ddc45c745b30feeaf59a5f464e4e0b47e7df40cfdb9d5908cf41c00d5a0",
+        "office-music.webp": "606690fbc03a40bf0f9e0d1f67327c039aa3ecd85ae954a84380fadf04d1f7a2",
+        "office-weapon-0.webp": "c1137f15ffa2e06084d8af50b65b1418f1f1a1254f932ce75653ab32d17b3e4b",
+        "office-weapon-2.webp": "fcc7081d441e9a9618bde4ed6cd410f2bf96c41092770126d3901490037d85b5",
+        "office-weapon-3.webp": "b2b5b1967666d04d8553aaba82e8e2b06b9a7957004c36e5874d7ce2133d8108",
+        "office-weapon-4.webp": "16acdaf1ae2a51baf93eeaf8dc96897e79ba4b8c2c6b2e96348d345bc9db8e8d",
+        "office-weapon-5.webp": "0a51dfafa45eb16118fdac2168997171273059319bf89812e0807791954aeb93",
+        "office-weapon-6.webp": "052c238a15b6cd1d76593a74b5e9934ead5c4c104821df30f206d7f5f48c2082",
+        "office-weapon-7.webp": "2d89e4a2582a982659ca69d24731fce9c65699dd5b45f1bef592dede6529bd88",
+        "office-weapon-look.webp": "4792f477a67b453c377278e9ab1dbd44cc602e9e709cdc30abac0118449631ee"
+      }
+    },
+    "ancient": {
+      "map": "maps/de_ancient_vanity.vpk",
+      "files": {
+        "ancient-0.hdr.gz": "b53c6086573fed645c8dd83ead517b864b75facb4af796e4112f8999d6d1f431",
+        "ancient-1.hdr.gz": "96d148a4ef2122d4ef916f690168fbfc12a59c427b9faa25180244f0f04923dd",
+        "ancient.lut.bin": "634506e4b38589d578aa6325821b3bb2dfda31f2d8bb21674c1e46b830651329",
+        "ancient-agent.webp": "6458768eefa589e7cedb098d3903ac928553e32334f8b1207620bcc08d0ca019",
+        "ancient-character.webp": "1d3cd29410158a0031c66a9fa3e0ce22b415c2cd774f92584737b8a489030156",
+        "ancient-gloves.webp": "bdf4b2ee99ff49bea9ec4c0f430252ef581f16dbe36e31a7fea83245958dfa25",
+        "ancient-melee-look.webp": "3dd47b7f988862afeb7d27ec43d7d0c6bb3666845afec0e4d6f3974984e3e164",
+        "ancient-melee.webp": "d8cdd8dd8b475e9c4ea68a14f1e91fc4b3b125802842478c373c741abe1e019e",
+        "ancient-music.webp": "f0d86becd9d754505448e3f445c42c82d6b669d55c0d18a191f60d9c5f08f174",
+        "ancient-weapon-0.webp": "d20b30102ab129e997120ce524850dad2d636398e1f80a6aefd984e88e1bee4a",
+        "ancient-weapon-2.webp": "2d600b8015ebd559d706badde0aced6b5899d63e9acb96982c3b05d1cfa23d2f",
+        "ancient-weapon-3.webp": "e7dbcc1982f2e2d62c1820ec5c42765c058ce5ce8a31e71a537215e955f4a1bb",
+        "ancient-weapon-4.webp": "8521177f8327954e129d79cda8dcd93cfa50477b242179244aa53df2892838ae",
+        "ancient-weapon-5.webp": "a4a4364b691211816f2713fcf25d5eac229f9b932713d77f3a526fa5bc4a2fe6",
+        "ancient-weapon-6.webp": "14634d03178603198ef05c3d5a4f2e89f865d0eed91c77ee0f285429236d54fa",
+        "ancient-weapon-7.webp": "0785168380d9e8b28fbc6a72ef8eda37385851ec5600bfc950f5f14508fc76c3",
+        "ancient-weapon-look.webp": "990bf9c138ff28e30b36e085a9e5c7af25fc008821ab2725f78f0aa74c5d0d71"
+      }
+    },
+    "ancient_night": {
+      "map": "maps/de_ancient_night_vanity.vpk",
+      "files": {
+        "ancient_night-0.hdr.gz": "7c571622b8e4378cdd0c36f56e7bb24e7ecf1ce2670bf11234ee995d45332424",
+        "ancient_night-1.hdr.gz": "996b9da7dd1a2a05d943a670dfaf5645b055e661ba8af42f4338350aef14522e",
+        "ancient_night.lut.bin": "634506e4b38589d578aa6325821b3bb2dfda31f2d8bb21674c1e46b830651329",
+        "ancient_night-agent.webp": "12ba1727153793235196c50ebf9c8c442dec1c7644db7f469a64f0876b44c290",
+        "ancient_night-character.webp": "98d67a3e35e5d35f8c46312f06bbb3c2254e6dae1b47b938491cfe768c85a807",
+        "ancient_night-gloves.webp": "228f296f507943ea5b842593d7971eda962aab4b87a9bbaee605f11e9d3fda6b",
+        "ancient_night-melee-look.webp": "07c2d6c82198ac8a7032a0e58572ffe71492e0c0e0653d687c78910952316950",
+        "ancient_night-melee.webp": "f3bc2a3423b47f377fc13f6ffbba4809b50d1b6beb2b37c20285ff56b583c356",
+        "ancient_night-music.webp": "6125eff4643abcd182bc2e5b52a6f49fbfb1a224b2d721c58f8292748af6bca7",
+        "ancient_night-weapon-0.webp": "a1c2ac2e74e32c4921aa16ec59ff62d5aac2d967ad8bcd0938e3a75c1e801954",
+        "ancient_night-weapon-2.webp": "e99623f8ba99285ce47aaa91171d0d5ef32875812aef698d9b934f3ae90e9f61",
+        "ancient_night-weapon-3.webp": "a80cb6080decbc41a38f989e269945a8749b4c4c7f4f44fd3ca41238c9e4337c",
+        "ancient_night-weapon-4.webp": "9ffd37107ee1f8817c024981a407146eb02b88a4ce6b74a12da17f99e3cef867",
+        "ancient_night-weapon-5.webp": "e56593435be09c593d953aacc89776ca2c0fb6145e23c17d2dd2ab7c6f60d763",
+        "ancient_night-weapon-6.webp": "5eaf656494d92f71cecafecf9e7ab0959a2f362bcaf232ea834b8fd01204e5ed",
+        "ancient_night-weapon-7.webp": "2b7fea9b856a14fb572b40f8718268a2dd483ae8b3adeb3c4223abee68efac29",
+        "ancient_night-weapon-look.webp": "02240ed1ebe06f92c7136b8c6fcc110c3e5095a46f1d623218c91caa3e103b90"
+      }
+    },
+    "anubis": {
+      "map": "maps/de_anubis_vanity.vpk",
+      "files": {
+        "anubis-0.hdr.gz": "0a4c992e1ef19bed5347c3bdd6285585aa514e1074e8d07d07e342b2c754cfc0",
+        "anubis.lut.bin": "b55983187b18dc1a03da597e130344ddad9df47b859280be9cf31e6871ed1de8",
+        "anubis-agent.webp": "b6bd33bfc16d41438fcaa6f04ab133459d936c23aa7e7dab812709941a797a07",
+        "anubis-character.webp": "9a8ea406cb2edb52af0266e9ae76d0650521d37cf75c08385f52738d2540f5b0",
+        "anubis-gloves.webp": "c1c5da5919a91a32a65c739656ff1d90a6cb9b7f3133ac302b1dfe864652a948",
+        "anubis-melee-look.webp": "3e7f7101e42d53b7f3d64ea561c2d6a0b0b2f543cdbf961065da523f647dbb92",
+        "anubis-melee.webp": "c27f983efb957efe204b0eb8618d4b2b0d7a9b0b3b7db520333089dc99e81192",
+        "anubis-music.webp": "05acd479f30cd489198636cefe7b2b5864003714ea43163cf9cea302912f4bf3",
+        "anubis-weapon-0.webp": "34e6e99afefd4e9ba5f6229c67f5fd557b86d82fe2b2c2296b1d06173f1423f1",
+        "anubis-weapon-2.webp": "d84a934e44ee6c6245e363e38d10a9b5b68aa5ff9150684c600d76005dd1d520",
+        "anubis-weapon-3.webp": "6de26df0799b0493834119479fdec3ee038d7a878d42ab7ae4ee9dd992986a68",
+        "anubis-weapon-4.webp": "7822208e994b0268653f78802f603daa804f9862cb04b8fe8d4c84bf2620905b",
+        "anubis-weapon-5.webp": "baaee343ab64265babb4c82e282cda56f3421702b0f3c94c5aa2f5c1a043ed49",
+        "anubis-weapon-6.webp": "3780a649a75733808349a1fb0b6720a9d32752b92d06e0209bb2605fc309bc32",
+        "anubis-weapon-7.webp": "84e9e697156961dfb3eb198f8b8bc30438275d6b9a40088448a905c3a882a773",
+        "anubis-weapon-look.webp": "3f827b49bd7ebb461080b7cfac1bd7a304e5c74db52be3857a50df5f1e19869c"
+      }
+    },
+    "cache": {
+      "map": "maps/de_cache_vanity.vpk",
+      "files": {
+        "cache-0.hdr.gz": "d3b476c3836657bad213a1bb241b89835a8db37b50fbb756cf6efc5e7759325d",
+        "cache.lut.bin": "24891f414209c1e7be186c0558ba23fc4916275bfd04288174e115eb44a5ead7",
+        "cache-agent.webp": "90db58c900c7c285f578493d2d2386db09e07304c0b2edfdef67a9d90d1c9c5c",
+        "cache-character.webp": "e0fbd87bc7e8e2338a6e0e9db39d33bc021fd7de6c0fa4c87121257066473e7f",
+        "cache-gloves.webp": "421d6717e41602f013aeac3c5412432c6b3c5439512547220902e8013f79c287",
+        "cache-melee-look.webp": "bc32774b8a50f8fbd878126a1450812324753fb46ca3f70f6ef28d9ae29e113d",
+        "cache-melee.webp": "0d34823df4ca733bc7043841ca527380b94c9955e993fe0b4f354d5e22831f0c",
+        "cache-music.webp": "adaed3bcd6218cf657ff6ee202611d6c2e0897cfc0e64e36236b3349ebd82541",
+        "cache-weapon-0.webp": "73e4582efe44d983da7ff05af8086ef011f286e420dee9f5abc31f2a163f5223",
+        "cache-weapon-2.webp": "2ae62b1a3a05e61caf6d11143bb4c09eb418b244e639720edd5a6c221250f666",
+        "cache-weapon-3.webp": "ee47074d87a869867f2fc3ed231386bcbc588ed321b91a18310edbd0e0561763",
+        "cache-weapon-4.webp": "70785231640ace6a094f2512d1af81bf8fd9e8c645fced85224ecdc8fe165b7c",
+        "cache-weapon-5.webp": "9ba521899303d50e387223371568644b5a01850b42991551a0818a4a58686b9d",
+        "cache-weapon-6.webp": "6a3a8e61dde2532734fbebbfc45e17b091b0301780b1741864ef12776e9f84ae",
+        "cache-weapon-7.webp": "97d819fd58ac70c659e48f6013b684abb5c12e7e45c52aab904a52c5de4b17b7",
+        "cache-weapon-look.webp": "db2b3abdabaaae822f7e541b2e5bd9b0bd243ace8136d79bb89522b215ee2efe"
+      }
+    },
+    "dust2": {
+      "map": "maps/de_dust2_vanity.vpk",
+      "files": {
+        "dust2-0.hdr.gz": "b31fc6ec0e411ac4f25a101ec6813dee3d652cb729d67196144ae20c67ebb8fb",
+        "dust2.lut.bin": "bd4d38bc13fcb4c53ec6d19e0ca37428332d0ab264198b561085b18f5c2d7c01",
+        "dust2-agent.webp": "acfb683cb37af42fa5278113cd7b7bbe8fab74468811d255eab93359eff5474e",
+        "dust2-character.webp": "867d89d9eac08ded797ea08bb84241d6c1a3caebfed2c5a497c023f59e46f609",
+        "dust2-gloves.webp": "e689f7b63e2505a0048b74a5c6e6bacc541e73b3013fd60b7572342139467a8f",
+        "dust2-melee-look.webp": "aefbaa3446420130c4ee015ecbe45b5ffe52a4287e6bd5874e736416f5e6c7ca",
+        "dust2-melee.webp": "94b2f5fe97e38db8694da6ca1ef38f3b04b702d895636766accb86bcf906d6f6",
+        "dust2-music.webp": "049a4f1432a660b6facf88f13164137eb56eca0d099a8e6f6ff991450d5c4cad",
+        "dust2-weapon-0.webp": "a64b56371f4d699ddea590d58a2fe093e7aa7d5000a72ccee242a7702875895c",
+        "dust2-weapon-2.webp": "56c95aeff5669428b592d05f2237f7de36091cd894426dad241c977b9be98e7f",
+        "dust2-weapon-3.webp": "f1530287adb8e35f6586fad2de020285094ec99e9c55f463eb04d9d9917e1194",
+        "dust2-weapon-4.webp": "f633c759528523ff9ca56fb1a04d534fa5916bd4270a3242cf35c8c1d342a367",
+        "dust2-weapon-5.webp": "d45c93acdeee2ac4aa5a9a42d0276b96edf252ffe1538a2ece60fd3f991a6185",
+        "dust2-weapon-6.webp": "3b88a5ae9e2aa4f096727deba0d9e2382c37495cbda26255e4b0714d5ca106d8",
+        "dust2-weapon-7.webp": "7e128725b7c332dd55c1d1d05410812b1a2a414a784d91a615263d42ba50847f",
+        "dust2-weapon-look.webp": "a94519e979d616e9592d124eeb2a79bbe3fb1df6fcc4cef808f0720bdd54472a"
+      }
+    },
+    "inferno": {
+      "map": "maps/de_inferno_vanity.vpk",
+      "files": {
+        "inferno-0.hdr.gz": "745445d054eedff5582b42e5c71e4ee3594a3c724b7ba3728ad5191734e40114",
+        "inferno.lut.bin": "eca7ac14e07cc8b5bd7a0a3ad3e324b791b193f7ef616cdd11c904fc3300f499",
+        "inferno-agent.webp": "d37923af47953da78515a077d3fa7ae73d5c302862b8d9f4427027f4ec165ce3",
+        "inferno-character.webp": "e5cf5f32f6c4a70629edbe986854ed6545460e6a4e6eccbf3a3d321cd72c3505",
+        "inferno-gloves.webp": "063b7fa09f8342cb11581858006f823d4d91cd962e8a20d5ce01165db5d9537d",
+        "inferno-melee-look.webp": "03663bb802b4a426b7789611de74b2c8cdd3c9e60a1e32194ffbec40003a0cfc",
+        "inferno-melee.webp": "987224d21bd5f2d760e82b7f0d44bb44bd11d7e04deceb6b1210b1f0ec151d91",
+        "inferno-music.webp": "a18ff7b115b5ee29ddd9038bab96320bd5c5ca88a79dce2c6edd919cc18780aa",
+        "inferno-weapon-0.webp": "735f61663a4b303dd87428dbe43a40b11745fe92e97a9e2c96b89c1b7b6df309",
+        "inferno-weapon-2.webp": "a6badc1d5410194d357dbb20ddefe2b73e87e4ae2b6eee6d0e9688093a69d316",
+        "inferno-weapon-3.webp": "a1fdb735d72082ad319b4240d7980a4851d2af3efc7045534b521753070146fc",
+        "inferno-weapon-4.webp": "5e9c87242be07c231c06ad50d737966dd9632c0a0cea778a481481e4ea97086f",
+        "inferno-weapon-5.webp": "ebe6a466c9bd3abb4ef681d563bc14fbabe45023509c1dba033e97d8673aa230",
+        "inferno-weapon-6.webp": "eb488c7dd963571b0e4c450a6008f709b73365196e2a9ea7ef1cbad8f280cf3c",
+        "inferno-weapon-7.webp": "f82e75512399b4eba000fcf636f377a62c014eeef1a40a8d24143f55fe8523aa",
+        "inferno-weapon-look.webp": "b78ba0446743f36b4f63b2d402465afaf2032c346a18b16fb3260072f923525d"
+      }
+    },
+    "mirage": {
+      "map": "maps/de_mirage_vanity.vpk",
+      "files": {
+        "mirage-0.hdr.gz": "d2802b91c016fa6e28dc321eb265e1b0448392b288e2f4cbffb170850f3a499b",
+        "mirage.lut.bin": "7afba5583e414c7f704012b3f24288e1d57a1c5144d713d51e2945e6fd5b2bfe",
+        "mirage-agent.webp": "ca3eeb578c15a717ab83a9020101c73298f596e4a1b8430d98d948eaa70b8060",
+        "mirage-character.webp": "f2021105d3ae3c183861cc462ed18af660740f62db37d4f49a5bb0ed596b2733",
+        "mirage-gloves.webp": "23841bbaba028961a7aba9e206fe4f360bec2b235190bc7286a12ec145913fba",
+        "mirage-melee-look.webp": "e647e28efd011d0e078a472d33b9ea27b3d5c83c82bd4c87eba743ce73bc6f72",
+        "mirage-melee.webp": "c316ea42646d74307cca35c5f47fd2e84d4e6434d8e3f88d68fb2ca2a1c176da",
+        "mirage-music.webp": "8b06b82135116e14d7d65670024b6ca4fabbc1fa9be6aec553bdf2419e857ddf",
+        "mirage-weapon-0.webp": "f21085747777417681f236768645ea59020ccf8392aca46521bf3ae500ace1d7",
+        "mirage-weapon-2.webp": "6929245ebb4b25e735ee8cce45e4c9059a1feed4a62c85298bbd417842e6ec9d",
+        "mirage-weapon-3.webp": "3c41f27690365826453a9a69cadb9771b3e56ecf2bd44115d4a20d31ad1b3fae",
+        "mirage-weapon-4.webp": "dc4a51aa5f07aa5eb982641c6ba91082d06afbe2c6168e0733a97f1c68ee5d8b",
+        "mirage-weapon-5.webp": "1fd844cb0f37c3cdc43973875fad282e64d7dc032d46673f14cf362cd6649210",
+        "mirage-weapon-6.webp": "6a462dff6c391cd89a0a5843d42db3875cf4bb75e633f09a6c50d45c9fc88a06",
+        "mirage-weapon-7.webp": "382eda81561dd367caf687ec30179ab26588da25b51eee16d0d1185e2159b3ef",
+        "mirage-weapon-look.webp": "d21fac7d3a3539d9a3f15a0d098a71d15575f831d9635d72ba736c5ea90deb16"
+      }
+    },
+    "nuke": {
+      "map": "maps/de_nuke_vanity.vpk",
+      "files": {
+        "nuke-2.hdr.gz": "25b3920598756edaa1d139c0703f5fba00b61216fd681dfc5061b5e383781bed",
+        "nuke.lut.bin": "cb879308b8431b5eebfcf7532870ac39411170eb325248bd76f2afd15ca28779",
+        "nuke-agent.webp": "be1ac1c41417e22af27d6178e68bd29d6989b7d8a463b3fc0ebb85b8a68fae97",
+        "nuke-character.webp": "3e4c5eb980a9cba95152a382e8a173602c93634dba783ebe436e8beb8dcc0948",
+        "nuke-gloves.webp": "b7b2b5e2b7c31f2609c091d12dc88c4652b4db023d171cec77ded8bcfd0157f3",
+        "nuke-melee-look.webp": "4721130a8f4c4d49b8b2401f6cd2dd9ddcc43afda470b6875f5e34059e640e07",
+        "nuke-melee.webp": "58a212843a20aa9560ae6db049c40e4d04ad9af72f075a97005874c88de54375",
+        "nuke-music.webp": "a6765f2a72529652cf2b1abb361ff830fac34f2f5e7ac86638b7160ed1a9589d",
+        "nuke-weapon-0.webp": "51d3334685f598f2f8d8026ddec57e79b6922c3c0d24b78504025644edeb4212",
+        "nuke-weapon-2.webp": "1dcc3a97df208dc10c5b99a01395fd55d23dbb0ac4f97331dd2e20a84c641a5b",
+        "nuke-weapon-3.webp": "30e0d7de53df3b679c1d85acf6235c230701d6ebec83a3bc9e28f8f5e786b435",
+        "nuke-weapon-4.webp": "ece2ac7ba8c730ce58286fb952a5cf1c4cca495936753fab249414177e114cab",
+        "nuke-weapon-5.webp": "ee9e80ec90d2a6b0b09d6f3a7add077400b386022c45dae69d4c37e5636738b2",
+        "nuke-weapon-6.webp": "2296cb6cdababf3ff312c12d0f0f87287a3f7338abf0541f5909f4f46e063e64",
+        "nuke-weapon-7.webp": "e923b00d7ba4945b4e263bb9fe1194048d862f0d29a9ceb30efeb0f123aa9885",
+        "nuke-weapon-look.webp": "6d0ba901250a800537ed0833f35395f10281a47ece3d9d58a7e01c0e96f96232"
+      }
+    },
+    "overpass": {
+      "map": "maps/de_overpass_vanity.vpk",
+      "files": {
+        "overpass-0.hdr.gz": "447d312b8c88051ff13c8496dd5c32e5116de0e31717d32f34eca04b6591c724",
+        "overpass-agent.webp": "7ca584d4d0b99139c36887b705b796a1c5d150ae2f72c2f9185baabf62f1d54e",
+        "overpass-character.webp": "1221f0e2b55354c62629cd9d2526e0368c0cef7c76c37a4c7ea98847244bab88",
+        "overpass-gloves.webp": "82fd889ccd258b15186871e6cfc9f5c116f300262f418708b08ee58944cb4d1a",
+        "overpass-melee-look.webp": "0410f8fb7d24d891ad8fb2e2deae3673b747ef52f2356185965ac604be8a224d",
+        "overpass-melee.webp": "b7d3f55962c93e17fdb1d77af1241a242e28cbc3646d6277a3d2c9801a54f384",
+        "overpass-music.webp": "b0de906eee3589a137c31b1133263e8fb6f5b4c787f90e1119a8dcaccd38155a",
+        "overpass-weapon-0.webp": "ae6bb46c716b28ee1cc21c3ae9a8c1604e11e685383e2c5b0a6e901c0d2d482b",
+        "overpass-weapon-2.webp": "ea56f748abb158ef59e00953377b3857642ecffb05f99c67215b0a341ba6f485",
+        "overpass-weapon-3.webp": "5fff5324e3c63c9aba78aaa38b87d03d5043d9040931ee4c3cdd2d796515271c",
+        "overpass-weapon-4.webp": "ee1bef5f7b05863b56d4d1f5fbd19a29f687b54422fd0d8df3d9434982d09810",
+        "overpass-weapon-5.webp": "b5aea7bb8454eceb33cc3d47606c46e6ca85586d9bf906310633127808794af6",
+        "overpass-weapon-6.webp": "116436520472d97977ba4af91fc8ae8c9edbd9562c1bc95415f86f114aec1727",
+        "overpass-weapon-7.webp": "9762f90e006f49000cd7bd2563ac76654508d178fce8d28d4584f8aa83662e2e",
+        "overpass-weapon-look.webp": "cc086724135fdcec9df40db5919ab5e220ebe63f7523d40528cf92fe205ef6ac"
+      }
+    },
+    "train": {
+      "map": "maps/de_train_vanity.vpk",
+      "files": {
+        "train-0.hdr.gz": "5e4055123be254d90aabedf64e63a8ff74ff1da52bb56930e9c2fe75189dba7e",
+        "train.lut.bin": "a246b9649ffecf9a4d29005161f4d5eaf431750dc5780725ff16247255b07e89",
+        "train-agent.webp": "1c382339347b61f02f305690de2a8ed8d3b82333a8857828684350d9cfd161cb",
+        "train-character.webp": "14b742b64801783e3216573799eeb3901322d749b26cfe29f134d2b2436aa6cf",
+        "train-gloves.webp": "4a5ab2ae077cd1e1896ad533410c3c9073c1ac5ab1920e9d29f984bfe2af2601",
+        "train-melee-look.webp": "ea27561ce6ffb5c09753964b41f099f6e62135a272e385961dee6427d3ab1f1a",
+        "train-melee.webp": "21ce19d8f6f5bb9ae832d447daed554f494c593d6820d080d3f159c2c35415fb",
+        "train-music.webp": "7c8ec00b65368d83b8911adb91bcdf4aee98cedb404f95043a2cd46fae360ae2",
+        "train-weapon-0.webp": "67af7e450aa1c9e9a01149602117124687c3c9b06c586cae16307c09daef9dd8",
+        "train-weapon-2.webp": "aba28789caaf6a43e6f475c15f3b6ff786840abbcc7eab579cb178f57a2b76ed",
+        "train-weapon-3.webp": "39a9e4d3995216da5b41db1787c50aa9c23ab9a48a0a6e0e313b8fe457b5e044",
+        "train-weapon-4.webp": "567edcd7ef4ced51d3edf2ed9e5ef30b67c820f2636d708a96096b33ad2a93a5",
+        "train-weapon-5.webp": "4812b13388283c98f5a78f9c008703d527cddb47395f9d9c408422605759d27e",
+        "train-weapon-6.webp": "4fa443bf9a5a6e9f74ec8fb920daf836879e80d078656c08042701e5cb58b40a",
+        "train-weapon-7.webp": "c3d918c54126aced7721785f7671a9053beea0e8f9e3a6415a7f83f92ceaf09c",
+        "train-weapon-look.webp": "a17982d2c141173d12ab580d9e488491ed5dba39138a8952f492a25c34b2f50a"
+      }
+    },
+    "vertigo": {
+      "map": "maps/de_vertigo_vanity.vpk",
+      "files": {
+        "vertigo-0.hdr.gz": "c50d5fd17098f4a6432f73b9b9d39ed84b310eef81ce6a3c61c9847f664657d1",
+        "vertigo.lut.bin": "b3414747782222044a75627fdff26d87e12abfa991f4da95c4b6519cfcc881b1",
+        "vertigo-agent.webp": "266e3ea4bb161d9def582c9fc7e96923bb20db956901311d7ff347d024cf8e57",
+        "vertigo-character.webp": "7656fdabe84ecdadd0ef9fb6276831ad35954325370a3a18c567411bfbbe7cf7",
+        "vertigo-gloves.webp": "5f50cecbc027ed7b5ab3e206e64c965c0b6aec582ddf7cdb568f2c1afc21c711",
+        "vertigo-melee-look.webp": "bcd62d8b29f9dad36c019971ff75b937a29627a0e61a1b95596c4343b278f2de",
+        "vertigo-melee.webp": "c1d0192fa036f626e3badfed35b70d6bb4196b00e68a6c8b6358f42a31a20472",
+        "vertigo-music.webp": "ea5293978c6eee6dc837aadb7a04dbf33164d921e2aa573cadeb50e8fb0065c2",
+        "vertigo-weapon-0.webp": "eb40fce78312d46a8a80ce0d54fbe5bcea53e4653cd10f6f55a00ba5f1fa7a35",
+        "vertigo-weapon-2.webp": "45ce227cae6b8405a078a89607c578dd60a830b45617e21e2176b2206b33aa11",
+        "vertigo-weapon-3.webp": "6f8bac51eb227eb917513b17abbab0d11250cc054052cee65c67bcefc7e7fd80",
+        "vertigo-weapon-4.webp": "c21d2fe0e5b7f1c165a1a8fb8257c7e432fadbbefa1f8db34dab479433214ffe",
+        "vertigo-weapon-5.webp": "378adf7a0e0e975053ed3fc9bd04c3fc5cbab9b7a74b745233d94c2b3297a659",
+        "vertigo-weapon-6.webp": "50b18632711b8d1cf0f9a79adf3bb9eb9e9a44f21495b58c276e1a12c30cd625",
+        "vertigo-weapon-7.webp": "df64bd115541efb5bfd8a481afe18a75bd9efd348c0ddc083c51a6462f168f44",
+        "vertigo-weapon-look.webp": "80e5af9c2e7a4541848a84020192108585e17bb1ba68ba4ade4b298645b492b3"
+      }
+    },
+    "warehouse": {
+      "map": "maps/warehouse_vanity.vpk",
+      "files": {
+        "warehouse-0.hdr.gz": "09976ff6205ed1c661dff222cd80e436c34cce886d76ea6682f3b432954223e9",
+        "warehouse.lut.bin": "64a232da2ba27763869770715f37e360cfddda96dec85ba92cdc850f2316db99",
+        "warehouse-agent.webp": "0c83fc795b660bb0e5da525624f5bdfd1b363a91e58c35eab7c69cd3907e6667",
+        "warehouse-character.webp": "76fa3ce195f880f4abc68497d77f7d9c4447eeed174bf5a80e34c6113e6bffac",
+        "warehouse-gloves.webp": "4acea650adf7359ab8af3b0cd0f8ccf5da92e404c5ee55f3938f1cbfbd8315ce",
+        "warehouse-melee-look.webp": "45530dbb9db8aede372cbd727a0c9040a27884a73221691bd4f37134065ccb09",
+        "warehouse-melee.webp": "60bda56855a73d47ecc01df71d02d53668e8cd81c75957e0d4a3fd2efe6f9f19",
+        "warehouse-music.webp": "c1092bcab574549042fd7b659b982e3dee0030751b493cd083531b65b78d9efd",
+        "warehouse-weapon-0.webp": "2b2e83257de5964f3191b870a4b463680521afec8807aa81293609202c2832c1",
+        "warehouse-weapon-2.webp": "61df4548b3d4e4119a463fd745f3cc700e0ac9e708dd3eee2d744f3a58cf41ae",
+        "warehouse-weapon-3.webp": "2ef82bc1bcddd12a10825b5ff6f063fa9c62217b8ca8dd9911e32beea39ab133",
+        "warehouse-weapon-4.webp": "bdf9770da8b725184804174a0001b579ee9061fbea5461fb2de58873bfa5e1a5",
+        "warehouse-weapon-5.webp": "8cb132c8935b341acd6aa65d24478c3cdbc7e6e7f87f9c25919ff5fd559ba5b1",
+        "warehouse-weapon-6.webp": "d418e88b644c66fbbd5d42439060c71869eddba1bce22153d0218187e1d92306",
+        "warehouse-weapon-7.webp": "439dea79e06a31661b96dd6d3f04762c190eac7aa2e854d1390027819094845d",
+        "warehouse-weapon-look.webp": "b8555a684488d959123c665e9370e1798ee9f9a51685c3b7603e29c40be488dd"
+      }
+    }
   }
 }

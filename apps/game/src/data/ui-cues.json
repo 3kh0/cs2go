@@ -152,5 +152,54 @@
     "pitch": 1.0,
     "blockSeconds": 0.01,
     "children": []
+  },
+  "inspect-weapon": {
+    "clip": "ui-inspect-weapon",
+    "gain": 0.2,
+    "pitch": 1.0,
+    "blockSeconds": 0.01,
+    "children": ["item-menu"]
+  },
+  "inspect-knife": {
+    "clip": "ui-inspect-knife",
+    "gain": 0.4,
+    "pitch": 1.0,
+    "blockSeconds": 0.01,
+    "children": ["item-menu"]
+  },
+  "inspect-item": {
+    "clip": "ui-inspect-item",
+    "gain": 0.2,
+    "pitch": 1.0,
+    "blockSeconds": 0.01,
+    "children": ["item-menu"]
+  },
+  "item-menu": {
+    "clip": "ui-item-menu",
+    "gain": 0.6,
+    "pitch": 1.0,
+    "blockSeconds": 0.01,
+    "children": []
+  },
+  "item-hover": {
+    "clip": "ui-item-hover",
+    "gain": 0.2,
+    "pitch": 1.0,
+    "blockSeconds": 0.01,
+    "children": []
+  },
+  "menu-hover": {
+    "clip": "ui-menu-hover",
+    "gain": 0.1,
+    "pitch": 1.0,
+    "blockSeconds": 0.01,
+    "children": []
+  },
+  "inspect-view": {
+    "clip": "ui-confirm",
+    "gain": 0.3,
+    "pitch": 1.2,
+    "blockSeconds": 0.01,
+    "children": []
   }
 }

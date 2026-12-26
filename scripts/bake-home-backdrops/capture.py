@@ -7,13 +7,13 @@ argument and saves CS2's 1920x1080 screen as <name>.png; apps/game/README.md has
 import json
 import math
 import re
-import select
 import shlex
-import socket
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+from capture_console import Console
 
 ROOT = Path(__file__).resolve().parents[2]
 STAGES = json.loads((ROOT / "apps/game/src/data/home-backdrops.json").read_text())["maps"]
@@ -50,40 +50,6 @@ def item_lights(name):
     """Spotlights the menu only uses to show off items."""
     text = (ROOT / f"artifacts/cs2/vanity/entities/{name}.txt").read_text()
     return sorted(set(re.findall(r'"\[PR#\](light_item\w*)"', text)))
-
-
-class Console:
-    def __init__(self):
-        self.socket = socket.create_connection(("127.0.0.1", 29017), 5)
-
-    def hear(self, wait=0.05):
-        text = b""
-        while select.select([self.socket], [], [], wait)[0]:
-            chunk = self.socket.recv(65536)
-            if not chunk:
-                raise SystemExit("CS2 closed the console")
-            text += chunk
-        return text.decode("utf8", "replace")
-
-    def say(self, *commands):
-        for command in commands:
-            self.socket.sendall(command.encode() + b"\n")
-            time.sleep(0.03)
-
-    def look(self, position, pitch, yaw):
-        self.say("spec_goto " + " ".join(f"{v:.5f}" for v in (*position, pitch, yaw)))
-        for _ in range(60):
-            self.hear()
-            self.say("getpos")
-            time.sleep(0.12)
-            found = re.findall(r"setpos (\S+) (\S+) (\S+);setang (\S+) (\S+)", self.hear())
-            if not found:
-                continue
-            *at, p, y = map(float, found[-1])
-            turn = abs((y - yaw + 180) % 360 - 180)
-            if max(abs(a - b) for a, b in zip(at, position)) < 0.1 and turn + abs(p - pitch) < 0.03:
-                return
-        raise SystemExit("the camera did not arrive")
 
 
 def capture(console, grab, name):

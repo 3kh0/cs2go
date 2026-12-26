@@ -553,5 +553,33 @@
       "weight": 400,
       "style": "normal"
     }
-  ]
+  ],
+  "notoSans": {
+    "source": "panorama/fonts/notosans-*.ttf",
+    "patchVersion": "1.42.0.2",
+    "license": "NotoSans-OFL.txt",
+    "conversion": "fontTools subset to Latin, Cyrillic and punctuation, WOFF2",
+    "fonts": [
+      {
+        "output": "notosans-regular.woff2",
+        "sha256": "d20d2800fa9310607d2ace2d9c5c8c824ba8a590589d41c00be632b90b98ae45",
+        "sourceSha256": "a52fdd375fb885e6ac21471b34e26e5cb6e58f1fa944519bff08d4400605bfed"
+      },
+      {
+        "output": "notosans-bold.woff2",
+        "sha256": "cbed1fdc0efd38be24f4b917a6a7ee8fd04b7dfe37cc791cecb8c7b15f0aa7ac",
+        "sourceSha256": "6c9841ae63e266b77ee79820d62095a244d2e76d638b8a45ba3cb2c23f3e1932"
+      },
+      {
+        "output": "notosans-italic.woff2",
+        "sha256": "7085b1ba1f8dfae2a0d502bd7a83da568784f74abe4cf23c6f63eaa36c093e6f",
+        "sourceSha256": "a71a2a5e70e1e4cdf8371e7997f90ee8c1b34abef3923afcac0379ec24dd4cd6"
+      },
+      {
+        "output": "notosans-bolditalic.woff2",
+        "sha256": "0464f4e8e1f6deeab06d527823fd5d53903b83c2a2ddc0930c1a56c8644bc777",
+        "sourceSha256": "601c371d2c55b545b6fd4686d6921603175620f613331efb777016a0c61caf7d"
+      }
+    ]
+  }
 }

@@ -97,7 +97,6 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
   await expect(page.locator('[data-steam-asset="1"]')).toBeVisible();
   await expect(page.locator('#skin-grid > button[data-skin=""]')).toHaveCount(0);
   await page.locator("#inventory-search").click();
-  await page.locator("#skin-search").fill("");
   await expect(page.locator("#steam-status")).toContainText("3 total items");
   await expect(page.locator("#steam-logout")).toBeVisible();
   await page.screenshot({ path: "artifacts/steam-account-inventory.png" });
@@ -134,11 +133,11 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
   await page.screenshot({ path: "artifacts/steam-item-inspection.png" });
   expect(await page.evaluate(() => localStorage.getItem("cs2go-skins-v1"))).toBe(beforeInspection);
   await page.locator("#close-item-details").click();
-  await expect(page.locator("#skin-form")).toBeHidden();
+  await expect(page.locator("#weapon-inspect")).toBeHidden();
   await expect(imported).toBeFocused();
   await imported.press("Enter");
   await expect(page.locator("#weapon-inspect-context")).toBeVisible();
-  await page.locator("#weapon-action-equip").click();
+  await page.locator("#weapon-inspect-context [data-equip-team]:visible").first().click();
   await expect(page.locator("#steam-status")).toContainText("Equipped AK-47", { timeout: 30_000 });
 
   const choice = await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0]);

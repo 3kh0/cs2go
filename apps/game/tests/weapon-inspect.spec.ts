@@ -6,20 +6,14 @@ function projectedWeaponExtent() {
     model: import("three").Group;
     pivot: import("three").Group;
     camera: import("three").PerspectiveCamera;
-    requestedZoom: number;
-    render(
-      renderer: import("three").WebGLRenderer,
-      capture?: () => void,
-      environment?: import("three").Texture | null,
-      dt?: number,
-    ): boolean;
+    setZoom(zoom: number): void;
+    render(renderer: import("three").WebGLRenderer, dt?: number): boolean;
   };
   // Advance the real render clock through the authored opening before testing
   // the tighter settled camera at every user angle and zoom.
-  for (let i = 0; i < 13; i++)
-    preview.render(game.renderer, undefined, game.homeScene.inspectionEnvironment, 0.1);
+  for (let i = 0; i < 13; i++) preview.render(game.renderer, 0.1);
   const saved = preview.pivot.rotation.clone();
-  const savedZoom = preview.requestedZoom;
+  const savedZoom = preview.camera.zoom;
   const point = preview.camera.position.clone();
   let maximum = 0;
   let depthExtent = 0;
@@ -27,12 +21,10 @@ function projectedWeaponExtent() {
   for (const zoom of [1, 4])
     for (const pitch of [-Math.PI / 2, 0, Math.PI / 2])
       for (const yaw of [0, Math.PI / 4, Math.PI / 2, Math.PI * 0.75]) {
-        preview.requestedZoom = zoom;
+        preview.setZoom(zoom);
         preview.pivot.rotation.set(pitch, yaw, 0);
-        preview.render(game.renderer, undefined, game.homeScene.inspectionEnvironment);
-        const expectedZoom =
-          Number(document.getElementById("weapon-inspect-stage")!.dataset.baseZoom) * zoom;
-        zoomVariation = Math.max(zoomVariation, Math.abs(preview.camera.zoom - expectedZoom));
+        preview.render(game.renderer);
+        zoomVariation = Math.max(zoomVariation, Math.abs(preview.camera.zoom - zoom));
         preview.model.traverseVisible((object) => {
           const mesh = object as import("three").Mesh;
           if (!mesh.isMesh) return;
@@ -53,8 +45,8 @@ function projectedWeaponExtent() {
         });
       }
   preview.pivot.rotation.copy(saved);
-  preview.requestedZoom = savedZoom;
-  preview.render(game.renderer, undefined, game.homeScene.inspectionEnvironment);
+  preview.setZoom(savedZoom);
+  preview.render(game.renderer);
   return { maximum, depthExtent, zoomVariation };
 }
 
@@ -144,9 +136,10 @@ test("all 56 inventory weapons zoom past screen edges without internal clipping 
           });
           return { width: (right - left) / 2, height: (top - bottom) / 2 };
         });
-        expect(size.width).toBeGreaterThan(0.33);
-        expect(size.width).toBeLessThan(0.65);
-        expect(size.height).toBeGreaterThan(0.09);
+        // CS2 stands knives upright: its stills put the default pair at about three quarters tall
+        expect(size.height).toBeGreaterThan(0.6);
+        expect(size.height).toBeLessThan(0.9);
+        expect(size.width).toBeLessThan(0.2);
         await page.screenshot({ path: `artifacts/weapon-inspect-default-knife-${weapon}.png` });
       }
     }
@@ -230,7 +223,7 @@ test("all 56 inventory weapons zoom past screen edges without internal clipping 
       await page.screenshot({ path: "artifacts/weapon-inspect-g3sg1-diagonal.png" });
     }
     await page.locator("#close-item-details").click();
-    await expect(page.locator("#skin-form")).toBeHidden();
+    await expect(page.locator("#weapon-inspect")).toBeHidden();
   }
   await page.locator("#inventory-weapon").selectOption("42");
   await page.locator('[data-item-weapon="42"][data-skin="508_44"]').click();
@@ -285,7 +278,7 @@ test("all 56 inventory weapons zoom past screen edges without internal clipping 
     await page.locator("#weapon-action-inspect").click();
     await expect(page.locator("#weapon-inspect-stage")).toHaveAttribute("data-weapon", "3");
     await page.locator("#weapon-inspect-stage").press("Escape");
-    await expect(page.locator("#skin-form")).toBeHidden();
+    await expect(page.locator("#weapon-inspect")).toBeHidden();
   }
   await expect.poll(memory).toBeLessThanOrEqual(baseline + 2);
   expect(failures).toEqual([]);
@@ -379,7 +372,7 @@ test("G3SG1 High Seas reframes the arriving legacy body and reveals its native c
   await page.screenshot({ path: "artifacts/weapon-inspect-high-seas-overview.png" });
   await page.locator("#weapon-inspect-stage").hover();
   await page.mouse.wheel(0, -10000);
-  await expect(page.locator("#weapon-inspect-stage")).toHaveAttribute("data-requested-zoom", "4");
+  await expect(page.locator("#weapon-inspect-stage")).toHaveAttribute("data-zoom", "4");
   const projected = await page.evaluate(projectedWeaponExtent);
   expect(projected.maximum).toBeGreaterThan(1);
   expect(projected.depthExtent).toBeLessThan(1);
@@ -406,7 +399,7 @@ test("G3SG1 High Seas reframes the arriving legacy body and reveals its native c
     animation.pause();
     animation.currentTime = 110;
     return {
-      visible: document.getElementById("skin-form")!.checkVisibility(),
+      visible: document.getElementById("weapon-inspect")!.checkVisibility(),
       opacity: Number(getComputedStyle(canvas).opacity),
     };
   });
@@ -417,7 +410,7 @@ test("G3SG1 High Seas reframes the arriving legacy body and reveals its native c
   await page.evaluate(() => {
     for (const animation of window.__game.renderer.domElement.getAnimations()) animation.finish();
   });
-  await expect(page.locator("#skin-form")).toBeHidden();
+  await expect(page.locator("#weapon-inspect")).toBeHidden();
   expect(await page.evaluate(() => window.__game.renderer.domElement.getAnimations().length)).toBe(
     0,
   );

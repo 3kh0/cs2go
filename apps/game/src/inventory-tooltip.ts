@@ -1,4 +1,6 @@
 import { appendInspectText, loadInspectText, type InspectText } from "./native-inspect-text";
+import collectionIcons from "./data/collection-icons.json";
+import { assetUrl } from "./asset-url";
 import { wearCondition } from "./cosmetic-wear";
 import { weapons } from "./physics";
 import type { Skin } from "./skins";
@@ -8,6 +10,7 @@ export type TooltipItem = {
   name: string;
   rarity: string;
   collection?: string;
+  logo?: string;
   rows: [label: string, value: string, color?: string][];
   descriptions: string[];
 };
@@ -59,11 +62,14 @@ async function describeWeapon(card: HTMLElement): Promise<TooltipItem | undefine
     "Team",
     team === "ct" ? "Counter-Terrorists" : team === "t" ? "Terrorists" : "Both Teams",
   ]);
-  const collection = text?.finishCollections[card.dataset.skin ?? ""];
+  const collectionKey = text?.finishCollections[card.dataset.skin ?? ""];
+  const collection = collectionKey === undefined ? undefined : text?.collections[collectionKey];
+  const logo = collectionIcons[collection as keyof typeof collectionIcons];
   return {
     name: card.dataset.skin ? `${definition.name} | ${finish}` : definition.name,
     rarity,
-    collection: collection === undefined ? undefined : text?.collections[collection],
+    collection,
+    logo: logo && `/ui/collections/${logo}`,
     rows,
     descriptions: [
       text?.weapons[weapon] ?? "",
@@ -152,6 +158,12 @@ export function setupInventoryTooltip(
       label.className = "inventory-tooltip-collection";
       label.textContent = item.collection;
       tooltip.append(label);
+    }
+    if (item.logo) {
+      const logo = document.createElement("img");
+      logo.alt = "";
+      logo.src = assetUrl(item.logo);
+      tooltip.prepend(logo);
     }
     const facts = document.createElement("dl");
     for (const [label, value, color] of item.rows) {

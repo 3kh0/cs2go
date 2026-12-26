@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { knifeDefinitions } from "@cs2go/protocol";
 import type { Game } from "../src/game";
+import { equipItem } from "./inventory";
 
 declare global {
   interface Window {
@@ -32,8 +33,7 @@ test("Inventory knife selection reaches the authoritative private match", async 
   await expect(page.locator("#pause")).toBeVisible();
   await page.locator("#pause-skins").click();
   await page.locator('[data-item-weapon="55"][data-skin=""]').click();
-  await page.locator("#weapon-action-customize").click();
-  await page.locator("#equip-knife").click();
+  await equipItem(page);
   await expect
     .poll(() => page.evaluate(() => window.__game.network!.connection.local!.weapon))
     .toBe(55);
@@ -83,11 +83,13 @@ test("all CS2 knives equip through inventory and render their native action vari
       }),
     ).toBeGreaterThan(0);
     await card.click();
-    await page.locator("#weapon-action-customize").click();
-    await page.locator("#equip-knife").click();
-    await expect(page.locator("#skin-status")).toHaveText(`${knife.name} equipped.`);
-    expect(await page.evaluate(() => window.__game.knife)).toBe(knife.id);
-    await page.locator("#close-item-details").click();
+    await page.evaluate((id) => {
+      if (id === 37 || id === 38) window.__game.team = id === 37 ? "ct" : "t";
+    }, knife.id);
+    const equipped = (await card.getAttribute("data-equipped")) !== "";
+    if (equipped) await page.keyboard.press("Escape");
+    else await equipItem(page);
+    if (!equipped) expect(await page.evaluate(() => window.__game.knife)).toBe(knife.id);
   }
   await page.screenshot({ path: "artifacts/all-knives-inventory.png" });
   await page.keyboard.press("Escape");

@@ -21,6 +21,7 @@ test("all eight Monstercat kits inspect, preview both MVPs, equip and play round
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#skins-button").click();
   await page.locator("#inventory-music-kits").click();
+  await page.locator("#music-kit-search-toggle").click();
   const catalog = await page.evaluate(
     async () =>
       (await (await fetch("/audio/music-kits/catalog.json")).json()) as Promise<MusicKitCatalog>,
@@ -84,7 +85,7 @@ test("all eight Monstercat kits inspect, preview both MVPs, equip and play round
     await page.locator("#close-music-kit-inspect").click();
     await card.click();
     await page.locator("#equip-music-kit").click();
-    await expect(card).toHaveAttribute("data-equipped", "true");
+    await expect(card).toHaveAttribute("data-equipped", "any");
     expect(await page.evaluate(() => localStorage.getItem("cs2go-music-kit"))).toBe(id);
     for (const event of ["start", "action", "bomb", "bomb-countdown", "mvp", "end"] as const) {
       await page.evaluate((cue) => window.__game.soundscape.playMusic(cue), event);
@@ -122,6 +123,7 @@ test("music kits load on demand, preview variants, equip and persist without dow
   expect(musicRequests).toEqual([]);
   await page.locator("#skins-button").click();
   await page.locator("#inventory-music-kits").click();
+  await page.locator("#music-kit-search-toggle").click();
   const catalog = await page.evaluate(
     async () =>
       (await (await fetch("/audio/music-kits/catalog.json")).json()) as Promise<MusicKitCatalog>,
@@ -129,7 +131,7 @@ test("music kits load on demand, preview variants, equip and persist without dow
   await expect(page.locator("[data-music-kit]")).toHaveCount(catalog.kits.length);
   await expect(page.locator('[data-music-kit="valve_cs2_01"]')).toHaveAttribute(
     "data-equipped",
-    "true",
+    "any",
   );
   await page.locator("#music-kit-search").fill("ALRT");
   await page.locator('[data-music-kit="alrt_01"]').click();
@@ -177,7 +179,7 @@ test("music kits load on demand, preview variants, equip and persist without dow
     .toBe("/audio/music-kits/valve_cs2_01/mainmenu.mp3");
   await page.locator('[data-music-kit="alrt_01"]').click();
   await page.locator("#equip-music-kit").click();
-  await expect(page.locator('[data-music-kit="alrt_01"]')).toHaveAttribute("data-equipped", "true");
+  await expect(page.locator('[data-music-kit="alrt_01"]')).toHaveAttribute("data-equipped", "any");
   expect(await page.evaluate(() => localStorage.getItem("cs2go-music-kit"))).toBe("alrt_01");
   await page.screenshot({ path: "artifacts/music-kits-equipped.png" });
   await page.reload();
@@ -221,6 +223,7 @@ test("Opus tracks decode and seek, native loop bounds remain intact, and alterna
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#skins-button").click();
   await page.locator("#inventory-music-kits").click();
+  await page.locator("#music-kit-search-toggle").click();
   await page.locator("#music-kit-search").fill("Noisia");
   await page.locator('[data-music-kit="noisia_01"]').click();
   await page.locator("#inspect-music-kit").click();
@@ -297,6 +300,8 @@ test("Opus tracks decode and seek, native loop bounds remain intact, and alterna
   await page.keyboard.press("Escape");
   await expect(page.locator("#music-kit-inspect")).toBeHidden();
   await expect(page.locator("#skin-menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#music-kit-search")).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(page.locator("#skin-menu")).toBeHidden();
   expect(await page.evaluate(() => window.__game.soundscape.musicKits.previewing)).toBeUndefined();

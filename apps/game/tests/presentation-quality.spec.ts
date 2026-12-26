@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Mesh, MeshStandardMaterial } from "three";
 import type { Game } from "../src/game";
+import { equipItem } from "./inventory";
 declare global {
   interface Window {
     __game: Game;
@@ -79,9 +80,7 @@ test("texture quality follows cached weapon switches and newly applied skin maps
   await page.locator("#inventory-search").click();
   await page.locator("#skin-search").fill("Case Hardened");
   await page.locator('[data-item-weapon="0"][data-skin="7_44"]').click();
-  await page.locator("#weapon-action-customize").click();
-  await page.locator("#apply-skin").click();
-  await expect(page.locator("#skin-status")).toContainText("Applied", { timeout: 45000 });
+  await equipItem(page);
   // Existing weapon instances intentionally keep their original finish. Create
   // a new player weapon, as a purchase would, before checking its painted maps.
   await page.evaluate(() => {

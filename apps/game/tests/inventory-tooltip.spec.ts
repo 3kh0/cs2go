@@ -19,22 +19,19 @@ test("inventory hover details cancel, support focus, stay on screen and do not l
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   // Inventory intentionally prewarms inspection lighting. Establish that
   // baseline before checking that merely hovering does not request more.
-  const warmed = Promise.all(
-    ["dust2-reflection.exr", "dust2-color-correction.bin", "dust2-profiles.json"].map((file) =>
-      page
-        .waitForResponse((response) => new URL(response.url()).pathname.endsWith(`/${file}`))
-        .then((response) => response.finished()),
-    ),
-  );
   await page.locator("#skins-button").click();
-  await warmed;
+  await page.evaluate(async () => {
+    const path = "/src/inspection-lighting.ts";
+    const lighting = (await import(path)) as typeof import("../src/inspection-lighting");
+    await lighting.prepareInspectionLighting(window.__game.renderer);
+  });
   await expect(page.locator("#skin-search")).toBeHidden();
   await expect(page.locator("#close-skins")).toHaveCount(0);
   await expect(page.locator("#inventory-everything")).toHaveAttribute("aria-current", "page");
   await page.locator("#inventory-search").click();
   await expect(page.locator("#skin-search")).toBeVisible();
   await expect(page.locator("#skin-search")).toBeFocused();
-  await expect(page.locator("#inventory-search")).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#inventory-search")).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(page.locator("#skin-menu")).toBeVisible();
   await expect(page.locator("#skin-search")).toBeHidden();
@@ -51,9 +48,7 @@ test("inventory hover details cancel, support focus, stay on screen and do not l
         centers: buttons.map((rect) =>
           Math.abs(rect.top + rect.height / 2 - sort.top - sort.height / 2),
         ),
-        gaps: buttons.map(
-          (rect, index) => rect.left - (index ? buttons[index - 1].right : sort.right),
-        ),
+        gaps: buttons.map((rect, index) => (buttons[index + 1] ?? sort).left - rect.right),
       };
     });
   expect(toolbar.centers.length).toBeGreaterThan(0);

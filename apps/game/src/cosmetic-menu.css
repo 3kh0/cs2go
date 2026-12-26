@@ -1,101 +1,10 @@
-#skin-menu:has(> #cosmetic-menu:not(.hidden)) > .skin-dialog:not(#cosmetic-menu) {
-  display: none;
-}
-#cosmetic-count {
-  color: #c8ccc9;
-  font-size: calc(14 * var(--menu-unit));
-}
-#cosmetic-status {
-  font-size: calc(14 * var(--menu-unit));
-}
-/* itemtile.css: 16-unit equipped dots at the top right, team logo at the top left */
-.cosmetic-dot {
-  display: none;
-  position: absolute;
-  top: calc(6 * var(--menu-unit));
-  right: calc(6 * var(--menu-unit));
-  width: calc(12 * var(--menu-unit));
-  height: calc(12 * var(--menu-unit));
-  border-radius: 50%;
-  border: 1px solid #0006;
-  box-shadow: 0 0 3px #0008;
-}
-.cosmetic-dot[data-dot="t"] {
-  background: #ead18a;
-}
-.cosmetic-dot[data-dot="ct"] {
-  background: #5ea9e8;
-}
-[data-equipped~="t"] .cosmetic-dot[data-dot="t"],
-[data-equipped~="ct"] .cosmetic-dot[data-dot="ct"] {
-  display: block;
-}
-[data-equipped="ct t"] .cosmetic-dot[data-dot="t"] {
-  right: calc(22 * var(--menu-unit));
-}
-.cosmetic-team-logo {
-  position: absolute;
-  top: calc(5 * var(--menu-unit));
-  left: calc(5 * var(--menu-unit));
-  width: calc(20 * var(--menu-unit));
-  height: calc(20 * var(--menu-unit));
-  background: #b5d4ee;
-  mask: var(--team-logo) center / contain no-repeat;
-}
-.cosmetic-team-logo[data-team="t"] {
-  background: #ead18a;
-}
-#skin-menu #cosmetic-context button[hidden],
-#skin-menu #cosmetic-options [hidden],
-#skin-menu #cosmetic-inspect #agent-buttons[hidden] {
-  display: none;
-}
-#skin-menu #cosmetic-context b {
-  color: #fff;
-}
-#skin-menu #cosmetic-preview-stage,
-#skin-menu #cosmetic-preview-stage:active {
-  cursor: default;
-}
-#skin-menu #cosmetic-preview-caption {
-  margin-top: 45vh;
-}
-#agent-buttons {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: calc(8 * var(--menu-unit));
-}
-#agent-buttons button {
-  display: flex;
-  padding: calc(8 * var(--menu-unit));
-  border: 0;
-  border-radius: calc(3 * var(--menu-unit));
-  background: transparent;
-}
-#skin-menu #agent-buttons button[aria-pressed="true"] {
-  background: #ffffff2b;
-}
-#agent-buttons img {
-  width: calc(32 * var(--menu-unit));
-  height: calc(32 * var(--menu-unit));
-}
 #agent-animation-controls summary {
-  padding: calc(6 * var(--menu-unit)) calc(10 * var(--menu-unit));
   cursor: pointer;
 }
-#agent-animation-controls :is(input, select) {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: calc(6 * var(--menu-unit));
-  padding: calc(6 * var(--menu-unit)) calc(8 * var(--menu-unit));
-  background: #1b1b1b;
-  border: 1px solid #ffffff30;
-  color: #eee;
-  font: inherit;
+#skin-menu #agent-animation-controls :is(input, select) {
+  width: calc(100% - 28 * var(--menu-unit));
+  margin: calc(6 * var(--menu-unit)) calc(14 * var(--menu-unit)) 0;
 }
 #agent-animation-controls p {
-  margin: calc(6 * var(--menu-unit)) calc(10 * var(--menu-unit));
-  color: #aaa;
+  margin: calc(6 * var(--menu-unit)) calc(14 * var(--menu-unit));
 }

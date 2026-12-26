@@ -23,5 +23,38 @@
         "sha256": "3a6cf90ae876fdf1be96e4720bbb57efc3c9c5c1b0a1d4b12b55a1195d011d90"
       }
     ]
+  },
+  "actionBar": {
+    "depotManifest": "2937179926468589707",
+    "patchVersion": "1.42.0.2",
+    "tool": "Source2Viewer CLI 21.2",
+    "conversion": "Unchanged decoded output bytes",
+    "files": [
+      {
+        "resource": "panorama/images/icons/ui/ct_silhouette.vsvg_c",
+        "runtime": "ct_silhouette.svg",
+        "sha256": "34bde1e4140faa22194ab2d61da16c50919a25a4e7812c426013ca2f97aa9ed7"
+      },
+      {
+        "resource": "panorama/images/icons/ui/first_person.vsvg_c",
+        "runtime": "first_person.svg",
+        "sha256": "a8ac7e981fad3207017db1c42473f24e4d8ca87dc4db61cf936a36a592006974"
+      },
+      {
+        "resource": "panorama/images/icons/ui/moreoptions.vsvg_c",
+        "runtime": "moreoptions.svg",
+        "sha256": "6f8eccfea3551dbccb5feb3dc554f9ff34b4042ac41a7963c4394b9d1718b0bf"
+      },
+      {
+        "resource": "panorama/images/icons/equipment/p250.vsvg_c",
+        "runtime": "p250.svg",
+        "sha256": "4d5fe1ee88db7bd595480150139359ae952b5fbe9163e1611e90d920f04a4587"
+      },
+      {
+        "resource": "panorama/images/icons/ui/picture.vsvg_c",
+        "runtime": "picture.svg",
+        "sha256": "826d1091a3b72dc23cb75f1663da020da89b237a2ea05627deacc11ef0854f7f"
+      }
+    ]
   }
 }

@@ -2,6 +2,7 @@ import { sourceVerticalFov } from "../src/source-camera";
 import { teamChoiceVisible } from "./team-choice";
 import { test, expect } from "@playwright/test";
 import type { Game } from "../src/game";
+import { equipItem } from "./inventory";
 declare global {
   interface Window {
     __game: Game;
@@ -2628,10 +2629,7 @@ test("default Butterfly and Karambit share knife slot and play source actions", 
     await page.locator("#pause-skins").click();
     await page.locator("#inventory-weapon").selectOption(String(index));
     await page.locator(`[data-item-weapon="${index}"][data-skin=""]`).click();
-    await page.locator("#weapon-action-inspect").click();
-    await page.locator("#weapon-inspect-customize").click();
-    await page.locator("#equip-knife").click();
-    await page.locator("#close-item-details").click();
+    await equipItem(page);
     await page.keyboard.press("Escape");
     await page.locator("#resume").click();
     await page.waitForFunction(() => window.__game.locked);
@@ -2703,9 +2701,7 @@ test("default Butterfly and Karambit share knife slot and play source actions", 
   await page.locator("#pause-skins").click();
   await page.locator("#inventory-weapon").selectOption("4");
   await page.locator('[data-item-weapon="4"][data-skin=""]').click();
-  await page.locator("#weapon-action-inspect").click();
-  await page.locator("#weapon-inspect-customize").click();
-  await page.locator("#equip-knife").click();
+  await equipItem(page);
   await expect(page.locator("#gun-name")).toHaveText("Bayonet");
   expect(errors).toEqual([]);
   expect(external).toEqual([]);

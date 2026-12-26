@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { knifeDefinitions } from "@cs2go/protocol";
 import type { Game } from "../src/game";
+import { equipItem } from "./inventory";
 declare global {
   interface Window {
     __game: Game;
@@ -85,9 +86,7 @@ test("inventory shows full-color defaults and knife finishes paint held and prev
   await page.locator("#weapon-action-customize").click();
   await page.locator("#skin-float").fill("0.123456");
   await page.locator("#skin-seed").fill("661");
-  await page.locator("#apply-skin").click();
-  await expect(page.locator("#skin-status")).toContainText("Applied", { timeout: 30_000 });
-  await page.locator("#equip-knife").click();
+  await equipItem(page);
   await page.screenshot({ path: "artifacts/inventory-m9-finishes.png" });
   await page.locator("#close-item-details").click();
   await page.locator("#inventory-everything").click();

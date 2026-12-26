@@ -15,7 +15,7 @@ export function setupSteamAccount() {
   const actions = document.createElement("div");
   actions.className = "steam-account-actions";
   actions.innerHTML = `<button id="steam-sync" type="button">SYNC WITH STEAM</button><button id="steam-logout" type="button" hidden>SIGN OUT</button>`;
-  document.querySelector("#skin-menu .dialog-heading > div")!.prepend(actions);
+  document.querySelector("#skin-menu .inventory-actions")!.prepend(actions);
   const steamGrid = document.createElement("div");
   steamGrid.id = "steam-items";
   steamGrid.setAttribute("aria-label", "Owned Steam items");
@@ -153,33 +153,34 @@ export function setupSteamAccount() {
       // Cases, stickers, unsupported weapons and missing finishes remain visible as names.
       const choice = skin && steamChoice(item, skin);
       const row = document.createElement("div");
-      row.className = "steam-item";
+      row.className = "steam-item inventory-tile";
       row.dataset.steamAsset = item.assetId;
       row.style.setProperty(
         "--item-rarity",
         /^#[0-9a-f]{6}$/i.test(item.color ?? "") ? item.color! : "#b0c3d9",
       );
+      const art = document.createElement("div");
+      art.className = "inventory-item-art";
+      row.append(art);
       if (item.image || skin) {
         const image = document.createElement("img");
         image.src = item.image || assetUrl(skin!.image);
         image.loading = "lazy";
         image.alt = "";
         image.referrerPolicy = "no-referrer";
-        row.append(image);
+        art.append(image);
       }
-      const description = document.createElement("div");
-      const name = document.createElement("strong");
+      const name = document.createElement("b");
       name.textContent = item.weaponName ? item.name.split(" | ")[0] : item.name;
       row.title = `${item.name}\n${item.type ?? ""}${item.rarity ? ` - ${item.rarity}` : ""}`;
-      const detail = document.createElement("small");
+      const detail = document.createElement("span");
       detail.textContent = item.finish || item.type || item.rarity || "";
       row.title += choice
         ? `\nWear ${item.wear} - Pattern ${item.seed}`
         : skin
           ? "\nSteam did not return exact wear and pattern for this item."
           : "";
-      description.append(name, detail);
-      row.append(description);
+      row.append(name, detail);
       if (skin && choice) {
         supported++;
         const equip = async () => {

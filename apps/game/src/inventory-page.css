@@ -1,690 +1,131 @@
-#skin-menu.inventory-page {
+/* Sizes and colours are Panorama's own: mainmenu_inventory, inventory_item_list, itemtile,
+   popup_inventory_inspect, popup_inspect_action-bar and contextmenu styles at 1080 units high.
+   Text sizes are measured from CS2 stills, where Panorama draws them a little under the authored size. */
+#skin-menu {
+  z-index: 30;
   inset: var(--menu-header) var(--social-rail) 0 0;
   display: flex;
-  justify-content: stretch;
-  align-items: stretch;
   padding: 0;
-  background: #35352dbd;
+  background: rgb(20 20 20 / 40%);
   backdrop-filter: blur(18px);
-  z-index: 30;
+  color: #fff;
+  --label: "Noto Sans", sans-serif;
+  --stratum: "Stratum2", sans-serif;
+}
+#skin-menu.hidden {
+  display: none;
+}
+#skin-menu [hidden] {
+  display: none !important;
+}
+#skin-menu button {
+  letter-spacing: normal;
+  text-transform: none;
+}
+#skin-menu button:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 #skin-menu .skin-dialog {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
-  max-width: none;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
   min-height: 0;
 }
-#skin-menu .dialog-heading {
-  position: absolute;
-  right: 14px;
-  top: 52px;
-  z-index: 2;
-  margin: 0;
-}
-#skin-menu .dialog-heading > div {
-  display: flex;
-  gap: 8px;
-}
-#skin-menu .dialog-heading :is(.eyebrow, h2) {
+#skin-menu .skin-dialog.hidden,
+#skin-menu:has(> #cosmetic-menu:not(.hidden)) > .skin-dialog:not(#cosmetic-menu),
+#skin-menu[data-music-kits="true"] > .skin-dialog:not(#music-kit-menu),
+#skin-menu:not([data-music-kits="true"]) > #music-kit-menu {
   display: none;
-}
-#skin-menu #add-inventory-item {
-  margin: 0;
-  padding: 8px 12px;
-  font-size: 12px;
-  background: #75955a;
-}
-
-#skin-menu .inventory-sections {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-  padding: 12px 24px;
-  gap: 16px;
-  background: #222d3370;
-  border-bottom: 1px solid #ffffff10;
-  height: 54px;
-  flex: 0 0 54px;
-}
-#skin-menu .inventory-sections button {
-  border: 0;
-  background: transparent;
-  font-size: 14px;
-  padding: 5px 10px;
-}
-#skin-menu .inventory-sections button[aria-current] {
-  background: #5b9cbe42;
-  color: #92d6f1;
-}
-.inventory-toolbar {
-  flex: 0 0 54px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 8px 22px;
-}
-.inventory-toolbar label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
-.inventory-toolbar select {
-  max-width: 210px;
-  background: #c6c4b514;
-  color: #eee;
-  border: 1px solid #d2d4d238;
-  padding: 8px 12px;
-}
-#inventory-count {
-  color: #c8ccc9;
-  font-size: 11px;
-}
-#skin-menu .skin-layout {
-  display: block;
-  min-height: 0;
-  flex: 1;
-  padding: 0 22px 20px;
-}
-#skin-menu .skin-browser {
-  height: 100%;
-}
-#skin-menu .skin-search {
-  flex: 0 0 auto;
-  margin: 0 0 12px;
-  font-size: 0;
-  gap: 0;
-}
-#skin-menu .skin-search input {
-  max-width: 340px;
-  font-size: 13px;
-  padding: 7px 10px;
-  background: #17232a45;
-  border: 1px solid #ffffff25;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  align-content: start;
-  gap: 24px 22px;
-  overflow: auto;
-  padding: 0 8px 16px 0;
-  flex: 1;
-  min-height: 0;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) button {
-  display: block;
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  text-align: left;
-  color: #fff;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.35;
-  object-fit: contain;
-  display: block;
-  margin: 0 0 4px;
-  background: linear-gradient(#272d3055, #babdb7aa);
-  border: 1px solid #0e181c65;
-  border-bottom: 5px solid var(--item-rarity);
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) b {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) span {
-  display: block;
-  font-size: 12px;
-  padding: 2px 0;
-  color: #e5e6df;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) button[aria-pressed="true"] {
-  background: transparent;
-  color: white;
-  border: 0;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) button[aria-pressed="true"] img {
-  outline: 1px solid #d2cfba;
-  outline-offset: -1px;
-}
-#skin-menu .skin-details {
-  display: none;
-}
-#skin-menu[data-inspect]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #10191dc9;
-  backdrop-filter: blur(8px);
-  z-index: 3;
-}
-#skin-menu[data-inspect] .skin-details {
-  display: flex;
-  position: absolute;
-  z-index: 4;
-  width: min(440px, 90%);
-  max-height: calc(100% - 48px);
-  overflow: auto;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 28px;
-  background: #202b33f5;
-  box-shadow: 0 20px 60px #0008;
-}
-#skin-menu .skin-details :is(#close-item-details, #close-cosmetic) {
-  align-self: flex-end;
-  background: none;
-  font-size: 24px;
-  padding: 0;
-}
-#skin-menu #skin-image {
-  width: 100%;
-  height: 160px;
-  object-fit: contain;
 }
 body:has(#skin-menu:not(.hidden)) #skins-button {
   color: #9ed9f2;
 }
-@media (max-width: 1100px) {
-  #skin-menu :is(#skin-grid, #cosmetic-items) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 18px 16px;
-  }
-  .inventory-toolbar label:last-child {
-    display: none;
-  }
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) {
-  grid-auto-rows: max-content;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) button {
-  height: auto;
-  min-height: 0;
-  align-self: start;
-}
 
-#skin-menu .skin-preview-note {
-  display: none;
-}
-
-/* ItemTile: 192 x 184 logical units, with 13-unit inset and a 121-unit image. */
-#skin-menu :is(#skin-grid, #cosmetic-items) {
-  grid-template-columns: repeat(auto-fill, calc(192 * var(--menu-unit)));
-  gap: 0;
-  padding: calc(16 * var(--menu-unit)) calc(8 * var(--menu-unit));
-}
-#skin-menu .skin-layout {
-  padding: 0;
-}
-#skin-menu .skin-search {
-  margin-inline: calc(21 * var(--menu-unit));
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) button {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: calc(192 * var(--menu-unit));
-  height: calc(190 * var(--menu-unit));
-  padding: 0 calc(13 * var(--menu-unit));
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) img {
-  height: calc(121 * var(--menu-unit));
-  aspect-ratio: auto;
-  border-bottom-width: calc(5 * var(--menu-unit));
-  margin-bottom: calc(8 * var(--menu-unit));
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) b {
-  font-size: calc(14 * var(--menu-unit));
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) span {
-  font-size: calc(12 * var(--menu-unit));
-}
-@media (min-aspect-ratio: 16/10) {
-  #skin-menu :is(#skin-grid, #cosmetic-items) {
-    padding-inline: calc(50 * var(--menu-unit));
-  }
-}
-@media (min-aspect-ratio: 17/10) {
-  #skin-menu :is(#skin-grid, #cosmetic-items) {
-    padding-inline: calc(64 * var(--menu-unit));
-  }
-}
-
-/* Matching-build mainmenu_inventory/mainmenu/itemtile Panorama styles. */
-#skin-menu.inventory-page {
-  background: rgb(20 20 20 / 40%);
-}
+/* category tabs */
 #skin-menu .inventory-sections {
-  height: calc(48 * var(--menu-unit));
-  flex-basis: calc(48 * var(--menu-unit));
-  padding: 0 calc(24 * var(--menu-unit));
+  flex: 0 0 calc(48 * var(--menu-unit));
+  display: flex;
+  justify-content: center;
   align-items: center;
   gap: calc(12 * var(--menu-unit));
   background: rgb(0 0 0 / 25%);
-  border-bottom: 0;
 }
 #skin-menu .inventory-sections button {
-  padding: calc(4 * var(--menu-unit)) calc(6 * var(--menu-unit));
-  border: 1px solid transparent;
-  border-radius: calc(3 * var(--menu-unit));
-  font:
-    500 calc(16 * var(--menu-unit)) "Stratum2",
-    sans-serif;
+  height: calc(29 * var(--menu-unit));
+  margin: 0;
+  padding: 0 calc(7 * var(--menu-unit));
+  border: 0;
+  border-radius: calc(2 * var(--menu-unit));
+  background: transparent;
+  color: rgb(255 255 255 / 65%);
+  font: 700 calc(14 * var(--menu-unit)) / 1 var(--stratum);
+  letter-spacing: calc(0.4 * var(--menu-unit));
 }
-#skin-menu .inventory-sections button:hover {
-  background: rgb(255 255 255 / 2.5%);
+#skin-menu .inventory-sections button:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 5%);
+  color: #fff;
 }
 #skin-menu .inventory-sections button[aria-current] {
   color: #82d8ff;
-  background: #82d7ff1a;
+  background: rgb(130 215 255 / 18%);
 }
-#skin-menu .inventory-toolbar {
-  flex-basis: calc(42 * var(--menu-unit));
-  min-height: calc(42 * var(--menu-unit));
+#skin-menu .inventory-search-toggle {
+  display: grid;
+  place-items: center;
 }
-#skin-menu .inventory-toolbar label:last-child {
-  margin-left: auto;
-}
-#skin-menu .dialog-heading {
-  top: calc(48 * var(--menu-unit));
-}
-#skin-menu .skin-search {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  margin: 0 0 calc(16 * var(--menu-unit));
-}
-#skin-menu .skin-search input {
-  width: calc(512 * var(--menu-unit));
-  max-width: calc(100% - 32 * var(--menu-unit));
-  height: calc(54 * var(--menu-unit));
-  padding: calc(10 * var(--menu-unit)) 0 0;
-  border: 0;
-  border-bottom: calc(2 * var(--menu-unit)) solid white;
-  border-radius: 0;
-  background: transparent;
-  font:
-    400 calc(20 * var(--menu-unit)) "Stratum2",
-    sans-serif;
-  box-shadow: none;
-  transition: border-bottom-width 0.2s;
-}
-#skin-menu .skin-search input:focus {
-  border-bottom-width: calc(6 * var(--menu-unit));
-  outline: none;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) .inventory-item-art {
-  height: calc(121 * var(--menu-unit));
-  position: relative;
-  background: linear-gradient(rgb(75 75 75 / 75%), rgb(175 175 175 / 75%));
-  border: 1px solid rgb(0 0 0 / 25%);
-  box-shadow: 0 1px 4px 2px rgb(0 0 0 / 10%);
-  transition: box-shadow 0.25s ease-in-out;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) .inventory-item-art::after {
-  content: "";
-  position: absolute;
-  inset: auto -1px calc(-5 * var(--menu-unit)) -1px;
-  height: calc(5 * var(--menu-unit));
-  background: var(--item-rarity);
-  box-shadow: 0 0 4px 1px rgb(0 0 0 / 25%);
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) .inventory-item-art img {
-  height: 100%;
-  margin: 0;
-  background: transparent;
-  border: 0;
-  outline: 0;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) button:is(:hover, :focus-visible) .inventory-item-art {
-  box-shadow: 0 2px 8px 2px rgb(0 0 0 / 50%);
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) button[aria-pressed="true"] .inventory-item-art {
-  outline: 1px solid #d2cfba;
-  outline-offset: -1px;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) :is(b, span) {
-  font-family: "Stratum2", sans-serif;
-  font-weight: 400;
-  letter-spacing: normal;
-  text-shadow: 1px 1px 4px #000;
-}
-#skin-menu :is(#skin-grid, #cosmetic-items) b {
-  margin-top: calc(8 * var(--menu-unit));
-}
-#skin-menu :is(#inventory-search, #cosmetic-search-toggle) img {
-  display: block;
-  width: calc(32 * var(--menu-unit));
-  height: calc(32 * var(--menu-unit));
-}
-
-/* Native item inspection: one shared scene, title, model and action bar. */
-#skin-menu[data-inspect="true"] {
-  z-index: 52;
-  background: transparent;
-  backdrop-filter: none;
-}
-#skin-menu[data-inspect="true"]::before {
-  display: none;
-}
-#skin-menu[data-inspect="true"]
-  .skin-dialog
-  > :is(.dialog-heading, .inventory-sections, .inventory-toolbar),
-#skin-menu[data-inspect="true"] .skin-browser {
-  visibility: hidden;
-}
-#skin-menu[data-inspect="true"] .skin-details {
-  position: absolute;
-  inset: 0;
-  transform: none;
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  padding: calc(24 * var(--menu-unit)) calc(48 * var(--menu-unit)) 0;
-  overflow: visible;
-  box-shadow: none;
-  /* Native mainmenu.css .popup-inspect-border, layered above the 3D scene. */
-  background: linear-gradient(to top, #0009, #0000 40%, #0000 60%, #0008);
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  color: #eee;
-}
-
-/* Native inspection replaces the entire menu, including header/social chrome. */
-#skin-menu.inventory-page:is([data-inspect="true"], [data-music-inspect="true"]) {
-  inset: 0;
-  z-index: 60;
-}
-body:has(#skin-menu:not(.hidden):is([data-inspect="true"], [data-music-inspect="true"]))
-  #menu
-  > :is(.home-header, .home-content) {
-  visibility: hidden;
-}
-#skin-menu .weapon-inspect-heading {
-  position: relative;
-  z-index: 1;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: calc(16 * var(--menu-unit));
-  width: max-content;
-  max-width: min(80%, calc(900 * var(--menu-unit)));
-  min-height: calc(124 * var(--menu-unit));
-  margin: 0 auto;
-  padding: 0 calc(28 * var(--menu-unit)) calc(18 * var(--menu-unit)) 0;
-  border-bottom: calc(6 * var(--menu-unit)) solid var(--item-rarity, #b9bdc0);
-}
-#weapon-inspect-collection-icon {
-  flex: 0 0 auto;
-  width: calc(124 * var(--menu-unit));
-  height: calc(100 * var(--menu-unit));
-  object-fit: contain;
-}
-#weapon-inspect-collection-icon[hidden] {
-  display: none;
-}
-.weapon-inspect-heading-text {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-#skin-menu :is(#skin-title, #cosmetic-item-name) {
-  width: 100%;
-  margin: 0;
-  padding: 0 0 calc(8 * var(--menu-unit));
-  border: 0;
-  white-space: nowrap;
-  text-align: left;
-  letter-spacing: calc(1.5 * var(--menu-unit));
-  font:
-    500 calc(40 * var(--menu-unit)) Stratum2,
-    sans-serif;
-  text-shadow: 0 1px 4px #0005;
-}
-:is(#weapon-inspect-stage, #cosmetic-preview-stage) {
-  flex: 1;
-  min-height: 0;
-  touch-action: none;
-  cursor: grab;
-  outline-offset: -4px;
-}
-:is(#weapon-inspect-stage, #cosmetic-preview-stage):active {
-  cursor: grabbing;
-}
-:is(#weapon-inspect-stage, #cosmetic-preview-stage):focus-visible {
-  outline: 1px solid #ffffff80;
-  outline-offset: -1px;
-}
-:is(#weapon-inspect-loading, #cosmetic-preview-caption) {
-  display: block;
-  text-align: center;
-  margin-top: calc(24 * var(--menu-unit));
-  font-size: calc(15 * var(--menu-unit));
-}
-.weapon-inspect-caption {
-  flex: 0 0 auto;
-  min-height: calc(72 * var(--menu-unit));
-  color: #ccc;
-  font-size: calc(15 * var(--menu-unit));
-  text-shadow: none;
-}
-.weapon-inspect-caption p {
-  margin: calc(6 * var(--menu-unit)) 0;
-}
-#skin-menu .weapon-inspect-caption .eyebrow {
-  display: none;
-}
-.weapon-inspect-footer {
-  flex: 0 0 calc(76 * var(--menu-unit));
-  display: flex;
-  align-items: center;
-  border-top: 1px solid #ffffff30;
-  position: relative;
-  width: min(100%, calc(968 * var(--menu-unit)));
-  margin-inline: auto;
-}
-#skin-menu .weapon-inspect-footer > button,
-:is(#weapon-inspect-customize, #cosmetic-customize) {
-  background: transparent;
-  color: #eee;
-  padding: calc(8 * var(--menu-unit));
-  font:
-    600 calc(20 * var(--menu-unit)) "Stratum2 Condensed",
-    sans-serif;
-}
-#skin-menu .weapon-inspect-footer button:hover {
-  background: #ffffff15;
-}
-#skin-menu .skin-details :is(#close-item-details, #close-cosmetic) {
-  align-self: auto;
-  margin-left: auto;
-  font:
-    600 calc(20 * var(--menu-unit)) "Stratum2 Condensed",
-    sans-serif;
-}
-.weapon-inspect-customizer {
-  position: relative;
-}
-:is(#weapon-inspect-options, #cosmetic-options) {
-  position: absolute;
-  bottom: calc(46 * var(--menu-unit));
-  left: 0;
-  width: calc(320 * var(--menu-unit));
-  max-height: calc(600 * var(--menu-unit));
-  padding: calc(20 * var(--menu-unit));
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: calc(12 * var(--menu-unit));
-  background: #202020;
-  box-shadow: 0 2px 5px #0004;
-  font-size: calc(15 * var(--menu-unit));
-}
-#skin-menu #weapon-action-customize[hidden],
-#skin-menu :is(#weapon-inspect-customize, #cosmetic-customize)[hidden],
-:is(#weapon-inspect-options, #cosmetic-options)[hidden],
-:is(#weapon-inspect-context, #cosmetic-context)[hidden] {
-  display: none;
-}
-:is(#weapon-inspect-context, #cosmetic-context) {
-  position: absolute;
-  z-index: 6;
-  width: calc(230 * var(--menu-unit));
-  padding: calc(8 * var(--menu-unit)) 0;
-  border-radius: 3px;
-  background: #202020;
-  box-shadow: 0 2px 5px #0004;
-  color: #c8c8c8;
-}
-:is(#weapon-inspect-context, #cosmetic-context) button {
-  display: block;
-  width: 100%;
-  min-height: calc(38 * var(--menu-unit));
-  padding: calc(8 * var(--menu-unit)) calc(18 * var(--menu-unit));
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  font:
-    400 calc(14 * var(--menu-unit)) Stratum2,
-    sans-serif;
-}
-:is(#weapon-inspect-context, #cosmetic-context) button:is(:hover, :focus-visible) {
-  background: #101010;
-  color: #fff;
-}
-
-#skin-menu[data-inspect="true"] #steam-account {
-  display: none;
-}
-
-/* InspectItemCert: native item certificate is revealed by the action-bar info icon. */
-#skin-menu .weapon-inspect-caption {
-  min-height: 0;
-}
-#skin-menu .weapon-inspect-caption .eyebrow {
-  display: none;
-}
-#skin-menu .weapon-inspect-caption p:empty {
-  display: none;
-}
-.weapon-inspect-info {
-  position: relative;
-}
-:is(#weapon-inspect-info, #cosmetic-info) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: calc(8 * var(--menu-unit));
-  border: 0;
-  background: transparent;
-}
-:is(#weapon-inspect-info, #cosmetic-info)[hidden],
-:is(#weapon-inspect-certificate, #cosmetic-certificate)[hidden] {
-  display: none;
-}
-:is(#weapon-inspect-info, #cosmetic-info) img {
+#skin-menu .inventory-search-toggle img {
   width: calc(24 * var(--menu-unit));
   height: calc(24 * var(--menu-unit));
 }
-:is(#weapon-inspect-certificate, #cosmetic-certificate) {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(46 * var(--menu-unit));
-  z-index: 8;
-  width: max-content;
-  min-width: calc(250 * var(--menu-unit));
-  max-width: min(80vw, calc(420 * var(--menu-unit)));
-  padding: calc(16 * var(--menu-unit)) calc(20 * var(--menu-unit));
-  background: #080808ed;
-  border-radius: calc(3 * var(--menu-unit));
-  box-shadow: 0 2px 5px #0008;
-  color: #ddd;
-  font:
-    400 calc(16 * var(--menu-unit)) Stratum2,
-    sans-serif;
-  pointer-events: none;
-}
-:is(#weapon-inspect-certificate, #cosmetic-certificate) p {
-  margin: 0 0 calc(14 * var(--menu-unit));
-}
-:is(#weapon-inspect-certificate, #cosmetic-certificate) p:last-child {
-  margin-bottom: 0;
-}
-:is(#weapon-inspect-certificate, #cosmetic-certificate) b {
-  font-weight: 600;
-  color: #eee;
-}
 
-:is(#weapon-inspect-collection, #cosmetic-collection) {
-  margin: 0;
-  color: #ccc;
-  text-align: left;
-  font:
-    400 calc(24 * var(--menu-unit)) / 1.2 Arial,
-    sans-serif;
-}
-.weapon-inspect-description {
-  width: min(100%, calc(900 * var(--menu-unit)));
-  max-height: calc(205 * var(--menu-unit));
-  margin: 0 auto;
-  overflow: auto;
-  padding: calc(16 * var(--menu-unit)) calc(28 * var(--menu-unit)) 0;
-  font:
-    400 calc(18 * var(--menu-unit)) / 1.35 Arial,
-    sans-serif;
-}
-.weapon-inspect-description p {
-  margin: 0 0 calc(20 * var(--menu-unit));
-}
-
-/* Native popup_inventory_inspect uses a full-height model behind its overlay UI. */
-#skin-menu :is(#weapon-inspect-stage, #cosmetic-preview-stage) {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-#skin-menu :is(#skin-title, #cosmetic-item-name),
-#skin-menu .weapon-inspect-caption,
-#skin-menu .weapon-inspect-footer {
-  position: relative;
-  z-index: 1;
-}
-#skin-menu .weapon-inspect-caption {
-  margin-top: auto;
-}
-
-/* Inventory navbar and secondary action row use their own native alignment. */
+/* filter, status and sort */
 #skin-menu .inventory-toolbar {
-  padding: 0 calc(24 * var(--menu-unit));
+  flex: 0 0 calc(42 * var(--menu-unit));
+  display: flex;
+  align-items: end;
   gap: calc(16 * var(--menu-unit));
-  height: calc(48 * var(--menu-unit));
-  min-height: calc(48 * var(--menu-unit));
-  flex-basis: calc(48 * var(--menu-unit));
+  padding: 0 calc(16 * var(--menu-unit)) 0 calc(77 * var(--menu-unit));
+  font: 400 calc(14 * var(--menu-unit)) / calc(38 * var(--menu-unit)) var(--stratum);
+  color: #c8c8c8;
+}
+#skin-menu .inventory-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--menu-unit));
+}
+#skin-menu .inventory-toolbar .menu-control-icon {
+  width: calc(20 * var(--menu-unit));
+  height: calc(20 * var(--menu-unit));
+}
+#skin-menu .inventory-toolbar select {
+  box-sizing: border-box;
+  width: calc(170 * var(--menu-unit));
+  height: calc(38 * var(--menu-unit));
+  padding: 0 calc(8 * var(--menu-unit));
+  background: rgb(0 0 0 / 20%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: calc(2 * var(--menu-unit));
+  color: #ddd;
+  font: 700 calc(14 * var(--menu-unit)) var(--stratum);
+}
+#skin-menu .inventory-toolbar select:hover {
+  background: rgb(255 255 255 / 5%);
+}
+#skin-menu .inventory-toolbar select option {
+  background: #262626;
+}
+#skin-menu .inventory-toolbar [role="status"] {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #skin-menu .inventory-toolbar .inventory-sort {
   margin-left: auto;
 }
-#skin-menu .inventory-toolbar .inventory-actions {
-  position: static;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  margin: 0;
-}
-#skin-menu .inventory-actions > div,
-#skin-menu .steam-account-actions {
+#skin-menu :is(.inventory-actions, .steam-account-actions) {
   display: flex;
   align-items: center;
   gap: calc(8 * var(--menu-unit));
@@ -692,91 +133,553 @@ body:has(#skin-menu:not(.hidden):is([data-inspect="true"], [data-music-inspect="
 #skin-menu .inventory-actions button {
   height: calc(38 * var(--menu-unit));
   margin: 0;
-  padding: calc(8 * var(--menu-unit)) calc(16 * var(--menu-unit));
-  font:
-    500 calc(14 * var(--menu-unit)) Stratum2,
-    sans-serif;
+  padding: 0 calc(16 * var(--menu-unit));
+  border-radius: calc(2 * var(--menu-unit));
+  font: 700 calc(14 * var(--menu-unit)) var(--stratum);
   white-space: nowrap;
 }
-#skin-menu .skin-search[hidden] {
-  display: none;
+#skin-menu #add-inventory-item {
+  background: rgb(255 255 255 / 10%);
+  color: #ddd;
+  box-shadow: none;
 }
-#skin-menu .skin-search {
-  padding-block: calc(16 * var(--menu-unit));
-}
-#skin-menu :is(#skin-search, #cosmetic-search) {
-  background: transparent;
-  padding-inline: 0;
+#skin-menu #add-inventory-item:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 20%);
   color: #fff;
-  border-bottom-width: calc(2 * var(--menu-unit));
 }
-#skin-menu :is(#skin-search, #cosmetic-search):focus {
-  border-bottom-width: calc(4 * var(--menu-unit));
+#skin-menu .inventory-search {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding-bottom: calc(10 * var(--menu-unit));
 }
-#skin-menu :is(#skin-search, #cosmetic-search)::placeholder {
+#skin-menu .inventory-search input {
+  box-sizing: border-box;
+  width: calc(512 * var(--menu-unit));
+  height: calc(54 * var(--menu-unit));
+  padding: calc(10 * var(--menu-unit)) 0 0;
+  border: 0;
+  border-bottom: calc(2 * var(--menu-unit)) solid #fff;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font: 400 calc(20 * var(--menu-unit)) var(--label);
+  transition: border-bottom-width 0.2s;
+}
+#skin-menu .inventory-search input:focus {
+  border-bottom-width: calc(6 * var(--menu-unit));
+  outline: none;
+}
+#skin-menu .inventory-search input::placeholder {
   color: #ddd;
   opacity: 1;
 }
-#skin-menu :is(#weapon-inspect-customize, #cosmetic-customize) svg {
-  width: calc(24 * var(--menu-unit));
-  height: calc(24 * var(--menu-unit));
-  fill: currentColor;
-  display: block;
+
+/* item tiles */
+#skin-menu .inventory-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, calc(192 * var(--menu-unit)));
+  grid-auto-rows: calc(190 * var(--menu-unit));
+  align-content: start;
+  gap: 0;
+  overflow: hidden auto;
+  margin-right: calc(16 * var(--menu-unit));
+  padding: calc(8 * var(--menu-unit)) calc(8 * var(--menu-unit)) calc(16 * var(--menu-unit));
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 25%) transparent;
+  font: 400 calc(14 * var(--menu-unit)) var(--stratum);
 }
-#skin-menu :is(#weapon-inspect-options, #cosmetic-options) {
-  width: calc(288 * var(--menu-unit));
-  padding: calc(12 * var(--menu-unit));
-  border-radius: calc(3 * var(--menu-unit));
-  background: #262626;
-  gap: calc(8 * var(--menu-unit));
-  font:
-    400 calc(14 * var(--menu-unit)) Stratum2,
-    sans-serif;
+@media (min-aspect-ratio: 155/100) {
+  #skin-menu .inventory-grid {
+    padding-inline: calc(50 * var(--menu-unit)) 0;
+  }
 }
-:is(#weapon-inspect-parameters, #glove-details)[hidden] {
-  display: none;
+@media (min-aspect-ratio: 17/10) {
+  #skin-menu .inventory-grid {
+    padding-inline: calc(64 * var(--menu-unit)) 0;
+  }
 }
-:is(#weapon-inspect-parameters, #glove-details) {
+#skin-menu .inventory-tile {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: calc(10 * var(--menu-unit));
+  width: calc(192 * var(--menu-unit));
+  height: calc(184 * var(--menu-unit));
+  min-width: 0;
+  margin: 0;
+  padding: 0 calc(13 * var(--menu-unit));
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: #fff;
+  font: 400 calc(14 * var(--menu-unit)) / calc(17 * var(--menu-unit)) var(--stratum);
+  text-shadow: 1px 1px 4px #000;
 }
-#skin-menu :is(#weapon-inspect-options, #cosmetic-options) .skin-number {
+.inventory-item-art {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  height: calc(126 * var(--menu-unit));
+  border-bottom: calc(5 * var(--menu-unit)) solid var(--item-rarity);
+  background: linear-gradient(rgb(75 75 75 / 75%), rgb(175 175 175 / 75%)) padding-box;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 25%),
+    0 1px 4px 2px rgb(0 0 0 / 10%);
+  transition: box-shadow 0.25s ease-in-out;
+}
+.inventory-item-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#skin-menu .inventory-tile:is(:hover, :focus-visible) .inventory-item-art {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 25%),
+    0 2px 8px 2px rgb(0 0 0 / 50%);
+}
+#skin-menu .inventory-tile:focus-visible {
+  outline: none;
+}
+#skin-menu .inventory-tile:focus-visible .inventory-item-art {
+  outline: 1px solid #fff;
+}
+#skin-menu .inventory-tile :is(b, span) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#skin-menu .inventory-tile b {
+  margin-top: calc(5 * var(--menu-unit));
+  font-weight: 700;
+  white-space: nowrap;
+}
+#skin-menu .inventory-tile span {
+  max-height: calc(34 * var(--menu-unit));
+}
+.item-dots {
+  position: absolute;
+  top: calc(10 * var(--menu-unit));
+  right: calc(11 * var(--menu-unit));
+  display: flex;
+  gap: calc(6 * var(--menu-unit));
+}
+.item-dots i {
+  display: none;
+  box-sizing: border-box;
+  width: calc(16 * var(--menu-unit));
+  height: calc(16 * var(--menu-unit));
+  border: calc(1.5 * var(--menu-unit)) solid var(--team);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--team) 48%, transparent 54%);
+}
+.item-dots [data-dot="ct"] {
+  --team: #3281ac;
+}
+.item-dots [data-dot="t"] {
+  --team: #b1af2d;
+}
+.item-dots [data-dot="any"] {
+  --team: #ddd;
+}
+[data-equipped~="ct"] .item-dots [data-dot="ct"],
+[data-equipped~="t"] .item-dots [data-dot="t"],
+[data-equipped~="any"] .item-dots [data-dot="any"] {
+  display: block;
+}
+.item-team {
+  position: absolute;
+  top: calc(5 * var(--menu-unit));
+  left: calc(5 * var(--menu-unit));
+  width: calc(20 * var(--menu-unit));
+  height: calc(20 * var(--menu-unit));
+  background: #b5d4ee;
+  mask: var(--team-logo) center / contain no-repeat;
+}
+.item-team[data-team="t"] {
+  background: #ead18a;
+}
+
+/* context menus */
+#skin-menu .item-menu {
+  position: absolute;
+  z-index: 6;
+  width: calc(260 * var(--menu-unit));
+  max-height: calc(100vh - 16 * var(--menu-unit));
+  padding: calc(8 * var(--menu-unit)) 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-radius: calc(3 * var(--menu-unit));
+  background: rgb(38 38 38);
+  box-shadow: 1px 1px 6px #00000050;
+  color: #c8c8c8;
+  font: 400 calc(14 * var(--menu-unit)) / calc(17 * var(--menu-unit)) var(--stratum);
+  animation: item-menu-in 0.2s ease-out;
+}
+@keyframes item-menu-in {
+  from {
+    opacity: 0;
+  }
+}
+#skin-menu .item-menu button {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: calc(8 * var(--menu-unit)) calc(14 * var(--menu-unit));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+}
+#skin-menu .item-menu button b {
+  font-weight: 700;
+  color: #fff;
+}
+#skin-menu .item-menu button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: #00000080;
+  color: #fff;
+  outline: none;
+}
+#skin-menu .item-menu .item-menu-separator {
+  height: 1px;
+  margin: calc(8 * var(--menu-unit)) 0;
+  background: rgb(68 68 68);
+}
+.item-menu-separator:not(:has(~ button:not([hidden]))),
+.item-menu-separator:first-child {
+  display: none;
+}
+
+/* inspect */
+#skin-menu:is([data-inspect="true"], [data-music-inspect="true"]) {
+  inset: 0;
+  z-index: 60;
+  background: transparent;
+  backdrop-filter: none;
+}
+body:has(#skin-menu:not(.hidden):is([data-inspect="true"], [data-music-inspect="true"]))
+  #menu
+  > :is(.home-header, .home-content),
+#skin-menu:is([data-inspect="true"], [data-music-inspect="true"])
+  :is(.inventory-sections, .inventory-toolbar, .inventory-search, .inventory-grid, #steam-account) {
+  visibility: hidden;
+}
+#skin-menu .inspect-panel {
+  display: none;
+}
+#skin-menu:is([data-inspect="true"], [data-music-inspect="true"]) .inspect-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  background: linear-gradient(to top, #0009, #0000 40%, #0000 60%, #0008);
+  color: #ccc;
+  font: 400 calc(16.75 * var(--menu-unit)) / calc(23 * var(--menu-unit)) var(--label);
+}
+#skin-menu .inspect-stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+#skin-menu .inspect-stage:active {
+  cursor: grabbing;
+}
+#skin-menu[data-view="first-person"] .inspect-stage,
+#skin-menu .inspect-stage[data-fixed] {
+  cursor: default;
+}
+#skin-menu .inspect-stage:focus-visible {
+  outline: none;
+}
+.inspect-stage > [role="status"] {
+  position: absolute;
+  top: 45%;
+  width: 100%;
+  text-align: center;
+}
+.inspect-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-top: calc(48 * var(--menu-unit));
+  padding-bottom: calc(14 * var(--menu-unit));
+  pointer-events: none;
+}
+.inspect-heading::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(6 * var(--menu-unit));
+  background:
+    linear-gradient(to right, #fff, #b9b9b9) center / 100%,
+    var(--item-rarity, #b0c3d9);
+  background-blend-mode: multiply;
+}
+.inspect-heading > img {
+  width: calc(128 * var(--menu-unit));
+  height: calc(128 * var(--menu-unit));
+  margin-right: calc(8 * var(--menu-unit));
+  object-fit: contain;
+}
+.inspect-heading-text {
+  min-width: 0;
+  text-align: center;
+}
+.inspect-heading > img:not([hidden]) + .inspect-heading-text {
+  padding-right: calc(50 * var(--menu-unit));
+  text-align: left;
+}
+#skin-menu .inspect-heading h3 {
+  max-width: calc(640 * var(--menu-unit));
+  min-height: calc(54 * var(--menu-unit));
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #ddd;
+  font: 500 calc(44 * var(--menu-unit)) / calc(54 * var(--menu-unit)) var(--stratum);
+  letter-spacing: normal;
+}
+.inspect-heading p {
+  margin: 0;
+  color: #ccc;
+  font: 400 calc(23 * var(--menu-unit)) / calc(33 * var(--menu-unit)) var(--label);
+}
+.inspect-heading p:empty {
+  display: none;
+}
+.inspect-description {
+  position: relative;
+  box-sizing: border-box;
+  max-width: calc(900 * var(--menu-unit));
+  max-height: calc(205 * var(--menu-unit));
+  margin: auto 0 calc(24 * var(--menu-unit));
+  padding: calc(16 * var(--menu-unit)) calc(28 * var(--menu-unit)) 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.inspect-description p {
+  margin: 0 0 calc(23 * var(--menu-unit));
+  white-space: pre-line;
+}
+.inspect-description em {
+  font-style: italic;
+}
+#skin-menu[data-view="first-person"] .inspect-description {
+  visibility: hidden;
+}
+
+/* action bar */
+.inspect-bar {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 calc(77 * var(--menu-unit));
+  display: flex;
+  align-items: center;
+  width: calc(968 * var(--menu-unit));
+  max-width: 100%;
+  padding: 0 calc(8 * var(--menu-unit));
+  border-top: 1px solid rgb(145 145 145 / 50%);
+}
+.inspect-bar > * + * {
+  margin-left: calc(16 * var(--menu-unit));
+}
+:is(.inspect-info, .inspect-scenery, .inspect-actions, .inspect-tracks, .inspect-agent) {
+  position: relative;
+}
+.inspect-bar > :has(> .inspect-icon[hidden]) {
+  display: none;
+}
+#skin-menu .inspect-icon {
+  position: relative;
+  display: block;
+  width: calc(44 * var(--menu-unit));
+  height: calc(44 * var(--menu-unit));
+  margin: 0;
+  padding: calc(8 * var(--menu-unit));
+  border: 0;
+  border-radius: calc(3 * var(--menu-unit));
+  background: transparent;
+}
+#skin-menu .inspect-bar > .inspect-icon + .inspect-icon {
+  margin-left: calc(16 * var(--menu-unit));
+}
+.inspect-icon i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  mask: var(--icon) center / contain no-repeat;
+}
+#skin-menu .inspect-icon:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 5%);
+}
+#skin-menu .inspect-icon[aria-pressed="true"] {
+  background: #fff;
+}
+#skin-menu .inspect-icon[aria-pressed="true"] i {
+  background: #000;
+}
+#skin-menu .inspect-icon[aria-pressed="true"]:hover {
+  background: rgb(255 255 255 / 25%);
+}
+.inspect-icon[data-tip]::before {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 20 * var(--menu-unit));
+  left: 50%;
+  translate: -50% 0;
+  padding: calc(16 * var(--menu-unit));
+  border-radius: calc(5 * var(--menu-unit));
+  background: rgb(15 15 15 / 99%);
+  color: #c8c8c8;
+  white-space: nowrap;
+  font: 400 calc(14 * var(--menu-unit)) / calc(19 * var(--menu-unit)) var(--label);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.inspect-icon[data-tip]:is(:hover, :focus-visible):not([aria-expanded="true"])::before {
+  opacity: 1;
+}
+.inspect-certificate {
+  position: absolute;
+  bottom: calc(100% + 20 * var(--menu-unit));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 8;
+  width: max-content;
+  padding: calc(16 * var(--menu-unit));
+  border-radius: calc(5 * var(--menu-unit));
+  background: rgb(15 15 15 / 99%);
+  color: #c8c8c8;
+  font: 400 calc(12.6 * var(--menu-unit)) / calc(18 * var(--menu-unit)) var(--label);
+  pointer-events: none;
+}
+.inspect-certificate p {
+  margin: 0 0 calc(18 * var(--menu-unit));
+}
+.inspect-certificate b {
+  font-weight: 700;
+}
+#skin-menu .inspect-scenery-menu {
+  left: calc(100% + 23 * var(--menu-unit));
+  bottom: calc(-8 * var(--menu-unit));
+  width: calc(200 * var(--menu-unit));
+}
+#skin-menu .inspect-agent > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: calc(280 * var(--menu-unit));
+  height: calc(46 * var(--menu-unit));
+  margin: 0;
+  padding: 0 calc(36 * var(--menu-unit)) 0 calc(14 * var(--menu-unit));
+  border: 0;
+  border-radius: calc(3 * var(--menu-unit));
+  background: transparent;
+  color: #fff;
+  text-transform: uppercase;
+  font:
+    500 calc(14 * var(--menu-unit)) "Stratum2 Condensed",
+    sans-serif;
+}
+#skin-menu .inspect-agent > button:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 5%);
+}
+.inspect-agent > button::after {
+  content: "";
+  position: absolute;
+  right: calc(18 * var(--menu-unit));
+  top: calc(16 * var(--menu-unit));
+  width: calc(8 * var(--menu-unit));
+  height: calc(8 * var(--menu-unit));
+  border: solid #fff;
+  border-width: 0 calc(2.5 * var(--menu-unit)) calc(2.5 * var(--menu-unit)) 0;
+  rotate: 45deg;
+}
+.inspect-agent span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inspect-agent :is(span, .item-menu button)::before {
+  content: "\2022  ";
+  color: var(--item-rarity);
+}
+.inspect-agent::after {
+  content: "";
+  position: absolute;
+  right: calc(-8 * var(--menu-unit));
+  top: calc(-4 * var(--menu-unit));
+  width: 1px;
+  height: calc(54 * var(--menu-unit));
+  background: rgb(145 145 145 / 50%);
+}
+#skin-menu .inspect-agent .item-menu {
+  bottom: 100%;
+  left: 0;
+  width: calc(360 * var(--menu-unit));
+  max-height: calc(560 * var(--menu-unit));
+}
+.inspect-status {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(14 * var(--menu-unit));
+}
+#skin-menu .inspect-close {
+  margin: 0 0 0 auto;
+  padding: calc(10 * var(--menu-unit)) calc(8 * var(--menu-unit));
+  border: 0;
+  border-radius: calc(3 * var(--menu-unit));
+  background: transparent;
+  color: #fff;
+  font:
+    500 calc(24 * var(--menu-unit)) / 1 "Stratum2 Condensed",
+    sans-serif;
+}
+#skin-menu .inspect-close:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 5%);
+}
+#skin-menu .inspect-options {
+  bottom: calc(100% + 12 * var(--menu-unit));
+  left: 0;
+  width: calc(288 * var(--menu-unit));
+}
+.inspect-options :is(label, summary) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: calc(12 * var(--menu-unit));
+  padding: calc(6 * var(--menu-unit)) calc(14 * var(--menu-unit));
 }
-#skin-menu :is(#weapon-inspect-options, #cosmetic-options) input[type="number"] {
+.inspect-options input[type="range"] {
+  box-sizing: border-box;
+  width: calc(100% - 28 * var(--menu-unit));
+  margin: calc(4 * var(--menu-unit)) calc(14 * var(--menu-unit));
+}
+.inspect-options :is(input[type="number"], input[type="search"], select) {
+  box-sizing: border-box;
   width: calc(124 * var(--menu-unit));
   padding: calc(6 * var(--menu-unit)) calc(8 * var(--menu-unit));
-  background: #ffffff0d;
   border: 1px solid #ffffff30;
+  background: #1b1b1b;
   color: #eee;
   font: inherit;
-}
-#skin-menu :is(#weapon-inspect-options, #cosmetic-options) button {
-  min-height: calc(32 * var(--menu-unit));
-  width: 100%;
-  margin: 0;
-  padding: calc(6 * var(--menu-unit)) calc(10 * var(--menu-unit));
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #ddd;
-  letter-spacing: normal;
-  font:
-    500 calc(14 * var(--menu-unit)) Stratum2,
-    sans-serif;
-  text-align: left;
-}
-#skin-menu :is(#weapon-inspect-options, #cosmetic-options) button:is(:hover, :focus-visible) {
-  background: #ffffff12;
-  color: #fff;
-}
-#skin-menu :is(#weapon-inspect-options, #cosmetic-options) #apply-skin {
-  border-top: 1px solid #ffffff20;
-  color: #a9dff4;
 }
 
 .visually-hidden {

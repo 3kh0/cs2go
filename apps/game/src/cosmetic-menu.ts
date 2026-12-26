@@ -21,7 +21,16 @@ import {
 } from "./gloves";
 import { setupInventoryTooltip, type TooltipItem } from "./inventory-tooltip";
 import { appendInspectText } from "./native-inspect-text";
-import finishStyles from "./data/paint-finish-styles.json";
+import {
+  equipMarkup,
+  inspectButton,
+  itemInfoMarkup,
+  placeMenu,
+  sceneryMarkup,
+  setupItemInfo,
+  setupScenery,
+  shrinkText,
+} from "./inspect-bar";
 import "./cosmetic-menu.css";
 
 type Category = "agents" | "gloves";
@@ -32,7 +41,7 @@ type ItemText = {
   >;
   gloves: { items: Record<string, string>; paints: Record<string, string> };
 };
-type Item = {
+export type CosmeticItem = {
   key: string;
   id: string;
   type: string;
@@ -49,7 +58,7 @@ type Item = {
   taunt?: string;
 };
 const teamName = (team: AgentTeam) => (team === "ct" ? "Counter-Terrorists" : "Terrorists");
-const rarities = {
+export const rarities = {
   ancient: { rank: 4, color: "#eb4b4b", agent: "Master" },
   legendary: { rank: 3, color: "#d32ce6", agent: "Superior" },
   mythical: { rank: 2, color: "#8847ff", agent: "Exceptional" },
@@ -71,11 +80,11 @@ const animationName = (name: string) =>
     .trim();
 const message = (error: unknown) =>
   error instanceof Error ? error.message : "This item could not load. Please try again.";
-const itemName = (item: Item) => (item.variant ? `${item.type} | ${item.variant}` : item.type);
-const equipButtons = `<button type="button" role="menuitem" data-equip-team="both">Replace on Both Teams</button><button type="button" role="menuitem" data-equip-team="ct">Replace on <b>CT</b></button><button type="button" role="menuitem" data-equip-team="t">Replace on <b>T</b></button>`;
+export const cosmeticName = (item: CosmeticItem) =>
+  item.variant ? `${item.type} | ${item.variant}` : item.type;
 const icon = (path: string) => `<img src="${assetUrl(path)}" alt="">`;
 
-async function loadItems(category: Category): Promise<Item[]> {
+export async function loadCosmetics(category: Category): Promise<CosmeticItem[]> {
   const text: ItemText = (await import("./data/cosmetic-inspect-text.json")).default;
   if (category === "agents") {
     const seen = new Set<string>();
@@ -84,7 +93,7 @@ async function loadItems(category: Category): Promise<Item[]> {
       seen.add(agent.model);
       const isDefault = agent.id === defaultAgent(agent.team).id;
       const native = text.agents[isDefault ? (agent.team === "ct" ? 5600 : 5100) : agentKey(agent)];
-      const rarity = (native?.rarity ?? "common") as Item["rarity"];
+      const rarity = (native?.rarity ?? "common") as CosmeticItem["rarity"];
       const [type, ...variant] = agent.name.split("|").map((part) => part.trim());
       return {
         key: agent.id,
@@ -109,7 +118,7 @@ async function loadItems(category: Category): Promise<Item[]> {
     return {
       key: team ? `default-${team}` : glove.id,
       id: team ? "" : glove.id,
-      type: team ? `Default ${team.toUpperCase()} Gloves` : type,
+      type: team ? `Default ${team.toUpperCase()} Gloves` : `\u2605 ${type}`,
       variant,
       image: glove.image,
       teams: team ? [team] : ["ct", "t"],
@@ -131,33 +140,34 @@ export function setupCosmeticMenu(game: Game) {
   const dialog = document.createElement("section");
   dialog.id = "cosmetic-menu";
   dialog.className = "skin-dialog cosmetic-dialog hidden";
-  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="cosmetic-search-toggle" aria-label="Search inventory">${icon("/icons/menu/search.svg")}</button><button type="button" id="cosmetic-weapons">EVERYTHING</button><button type="button" data-cosmetic-category="agents">AGENTS</button><button type="button" data-cosmetic-category="gloves">GLOVES</button><button type="button" id="cosmetic-music-kits">MUSIC KITS</button></nav>
-    <div class="inventory-toolbar"><label><img class="menu-control-icon" src="${assetUrl("/icons/menu/filter.svg")}" alt="Filter"> <select id="cosmetic-filter"></select></label><span id="cosmetic-count"></span><span id="cosmetic-status" role="status" aria-live="polite"></span><label class="inventory-sort"><img class="menu-control-icon" src="${assetUrl("/icons/menu/sort.svg")}" alt="Sort"> <select id="cosmetic-sort"><option value="quality">Quality</option><option value="name">Name</option><option value="equipped">Equipped</option></select></label></div>
-    <div class="skin-layout"><div class="skin-browser"><label class="skin-search" hidden><span class="visually-hidden">Search inventory</span><input id="cosmetic-search" type="search" placeholder="Search inventory..." autocomplete="off"></label><div id="cosmetic-items" role="group" aria-label="Available cosmetics"></div></div></div>
-    <section id="cosmetic-inspect" class="skin-details" role="dialog" aria-modal="true" aria-labelledby="cosmetic-item-name">
-      <header class="weapon-inspect-heading"><div class="weapon-inspect-heading-text"><h3 id="cosmetic-item-name"></h3><p id="cosmetic-collection"></p></div></header>
-      <div id="cosmetic-preview-stage" role="img"><span id="cosmetic-preview-caption" role="status"></span></div>
-      <div class="weapon-inspect-caption"><div id="cosmetic-description" class="weapon-inspect-description"></div><p id="cosmetic-inspect-status" aria-hidden="true"></p></div>
-      <footer class="weapon-inspect-footer">
-        <div class="weapon-inspect-info"><button id="cosmetic-info" type="button" aria-label="Item information" aria-describedby="cosmetic-certificate" aria-expanded="false">${icon("/ui/inspect/info.svg")}</button><div id="cosmetic-certificate" role="tooltip" hidden></div></div>
-        <div class="weapon-inspect-customizer"><button id="cosmetic-customize" type="button" aria-expanded="false" aria-controls="cosmetic-options" aria-label="Item actions" title="Item actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
-          <div id="cosmetic-options" hidden>
-            <div id="glove-details"><label for="glove-wear">Wear <output id="glove-condition">Factory New</output></label><input id="glove-wear" type="range" min="0" max="1" step="0.000001"><label class="skin-number">Wear rating<input id="glove-float" type="number" min="0" max="1" step="0.000001" required></label><label class="skin-number">Pattern template<input id="glove-seed" type="number" min="0" max="1000" step="1" required></label><button id="glove-random-seed" type="button">RANDOMIZE PATTERN</button></div>
-            ${equipButtons}
-            <details id="agent-animation-controls"><summary>Animations</summary><input id="agent-animation-search" type="search" placeholder="Search animations..." aria-label="Search animations" autocomplete="off"><select id="agent-animation-group" aria-label="Animation category"><option value="">All animations</option>${Object.entries(
-              groups,
-            )
-              .map(([value, label]) => `<option value="${value}">${label}</option>`)
-              .join(
-                "",
-              )}</select><select id="agent-animation" aria-label="Animation" size="6"></select><p id="agent-animation-count"></p><button id="play-agent-animation" type="button">PLAY ANIMATION</button><button id="stop-agent-animation" type="button">RESTORE IDLE</button></details>
-          </div>
-        </div>
-        <div id="agent-buttons"><button type="button" id="agent-cheer" aria-pressed="false" aria-label="Preview match end cheer" title="Preview match end cheer">${icon("/ui/inspect/cheer.svg")}</button><button type="button" id="agent-defeat" aria-pressed="false" aria-label="Preview match end defeat" title="Preview match end defeat">${icon("/ui/inspect/defeat_anim.svg")}</button><button type="button" id="agent-zoom" aria-pressed="false" aria-label="Toggle camera angle" title="Toggle camera angle">${icon("/icons/menu/search.svg")}</button></div>
-        <button id="close-cosmetic" type="button">CLOSE</button>
-      </footer>
+  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="cosmetic-search-toggle" class="inventory-search-toggle" aria-label="Search inventory">${icon("/icons/menu/search.svg")}</button><button type="button" id="cosmetic-weapons">EVERYTHING</button><button type="button" data-cosmetic-category="agents">AGENTS</button><button type="button" data-cosmetic-category="gloves">GLOVES</button><button type="button" id="cosmetic-music-kits">MUSIC KITS</button></nav>
+    <div class="inventory-toolbar"><label><img class="menu-control-icon" src="${assetUrl("/icons/menu/filter.svg")}" alt="Filter"> <select id="cosmetic-filter"></select></label><span id="cosmetic-count"></span><span id="cosmetic-status" role="status" aria-live="polite"></span><label class="inventory-sort"><img class="menu-control-icon" src="${assetUrl("/icons/menu/sort.svg")}" alt="Sort"> <select id="cosmetic-sort"><option value="quality">Quality</option><option value="name">Alphabetical</option><option value="equipped">Equipped</option></select></label></div>
+    <label class="inventory-search" hidden><span class="visually-hidden">Search inventory</span><input id="cosmetic-search" type="search" placeholder="Search Items" autocomplete="off"></label>
+    <div id="cosmetic-items" class="inventory-grid" role="group" aria-label="Available cosmetics"></div>
+    <section id="cosmetic-inspect" class="inspect-panel" role="dialog" aria-modal="true" aria-labelledby="cosmetic-item-name">
+      <div id="cosmetic-preview-stage" class="inspect-stage" role="img" data-fixed><span id="cosmetic-preview-caption" role="status"></span></div>
+      <div class="inspect-heading"><div class="inspect-heading-text"><h3 id="cosmetic-item-name"></h3><p id="cosmetic-collection"></p></div></div>
+      <div id="cosmetic-description" class="inspect-description"></div>
+      <div class="inspect-bar">
+        ${inspectButton("agent-cheer", "/ui/inspect/cheer.svg", "Preview match end cheer", 'aria-pressed="false"')}${inspectButton("agent-defeat", "/ui/inspect/defeat_anim.svg", "Preview match end defeat", 'aria-pressed="false"')}${inspectButton("agent-zoom", "/icons/menu/search.svg", "Toggle camera angle", 'aria-pressed="false"')}
+        ${itemInfoMarkup("cosmetic-info", "cosmetic-certificate")}
+        ${sceneryMarkup("cosmetic-scenery")}
+        <div class="inspect-actions">${inspectButton("cosmetic-customize", "/ui/inspect/moreoptions.svg", "Item actions", 'aria-expanded="false" aria-controls="cosmetic-options"')}<div id="cosmetic-options" class="item-menu inspect-options" hidden>
+          ${equipMarkup}
+          <div id="glove-details"><div class="item-menu-separator"></div><label for="glove-wear">Wear <output id="glove-condition">Factory New</output></label><input id="glove-wear" type="range" min="0" max="1" step="0.000001"><label>Wear Rating<input id="glove-float" type="number" min="0" max="1" step="0.000001" required></label><label>Pattern Template<input id="glove-seed" type="number" min="0" max="1000" step="1" required></label><button id="glove-random-seed" type="button">Randomize Pattern</button></div>
+          <details id="agent-animation-controls"><summary>Animations</summary><input id="agent-animation-search" type="search" placeholder="Search animations..." aria-label="Search animations" autocomplete="off"><select id="agent-animation-group" aria-label="Animation category"><option value="">All animations</option>${Object.entries(
+            groups,
+          )
+            .map(([value, label]) => `<option value="${value}">${label}</option>`)
+            .join(
+              "",
+            )}</select><select id="agent-animation" aria-label="Animation" size="6"></select><p id="agent-animation-count"></p><button id="play-agent-animation" type="button">Play Animation</button><button id="stop-agent-animation" type="button">Restore Idle</button></details>
+        </div></div>
+        <p id="cosmetic-inspect-status" class="inspect-status" aria-hidden="true"></p>
+        <button id="close-cosmetic" class="inspect-close" type="button">CLOSE</button>
+      </div>
     </section>
-    <div id="cosmetic-context" role="menu" aria-label="Item actions" hidden><button id="inspect-cosmetic" type="button" role="menuitem">Inspect</button><button id="edit-cosmetic" type="button" role="menuitem">Edit finish...</button>${equipButtons}</div>`;
+    <div id="cosmetic-context" class="item-menu" role="menu" aria-label="Item actions" hidden><button id="inspect-cosmetic" type="button" role="menuitem">Inspect</button><div class="item-menu-separator"></div>${equipMarkup}<button id="edit-cosmetic" type="button" role="menuitem">Edit Wear and Pattern</button></div>`;
   overlay.append(dialog);
   const get = <E extends HTMLElement>(id: string) => dialog.querySelector<E>(`#${id}`)!;
   const preview = new CosmeticPreview(get("cosmetic-preview-stage"));
@@ -169,8 +179,6 @@ export function setupCosmeticMenu(game: Game) {
     context = get("cosmetic-context"),
     options = get("cosmetic-options"),
     customize = get("cosmetic-customize"),
-    info = get("cosmetic-info"),
-    certificate = get("cosmetic-certificate"),
     caption = get("cosmetic-preview-caption"),
     title = get("cosmetic-item-name"),
     wear = get<HTMLInputElement>("glove-wear"),
@@ -180,8 +188,8 @@ export function setupCosmeticMenu(game: Game) {
     animationGroup = get<HTMLSelectElement>("agent-animation-group"),
     animationSelect = get<HTMLSelectElement>("agent-animation");
   let category: Category = "agents",
-    items: Item[] = [],
-    selected: Item | undefined,
+    items: CosmeticItem[] = [],
+    selected: CosmeticItem | undefined,
     draft: GloveChoice = defaultGloveChoice(),
     animations: AgentAnimationDefinition[] = [],
     busy = false,
@@ -189,19 +197,24 @@ export function setupCosmeticMenu(game: Game) {
     previewVersion = 0,
     previewTimer: ReturnType<typeof setTimeout> | undefined,
     transition: Animation[] = [],
-    closing = false,
-    infoPinned = false;
+    closing = false;
+  const info = setupItemInfo(get<HTMLButtonElement>("cosmetic-info"), get("cosmetic-certificate"));
+  const scenery = setupScenery(
+    get<HTMLButtonElement>("cosmetic-scenery"),
+    () => game,
+    () => preview.changeScenery(game.renderer),
+  );
   const visible = () =>
     !dialog.classList.contains("hidden") && !overlay.classList.contains("hidden");
   const inspecting = () => visible() && overlay.dataset.inspect === "true";
   const setStatus = (text: string) => {
     get("cosmetic-status").textContent = get("cosmetic-inspect-status").textContent = text;
   };
-  const equippedTeams = (item: Item) =>
+  const equippedTeams = (item: CosmeticItem) =>
     item.teams.filter(
       (team) => item.id === (item.agent ? selectedAgentId(team) : gloveChoices[team].id),
     );
-  const cardFor = (item?: Item) =>
+  const cardFor = (item?: CosmeticItem) =>
     item && grid.querySelector<HTMLButtonElement>(`[data-cosmetic-item="${item.key}"]`);
 
   setupInventoryTooltip(overlay, {
@@ -213,7 +226,7 @@ export function setupCosmeticMenu(game: Game) {
       const color = rarities[item.rarity].color;
       const owner = item.paint ? equippedTeams(item)[0] : undefined;
       return {
-        name: itemName(item),
+        name: cosmeticName(item),
         rarity: color,
         collection: item.collection,
         rows: [
@@ -228,21 +241,12 @@ export function setupCosmeticMenu(game: Game) {
     },
   });
 
-  function closeInfo() {
-    infoPinned = false;
-    certificate.hidden = true;
-    info.setAttribute("aria-expanded", "false");
-  }
-  function showInfo() {
-    certificate.hidden = false;
-    info.setAttribute("aria-expanded", "true");
-  }
   function setOptions(open: boolean) {
     options.hidden = !open;
     customize.setAttribute("aria-expanded", String(open));
   }
   function setSearch(open: boolean) {
-    search.closest<HTMLElement>(".skin-search")!.hidden = !open;
+    search.parentElement!.hidden = !open;
     get("cosmetic-search-toggle").setAttribute("aria-expanded", String(open));
     if (open) search.focus();
     else if (search.value) {
@@ -271,7 +275,8 @@ export function setupCosmeticMenu(game: Game) {
     clearTimeout(previewTimer);
     cancelTransition();
     setOptions(false);
-    closeInfo();
+    scenery.close();
+    info.close();
     preview.hide();
     caption.textContent = "";
     if (!dialog.classList.contains("hidden")) delete overlay.dataset.inspect;
@@ -300,35 +305,12 @@ export function setupCosmeticMenu(game: Game) {
     document.getElementById(game.active ? "pause-skins" : "skins-button")?.focus();
   }
 
-  function fitTitle() {
-    if (!inspecting()) return;
-    title.style.fontSize = "";
-    const size = Number.parseFloat(getComputedStyle(title).fontSize);
-    if (title.clientWidth && title.scrollWidth > title.clientWidth)
-      title.style.fontSize = `${Math.max(size * 0.4, (size * title.clientWidth) / title.scrollWidth)}px`;
-  }
+  const fitTitle = () => {
+    if (inspecting()) shrinkText(title);
+  };
   new ResizeObserver(fitTitle).observe(overlay);
 
-  function certificateFields() {
-    info.hidden = !selected?.paint;
-    certificate.replaceChildren();
-    if (!selected?.paint) return closeInfo();
-    const styles: Record<string, number> = finishStyles.styles;
-    const labels: Record<string, string> = finishStyles.labels;
-    for (const [label, value] of [
-      ["Finish Style", labels[styles[selected.paint]] ?? labels.Unknown],
-      ["Finish Catalog", String(selected.paint)],
-      ["Pattern Template", String(draft.seed)],
-      ["Wear Rating", Math.fround(draft.wear).toFixed(9)],
-      ["Exterior", wearCondition(draft.wear)],
-    ]) {
-      const row = document.createElement("p");
-      const heading = document.createElement("b");
-      heading.textContent = `${label}: `;
-      row.append(heading, value);
-      certificate.append(row);
-    }
-  }
+  const certificateFields = () => info.set(selected?.paint, draft.wear, draft.seed);
   function refreshActions() {
     const equipped = selected ? equippedTeams(selected) : [];
     const edited = (team: AgentTeam) =>
@@ -343,7 +325,10 @@ export function setupCosmeticMenu(game: Game) {
     }
     get("edit-cosmetic").hidden = !selected?.paint;
     get("glove-details").hidden = !selected?.paint;
-    get("agent-animation-controls").hidden = get("agent-buttons").hidden = !selected?.agent;
+    for (const id of ["agent-animation-controls", "agent-cheer", "agent-defeat", "agent-zoom"])
+      get(id).hidden = !selected?.agent;
+    // CS2 has no scenery button on agents
+    get("cosmetic-scenery").hidden = !!selected?.agent;
     customize.hidden = !selected?.agent && !selected?.paint && !canEquip("ct") && !canEquip("t");
     get<HTMLButtonElement>("play-agent-animation").disabled = busy || !animationSelect.value;
     const taunt = preview.animation?.startsWith("taunt/") ? preview.animation : "";
@@ -356,7 +341,7 @@ export function setupCosmeticMenu(game: Game) {
       card.dataset.equipped = teams.join(" ");
       card.setAttribute(
         "aria-label",
-        itemName(item) +
+        cosmeticName(item) +
           (teams.length ? `, equipped for ${teams.map(teamName).join(" and ")}` : ""),
       );
       card.setAttribute("aria-pressed", String(item === selected));
@@ -364,12 +349,15 @@ export function setupCosmeticMenu(game: Game) {
   }
   function detail() {
     if (!selected) return;
-    title.textContent = itemName(selected);
+    title.textContent = cosmeticName(selected);
     get("cosmetic-inspect").style.setProperty("--item-rarity", rarities[selected.rarity].color);
     get("cosmetic-collection").textContent = selected.collection ?? "";
     get("cosmetic-description").replaceChildren();
     appendInspectText(get("cosmetic-description"), selected.description, true);
-    get("cosmetic-preview-stage").setAttribute("aria-label", `${itemName(selected)} 3D preview`);
+    get("cosmetic-preview-stage").setAttribute(
+      "aria-label",
+      `${cosmeticName(selected)} 3D preview`,
+    );
     wear.value = float.value = String(draft.wear);
     seed.value = String(draft.seed);
     get("glove-condition").textContent = wearCondition(draft.wear);
@@ -428,7 +416,7 @@ export function setupCosmeticMenu(game: Game) {
     });
   }
 
-  function choose(item: Item, card: HTMLElement, event?: MouseEvent) {
+  function choose(item: CosmeticItem, card: HTMLElement, event?: MouseEvent) {
     // a pending inspection belongs to the previous selection
     previewVersion++;
     selected = item;
@@ -437,22 +425,7 @@ export function setupCosmeticMenu(game: Game) {
       item.paint && owner ? { ...gloveChoices[owner] } : { ...defaultGloveChoice(), id: item.id };
     setStatus("");
     detail();
-    context.hidden = false;
-    const bounds = overlay.getBoundingClientRect();
-    const anchor = card.getBoundingClientRect();
-    const scale = bounds.width / overlay.clientWidth;
-    const place = (point: number, size: number, limit: number) =>
-      `${Math.max(0, Math.min(point / scale, limit - size))}px`;
-    context.style.left = place(
-      (event?.clientX ?? anchor.left) - bounds.left,
-      context.offsetWidth,
-      overlay.clientWidth,
-    );
-    context.style.top = place(
-      (event?.clientY ?? anchor.bottom) - bounds.top,
-      context.offsetHeight,
-      overlay.clientHeight,
-    );
+    placeMenu(context, overlay, card, event);
     get("inspect-cosmetic").focus();
   }
   function list() {
@@ -461,7 +434,7 @@ export function setupCosmeticMenu(game: Game) {
     const entries = items.filter(
       (item) =>
         (!filter.value || item.group === filter.value) &&
-        itemName(item).toLocaleLowerCase().includes(query),
+        cosmeticName(item).toLocaleLowerCase().includes(query),
     );
     entries.sort(
       (a, b) =>
@@ -469,7 +442,7 @@ export function setupCosmeticMenu(game: Game) {
           ? Number(equippedTeams(b).length > 0) - Number(equippedTeams(a).length > 0)
           : 0) ||
         (sort.value === "name" ? 0 : rarities[b.rarity].rank - rarities[a.rarity].rank) ||
-        itemName(a).localeCompare(itemName(b)),
+        cosmeticName(a).localeCompare(cosmeticName(b)),
     );
     get("cosmetic-count").textContent =
       `${entries.length} ${entries.length === 1 ? "item" : "items"}`;
@@ -477,15 +450,16 @@ export function setupCosmeticMenu(game: Game) {
       ...entries.map((item) => {
         const card = document.createElement("button");
         card.type = "button";
+        card.className = "inventory-tile";
         card.dataset.cosmeticItem = item.key;
         card.style.setProperty("--item-rarity", rarities[item.rarity].color);
         card.setAttribute("aria-haspopup", "menu");
-        card.innerHTML = `<div class="inventory-item-art"><img loading="lazy" decoding="async" alt=""><i class="cosmetic-dot" data-dot="t"></i><i class="cosmetic-dot" data-dot="ct"></i></div><b></b><span></span>`;
+        card.innerHTML = `<div class="inventory-item-art"><img loading="lazy" decoding="async" alt=""><div class="item-dots"><i data-dot="ct"></i><i data-dot="t"></i></div></div><b></b><span></span>`;
         const art = card.querySelector("img")!;
         art.src = assetUrl(item.image);
         if (item.teams.length === 1) {
           const logo = document.createElement("div");
-          logo.className = "cosmetic-team-logo";
+          logo.className = "item-team";
           logo.dataset.team = item.teams[0];
           logo.style.setProperty(
             "--team-logo",
@@ -567,7 +541,7 @@ export function setupCosmeticMenu(game: Game) {
       .catch(() => {});
     try {
       const [loaded, clips] = await Promise.all([
-        loadItems(category),
+        loadCosmetics(category),
         category === "agents" ? loadAgentAnimations() : animations,
       ]);
       if (current !== generation) return;
@@ -620,7 +594,7 @@ export function setupCosmeticMenu(game: Game) {
       } else for (const team of teams) await setGloves(team, choice);
       if (current === generation)
         setStatus(
-          `${itemName(item)} equipped for ${teams.map(teamName).join(" and ")}.${item.agent && game.active ? " Applies to future spawns." : ""}`,
+          `${cosmeticName(item)} equipped for ${teams.map(teamName).join(" and ")}.${item.agent && game.active ? " Applies to future spawns." : ""}`,
         );
     } catch (error) {
       if (current === generation) setStatus(message(error));
@@ -654,8 +628,7 @@ export function setupCosmeticMenu(game: Game) {
     close();
     document.getElementById("inventory-everything")!.click();
   };
-  get("cosmetic-search-toggle").onclick = () =>
-    setSearch(!!search.closest<HTMLElement>(".skin-search")!.hidden);
+  get("cosmetic-search-toggle").onclick = () => setSearch(!!search.parentElement!.hidden);
   for (const button of dialog.querySelectorAll<HTMLElement>("[data-cosmetic-category]"))
     button.onclick = () => void open(button.dataset.cosmeticCategory as Category);
   for (const button of dialog.querySelectorAll<HTMLElement>("[data-equip-team]"))
@@ -665,19 +638,6 @@ export function setupCosmeticMenu(game: Game) {
     };
   search.oninput = filter.onchange = sort.onchange = list;
   customize.onclick = () => setOptions(!!options.hidden);
-  info.parentElement!.onpointerenter = showInfo;
-  info.parentElement!.onpointerleave = () => {
-    if (!infoPinned) closeInfo();
-  };
-  info.onfocus = showInfo;
-  info.onblur = () => {
-    if (!infoPinned) closeInfo();
-  };
-  info.onclick = () => {
-    infoPinned = !infoPinned;
-    if (infoPinned) showInfo();
-    else closeInfo();
-  };
   function editFinish(wearValue: number, seedValue: number) {
     draft.wear = wearValue;
     draft.seed = seedValue;
@@ -717,7 +677,6 @@ export function setupCosmeticMenu(game: Game) {
     const target = event.target as Node;
     if (!context.contains(target)) context.hidden = true;
     if (!customize.parentElement!.contains(target)) setOptions(false);
-    if (!info.parentElement!.contains(target)) closeInfo();
   });
   new MutationObserver(() => {
     if (overlay.classList.contains("hidden")) close();
@@ -726,17 +685,19 @@ export function setupCosmeticMenu(game: Game) {
     "keydown",
     (event) => {
       if (!visible()) return;
-      const menu = context.hidden ? undefined : context;
+      const menu = [context, dialog.querySelector<HTMLElement>(".inspect-scenery-menu")!].find(
+        (popup) => !popup.hidden,
+      );
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        if (!certificate.hidden && infoPinned) closeInfo();
-        else if (menu) {
-          menu.hidden = true;
+        if (info.dismiss() || scenery.dismiss()) return;
+        if (!context.hidden) {
+          context.hidden = true;
           cardFor(selected)?.focus();
         } else if (!options.hidden) setOptions(false);
         else if (inspecting()) void closeInspect();
-        else if (!search.closest<HTMLElement>(".skin-search")!.hidden) setSearch(false);
+        else if (!search.parentElement!.hidden) setSearch(false);
         else closePage();
       } else if (event.key === "Tab" || (menu && ["ArrowDown", "ArrowUp"].includes(event.key))) {
         const controls = [

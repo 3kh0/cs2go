@@ -27,10 +27,19 @@ export function uiActivation(node: HTMLElement): UiInteraction | undefined {
     "watch-button": "watch",
     play: "go",
     "close-item-details": "inspect-close",
+    "close-cosmetic": "inspect-close",
+    "close-music-kit-inspect": "inspect-close",
+    "inspect-music-kit": "inspect-item",
+    "inspect-cosmetic": "inspect-item",
   };
   if (node.id === "home-play" && document.getElementById("menu")?.dataset.page === "play")
     return undefined;
   if (navigation[node.id]) return navigation[node.id];
+  if (node.matches("#weapon-action-inspect, #weapon-action-customize"))
+    return node.closest("[data-inspects=knife]") ? "inspect-knife" : "inspect-weapon";
+  if (node.matches("[data-inspect-view], .inspect-options [data-equip-team]"))
+    return "inspect-view";
+  if (node.matches(".item-menu [role^=menuitem], .item-menu [data-add-item]")) return "item-menu";
   if (
     node.matches(
       '[role="tab"][aria-selected="true"], [data-mode][aria-pressed="true"], [data-home-team][aria-pressed="true"]',
@@ -51,8 +60,7 @@ export function uiActivation(node: HTMLElement): UiInteraction | undefined {
     )
   )
     return "back";
-  if (node.matches(".deploy, .team-choice, #apply-skin, #equip-knife, #home-panel-close"))
-    return "confirm";
+  if (node.matches(".deploy, .team-choice, #home-panel-close")) return "confirm";
   if (node.matches("select, input")) return "change";
   return "select";
 }
@@ -103,7 +111,11 @@ export function setupUiAudio(output: Output) {
         ? "main-hover"
         : node.closest("#loadout")
           ? "buy-hover"
-          : "hover",
+          : node.matches(".inventory-tile")
+            ? "item-hover"
+            : node.closest(".item-menu")
+              ? "menu-hover"
+              : "hover",
     );
   };
   document.addEventListener("pointerover", (event) => {

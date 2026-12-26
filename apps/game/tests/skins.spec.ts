@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Game } from "../src/game";
+import { addItem, equipItem } from "./inventory";
 declare global {
   interface Window {
     __game: Game;
@@ -7,27 +8,28 @@ declare global {
 }
 
 async function chooseFinish(page: Page, weapon: number, id: string, add = false) {
-  if (await page.locator("#skin-form").isVisible())
+  if (await page.locator("#weapon-inspect").isVisible())
     await page.locator("#close-item-details").click();
   const adding = (await page.locator("#add-inventory-item").textContent())!.includes("BACK");
   if (adding !== add) await page.locator("#add-inventory-item").click();
   await page.locator("#inventory-weapon").selectOption(String(weapon));
   if (await page.locator("#skin-search").isVisible()) await page.locator("#skin-search").fill("");
   await page.locator(`[data-item-weapon="${weapon}"][data-skin="${id}"]`).click();
+  if (!id) return;
   await page.locator("#weapon-action-customize").click();
-  await expect(page.locator("#skin-form")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("#weapon-inspect")).toBeVisible({ timeout: 30000 });
 }
 
 async function addAndEquip(page: Page, weapon: number, id: string) {
-  await page.locator("#apply-skin").click();
-  await expect(page.locator("#skin-status")).toContainText("Added to your inventory");
+  await addItem(page);
   await chooseFinish(page, weapon, id);
-  await page.locator("#apply-skin").click();
-  await expect(page.locator("#skin-status")).toContainText("Applied", { timeout: 30000 });
+  await equipItem(page);
 }
 
 async function closeInventory(page: Page) {
-  if (await page.locator("#skin-form").isVisible())
+  if (await page.locator("#weapon-inspect-context").isVisible())
+    await page.keyboard.press("Escape");
+  if (await page.locator("#weapon-inspect").isVisible())
     await page.locator("#close-item-details").click();
   await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect");
   if (await page.locator("#skin-search").isVisible())
@@ -62,8 +64,13 @@ test("skin catalog customizes wear and seed, persists, and restores default", as
   await page.locator("#skin-seed").fill("661");
   await addAndEquip(page, 0, "7_44");
   const thumbnail = await page.locator('[data-skin="7_44"] img').elementHandle();
-  await page.locator("#apply-skin").click();
-  await expect(page.locator("#skin-status")).toContainText("Applied", { timeout: 30000 });
+  await page.locator("#skin-seed").fill("662");
+  await page.locator("#skin-seed").fill("661");
+  await expect(page.locator("#weapon-inspect-options [data-equip-team]:visible")).toHaveCount(0);
+  await page.locator("#skin-seed").fill("662");
+  await equipItem(page);
+  await page.locator("#skin-seed").fill("661");
+  await equipItem(page);
   expect(
     await page
       .locator('[data-skin="7_44"] img')
@@ -107,8 +114,7 @@ test("skin catalog customizes wear and seed, persists, and restores default", as
   await page.evaluate(() => document.exitPointerLock());
   await page.locator("#pause-skins").click();
   await chooseFinish(page, 0, "");
-  await page.locator("#apply-skin").click();
-  await expect(page.locator("#skin-status")).toContainText("Applied");
+  await equipItem(page);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0].id)).toBe(
     "",
   );
@@ -246,13 +252,13 @@ test("knife finishes persist independently, animate, and restore their defaults"
     await page.locator("#close-item-details").click();
     // The current CS2 catalog folds Doppler phases into their two families.
     await expect(page.locator("#skin-grid button")).toHaveCount(25);
-    if (!(await page.locator("#skin-search").isVisible()))
+    if ((await page.locator("#inventory-search").getAttribute("aria-expanded")) !== "true")
       await page.locator("#inventory-search").click();
     await page.locator("#skin-search").fill("Doppler");
     await expect(page.locator("#skin-grid button")).toHaveCount(2);
     await expect(page.locator("#skin-grid")).toContainText("Gamma Doppler");
     await chooseFinish(page, index, `${item}_44`, true);
-    await expect(page.locator("#skin-title")).toHaveText(`${name} | Case Hardened`);
+    await expect(page.locator("#skin-title")).toHaveText(`★ ${name} | Case Hardened`);
     await page.locator("#skin-float").fill("0.123456");
     await page.locator("#skin-seed").fill(String(400 + index));
     await addAndEquip(page, index, `${item}_44`);
@@ -303,8 +309,7 @@ test("knife finishes persist independently, animate, and restore their defaults"
       ),
     ).toBe(`${item}_44`);
     await chooseFinish(page, index, "");
-    await page.locator("#apply-skin").click();
-    await expect(page.locator("#skin-status")).toContainText("Applied");
+    await equipItem(page);
     await acquireCurrentFinish(page, index);
     const restored = await page.evaluate((material) => {
       let restored = false;
@@ -468,8 +473,7 @@ test("new gun finishes persist independently and paint both model variants", asy
       await page.evaluate(() => document.exitPointerLock());
       await page.locator("#pause-skins").click();
       await chooseFinish(page, skin.weapon, "");
-      await page.locator("#apply-skin").click();
-      await expect(page.locator("#skin-status")).toContainText("Applied");
+      await equipItem(page);
       await acquireCurrentFinish(page, skin.weapon);
       expect(
         await page.evaluate(() => {
