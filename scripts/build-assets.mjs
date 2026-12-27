@@ -30,9 +30,18 @@ export function assetUrls(origin, manifest) {
     }),
   );
 }
+const folderPatterns = new WeakMap();
+/** Alternation of every top-level asset folder, so a new one needs no list to be updated. */
+function folderPattern(urls) {
+  if (!folderPatterns.has(urls)) {
+    const folders = Object.keys(urls).flatMap((path) => /^\/([\w-]+)\//.exec(path)?.[1] ?? []);
+    folderPatterns.set(urls, [...new Set(folders)].join("|"));
+  }
+  return folderPatterns.get(urls);
+}
 export function rewriteAssetUrls(source, urls) {
   return source.replace(
-    /\/(?:audio|effects|fonts|icons|licenses|maps|models|skins|ui)\/[\w./%-]+|\/icon\.svg/g,
+    new RegExp(`/(?:${folderPattern(urls)})/[\\w./%-]+|/icon\\.svg`, "g"),
     (path) => {
       if (!Object.hasOwn(urls, path)) throw new Error(`Asset missing from manifest: ${path}`);
       return urls[path];
@@ -85,7 +94,7 @@ export function buildAssets() {
       if (id.endsWith(".css")) return rewriteAssetUrls(code, urls);
       if (id.endsWith(".ts"))
         return code.replace(
-          /src="(\/(?:audio|effects|fonts|icons|licenses|maps|models|skins|ui)\/[^"$\s]+)"/g,
+          new RegExp(`src="(/(?:${folderPattern(urls)})/[^"$\\s]+)"`, "g"),
           (match) => rewriteAssetUrls(match, urls),
         );
     },

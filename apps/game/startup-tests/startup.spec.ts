@@ -28,7 +28,7 @@ test("cold startup begins asset loading even if service-worker registration neve
     if (
       cdn &&
       url.origin === new URL(page.url()).origin &&
-      /^\/(?:audio|effects|fonts|icons|licenses|maps|models|skins|ui)\//.test(url.pathname)
+      /^\/(?:audio|cases|effects|fonts|icons|licenses|maps|models|skins|ui)\//.test(url.pathname)
     )
       misrouted.push(url.href);
   });

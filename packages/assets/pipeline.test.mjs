@@ -283,7 +283,16 @@ test("manifests share unchanged and renamed objects across releases and preserve
       rewriteAssetUrls("url(/icons/first.svg)", { "/icons/first.svg": urls["/first.svg"] }),
       `url(${urls["/first.svg"]})`,
     );
-    assert.throws(() => rewriteAssetUrls("url(/icons/missing.svg)", urls), /missing from manifest/);
+    // any folder in the manifest moves to the CDN, not only those known in advance
+    const added = { "/brand-new/first.svg": urls["/first.svg"] };
+    assert.equal(
+      rewriteAssetUrls("url(/brand-new/first.svg)", added),
+      `url(${urls["/first.svg"]})`,
+    );
+    assert.throws(
+      () => rewriteAssetUrls("url(/brand-new/missing.svg)", added),
+      /missing from manifest/,
+    );
     const corrupt = { ...entry, object: "objects/wrong.svg" };
     const files = { "first.svg": corrupt };
     assert.throws(
