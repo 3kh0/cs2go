@@ -342,6 +342,11 @@ export class Ragdoll {
         for (const [a, b] of this.separated) this.separate(a, b);
         for (const p of this.bodies) this.contacts(p, world);
       }
+      // joints can drag a small body through a surface after its first sweep
+      for (const p of this.bodies) {
+        this.region(p, world, p.position.distanceTo(p.previous));
+        this.sweep(p, world);
+      }
       // Inelastic browser contact policy; native angular damping is separate.
       for (const p of this.bodies) {
         if (p.contact.lengthSq() < 1e-12) continue;

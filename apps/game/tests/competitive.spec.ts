@@ -399,10 +399,10 @@ test("competitive purchases, armor parity, friendly fire, round economy, kits an
     }),
   ).toEqual({ money: 300, weapon: 13, ammo: 4, reserve: 13 });
   // Knives live in Inventory; the buy screen contains the 34 firearms only.
-  await expect(page.locator("[data-weapon]")).toHaveCount(34);
+  await expect(page.locator("#loadout [data-weapon]")).toHaveCount(34);
   expect(
     await page
-      .locator("[data-weapon] img")
+      .locator("#loadout [data-weapon] img")
       .evaluateAll((images) =>
         images.every(
           (image) =>

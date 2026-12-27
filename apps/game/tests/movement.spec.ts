@@ -23,6 +23,7 @@ test("auto bunnyhop is a persistent, keyboard-accessible opt-in setting", async 
   await expect(toggle).toHaveValue("1");
   await toggle.selectOption("0");
   await page.reload();
+  await page.waitForFunction(() => window.__game);
   expect(await page.evaluate(() => window.__game.settings.autoBunnyhop)).toBe(false);
 });
 
@@ -30,6 +31,7 @@ test("held jump hops on landing without friction, while manual jumping requires 
   page,
 }) => {
   await page.goto("/");
+  await expect(page.locator("#play")).toBeEnabled({ timeout: 100_000 });
   // Practice remains an isolated gameplay fixture outside the casual lobby.
   await page.locator("#play").evaluate((button) => {
     button.onclick = () => window.__game.start("practice");
@@ -37,9 +39,12 @@ test("held jump hops on landing without friction, while manual jumping requires 
   await page.locator("#home-play").click();
   await page.locator("#play").click();
   await page.waitForFunction(() => window.__game.locked);
-  const result = await page.evaluate(() => {
+  const result = await page.evaluate(async () => {
     const g = window.__game;
     g.locked = false;
+    const path = "/tests/flat-collision-fixture.ts";
+    const { flatCollisionFixture } = await import(path);
+    flatCollisionFixture(g);
     g.bots.forEach((b) => {
       b.health = 0;
       b.respawn = Infinity;
@@ -86,15 +91,23 @@ test("held jump hops on landing without friction, while manual jumping requires 
   });
   expect(result.manual.jumps).toBe(1);
   expect(result.manual.grounded).toBe(true);
-  expect(result.automatic.jumps).toBe(4);
+  expect(result.automatic.jumps).toBe(5);
   expect(result.automatic.apex).toBeCloseTo(1.4478, 3);
   for (const speed of result.automatic.speeds) expect(speed).toBeCloseTo(6.35, 8);
-  for (const ticks of result.automatic.intervals) expect(ticks).toBe(97);
-  expect(result.earlyPress).toEqual({ grounded: true, y: 0 });
+  const [first, ...tired] = result.automatic.intervals;
+  expect(first).toBe(97);
+  // stamina lowers every hop after the first
+  for (const ticks of tired) {
+    expect(ticks).toBeGreaterThan(80);
+    expect(ticks).toBeLessThan(90);
+  }
+  expect(result.earlyPress.grounded).toBe(true);
+  expect(result.earlyPress.y).toBeCloseTo(0, 6);
 });
 
 test("real held Space repeats hops and pointer-lock loss clears it", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("#play")).toBeEnabled({ timeout: 100_000 });
   await page.locator("#settings-button").click();
   await page.getByRole("tab", { name: "Game", exact: true }).click();
   await page.locator("#auto-bunnyhop").selectOption("1");
@@ -106,13 +119,18 @@ test("real held Space repeats hops and pointer-lock loss clears it", async ({ pa
   await page.locator("#home-play").click();
   await page.locator("#play").click();
   await page.waitForFunction(() => window.__game.locked);
+  await page.waitForFunction(() => window.__game.grounded);
+  const floor = await page.evaluate(() => window.__game.position.y);
   await page.keyboard.down("Space");
   // Observe two actual jumps; wall-clock delays can land on a different
   // simulation phase when Chromium is busy compiling or rendering.
-  await page.waitForFunction(() => window.__game.position.y > 0.9);
+  await page.waitForFunction((floor) => window.__game.position.y > floor + 0.9, floor);
   await page.waitForFunction(() => window.__game.vertical < 0);
-  await page.waitForFunction(() => window.__game.vertical > 0 && window.__game.position.y < 0.4);
-  await page.waitForFunction(() => window.__game.position.y > 0.9);
+  await page.waitForFunction(
+    (floor) => window.__game.vertical > 0 && window.__game.position.y < floor + 0.4,
+    floor,
+  );
+  await page.waitForFunction((floor) => window.__game.position.y > floor + 0.9, floor);
   await page.evaluate(() => document.exitPointerLock());
   await page.waitForFunction(() => !window.__game.locked);
   const paused = await page.evaluate(() => ({

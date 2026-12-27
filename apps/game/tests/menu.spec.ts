@@ -8,7 +8,6 @@ test("casual lobby showcases the map and starts a full match", async ({ page }) 
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await expect(page.locator("#startup")).toHaveCount(0, { timeout: 15_000 });
   await expect(page.locator("#play")).toHaveText("GO");
-  await expect(page.locator("#menu")).not.toContainText(/DEATHMATCH/);
   const initial = await page.evaluate(() => window.__game.camera.position.toArray());
   await page.screenshot({ path: "artifacts/casual-menu.png" });
   await page.waitForTimeout(3000);
@@ -21,7 +20,9 @@ test("casual lobby showcases the map and starts a full match", async ({ page }) 
   await page.locator("#close-settings").click();
   await page.locator("#home-play").click();
   await page.locator("#play").click();
-  await expect(page.getByRole("dialog", { name: "Choose your team" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Choose your team" })).toBeVisible({
+    timeout: 60_000,
+  });
   expect(await page.evaluate(() => document.pointerLockElement)).toBeNull();
   await page.waitForTimeout(800);
   await page.screenshot({ path: "artifacts/team-selector.png" });

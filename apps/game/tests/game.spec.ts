@@ -93,11 +93,12 @@ test("real pointer lock, movement, jump, crouch, pause, and loadout", async ({ p
   await expect.poll(() => page.evaluate(() => window.__game.position.z)).toBeLessThan(15);
   await expect.poll(() => page.evaluate(() => window.__game.grounded)).toBe(true);
   const takeoffY = await page.evaluate(() => window.__game.position.y);
+  const rising = page.waitForFunction(
+    (y) => window.__game.vertical > 0 && window.__game.position.y - y > 0.2,
+    takeoffY,
+  );
   await page.keyboard.press("Space");
-  await expect.poll(() => page.evaluate(() => window.__game.vertical)).toBeGreaterThan(0);
-  await expect
-    .poll(() => page.evaluate((y) => window.__game.position.y - y, takeoffY))
-    .toBeGreaterThan(0.2);
+  await rising;
   await page.waitForTimeout(900);
   await expect.poll(() => page.evaluate(() => window.__game.grounded)).toBe(true);
   expect(
@@ -1776,14 +1777,15 @@ test("spectator chase avoids walls and corpses settle without losing visibility"
       rig.group.userData.groundY = 3;
       const initial = rig.ragdollBones.map((b) => b.position.toArray());
       const world = { walls: [] };
-      for (let i = 0; i < 128 * 8; i++) stepSoldierRagdoll(rig, 0, 1 / 128, world);
+      stepSoldierRagdoll(rig, 0, 0, world);
+      for (let i = 0; i < 128 * 8; i++) rig.ragdoll!.step(1 / 128, world);
       animateSoldier(rig, 0, 0, false);
       const ragdoll = rig.ragdoll!;
       const lowest = Math.min(...ragdoll.points.map((p) => p.position.y - p.radius));
       const highest = Math.max(...ragdoll.points.map((p) => p.position.y));
       const sleeping = ragdoll.sleeping;
       const positions = ragdoll.points.map((p) => p.position.toArray());
-      for (let i = 0; i < 128; i++) stepSoldierRagdoll(rig, 0, 1 / 128, world);
+      for (let i = 0; i < 128; i++) ragdoll.step(1 / 128, world);
       const stable =
         JSON.stringify(positions) ===
         JSON.stringify(ragdoll.points.map((p) => p.position.toArray()));
@@ -2969,7 +2971,9 @@ test("ragdolls fall from the air, articulate both factions, and land on map surf
       const g = window.__game;
       return (["t", "ct"] as const).map((team) => {
         const b = g.bots.find((b) => b.team === team)!;
-        for (let i = 0; i < steps; i++) stepSoldierRagdoll(b.rig, -1, 1 / 128, g.world);
+        // the game steps bodies in a worker; run the same solver inline for exact ticks
+        stepSoldierRagdoll(b.rig, -1, 0, g.world);
+        for (let i = 0; i < steps; i++) b.rig.ragdoll!.step(1 / 128, g.world);
         animateSoldier(b.rig, 0, 0, false);
         return (
           Math.max(...b.rig.ragdoll!.points.map((p) => p.position.y)) -
@@ -3007,13 +3011,15 @@ test("ragdolls fall from the air, articulate both factions, and land on map surf
     rig.group.rotation.set(0, 0, 0);
     rig.moveX = 3;
     rig.moveZ = 0;
-    for (let tick = 0; tick < 1024; tick++) stepSoldierRagdoll(rig, 0, 1 / 128, world);
+    stepSoldierRagdoll(rig, 0, 0, world);
+    for (let tick = 0; tick < 1024; tick++) rig.ragdoll!.step(1 / 128, world);
     const ledge = Math.max(...rig.ragdoll!.points.map((point) => point.position.y));
     resetSoldier(rig);
     rig.group.position.set(0, 12, 10);
     rig.moveX = rig.moveZ = 0;
     const ground = { collision: new MapCollision([floor]), walls: [] };
-    for (let tick = 0; tick < 1024; tick++) stepSoldierRagdoll(rig, 0, 1 / 128, ground);
+    stepSoldierRagdoll(rig, 0, 0, ground);
+    for (let tick = 0; tick < 1024; tick++) rig.ragdoll!.step(1 / 128, ground);
     const result = {
       ledge,
       high: Math.max(...rig.ragdoll!.points.map((point) => point.position.y)),
@@ -3068,7 +3074,8 @@ test("ragdolls fall from the air, articulate both factions, and land on map surf
       rig.group.position.y += 2;
       rig.group.rotation.set(0, 0, 0);
       rig.moveX = rig.moveZ = 0;
-      for (let tick = 0; tick < 768; tick++) stepSoldierRagdoll(rig, 0, 1 / 128, g.world);
+      stepSoldierRagdoll(rig, 0, 0, g.world);
+      for (let tick = 0; tick < 768; tick++) rig.ragdoll!.step(1 / 128, g.world);
       return {
         highest: Math.max(...rig.ragdoll!.points.map((joint) => joint.position.y)) - point.y,
         lowest: Math.min(...rig.ragdoll!.points.map((joint) => joint.position.y)) - point.y,

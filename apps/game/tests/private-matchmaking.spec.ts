@@ -16,7 +16,8 @@ test("private matchmaking keeps native-style actions, map selection and accessib
   await page.locator("#home-play").click();
   await page.locator('[data-session="multi"]').click();
   await expect(page.locator("#multiplayer-options")).toBeVisible();
-  await expect(page.locator('[data-mode="deathmatch"]')).toBeHidden();
+  await expect(page.locator('[data-mode="deathmatch"]')).toBeVisible();
+  await expect(page.locator('[data-mode="practice"]')).toBeHidden();
   await page.locator("#match-join").click();
   await expect(page.locator("#match-room")).toBeFocused();
   await page.locator("#match-room").fill("123");
@@ -44,6 +45,6 @@ test("private matchmaking keeps native-style actions, map selection and accessib
   }
   await page.locator('[data-session="single"]').click();
   await expect(page.locator("#multiplayer-options")).toBeHidden();
-  await expect(page.locator('[data-mode="deathmatch"]')).toBeVisible();
+  await expect(page.locator('[data-mode="practice"]')).toBeVisible();
   expect(errors).toEqual([]);
 });

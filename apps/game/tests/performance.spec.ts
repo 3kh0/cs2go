@@ -59,10 +59,16 @@ test("render budgets survive resizing and quality changes without external asset
   await expect.poll(pixels).toBe(2560 * 1440);
   // High retains the idle render limit as well as its framebuffer budget.
   const draws = await page.evaluate(async () => {
-    const renderer = window.__game.renderer;
-    const before = renderer.info.render.frame;
+    const home = window.__game.homeScene;
+    const render = home.render;
+    let count = 0;
+    home.render = function (...args) {
+      count++;
+      return render.apply(this, args);
+    };
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    return renderer.info.render.frame - before;
+    home.render = render;
+    return count;
   });
   expect(draws).toBeGreaterThan(0);
   expect(draws).toBeLessThanOrEqual(35);

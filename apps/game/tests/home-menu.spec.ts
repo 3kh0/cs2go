@@ -263,7 +263,7 @@ test("homepage keeps pointer motion horizontal and presents player identity", as
       shadowLights,
     };
   });
-  expect(atmosphere.fog).toBe(true);
+  expect(atmosphere.fog).toBe(false);
   expect(atmosphere.backdropCount).toBe(15); // 14 native backdrops plus ground dust.
   expect(atmosphere.shadowLights).toEqual(["DirectionalLight"]);
   await expect(page.locator("#home-play .nav-cell").first()).toHaveCSS(

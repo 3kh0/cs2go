@@ -115,19 +115,22 @@ it("native hinge axes and joint anchors remain constrained after impact", () => 
   }
 });
 
-it("fast12m falls cannot tunnel the native small foot capsules through a thin floor", () => {
+it("fast falls cannot tunnel the native small foot capsules through a thin floor", () => {
   const floor = new T.Mesh(new T.BoxGeometry(100, 0.05, 100), new T.MeshBasicMaterial());
   floor.position.y = -0.025;
   floor.updateMatrixWorld(true);
   const collision = new MapCollision([floor]);
-  const r = new Ragdoll(body(12).bones, new T.Vector3(), 0);
-  for (let i = 0; i < 1024; i++) r.step(1 / 128, { collision, walls: [] });
-  for (const p of r.points)
-    for (const end of p.ends)
-      expect(end.clone().applyQuaternion(p.rotation).add(p.position).y - p.radius).toBeGreaterThan(
-        -0.002,
-      );
-  expect(r.sleeping).toBe(true);
+  for (const height of [8, 10, 12, 14, 16, 18, 20]) {
+    const r = new Ragdoll(body(height).bones, new T.Vector3(), 0);
+    for (let i = 0; i < 1024; i++) r.step(1 / 128, { collision, walls: [] });
+    for (const p of r.points)
+      for (const end of p.ends)
+        expect(
+          end.clone().applyQuaternion(p.rotation).add(p.position).y - p.radius,
+          `${p.bone.name} after ${height} m`,
+        ).toBeGreaterThan(-0.002);
+    expect(r.sleeping, `asleep after ${height} m`).toBe(true);
+  }
   floor.geometry.dispose();
   (floor.material as T.Material).dispose();
 });

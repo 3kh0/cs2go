@@ -1,6 +1,7 @@
 import { joinLobby as join, lobbyPin } from "./multiplayer-helpers";
 import { expect, test, type Page, type APIRequestContext } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 test.use({ actionTimeout: 15000 });
 const catalog = JSON.parse(
   readFileSync(
@@ -8,6 +9,9 @@ const catalog = JSON.parse(
     "utf8",
   ),
 ) as { id: string; name: string; weapon: number }[];
+const portrait = fileURLToPath(
+  new URL("../../../packages/assets/public/icons/team-ct.png", import.meta.url),
+);
 type CosmeticChoice = { id: string; wear: number; seed: number };
 
 async function command(request: APIRequestContext, room: string, op: string) {
@@ -22,12 +26,23 @@ async function focus(page: Page) {
   if (!(await page.evaluate(() => window.__game.locked))) await page.locator("#game").click();
   await page.waitForFunction(() => window.__game.locked);
 }
-async function aim(page: Page, yaw: number) {
-  await page.evaluate((yaw) => {
-    const g = window.__game;
-    g.yaw = yaw;
-    g.pitch = 0;
-  }, yaw);
+async function aimAtHead(page: Page, request: APIRequestContext, room: string) {
+  // outlast the lag compensation window so the shot is not rewound to before the duel
+  await page.waitForTimeout(400);
+  const { players, capsules } = await command(request, room, "native-hitboxes");
+  const find = (team: string) => players.find((p: { team: string }) => p.team === team);
+  const ct = find("ct");
+  const head = capsules[find("t").id].find((c: { group: number }) => c.group === 1);
+  const [x, y, z] = head.start.map((v: number, i: number) => (v + head.end[i]) / 2);
+  await page.evaluate(
+    ({ yaw, pitch }) => {
+      Object.assign(window.__game, { yaw, pitch });
+    },
+    {
+      yaw: Math.atan2(ct.x - x, ct.z - z),
+      pitch: Math.atan2(y - ct.y - ct.eye, Math.hypot(x - ct.x, z - ct.z)),
+    },
+  );
 }
 async function throwUnderhand(page: Page, kind: "flash" | "smoke" | "molotov") {
   await focus(page);
@@ -136,9 +151,8 @@ test("headshot audio, shared skins, refunds and grenade effects retain the norma
     expect(
       await a.evaluate(() => window.__game.network!.connection.local!.appearances[2].skin.id),
     ).toBe(usp.id);
-    const duel = await command(request, room, "duel");
+    await command(request, room, "duel");
     await focus(a);
-    await aim(a, duel.players.find((p: { team: string }) => p.team === "ct").yaw);
     await a.evaluate(() => {
       const g = window.__game,
         original = g.sound.bind(g);
@@ -149,6 +163,8 @@ test("headshot audio, shared skins, refunds and grenade effects retain the norma
       };
     });
     await a.waitForFunction(() => window.__game.network!.connection.local!.cooldown === 0);
+    await aimAtHead(a, request, room);
+    await a.waitForTimeout(100);
     await a.mouse.down();
     await a.mouse.up();
     await expect
@@ -187,7 +203,10 @@ test("headshot audio, shared skins, refunds and grenade effects retain the norma
     await a.locator("#close-loadout").click();
     const duel2 = await command(request, room, "duel");
     await focus(b);
-    await aim(b, duel2.players.find((p: { team: string }) => p.team === "t").yaw);
+    const facing = duel2.players.find((p: { team: string }) => p.team === "t").yaw;
+    await b.evaluate((yaw) => {
+      Object.assign(window.__game, { yaw, pitch: 0 });
+    }, facing);
     await b.keyboard.press("KeyG");
     await expect
       .poll(() =>
@@ -306,8 +325,11 @@ test("a human teammate's spectator camera, ammunition, reload and scope replicat
     await focus(a);
     await a.waitForFunction(() => !!window.__game.dead);
     await a.evaluate(() => {
-      window.__game.spectatorMode = "first";
-      window.__game.spectate();
+      const g = window.__game;
+      g.spectatorMode = "first";
+      // casual lets the dead watch either team
+      g.spectated = g.bots.find((bot) => bot.team === "ct");
+      g.spectate();
     });
     await expect.poll(() => a.evaluate(() => window.__game.camera.rotation.x)).toBeCloseTo(0.25, 2);
     await expect(a.locator("#health")).toHaveText("100");
@@ -352,7 +374,7 @@ test("Steam portraits sync across clients and reset to faction icons on sign-out
         const action = new URL(route.request().url()).searchParams.get("action");
         if (action === "avatar")
           return route.fulfill({
-            path: "packages/assets/public/icons/team-ct.png",
+            path: portrait,
             contentType: "image/png",
           });
         return route.fulfill({
@@ -372,7 +394,7 @@ test("Steam portraits sync across clients and reset to faction icons on sign-out
       });
       await page.route("https://avatars.fastly.steamstatic.com/**", (route) =>
         route.fulfill({
-          path: "packages/assets/public/icons/team-ct.png",
+          path: portrait,
           contentType: "image/png",
         }),
       );
@@ -412,7 +434,7 @@ test("Steam portraits sync across clients and reset to faction icons on sign-out
       .filter({ has: b.locator(".score-player", { hasText: /^PLAYER$/ }) });
     await expect(guest.locator(".score-avatar img")).toHaveAttribute(
       "src",
-      /\/icons\/team-ct.png$/,
+      /\/icons\/avatars\/bot-ct\.png$/,
     );
     await b.screenshot({ path: "artifacts/multiplayer-avatar-sync.png" });
   } finally {
