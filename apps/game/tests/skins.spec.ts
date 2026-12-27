@@ -12,8 +12,9 @@ async function chooseFinish(page: Page, weapon: number, id: string, add = false)
     await page.locator("#close-item-details").click();
   const adding = (await page.locator("#add-inventory-item").textContent())!.includes("BACK");
   if (adding !== add) await page.locator("#add-inventory-item").click();
+  if (await page.locator("#skin-search").isVisible())
+    await page.locator("#inventory-search").click();
   await page.locator("#inventory-weapon").selectOption(String(weapon));
-  if (await page.locator("#skin-search").isVisible()) await page.locator("#skin-search").fill("");
   await page.locator(`[data-item-weapon="${weapon}"][data-skin="${id}"]`).click();
   if (!id) return;
   await page.locator("#weapon-action-customize").click();
@@ -205,13 +206,13 @@ test("every bundled skin bakes locally and wear and pattern visibly change textu
     };
   });
   expect(result.failures).toEqual([]);
-  expect(result.count).toBe(2005);
-  expect(result.unique).toBe(2005);
+  expect(result.count).toBe(2012);
+  expect(result.unique).toBe(2012);
   expect(
     Object.keys(result.perWeapon)
       .map(Number)
       .sort((a, b) => a - b),
-  ).toEqual(Array.from({ length: 56 }, (_, i) => i).filter((id) => id !== 37 && id !== 38));
+  ).toEqual(Array.from({ length: 57 }, (_, i) => i).filter((id) => id !== 37 && id !== 38));
   expect([7, 8, 9, 10, 11].map((index) => result.perWeapon[index])).toEqual([59, 45, 52, 47, 47]);
   expect([13, 21, 36].map((index) => result.perWeapon[index])).toEqual([58, 46, 25]);
   expect(result.retained).toBeLessThanOrEqual(64 * 1024 * 1024);
@@ -254,9 +255,10 @@ test("knife finishes persist independently, animate, and restore their defaults"
     await expect(page.locator("#skin-grid button")).toHaveCount(25);
     if ((await page.locator("#inventory-search").getAttribute("aria-expanded")) !== "true")
       await page.locator("#inventory-search").click();
-    await page.locator("#skin-search").fill("Doppler");
-    await expect(page.locator("#skin-grid button")).toHaveCount(2);
-    await expect(page.locator("#skin-grid")).toContainText("Gamma Doppler");
+    await page.locator("#skin-search").fill(`${name} | Doppler`);
+    const dopplers = page.locator(`#skin-grid [data-item-weapon="${index}"]`);
+    await expect(dopplers).toHaveCount(2);
+    await expect(dopplers.filter({ hasText: "Gamma Doppler" })).toHaveCount(1);
     await chooseFinish(page, index, `${item}_44`, true);
     await expect(page.locator("#skin-title")).toHaveText(`★ ${name} | Case Hardened`);
     await page.locator("#skin-float").fill("0.123456");
@@ -389,7 +391,7 @@ test("new gun finishes persist independently and paint both model variants", asy
     );
   });
   await page.locator("#skins-button").click();
-  await expect(page.locator("#inventory-weapon option")).toHaveCount(58);
+  await expect(page.locator("#inventory-weapon option")).toHaveCount(59);
   for (const skin of variants.filter((entry) => entry.body === "legacy")) {
     await chooseFinish(page, skin.weapon, skin.id, true);
     expect(

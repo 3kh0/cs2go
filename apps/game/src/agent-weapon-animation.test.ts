@@ -43,7 +43,7 @@ beforeAll(() => loadNativeWeapons([0, 18]));
 test("all firearm models expose the named secondary skeleton anchors retained by world rigs", async () => {
   const folder = new URL("../../../packages/assets/public/models/viewmodels/", import.meta.url);
   const models = (await readdir(folder)).filter((name) => name.endsWith("-hd.glb"));
-  expect(models).toHaveLength(34);
+  expect(models).toHaveLength(35);
   for (const name of models) {
     const bytes = await readFile(new URL(name, folder));
     const doc = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString());

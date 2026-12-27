@@ -62,7 +62,8 @@
     "Historically a focal point of contention and even regulation, this Italian-style stiletto switchblade knife features a spring-loaded blade that can be deployed almost instantly with the push of a release catch.",
     "This ivory-handled karambit features brass rivets and saw-tooth ridges, so it cuts on the way in, and tears on the way out.",
     "This skeletonized-tang knife has been taped at the handle for improved grip. The hole allows a finger to be threaded through for stability and safety.",
-    "Used in traditional rituals, such as weddings or stabbings."
+    "Used in traditional rituals, such as weddings or stabbings.",
+    "Perfect for close-range ambushes and enclosed area encounters, the rechargeable x27 Zeus is capable of incapacitating an enemy in a single hit."
   ],
   "paints": {
     "2": "It has individual parts spray-painted solid colors in an olive drab color scheme.",
@@ -1442,7 +1443,14 @@
     "1474": "An intricate design has been applied using sand-colored paint.\n\n<i>Strength begins with light</i>",
     "1475": "A serpent has been custom painted over a crimson-colored base.\n\n<i>Coiled at the world's depths</i>",
     "1476": "It has been custom painted using bright green pearlescent paint.\n\n<i>When keeping a low profile isn't an option</i>",
-    "1477": "It has been custom painted in black and red.\n\n<i>Suit and sunglasses sold separately</i>"
+    "1477": "It has been custom painted in black and red.\n\n<i>Suit and sunglasses sold separately</i>",
+    "1172": "This custom paint job features Zeus, the God of Thunder.\n\n<i>The air crackles…</i>",
+    "1205": "It has been custom painted with a yellow base and finished with black and red accents.\n\n<i>WARNING: BRIGHT LIGHT, AVOID EXPOSURE</i>",
+    "1183": "It has been custom painted with a young koi fish, also called a tosai.\n\n<i>Wishing you good fortune</i>",
+    "292": "A dragon wraps around this lighthearted, custom painted x27.\n\n<i>From the highest room of the tallest tower</i>",
+    "1297": "A green and sand-colored hydrographic digital camo pattern has been applied.\n\n<i>Look twice, then look again</i>",
+    "1382": "A multicolored mandala pattern has been applied.\n\n<i>It's about the journey</i>",
+    "1268": "It has been painted solid blue.\n\n<i>Lacking subtlety</i>"
   },
   "collections": [
     "The Arabesque Collection",
@@ -2988,6 +2996,13 @@
     "1_61": 66,
     "1_40": 45,
     "1_37": 83,
-    "1_17": 51
+    "1_17": 51,
+    "31_1172": 55,
+    "31_1205": 8,
+    "31_1183": 7,
+    "31_292": 15,
+    "31_1297": 11,
+    "31_1382": 3,
+    "31_1268": 10
   }
 }

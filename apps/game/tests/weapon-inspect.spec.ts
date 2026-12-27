@@ -50,7 +50,7 @@ function projectedWeaponExtent() {
   return { maximum, depthExtent, zoomVariation };
 }
 
-test("all 56 inventory weapons zoom past screen edges without internal clipping or leaking geometry", async ({
+test("all 57 inventory weapons zoom past screen edges without internal clipping or leaking geometry", async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -67,7 +67,7 @@ test("all 56 inventory weapons zoom past screen edges without internal clipping 
     localStorage.setItem(
       "cs2go-local-inventory",
       JSON.stringify([
-        ...Array.from({ length: 56 }, (_, weapon) => ({ weapon, id: "", wear: 0.01, seed: 1 })),
+        ...Array.from({ length: 57 }, (_, weapon) => ({ weapon, id: "", wear: 0.01, seed: 1 })),
         { weapon: 42, id: "508_44", wear: 0.01, seed: 1 },
       ]),
     ),
@@ -76,7 +76,7 @@ test("all 56 inventory weapons zoom past screen edges without internal clipping 
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#skins-button").click();
   const storedBefore = await page.evaluate(() => localStorage.getItem("cs2go-skins-v1"));
-  for (let weapon = 0; weapon < 56; weapon++) {
+  for (let weapon = 0; weapon < 57; weapon++) {
     await page.locator("#inventory-weapon").selectOption(String(weapon));
     await page.locator(`[data-item-weapon="${weapon}"][data-skin=""]`).click();
     await page.locator("#weapon-action-inspect").click();

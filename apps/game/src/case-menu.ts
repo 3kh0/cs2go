@@ -1,20 +1,25 @@
+import { matchesSearch } from "./inventory-search";
 import "./case-menu.css";
 import { assetUrl } from "./asset-url";
 import { loadAudioFile } from "./audio-bank";
 import {
   caseItem,
   caseItemName,
+  caseKeys,
   caseRarities,
   CaseStore,
-  kilowatt,
   SCROLL_RESULT,
   SCROLL_TILES,
   scrollTiles,
+  weaponCases,
   type CaseItem,
   type CasePull,
+  type WeaponCase,
 } from "./cases";
+import type { CosmeticMenu } from "./cosmetic-menu";
 import { wearCondition } from "./cosmetic-wear";
 import type { Game } from "./game";
+import { gloveChoices, setGloves } from "./gloves";
 import { placeMenu } from "./inspect-bar";
 import { POPUP_MS, POPUP_SCALE, type SkinMenu } from "./skin-menu";
 import type { SkinChoice } from "./skins";
@@ -22,6 +27,8 @@ import type { SkinChoice } from "./skins";
 // popup_capability_decodable.js _SetUpCaseOpeningScroll
 const SCROLL_AT = 2;
 const SCROLL_DELAY = 0.1;
+// a flat case has no opening to wait for
+const FLAT_SCROLL_AT = 0.1;
 const SCROLL_SECONDS = 6;
 // fitted to 60 fps footage; the stylesheet's own curve is not what the game plays
 const SCROLL_EASING = "cubic-bezier(0.355, 0.86, 0.706, 0.994)";
@@ -51,7 +58,7 @@ type Sound = keyof typeof sounds;
 type Stage = "view" | "opening" | "scroll" | "result";
 type Result = { item: CaseItem; choice: SkinChoice };
 
-const image = (name: string) => assetUrl(`/cases/kilowatt/${name}.webp`);
+const teams = ["ct", "t"] as const;
 const rarityOf = (item: CaseItem) => caseRarities[item.rarity];
 
 function tile(tag: "button" | "div", art: string, name: string, detail: string, color: string) {
@@ -59,7 +66,7 @@ function tile(tag: "button" | "div", art: string, name: string, detail: string, 
   if (node instanceof HTMLButtonElement) node.type = "button";
   node.className = "inventory-tile";
   node.style.setProperty("--item-rarity", color);
-  node.innerHTML = `<div class="inventory-item-art"><img decoding="async" alt=""></div><b></b><span></span>`;
+  node.innerHTML = `<div class="inventory-item-art"><img loading="lazy" decoding="async" alt=""></div><b></b><span></span>`;
   node.querySelector("img")!.src = art;
   node.querySelector("b")!.textContent = name;
   node.querySelector("span")!.textContent = detail;
@@ -69,7 +76,7 @@ const itemTile = (tag: "button" | "div", item: CaseItem) =>
   tile(tag, assetUrl(item.image), item.name, item.finish, rarityOf(item).color);
 
 /** Case and key tiles in the inventory, and the page that opens a case. */
-export function setupCaseMenu(game: Game, skins: SkinMenu) {
+export function setupCaseMenu(game: Game, skins: SkinMenu, cosmetics: CosmeticMenu) {
   let storage: Storage | undefined;
   try {
     storage = localStorage;
@@ -99,8 +106,8 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
   page.setAttribute("role", "dialog");
   page.setAttribute("aria-modal", "true");
   page.setAttribute("aria-labelledby", "case-title");
-  page.innerHTML = `<div id="case-stage" tabindex="0" role="img" aria-label="${kilowatt.name}. Drag or use the arrow keys to spin it; Home resets."><span id="case-loading" role="status"></span></div>
-    <div id="case-heading"><h3 id="case-title">Unlock Container</h3><p>Unlock <b>${kilowatt.name}</b></p><p class="case-warning"><i style="--icon:url('${assetUrl("/ui/inspect/info.svg")}')"></i>This Container can only be opened once</p></div>
+  page.innerHTML = `<div id="case-stage" tabindex="0" role="img"><img id="case-flat" alt="" hidden><span id="case-loading" role="status"></span></div>
+    <div id="case-heading"><h3 id="case-title">Unlock Container</h3><p>Unlock <b id="case-name"></b></p><p class="case-warning"><i style="--icon:url('${assetUrl("/ui/inspect/info.svg")}')"></i>This Container can only be opened once</p></div>
     <div id="case-scroll" aria-hidden="true"><div><div class="case-row case-row-outer"><div></div></div><div class="case-row case-row-lens"><div></div></div><i></i></div></div>
     <div id="case-result" role="status"></div>
     <div id="case-footer">
@@ -110,7 +117,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
         <div id="case-loot"></div>
       </section>
       <div class="inspect-bar">
-        <img id="case-key-art" src="${image("key")}" alt="">
+        <img id="case-key-art" alt="">
         <p id="case-key-text" role="status"></p>
         <label id="case-amount"><select id="case-key-amount" aria-label="Quantity">${Array.from({ length: MAX_AMOUNT }, (_, n) => `<option>${n + 1}</option>`).join("")}</select></label>
         <button type="button" id="case-get-keys" data-case-sound>GET KEY</button>
@@ -133,7 +140,8 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
   let primed = false;
   let generation = 0;
   let pending: Result | undefined;
-  let anchor = "case";
+  let current = weaponCases[0];
+  let anchor = `case-${current.id}`;
   let previewLoad: Promise<void> | undefined;
   let soundLoad: Promise<void> | undefined;
 
@@ -196,7 +204,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     // the drawing buffer is only readable in the task that drew it
     game.casePreview!.render(game.renderer);
     still.getContext("2d")!.drawImage(domElement, 0, 0);
-    get("case-stage").after(still);
+    get("case-stage").prepend(still);
     game.casePreview!.hide();
     leaving = page.animate(
       [
@@ -230,10 +238,10 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
   }
 
   function showKeys() {
-    const { keys } = store;
-    get("case-key-text").innerHTML = keys
-      ? `Use <b>${kilowatt.key}</b>`
-      : `This action requires a <b>${kilowatt.key}</b>`;
+    const keys = store.keys(current.key);
+    const name = document.createElement("b");
+    name.textContent = current.key.name;
+    get("case-key-text").replaceChildren(keys ? "Use " : "This action requires a ", name);
     get("case-unlock").hidden = !keys;
     get("case-get-keys").hidden = get("case-amount").hidden = !!keys;
     get("case-get-keys").textContent = Number(amount.value) > 1 ? "GET KEYS" : "GET KEY";
@@ -241,7 +249,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
   }
   amount.onchange = showKeys;
   async function getKeys() {
-    store.addKeys(Number(amount.value));
+    store.addKeys(current.key, Number(amount.value));
     showKeys();
     game.casePreview?.stepBack();
     // the button is gone now that there is a key
@@ -277,6 +285,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     context.querySelector("button")!.focus();
   }
   function gridTile(id: string, card: HTMLElement, label: string, actions: [string, () => void][]) {
+    if (!id.startsWith("pull-")) Object.assign(card.dataset, { kind: "CONTAINER", name: label });
     card.dataset.caseTile = id;
     card.setAttribute("aria-label", label);
     card.setAttribute("aria-haspopup", "menu");
@@ -287,15 +296,59 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     };
     return card;
   }
+  function add(entry: WeaponCase) {
+    store.addCase(entry);
+    skins.finishAdding(`${entry.name} added to your inventory.`);
+    focusTile(anchor);
+  }
+  async function wearGloves(
+    item: CaseItem,
+    choice: SkinChoice,
+    chosen: readonly (typeof teams)[number][],
+  ) {
+    skins.setStatus("Preparing your selection...");
+    try {
+      for (const team of chosen) await setGloves(team, choice);
+      skins.setStatus(
+        `${caseItemName(item)} equipped on ${chosen.length > 1 ? "both teams" : chosen[0].toUpperCase()}.`,
+      );
+    } catch {
+      skins.setStatus("These gloves could not load. Please try again.");
+    }
+    skins.refresh();
+    if (!stage()) focusTile(anchor);
+  }
   function pullTile(pull: CasePull) {
     const item = caseItem(pull.item)!;
     const card = itemTile("button", item);
     const exterior = item.skin ? ` (${wearCondition(pull.wear)})` : "";
     const choice = { id: item.skin, wear: pull.wear, seed: pull.seed };
     card.title = `${caseItemName(item)}${exterior}\nUnboxed ${new Date(pull.at).toLocaleString()}`;
-    gridTile(`pull-${pull.at}`, card, `${caseItemName(item)}${exterior}, unboxed`, [
+    const actions: [string, () => void][] = [
       ["Inspect", () => void inspect({ item, choice }, pull.at)],
-    ]);
+    ];
+    if (item.weapon === null) {
+      const worn = teams.filter((team) => {
+        const { id, wear, seed } = gloveChoices[team];
+        return id === choice.id && wear === choice.wear && seed === choice.seed;
+      });
+      card.dataset.equipped = worn.join(" ");
+      card
+        .querySelector("img")!
+        .insertAdjacentHTML(
+          "afterend",
+          `<div class="item-dots"><i data-dot="ct"></i><i data-dot="t"></i></div>`,
+        );
+      if (!worn.length)
+        actions.push(["Replace on Both Teams", () => void wearGloves(item, choice, teams)]);
+      for (const team of teams)
+        if (!worn.includes(team))
+          actions.push([
+            `Replace on ${team.toUpperCase()}`,
+            () => void wearGloves(item, choice, [team]),
+          ]);
+    }
+    gridTile(`pull-${pull.at}`, card, `${caseItemName(item)}${exterior}, unboxed`, actions);
     if (item.weapon !== null) {
       card.onclick = (event) =>
         void skins.dropActions(pull.at, card, event.detail ? event : undefined);
@@ -310,35 +363,48 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     context.hidden = true;
     tiles.replaceChildren();
     grid.append(tiles);
-    if (adding || !["all", "containers"].includes(filter)) return;
-    const query = document
-      .querySelector<HTMLInputElement>("#skin-search")!
-      .value.trim()
-      .toLowerCase();
-    const matches = (name: string) => name.toLowerCase().includes(query);
-    const { keys, pulls } = store;
-    const unlock: [string, () => void] = ["Unlock Container", () => void open()];
-    if (matches(kilowatt.name))
-      tiles.append(
-        gridTile(
-          "case",
-          tile("button", image("case"), kilowatt.name, "Base Grade Container", "#b0c3d9"),
-          kilowatt.name,
-          [unlock],
-        ),
-      );
-    if (matches(kilowatt.key))
-      for (let key = 0; key < keys; key++)
+    if (!["all", "containers"].includes(filter)) return;
+    const query = document.querySelector<HTMLInputElement>("#skin-search")!.value;
+    const matches = (name: string) => matchesSearch(name, query);
+    const { pulls } = store;
+    for (const key of caseKeys) {
+      if (adding || !matches(key.name)) continue;
+      const opens = weaponCases.filter((entry) => entry.key === key);
+      const actions = opens.map((entry): [string, () => void] => [
+        opens.length > 1 ? `Unlock ${entry.name}` : "Unlock Container",
+        () => void open(entry),
+      ]);
+      for (let count = store.keys(key); count > 0; count--)
         tiles.append(
           gridTile(
-            "key",
-            tile("button", image("key"), kilowatt.key, "Base Grade Key", "#b0c3d9"),
-            kilowatt.key,
-            [unlock],
+            `key-${key.id}`,
+            tile("button", assetUrl(key.image), key.name, "Base Grade Key", "#b0c3d9"),
+            key.name,
+            actions,
           ),
         );
+    }
+    for (const entry of weaponCases) {
+      if (!matches(entry.name)) continue;
+      // every case can always be opened from containers; everything has those added or with a key
+      const listed = adding || filter === "containers" || store.keys(entry.key) > 0;
+      const copies = adding ? 1 : Math.max(Number(listed), store.cases(entry));
+      for (let count = copies; count > 0; count--)
+        tiles.append(
+          gridTile(
+            `case-${entry.id}`,
+            tile("button", assetUrl(entry.image), entry.name, "Base Grade Container", "#b0c3d9"),
+            entry.name,
+            [
+              adding
+                ? ["Add to Inventory", () => add(entry)]
+                : ["Unlock Container", () => void open(entry)],
+            ],
+          ),
+        );
+    }
     // the rest of the drops are ordinary inventory items
-    if (filter === "all")
+    if (filter === "all" && !adding)
       tiles.append(
         ...pulls
           .filter((pull) => {
@@ -364,22 +430,35 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
       `${grid.querySelectorAll(":scope > button").length + shown} items`;
   }
 
-  loot.append(
-    ...kilowatt.items
-      .filter((item) => item.rarity !== "rare")
-      .map((item) => {
-        if (item.weapon === null) return itemTile("div", item);
-        const card = itemTile("button", item);
-        card.setAttribute("aria-label", `Inspect ${caseItemName(item)}, ${rarityOf(item).name}`);
-        card.onclick = () =>
-          void inspect({
-            item,
-            choice: { id: item.skin, wear: Math.max(0.01, item.wear[0]), seed: 1 },
-          });
-        return card;
-      }),
-    tile("div", image("rare"), kilowatt.rareName, "", caseRarities.rare.color),
-  );
+  function fillPage() {
+    const { name, image, crate, items, key, rareName, rareImage } = current;
+    get("case-stage").setAttribute(
+      "aria-label",
+      crate ? `${name}. Drag or use the arrow keys to spin it; Home resets.` : name,
+    );
+    get("case-name").textContent = name;
+    get<HTMLImageElement>("case-key-art").src = assetUrl(key.image);
+    const flat = get<HTMLImageElement>("case-flat");
+    flat.hidden = !!crate;
+    if (!crate) flat.src = assetUrl(image);
+    loot.replaceChildren(
+      ...items
+        .filter((item) => item.rarity !== "rare")
+        .map((item) => {
+          if (item.weapon === null) return itemTile("div", item);
+          const card = itemTile("button", item);
+          card.setAttribute("aria-label", `Inspect ${caseItemName(item)}, ${rarityOf(item).name}`);
+          card.onclick = () =>
+            void inspect({
+              item,
+              choice: { id: item.skin, wear: Math.max(0.01, item.wear[0]), seed: 1 },
+            });
+          return card;
+        }),
+      tile("div", assetUrl(rareImage), rareName, "", caseRarities.rare.color),
+    );
+    loot.scrollLeft = loot.scrollTop = 0;
+  }
   get("case-inspect-items").onclick = () => loot.querySelector("button")!.click();
 
   function preparePreview() {
@@ -393,8 +472,10 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
       });
     return previewLoad;
   }
-  async function open() {
+  async function open(next: WeaponCase) {
     left();
+    current = next;
+    fillPage();
     stopOpening();
     silence();
     const token = generation;
@@ -413,8 +494,8 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
       if (token !== generation) return;
       const ready = await game.casePreview!.show(
         game.renderer,
-        "/cases/kilowatt/case.glb",
-        () => store.keys > 0,
+        next,
+        () => store.keys(next.key) > 0,
       );
       if (!ready || token !== generation) return;
     } catch {
@@ -424,15 +505,15 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     }
     loading.textContent = "";
     get<HTMLButtonElement>("case-unlock").disabled = false;
-    if (!reducedMotion.matches) play("fall");
+    if (next.crate && !reducedMotion.matches) play("fall");
     if (!primed) later(PRIME_AT, () => void prime());
     if (page.contains(document.activeElement))
-      get(store.keys ? "case-unlock" : "case-get-keys").focus();
+      get(store.keys(next.key) ? "case-unlock" : "case-get-keys").focus();
   }
   /** Gets the first draw of an item out of the way, so the reveal does not stall on it. */
   async function prime() {
     const token = generation;
-    const { weapon, skin, wear } = kilowatt.items.find((item) => item.weapon !== null)!;
+    const { weapon, skin, wear } = current.items.find((item) => item.weapon !== null)!;
     await skins.warm(weapon!, { id: skin, wear: wear[0], seed: 1 }).catch(() => {});
     if (token !== generation || stage() !== "view" || overlay.dataset.inspect) return;
     primed = true;
@@ -448,6 +529,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     stopOpening();
     silence();
     skins.cancelShow();
+    cosmetics.cancelShow();
     game.casePreview?.hide();
     result.replaceChildren();
     setStage();
@@ -460,7 +542,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
   function unlock() {
     if (stage() !== "view" || !game.casePreview || get<HTMLButtonElement>("case-unlock").disabled)
       return;
-    const rolled = store.open();
+    const rolled = store.open(current);
     if (!rolled) return showKeys();
     receive([store.pulls[0]]);
     const button = get<HTMLButtonElement>("case-unlock");
@@ -485,15 +567,16 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     }
     play("ticker");
     fillRows(rolled.item);
-    later(SCROLL_AT, () => {
+    const at = current.crate ? SCROLL_AT : FLAT_SCROLL_AT;
+    later(at, () => {
       if (token !== generation) return;
       setStage("scroll");
       warm();
     });
-    later(SCROLL_AT + SCROLL_DELAY, scroll);
+    later(at + SCROLL_DELAY, scroll);
   }
   function fillRows(item: CaseItem) {
-    const strip = scrollTiles(item).toReversed();
+    const strip = scrollTiles(item, current.items).toReversed();
     for (const row of page.querySelectorAll(".case-row > div"))
       row.replaceChildren(
         ...strip.map((entry) => {
@@ -502,7 +585,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
           card.style.setProperty("--item-rarity", rarityOf(entry).color);
           const art = document.createElement("img");
           art.alt = "";
-          art.src = rare ? image("rare") : assetUrl(entry.image);
+          art.src = assetUrl(rare ? current.rareImage : entry.image);
           card.append(art);
           return card;
         }),
@@ -547,7 +630,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     stopOpening();
     showResult(rolled);
   }
-  /** The plain result card, for an item without a 3D model to inspect. */
+  /** The plain result card, for when the 3D view cannot load. */
   function showResult({ item, choice }: Result) {
     result.innerHTML = `<div class="inspect-heading"><div class="inspect-heading-text"><h3></h3><p></p></div></div><img alt=""><p></p>`;
     result.style.setProperty("--item-rarity", rarityOf(item).color);
@@ -555,10 +638,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
     const [grade, note] = result.querySelectorAll("p");
     grade.textContent = `${rarityOf(item).name} - ${wearCondition(choice.wear)}`;
     result.querySelector("img")!.src = assetUrl(item.image);
-    note.textContent =
-      item.weapon === null
-        ? "This game has no Zeus x27, so it can be looked at but not equipped."
-        : "The 3D view could not load. Inspect it again in your inventory.";
+    note.textContent = "The 3D view could not load. Inspect it again in your inventory.";
     setStage("result");
     get("close-case").focus();
   }
@@ -566,16 +646,10 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
   function inspect(shown: Result, at?: number, ready = () => {}) {
     const { item, choice } = shown;
     const back = stage() === "view" ? (document.activeElement as HTMLElement | null) : undefined;
-    if (item.weapon === null) {
-      if (!pending) showResult(shown);
-      return Promise.resolve(false);
-    }
     const { weapon } = item;
     return new Promise<boolean>((resolve) => {
-      void skins.show({
-        weapon,
+      const view = {
         choice,
-        at,
         reveal: stage() !== "view" && !!stage(),
         ready() {
           ready();
@@ -590,7 +664,9 @@ export function setupCaseMenu(game: Game, skins: SkinMenu) {
             focusTile(anchor);
           }
         },
-      });
+      };
+      if (weapon === null) void cosmetics.show({ ...view, owned: at !== undefined });
+      else void skins.show({ ...view, weapon, at });
     });
   }
 

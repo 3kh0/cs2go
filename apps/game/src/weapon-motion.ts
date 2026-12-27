@@ -1,5 +1,5 @@
 import { registerSkinModel } from "./skins";
-import { WEAPON_ANIMATION_RATE } from "./physics";
+import { WEAPON_ANIMATION_RATE, ZEUS } from "./physics";
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { loadModel } from "./gltf";
@@ -9,7 +9,7 @@ import { registerActorLighting } from "./actor-lighting";
 import { forearmTwists, updateForearmTwists } from "./forearm-twist";
 import { worldGrip } from "./world-grips";
 
-const weapons = [
+const weapons: (string | null)[] = [
   "ak-47",
   "m4a1_s",
   "usp-s",
@@ -48,6 +48,7 @@ const weapons = [
   "m249",
   "negev",
 ];
+weapons[ZEUS] = "taser";
 const motions = ["idle", "draw", "reload", "shoot1", "lookat01"] as const;
 type Motion =
   | (typeof motions)[number]
@@ -136,7 +137,7 @@ export async function loadNativeWeapons(indices?: readonly number[]) {
   );
 }
 async function loadNativeWeapon(name: string, index: number) {
-  const weaponMotions: Motion[] = [...motions];
+  const weaponMotions: Motion[] = motions.filter((motion) => index !== ZEUS || motion !== "reload");
   if (index === 8) weaponMotions.push("shoot_empty", "reload_empty");
   if (index === 18 || index === 17) weaponMotions.push("shoot2");
   if (index === 17) weaponMotions.push("prepare");
@@ -149,10 +150,10 @@ async function loadNativeWeapon(name: string, index: number) {
   const variants = new T.Group();
   model.scene.name = "skin-hd";
   variants.add(model.scene);
-  const reloadData = animations[2].parser.json as {
-    animations: { extras?: { events?: ClipEvent[] } }[];
-  };
-  const reloadEvents = reloadData.animations[0].extras?.events ?? [];
+  const reloadData = animations[weaponMotions.indexOf("reload")]?.parser.json as
+    | { animations: { extras?: { events?: ClipEvent[] } }[] }
+    | undefined;
+  const reloadEvents = reloadData?.animations[0].extras?.events ?? [];
   const loop = reloadEvents.find((event) => event.m_ID === "WPN_RELOAD_LOOP");
   const addAmmo = reloadEvents.find((event) => event.m_ID === "WPN_RELOAD_ADD_AMMO");
   templates[index] = {
@@ -340,6 +341,7 @@ type Rig = {
   ironsightPose: BonePose[];
   lenses: T.Mesh[];
   lensOpacity?: number;
+  meter?: T.MeshBasicMaterial;
   armsBindings: Binding[];
   twists: ReturnType<typeof forearmTwists>;
   weaponBindings: Binding[];
@@ -461,13 +463,16 @@ export function createNativeWeapon(
     weaponBindings: bind(model, () => true),
     attachment: source.getObjectByName("wpn")!,
     markers,
-    muzzle: (source.getObjectByName("muzzle") ?? source.getObjectByName("muzzle_l"))!,
+    muzzle: (source.getObjectByName("muzzle") ??
+      source.getObjectByName("muzzle_l") ??
+      source.getObjectByName("weapon_offset"))!,
     alternateMuzzle: source.getObjectByName("muzzle_r"),
     transitionStart: -Infinity,
     transitionSeconds: 0,
     blend,
     ironsightPose: [...ironsightPose.values()],
     lenses: scopeLenses(model),
+    meter: index === ZEUS ? chargeMeter(model) : undefined,
   });
   if (register)
     registerSkinModel(model, index, undefined, true, async () => {
@@ -524,11 +529,23 @@ export type NativePose = {
   lastShot?: boolean;
   bob: number;
   sway: number;
+  /** How far the Zeus has charged up, 0..1. */
+  charge?: number;
   /** weapon_ironsight_amount, 0..1 */
   ironsight?: number;
   /** weapon_is_using_ironsights */
   ironsightActive?: boolean;
 };
+/** The Zeus's charge display, with a texture of its own to scroll. */
+function chargeMeter(root: T.Object3D) {
+  let meter: T.MeshBasicMaterial | undefined;
+  root.traverse((object) => {
+    if (object instanceof T.Mesh && object.material.name === "weapon_pist_taser_chargemeter")
+      meter = object.material;
+  });
+  if (meter?.map) meter.map = meter.map.clone();
+  return meter;
+}
 function scopeLenses(root: T.Object3D) {
   const lenses: T.Mesh[] = [];
   root.traverse((object) => {
@@ -661,6 +678,12 @@ export function animateNativeWeapon(group: T.Group, pose: NativePose) {
       const shade = lens.userData.scopeShade as T.Mesh | undefined;
       if (shade) shade.visible = ironsight > 0;
     }
+  }
+  if (rig.meter?.map) {
+    // weapon_pist_taser_chargemeter.vmat: one column of the texture per step, pulsing until charged
+    const charge = pose.charge ?? 1;
+    rig.meter.map.offset.x = charge >= 1 ? 0.9 : Math.floor(charge * 99) / 128;
+    rig.meter.color.setScalar(charge >= 1 ? 1 : 0.7 + (((pose.clock ?? 0) * 6) % 1) * 0.3);
   }
   group.rotation.set(0, 0, 0);
   group.updateWorldMatrix(true, true);

@@ -28,7 +28,7 @@ test("inventory shows full-color defaults and knife finishes paint held and prev
     localStorage.setItem(
       "cs2go-local-inventory",
       JSON.stringify([
-        ...Array.from({ length: 56 }, (_, weapon) => ({
+        ...Array.from({ length: 57 }, (_, weapon) => ({
           weapon,
           id: "",
           wear: 0.01,
@@ -41,7 +41,7 @@ test("inventory shows full-color defaults and knife finishes paint held and prev
   await page.goto("/");
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#skins-button").click();
-  for (let id = 0; id < 56; id++) {
+  for (let id = 0; id < 57; id++) {
     await page.locator("#inventory-weapon").selectOption(String(id));
     await page.locator(`[data-item-weapon="${id}"][data-skin=""]`).click();
     await expect(page.locator(`[data-item-weapon="${id}"][data-skin=""] img`)).toHaveAttribute(

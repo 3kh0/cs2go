@@ -3,8 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 const saved = (page: Page) =>
   page.evaluate(
     () =>
-      JSON.parse(localStorage.getItem("cs2go-cases-v1") ?? '{"keys":0,"pulls":[]}') as {
-        keys: number;
+      JSON.parse(localStorage.getItem("cs2go-cases-v1") ?? '{"keys":{},"pulls":[]}') as {
+        keys: Record<string, number>;
         pulls: { item: string; wear: number; seed: number; at: number }[];
       },
   );
@@ -26,10 +26,10 @@ async function openContainers(page: Page) {
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#skins-button").click();
   await page.locator("#inventory-containers").click();
-  await expect(page.locator('[data-case-tile="case"]')).toBeVisible();
+  await expect(page.locator('[data-case-tile="case-kilowatt"]')).toBeVisible();
 }
-async function openCase(page: Page) {
-  await page.locator('[data-case-tile="case"]').click();
+async function openCase(page: Page, id = "kilowatt") {
+  await page.locator(`[data-case-tile="case-${id}"]`).click();
   await page.getByRole("menuitem", { name: "Unlock Container" }).click();
   await expect(page.locator("#case-stage")).toHaveAttribute("data-case", "ready", {
     timeout: 60_000,
@@ -87,7 +87,7 @@ test("a free key opens a case, and the result can be equipped", async ({ page })
   await rig(page, [0.995, 0.9, 0.4, 0.5, 0.25]);
   await page.keyboard.press("Enter");
   // the key is spent and the item is saved before anything is shown
-  expect(await saved(page)).toMatchObject({ keys: 1, pulls: [{ item: "7_1171" }] });
+  expect(await saved(page)).toMatchObject({ keys: { kilowatt: 1 }, pulls: [{ item: "7_1171" }] });
   await expect(page.locator("#case-stage")).toHaveAttribute("data-clip", "open");
   await page.waitForTimeout(500);
   await shot(page, "4-opening");
@@ -118,7 +118,7 @@ test("a free key opens a case, and the result can be equipped", async ({ page })
   // the case page crossfades with the item and is then gone
   await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-case-leaving", /./);
   await expect(page.locator("#case-menu")).toBeHidden();
-  await expect(page.locator("#case-menu > canvas")).toHaveCount(0);
+  await expect(page.locator("#case-menu canvas")).toHaveCount(0);
   await page.waitForTimeout(1500);
   await shot(page, "7-reveal");
   // it is an inventory item before it is equipped
@@ -137,14 +137,17 @@ test("a free key opens a case, and the result can be equipped", async ({ page })
   await shot(page, "8-history");
   await page.locator("#inventory-everything").click();
   await expect(page.locator('#skin-grid [data-skin="7_1171"]')).toBeVisible();
-  // the case and the key left over come first, and survive a reload
-  await expect(page.locator("#skin-grid button").nth(1)).toHaveAttribute("data-case-tile", "key");
-  await expect(page.locator('[data-case-tile="key"]')).toBeInViewport();
+  // the key left over and its case come first, and survive a reload
+  await expect(page.locator("#skin-grid button").nth(0)).toHaveAttribute(
+    "data-case-tile",
+    "key-kilowatt",
+  );
+  await expect(page.locator('[data-case-tile="key-kilowatt"]')).toBeInViewport();
   await shot(page, "9-everything");
   await page.reload();
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#skins-button").click();
-  await expect(page.locator('[data-case-tile="key"]')).toHaveCount(1);
+  await expect(page.locator('[data-case-tile="key-kilowatt"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
@@ -155,7 +158,7 @@ test("leaving mid-opening stops it, keeps the item and frees the case", async ({
     localStorage.setItem("cs2go-cases-v1", JSON.stringify({ keys: 5, pulls: [] })),
   );
   await openContainers(page);
-  await expect(page.locator('[data-case-tile="key"]')).toHaveCount(5);
+  await expect(page.locator('[data-case-tile="key-kilowatt"]')).toHaveCount(5);
   await shot(page, "9b-five-keys");
   const memory = () =>
     page.evaluate(() => {
@@ -171,7 +174,7 @@ test("leaving mid-opening stops it, keeps the item and frees the case", async ({
     await page.keyboard.press("Escape");
     await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-case-view", /./);
     await expect(page.locator("#skin-status")).toContainText("You unboxed");
-    await expect(page.locator('[data-case-tile="case"]')).toBeFocused();
+    await expect(page.locator('[data-case-tile="case-kilowatt"]')).toBeFocused();
     counts.push(await memory());
   }
   expect(counts[2].geometries).toBeLessThanOrEqual(counts[1].geometries + 8);
@@ -179,7 +182,7 @@ test("leaving mid-opening stops it, keeps the item and frees the case", async ({
   // nothing from the cancelled openings appears later
   await page.waitForTimeout(7000);
   await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect", "true");
-  expect(await saved(page)).toMatchObject({ keys: 2, pulls: { length: 3 } });
+  expect(await saved(page)).toMatchObject({ keys: { kilowatt: 2 }, pulls: { length: 3 } });
 
   // a knife shows as the gold rare item until it is revealed
   await openCase(page);
@@ -203,16 +206,19 @@ test("leaving mid-opening stops it, keeps the item and frees the case", async ({
     timeout: 30_000,
   });
 
-  // the Zeus has no model in this game
+  // the Zeus is an ordinary drop
   await openCase(page);
-  await rig(page, [0.97, 0.99, 0.1, 0.5]);
+  await rig(page, [0.97, 0.5, 0.1, 0.5]);
   await page.locator("#case-unlock").click();
-  await expect(page.locator("#case-result")).toContainText("Zeus x27 | Olympus", {
+  await expect(page.locator("#skin-title")).toContainText("Zeus x27 | Olympus", {
     timeout: 20_000,
   });
+  await page.waitForTimeout(1500);
   await shot(page, "12-zeus");
-  await page.locator("#close-case").click();
-  await expect(page.locator('[data-case-tile="key"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-case-view", /./);
+  expect((await inventory(page)).at(-1)).toMatchObject({ weapon: 56, id: "31_1172" });
+  await expect(page.locator('[data-case-tile="key-kilowatt"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -269,12 +275,13 @@ test("every drop is its own item, and adding or equipping one leaves the others 
     seed,
     at,
   });
-  const drops = [drop(0.3, 1), drop(0.1, 2), drop(0.5, 3)];
+  const zeus = { weapon: 56, id: "31_1172", wear: 0.2, seed: 4, at: 4 };
+  const drops = [drop(0.3, 1), drop(0.1, 2), drop(0.5, 3), zeus];
   expect(await inventory(page)).toEqual(drops);
   await page.locator("#inventory-everything").click();
   const copies = page.locator('#skin-grid > [data-skin="7_1171"]');
   await expect(copies).toHaveCount(3);
-  await expect(page.locator('#case-items [aria-label*="Zeus x27"]')).toBeVisible();
+  await expect(page.locator('#skin-grid > [data-skin="31_1172"]')).toBeVisible();
   await page.locator("#inventory-sort").selectOption("newest");
   await expect(copies.nth(0)).toHaveAttribute("data-wear", "0.5");
   await expect(copies.nth(2)).toHaveAttribute("data-wear", "0.3");
@@ -293,7 +300,7 @@ test("every drop is its own item, and adding or equipping one leaves the others 
   await copies.first().click();
   await page.locator("#weapon-inspect-context [data-add-item]").click();
   await expect(copies).toHaveCount(4);
-  expect((await inventory(page)).slice(0, 3)).toEqual(drops);
+  expect((await inventory(page)).slice(0, 4)).toEqual(drops);
 
   // one left mid-opening is there too, without a reload
   await page.locator("#inventory-containers").click();
@@ -308,5 +315,130 @@ test("every drop is its own item, and adding or equipping one leaves the others 
   await page.locator("#skins-button").click();
   await expect(copies).toHaveCount(5);
   await expect(page.locator('#skin-grid > [data-skin="7_1171"][data-equipped="t"]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test("a case can be added to the inventory and is used up when opened", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = watch(page);
+  await openContainers(page);
+  await page.locator("#inventory-everything").click();
+  const card = page.locator('[data-case-tile="case-fever"]');
+  for (const count of [1, 2]) {
+    await page.locator("#add-inventory-item").click();
+    await expect(page.locator('[data-case-tile^="case-"]')).toHaveCount(42);
+    await page.locator("#inventory-search").click();
+    await page.locator("#skin-search").fill("fever case");
+    await expect(card).toHaveCount(1);
+    await expect(page.locator("#skin-grid button")).toHaveCount(1);
+    if (count === 1) await shot(page, "30-add-case");
+    await card.click();
+    await page.getByRole("menuitem", { name: "Add to Inventory" }).click();
+    await expect(page.locator("#skin-status")).toContainText("Fever Case added");
+    await expect(card).toHaveCount(count);
+    await page.locator("#inventory-search").click();
+  }
+  await shot(page, "31-added-cases");
+  await page.reload();
+  await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
+  await page.locator("#skins-button").click();
+  await expect(card).toHaveCount(2);
+  await card.first().click();
+  await page.getByRole("menuitem", { name: "Unlock Container" }).click();
+  await expect(page.locator("#case-stage")).toHaveAttribute("data-case", "ready", {
+    timeout: 60_000,
+  });
+  await page.locator("#case-get-keys").click();
+  await page.locator("#case-unlock").click();
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test("gloves, Doppler phases, shared keys and flat cases all open", async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = watch(page);
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("cs2go-cases-v1"))
+      localStorage.setItem(
+        "cs2go-cases-v1",
+        JSON.stringify({ keys: { glove: 1, chroma: 1, esports: 1, csgo: 1 }, pulls: [] }),
+      );
+  });
+  await openContainers(page);
+  await expect(page.locator('[data-case-tile^="case-"]')).toHaveCount(42);
+  await page.locator('[data-case-tile="key-csgo"]').click();
+  await expect(page.locator("#case-context button")).toHaveCount(4);
+  await page.keyboard.press("Escape");
+  await shot(page, "20-all-cases");
+
+  await openCase(page, "glove");
+  await expect(page.locator("#case-stage")).toHaveAttribute("data-settled", "true");
+  await shot(page, "21-glove-case");
+  // the first pair in the pool
+  await rig(page, [0.9999, 0.01, 0.4, 0.5, 0.25]);
+  await page.locator("#case-unlock").click();
+  await expect(page.locator("#skin-menu")).toHaveAttribute("data-case-view", "scroll");
+  await expect(page.locator("#skin-menu")).toHaveAttribute("data-inspect", "true", {
+    timeout: 20_000,
+  });
+  await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-case-leaving", /./);
+  await expect(page.locator("#case-menu")).toBeHidden();
+  await page.waitForTimeout(1500);
+  await shot(page, "22-gloves");
+  const [pair] = (await saved(page)).pulls;
+  await expect(page.locator("#cosmetic-customize")).toBeVisible();
+  await page.locator("#cosmetic-customize").click();
+  await expect(page.locator("#glove-details")).toBeHidden();
+  await page.locator('#cosmetic-options [data-equip-team="ct"]').click();
+  await expect(page.locator("#cosmetic-inspect-status")).toContainText("equipped", {
+    timeout: 30_000,
+  });
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-gloves")!) as unknown),
+  ).toMatchObject({ ct: { id: pair.item, wear: pair.wear, seed: pair.seed } });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#cosmetic-menu")).toBeHidden();
+  const drop = page.locator(`[data-case-tile="pull-${pair.at}"]`);
+  await expect(drop).toBeFocused();
+  await expect(drop).toHaveAttribute("data-equipped", "ct");
+  await drop.click();
+  await page.getByRole("menuitem", { name: "Replace on T" }).click();
+  await expect(drop).toHaveAttribute("data-equipped", "ct t", { timeout: 30_000 });
+
+  // the ruby Bayonet, one of seven Dopplers in the pool
+  const ruby = await page.evaluate(async () => {
+    const path = "/src/cases.ts";
+    const { weaponCases } = (await import(path)) as typeof import("../src/cases");
+    const rare = weaponCases
+      .find(({ id }) => id === "chroma")!
+      .items.filter((item) => item.rarity === "rare");
+    return (rare.findIndex((item) => item.id === "500_415") + 0.5) / rare.length;
+  });
+  await openCase(page, "chroma");
+  await rig(page, [0.9999, ruby, 0.1, 0.5, 0.5]);
+  await page.locator("#case-unlock").click();
+  await page.keyboard.press("Escape");
+  expect((await saved(page)).pulls[0].item).toBe("500_415");
+  await page.locator("#inventory-everything").click();
+  await expect(page.locator('#skin-grid > [data-skin="500_415"]')).toContainText("Doppler");
+  await expect(drop).toBeVisible();
+
+  // no 3D model: the picture, and the scroll starts right away
+  await page.locator("#inventory-containers").click();
+  await openCase(page, "esports-2014-summer");
+  await expect(page.locator("#case-flat")).toBeVisible();
+  await page.waitForTimeout(400);
+  await shot(page, "23-flat-case");
+  await page.locator("#case-unlock").click();
+  await expect(page.locator("#skin-menu")).toHaveAttribute("data-case-view", "scroll", {
+    timeout: 1500,
+  });
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
+  await page.locator("#skins-button").click();
+  await expect(drop).toHaveAttribute("data-equipped", "ct t");
+  await expect(page.locator('#skin-grid > [data-skin="500_415"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

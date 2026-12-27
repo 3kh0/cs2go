@@ -2,12 +2,18 @@ import { equippedKnives, equipKnife } from "./equipped-knives";
 import * as T from "three";
 import { advanceDroppedWeapon, canPickupDroppedWeapon } from "@cs2go/simulation/dropped-weapon";
 import type { Game } from "./game";
-import { weapons, isKnife, weaponSlot } from "./physics";
+import { weapons, isKnife, weaponSlot, ZEUS } from "./physics";
 import { createWeaponInstance, type WeaponInstance } from "./weapon-instance";
 import { disposeWorldGun, createWorldGun } from "./weapons";
 import { setSoldierWeapon } from "./soldier";
 import { addMoney, weaponPrice, weaponAvailable } from "./economy";
-import { defaultLoadouts, loadoutCategory, readLoadouts, loadoutChoices } from "./loadouts";
+import {
+  defaultLoadouts,
+  inLoadouts,
+  loadoutCategory,
+  readLoadouts,
+  loadoutChoices,
+} from "./loadouts";
 import { BuyPreview } from "./buy-preview";
 import { assetUrl } from "./asset-url";
 import { setBuyProperty } from "./buy-menu";
@@ -36,6 +42,8 @@ type Drop = {
   sleeping: boolean;
   owner: number | "player";
   buyDrop?: boolean;
+  /** Charge time a Zeus had left when it was dropped. */
+  recharge?: number;
 };
 type EquipmentKind = "kevlar" | "helmet" | "kit";
 type EquipmentState = { armor: number; helmet: boolean; kit: boolean };
@@ -159,6 +167,7 @@ export class GameInventory {
     return (
       !this.game.teamMode ||
       isKnife(id) ||
+      id === ZEUS ||
       (this.roundLoadout ?? this.loadouts[this.game.team]).includes(id)
     );
   }
@@ -380,7 +389,7 @@ export class GameInventory {
         ? cosmeticCandidates
         : (this.editorFilter === "All Items"
             ? weapons.flatMap((_, id) =>
-                !isKnife(id) && weaponAvailable(id, this.editorTeam) ? [id] : [],
+                inLoadouts(id) && weaponAvailable(id, this.editorTeam) ? [id] : [],
               )
             : loadoutChoices(this.editorTeam, this.editorCategory, this.editorSlot)
           )
@@ -691,10 +700,9 @@ export class GameInventory {
     const g = this.game,
       receipt = this.receipts.get(id)!;
     this.receipts.delete(id);
-    if (weaponSlot(id) === 1) g.primary = null;
-    else this.sidearmDropped = true;
+    if (id === ZEUS) g.zeusesBought--;
     g.money = addMoney(g.money, receipt.price, g.competitive ? "competitive" : "casual");
-    g.equip(g.primary ?? (!this.sidearmDropped ? g.secondary : g.knife));
+    this.release(id);
     g.updateUI();
     g.updateBuyMenu();
     return true;
@@ -771,13 +779,23 @@ export class GameInventory {
       drop.velocity.y += 1.4;
       drop.tossed = true;
     }
+    if (id === ZEUS && drop) drop.recharge = g.zeusRecharge;
     this.used(id);
     this.instances.delete(id);
-    if (weaponSlot(id) === 1) g.primary = null;
-    else this.sidearmDropped = true;
-    g.equip(g.primary ?? (!this.sidearmDropped ? g.secondary : g.knife));
+    this.release(id);
     g.updateUI();
     return true;
+  }
+  /** Empties a weapon's slot and holds the best of what is left. */
+  private release(id: number) {
+    const g = this.game;
+    if (id === ZEUS) {
+      g.zeus = false;
+      g.zeusRecharge = 0;
+      if (g.selected !== ZEUS) return;
+    } else if (weaponSlot(id) === 1) g.primary = null;
+    else this.sidearmDropped = true;
+    g.equip(g.primary ?? (!this.sidearmDropped ? g.secondary : g.knife));
   }
   pickup(use = false) {
     if (this.game.network || this.game.mode === "deathmatch") return false;
@@ -786,7 +804,9 @@ export class GameInventory {
     const drop = this.drops.find(
       (d) =>
         (use || !d.buyDrop || d.owner !== "player") &&
-        (use || (weaponSlot(d.id) === 1 ? g.primary === null : this.sidearmDropped)) &&
+        (d.id === ZEUS
+          ? !g.zeus
+          : use || (weaponSlot(d.id) === 1 ? g.primary === null : this.sidearmDropped)) &&
         canPickupDroppedWeapon(
           d.mesh.position,
           d.age,
@@ -798,6 +818,16 @@ export class GameInventory {
     if (!drop) return false;
     drop.mesh.removeFromParent();
     this.drops.splice(this.drops.indexOf(drop), 1);
+    if (drop.id === ZEUS) {
+      disposeWorldGun(drop.mesh);
+      g.zeus = true;
+      g.zeusRecharge = Math.max(0, (drop.recharge ?? 0) - drop.age);
+      g.magazines[ZEUS] = { ammo: g.zeusRecharge ? 0 : 1, reserve: 0 };
+      this.instances.set(ZEUS, drop.instance);
+      this.receipts.delete(ZEUS);
+      g.updateUI();
+      return true;
+    }
     const slot = weaponSlot(drop.id),
       previous = slot === 1 ? g.primary : this.sidearmDropped ? null : g.secondary;
     if (previous !== null) this.drop(previous);
@@ -834,7 +864,16 @@ export class GameInventory {
     if (this.playerAlive && !living && g.mode !== "deathmatch") {
       for (const id of g.inventory()) {
         const state = g.selected === id ? g : g.magazines[id];
-        this.spawn(id, state.ammo, state.reserve, g.position, g.yaw, "player", g.isSuppressed(id));
+        const drop = this.spawn(
+          id,
+          state.ammo,
+          state.reserve,
+          g.position,
+          g.yaw,
+          "player",
+          g.isSuppressed(id),
+        );
+        if (drop && id === ZEUS) drop.recharge = g.zeusRecharge;
       }
       this.receipts.clear();
     }

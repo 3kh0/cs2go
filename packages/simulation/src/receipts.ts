@@ -1,7 +1,7 @@
 import type { Input, PlayerState } from "@cs2go/protocol";
 import type { Match } from "./match";
 import { addMoney } from "./economy";
-import { weaponSlot, weapons } from "./physics";
+import { weaponSlot, weapons, ZEUS } from "./physics";
 import { cancelWeaponActions } from "./weapon-actions";
 export type EquipmentKind = "kevlar" | "helmet" | "kit";
 type EquipmentState = { armor: number; helmet: boolean; kit: boolean };
@@ -10,6 +10,7 @@ export function equipmentState(player: PlayerState): EquipmentState {
 }
 export function createReceipts() {
   return {
+    zeuses: 0,
     weapons: new Map<number, { price: number; ammo: number; reserve: number }>(),
     equipment: [] as {
       kind: EquipmentKind;
@@ -38,6 +39,7 @@ export function refund(match: Match, player: PlayerState, input: Input) {
     delete player.magazines[input.refund];
     delete player.appearances[input.refund];
     if (weaponSlot(input.refund) === 1) player.primary = null;
+    if (input.refund === ZEUS) receipts.zeuses--;
     player.money = addMoney(player.money, record.price, match.state.mode);
     if (player.weapon === input.refund) {
       player.weapon =

@@ -166,7 +166,8 @@
     "melee",
     "melee",
     "melee",
-    "melee"
+    "melee",
+    "0"
   ],
   "runtimeCalibration": {
     "source": "Live CS2 AWP inspection captured via Amp and ShareX",

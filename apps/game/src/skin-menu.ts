@@ -6,6 +6,13 @@ import collectionIcons from "./data/collection-icons.json";
 import { selectedAgentId } from "./agent-roster";
 import { cosmeticName, loadCosmetics, rarities, type CosmeticItem } from "./cosmetic-menu";
 import { setupInventoryTooltip } from "./inventory-tooltip";
+import {
+  matchesSearch,
+  searchMarkup,
+  searchToggleMarkup,
+  setupInventorySearch,
+  sortMarkup,
+} from "./inventory-search";
 import { equipKnife, equippedKnives } from "./equipped-knives";
 import { wearCondition } from "./cosmetic-wear";
 import {
@@ -80,9 +87,8 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   overlay.id = "skin-menu";
   overlay.className = "overlay hidden";
   overlay.innerHTML = `<section class="skin-dialog">
-    <nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="inventory-search" class="inventory-search-toggle" aria-label="Search inventory" aria-expanded="false"><img src="${assetUrl("/icons/menu/search.svg")}" alt=""></button><button type="button" id="inventory-everything" aria-current="page">EVERYTHING</button><button type="button" id="inventory-agents">AGENTS</button><button type="button" id="inventory-gloves">GLOVES</button><button type="button" id="inventory-music-kits">MUSIC KITS</button><button type="button" id="inventory-containers">CONTAINERS</button></nav>
-    <div class="inventory-toolbar"><label><img class="menu-control-icon" src="${assetUrl("/icons/menu/filter.svg")}" alt="Filter"> <select id="inventory-weapon"><option value="all">All Equipment</option><option value="knives">Knives</option>${definitions.map((weapon, id) => `<option value="${id}">${weapon.name}</option>`).join("")}</select></label><span id="inventory-count"></span><span id="skin-status" role="status" aria-live="polite"></span><div class="inventory-actions"><button id="add-inventory-item" type="button">ADD ITEM</button></div><label class="inventory-sort"><img class="menu-control-icon" src="${assetUrl("/icons/menu/sort.svg")}" alt="Sort"> <select id="inventory-sort"><option value="quality">Quality</option><option value="newest">Newest</option><option value="name">Alphabetical</option><option value="weapon">Equip Slot</option><option value="equipped">Equipped</option></select></label></div>
-    <label class="inventory-search" hidden><span class="visually-hidden">Search inventory</span><input id="skin-search" type="search" placeholder="Search Items" autocomplete="off"></label>
+    <nav class="inventory-sections" aria-label="Inventory category">${searchToggleMarkup("inventory-search")}<button type="button" id="inventory-everything" aria-current="page">EVERYTHING</button><button type="button" id="inventory-agents">AGENTS</button><button type="button" id="inventory-gloves">GLOVES</button><button type="button" id="inventory-music-kits">MUSIC KITS</button><button type="button" id="inventory-containers">CONTAINERS</button></nav>
+    <div class="inventory-toolbar"><label><img class="menu-control-icon" src="${assetUrl("/icons/menu/filter.svg")}" alt="Filter"> <select id="inventory-weapon"><option value="all">All Equipment</option><option value="knives">Knives</option>${definitions.map((weapon, id) => `<option value="${id}">${weapon.name}</option>`).join("")}</select></label><span id="inventory-count"></span><span id="skin-status" role="status" aria-live="polite"></span><div class="inventory-actions"><button id="add-inventory-item" type="button">ADD ITEM</button></div>${searchMarkup("skin-search", "Search inventory")}${sortMarkup("inventory-sort")}</div>
     <div id="skin-grid" class="inventory-grid" role="group" aria-label="Items"></div>
     <section id="weapon-inspect" class="inspect-panel" role="dialog" aria-modal="true" aria-labelledby="skin-title">
       <div id="weapon-inspect-stage" class="inspect-stage" tabindex="0" role="img" aria-label="3D weapon. Drag to rotate; scroll to zoom; arrow keys rotate; Home resets."><span id="weapon-inspect-loading" role="status"></span></div>
@@ -128,12 +134,13 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     agentHost = agentButton.parentElement!,
     agentMenu = agentButton.nextElementSibling as HTMLElement;
   const views = [...overlay.querySelectorAll<HTMLButtonElement>("[data-inspect-view]")];
-  let catalog: Skin[] = [],
+  let catalog: (Skin & { phase?: string })[] = [],
     weapon = 0,
     draft: SkinChoice = { ...skinChoices[0] },
     busy = false,
     adding = false,
     filter = "all",
+    collections: Awaited<ReturnType<typeof loadInspectText>> | undefined,
     view: WeaponInspectView = "weapon",
     agents: CosmeticItem[] = [],
     agent: CosmeticItem | undefined,
@@ -171,17 +178,14 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       prepareInspectionLighting(getGame().renderer),
     );
   }
+  const finder = setupInventorySearch(overlay.querySelector(".skin-dialog")!, grid);
   function setSearch(open: boolean) {
-    search.parentElement!.hidden = !open;
-    get("inventory-search").setAttribute("aria-expanded", String(open));
-    if (open) search.focus();
-    else {
-      search.value = "";
-      list();
-    }
+    // the filter is out of sight while searching
+    if (open && filter !== "containers") setFilter("all");
+    finder.setOpen(open);
+    list();
   }
-  const searching = () => !search.parentElement!.hidden;
-  get("inventory-search").onclick = () => setSearch(!searching());
+  get("inventory-search").onclick = () => setSearch(!finder.isOpen());
   function setFilter(next: string) {
     filter = next;
     const containers = next === "containers";
@@ -207,7 +211,11 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     setFilter(weaponFilter.value);
     list();
   };
-  sort.onchange = search.oninput = () => list();
+  search.oninput = () => list();
+  sort.onchange = async () => {
+    if (sort.value === "collection") collections ??= await loadInspectText().catch(() => undefined);
+    list();
+  };
 
   let textGeneration = 0;
   const fitTitle = () => {
@@ -669,6 +677,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     const copies = (id: number, skin: string) =>
       adding ? [] : items.filter((item) => item.weapon === id && item.id === skin);
     type Entry = Pick<Skin, "id" | "name" | "weapon" | "image" | "rarity"> & {
+      paint?: number;
       owned?: InventoryItem;
     };
     const entries: Entry[] = [
@@ -693,27 +702,44 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       ...catalog
         .filter((skin) => matches(skin.weapon))
         .flatMap((skin): Entry[] =>
-          adding ? [skin] : copies(skin.weapon, skin.id).map((owned) => ({ ...skin, owned })),
+          adding
+            ? skin.phase && skin.phase !== "Phase 1"
+              ? []
+              : [skin]
+            : copies(skin.weapon, skin.id).map((owned) => ({ ...skin, owned })),
         ),
-    ].filter((item) =>
-      `${weaponNames[item.weapon]} ${item.name}`
-        .toLowerCase()
-        .includes(search.value.toLowerCase().trim()),
-    );
+    ].filter((item) => matchesSearch(`${weaponNames[item.weapon]} ${item.name}`, search.value));
     const byName = new Intl.Collator().compare;
     const label = (item: Entry) => `${definitions[item.weapon].name} ${item.name}`;
     // knives share the top quality with gloves, above every gun
     const quality = (item: Entry) =>
       item.id ? rarityOrder.indexOf(item.rarity) + (isKnife(item.weapon) ? 10 : 1) : 0;
+    const ages = new Map(items.map((item, index) => [item, index]));
+    // the catalog's paint numbers follow the order the finishes were released in
+    const age = (item: Entry) =>
+      adding ? (item.paint ?? 0) : item.id && item.owned ? ages.get(item.owned)! + 1 : 0;
+    const collection = (item: Entry) => {
+      const index = collections?.finishCollections[item.id];
+      return index === undefined ? "\uffff" : collections!.collections[index];
+    };
     const order: Record<string, (item: Entry) => number> = {
       newest: (item) => -(item.owned?.at ?? 0),
       quality: (item) => -quality(item),
-      weapon: (item) => item.weapon,
       equipped: (item) => -equippedTeams(item.weapon, item.id, item.owned).length,
-      name: () => 0,
     };
-    const key = order[sort.value];
-    entries.sort((a, b) => key(a) - key(b) || byName(label(a), label(b)));
+    const key = order[sort.value] ?? (() => 0);
+    const text: Record<string, (item: Entry) => string> = {
+      type: (item) => definitions[item.weapon].label,
+      collection,
+    };
+    const group = text[sort.value] ?? (() => "");
+    entries.sort(
+      (a, b) =>
+        key(a) - key(b) ||
+        (sort.value === "newest" ? age(b) - age(a) : 0) ||
+        byName(group(a), group(b)) ||
+        byName(label(a), label(b)),
+    );
     get("inventory-count").textContent = `${entries.length} items`;
     for (const item of entries) {
       const button = document.createElement("button");
@@ -721,6 +747,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       button.className = "inventory-tile";
       button.dataset.skin = item.id;
       button.dataset.itemWeapon = String(item.weapon);
+      button.dataset.kind = definitions[item.weapon].label;
       if (item.owned) tileItems.set(button, item.owned);
       const tooltipChoice =
         item.owned ??
@@ -811,12 +838,15 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   function addItem() {
     if (busy || !editsValid()) return;
     const saved = own({ weapon, ...draft });
-    setAdding(false);
-    setStatus(
+    finishAdding(
       saved
         ? "Added to your inventory."
         : "Added for this session. Browser storage is unavailable.",
     );
+  }
+  function finishAdding(status: string) {
+    setAdding(false);
+    setStatus(status);
     refresh();
   }
   async function equip(teams: AgentTeam[]) {
@@ -878,14 +908,15 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     } else if (!agentMenu.hidden) closeAgents();
     else if (!options.hidden) closeOptions();
     else if (overlay.dataset.inspect) void closeInspect();
-    else if (searching()) setSearch(false);
+    else if (finder.isOpen()) setSearch(false);
     else overlay.classList.add("hidden");
   });
   async function loadCatalog() {
     catalog = (await skinCatalog()).flatMap((skin) => {
       const family = /^(Gamma Doppler|Doppler) \| (.+)$/.exec(skin.name);
       if (!family) return [skin];
-      return family[2] === "Phase 1" ? [{ ...skin, name: family[1] }] : [];
+      // CS2 never names the phase, and only a drop can be any but the first
+      return [{ ...skin, name: family[1], phase: family[2] }];
     });
   }
   for (const id of ["skins-button", "pause-skins"])
@@ -905,6 +936,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     };
   return {
     setStatus,
+    finishAdding,
     refresh: list,
     /** Loads an item's model behind whatever is on screen. */
     async warm(weapon: number, choice: SkinChoice) {

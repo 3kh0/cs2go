@@ -1,16 +1,17 @@
 import { expect, test } from "vitest";
+import gloves from "../../../packages/assets/public/skins/gloves/catalog.json";
 import catalog from "../../../packages/assets/public/skins/catalog.json";
 import {
   CaseStore,
   caseItem,
   caseOdds,
-  kilowatt,
   MAX_KEYS,
   parseCases,
   rollCase,
   SCROLL_RESULT,
   SCROLL_TILES,
   scrollTiles,
+  weaponCases,
   type CaseRarity,
 } from "./cases";
 import { weapons } from "./physics";
@@ -32,19 +33,49 @@ function memoryStorage(initial: string | null = null) {
   };
 }
 
-test("every equippable Kilowatt item matches the skin catalog", () => {
-  expect(new Set(kilowatt.items.map((item) => item.id)).size).toBe(30);
-  for (const item of kilowatt.items) {
-    if (item.weapon === null || !item.skin) continue;
-    const skin = catalog.find((entry) => entry.id === item.skin);
-    expect(skin, item.id).toMatchObject({ weapon: item.weapon, name: item.finish });
-    expect(item.name.replace("\u2605 ", "")).toBe(weapons[item.weapon].name);
+const kilowatt = weaponCases.find(({ id }) => id === "kilowatt")!;
+const csgo = weaponCases.filter(({ key }) => key.id === "csgo");
+
+test("every item of every case exists in this game's catalogs", () => {
+  expect(weaponCases).toHaveLength(42);
+  const skins = new Map(catalog.map((entry) => [entry.id, entry]));
+  const pairs = new Map(gloves.map((entry) => [entry.id, entry]));
+  for (const { id, items } of weaponCases) {
+    expect(new Set(items.map((item) => item.id)).size, id).toBe(items.length);
+    for (const item of items) {
+      const [min, max] = item.wear;
+      expect(min >= 0 && min < max && max <= 1, item.id).toBe(true);
+      const name = item.name.replace("\u2605 ", "");
+      if (item.weapon === null) {
+        expect(pairs.get(item.id)?.name).toBe(`${name} | ${item.finish}`);
+        continue;
+      }
+      expect(name).toBe(weapons[item.weapon].name);
+      if (!item.skin) continue;
+      const skin = skins.get(item.skin)!;
+      expect(skin.weapon).toBe(item.weapon);
+      expect(skin.name.split(" | ")[0]).toBe(item.finish);
+    }
   }
-  const count = (rarity: CaseRarity) =>
-    kilowatt.items.filter((item) => item.rarity === rarity).length;
-  expect(
-    ["milspec", "restricted", "classified", "covert", "rare"].map((r) => count(r as CaseRarity)),
-  ).toEqual([7, 5, 3, 2, 13]);
+});
+
+test("the drop tables keep their known shape", () => {
+  const count = (id: string) => {
+    const { items } = weaponCases.find((entry) => entry.id === id)!;
+    return Object.keys(caseOdds).map(
+      (rarity) => items.filter((item) => item.rarity === (rarity as CaseRarity)).length,
+    );
+  };
+  expect(count("kilowatt")).toEqual([7, 5, 3, 2, 13]);
+  expect(count("csgo")).toEqual([3, 3, 2, 1, 65]);
+  expect(count("chroma")).toEqual([5, 4, 3, 2, 60]);
+  expect(count("glove")).toEqual([7, 5, 3, 2, 24]);
+  expect(csgo.map(({ id }) => id)).toEqual(["csgo-3", "csgo-2", "operation-bravo", "csgo"]);
+  expect(weaponCases.filter(({ crate }) => !crate).map(({ key }) => key.name)).toEqual([
+    "eSports Key",
+    "eSports Key",
+    "eSports Key",
+  ]);
 });
 
 test("rolls follow the published odds, evenly within a tier, inside each wear range", () => {
@@ -54,7 +85,7 @@ test("rolls follow the published odds, evenly within a tier, inside each wear ra
   const tiers: Record<string, number> = {};
   const milspec: Record<string, number> = {};
   for (let i = 0; i < total; i++) {
-    const { item, choice } = rollCase(random);
+    const { item, choice } = rollCase(kilowatt.items, random);
     tiers[item.rarity] = (tiers[item.rarity] ?? 0) + 1;
     if (item.rarity === "milspec") milspec[item.id] = (milspec[item.id] ?? 0) + 1;
     if (item.skin) {
@@ -74,32 +105,72 @@ test("rolls follow the published odds, evenly within a tier, inside each wear ra
 
 test("the scroll puts the result at its stop and never teases a rare item", () => {
   const knife = kilowatt.items.find((item) => item.rarity === "rare")!;
-  const tiles = scrollTiles(knife, seeded(4));
+  const tiles = scrollTiles(knife, kilowatt.items, seeded(4));
   expect(tiles).toHaveLength(SCROLL_TILES);
   expect(tiles[SCROLL_RESULT]).toBe(knife);
   expect(tiles.filter((item) => item.rarity === "rare")).toHaveLength(1);
 });
 
-test("opening spends a key and records the pull before it is shown", () => {
+test("opening spends that case's key and records the pull before it is shown", () => {
   const storage = memoryStorage();
   const store = new CaseStore(storage);
-  expect(store.open()).toBeUndefined();
-  store.addKeys(2);
-  const result = store.open(seeded(1))!;
+  const [first, second] = csgo;
+  expect(store.open(first)).toBeUndefined();
+  store.addKeys(first.key, 2);
+  expect(store.open(kilowatt)).toBeUndefined();
+  const result = store.open(first, seeded(1))!;
   const reloaded = new CaseStore(storage);
-  expect(reloaded.keys).toBe(1);
+  expect(reloaded.keys(first.key)).toBe(1);
   expect(reloaded.pulls).toMatchObject([{ item: result.item.id, wear: result.choice.wear }]);
-  store.open(seeded(2));
-  // the other tab sees the spent key
-  expect(reloaded.open()).toBeUndefined();
-  expect(reloaded.pulls).toHaveLength(2);
-  store.addKeys(5000);
-  expect(store.keys).toBe(MAX_KEYS);
+  // the four CS:GO cases share a key, and the other tab sees it spent
+  store.open(second, seeded(2));
+  expect(reloaded.open(first)).toBeUndefined();
+  const [newest, oldest] = reloaded.pulls;
+  expect(newest.at).toBeGreaterThan(oldest.at);
+  store.addKeys(first.key, 5000);
+  expect(store.keys(first.key)).toBe(MAX_KEYS);
+});
+
+test("an added case is kept until it is opened", () => {
+  const storage = memoryStorage();
+  const store = new CaseStore(storage);
+  store.addCase(kilowatt);
+  store.addCase(kilowatt);
+  store.addKeys(kilowatt.key, 3);
+  expect(new CaseStore(storage).cases(kilowatt)).toBe(2);
+  for (const left of [1, 0, 0]) {
+    expect(store.open(kilowatt)).toBeDefined();
+    expect(store.cases(kilowatt)).toBe(left);
+  }
+  expect(store.keys(kilowatt.key)).toBe(0);
+});
+
+test("keys and pulls of the first version carry over", () => {
+  const pull = { item: "7_1171", wear: 0.2, seed: 1, at: 5 };
+  const store = new CaseStore(memoryStorage(JSON.stringify({ keys: 3, pulls: [pull] })));
+  expect(store.keys(kilowatt.key)).toBe(3);
+  expect(store.pulls).toEqual([pull]);
+});
+
+test("the history is capped, but never loses gloves", () => {
+  const gun = (at: number) => ({ item: "7_1171", wear: 0.2, seed: 1, at });
+  const pair = weaponCases
+    .find(({ id }) => id === "glove")!
+    .items.find((item) => item.weapon === null)!;
+  const pulls = [
+    ...Array.from({ length: 250 }, (_, index) => gun(1000 - index)),
+    { ...gun(1), item: pair.id },
+  ];
+  const kept = parseCases(JSON.stringify({ keys: {}, pulls })).pulls;
+  expect(kept).toHaveLength(201);
+  expect(kept.at(-1)!.item).toBe(pair.id);
 });
 
 test("damaged or blocked storage falls back safely", () => {
-  expect(parseCases("{")).toEqual({ keys: 0, pulls: [] });
-  expect(parseCases('{"keys":-3,"pulls":[null,{"item":"nope"}]}')).toEqual({ keys: 0, pulls: [] });
+  const empty = { keys: {}, cases: {}, pulls: [] };
+  expect(parseCases("{")).toEqual(empty);
+  expect(parseCases('{"keys":-3,"pulls":[null,{"item":"nope"}]}')).toEqual(empty);
+  expect(parseCases('{"keys":{"kilowatt":1.5,"nope":4,"csgo":"2"}}')).toEqual(empty);
   const blocked = {
     getItem: (): string => {
       throw new Error("blocked");
@@ -107,7 +178,7 @@ test("damaged or blocked storage falls back safely", () => {
     setItem: () => {},
   };
   const store = new CaseStore(blocked);
-  store.addKeys(1);
-  expect(caseItem(store.open()!.item.id)).toBeDefined();
-  expect(store.keys).toBe(0);
+  store.addKeys(kilowatt.key, 1);
+  expect(caseItem(store.open(kilowatt)!.item.id)).toBeDefined();
+  expect(store.keys(kilowatt.key)).toBe(0);
 });

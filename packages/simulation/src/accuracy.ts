@@ -1,9 +1,10 @@
 import data from "./data/accuracy.json";
-import { SOURCE_UNIT, isKnife, weapons } from "./physics";
+import zeus from "./data/zeus.json";
+import { SOURCE_UNIT, ZEUS, isKnife, weapons } from "./physics";
 import { recoilParameters } from "./recoil";
 
 export const accuracyParameters = weapons.map((_, id) => ({
-  ...data.weapons[isKnife(id) ? 4 : id],
+  ...(id === ZEUS ? zeus.accuracy : data.weapons[isKnife(id) ? 4 : id]),
   id,
 }));
 export const accuracyDefaults = data.defaults;

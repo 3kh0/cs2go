@@ -134,6 +134,13 @@ it("every packed effect has verified native CS2 or pinned supplemental C4 proven
     expect(clip.resource).toMatch(/^sounds\/.+\.vsnd_c$/);
     sources.set(`/audio/${clip.clip}.ogg`, clip.outputSha256);
   }
+  const zeus = JSON.parse(
+    readFileSync("../../packages/assets/public/models/viewmodels/taser/source.json", "utf8"),
+  );
+  for (const clip of zeus.sounds) {
+    expect(zeus.inputs[`sounds/weapons/taser/${clip.name}.vsnd`]).toMatch(/^[a-f0-9]{64}$/);
+    sources.set(`/audio/${clip.name}.ogg`, clip.outputSha256);
+  }
   const c4Names = ["bomb-draw"];
   for (const name of c4Names) {
     const clip = manifest.clips.find((entry: { name: string }) => entry.name === name);

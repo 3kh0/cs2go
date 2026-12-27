@@ -23,6 +23,8 @@ test("all firearm awards match the installed native Deathmatch snapshot", () => 
     hkp2000: 18,
     p250: 16,
     fiveseven: 16,
+    // from its price, not from the snapshot
+    taser: 18,
     tec9: 16,
     cz75a: 16,
     revolver: 14,

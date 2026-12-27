@@ -67,6 +67,7 @@ import {
   loadTracerTextures,
   type Tracer,
 } from "./tracers";
+import { loadZeusWires, ZeusWires } from "./zeus-wires";
 import { flashWeapon, MuzzleFlashLayer, MuzzleFlashLibrary } from "./muzzle-flash";
 import { ImpactEffects, ImpactLibrary } from "./impact-effects";
 import { HomeScene } from "./home-scene";
@@ -211,6 +212,8 @@ import {
   weapons,
   reloadMagazine,
   isKnife,
+  ZEUS,
+  ZEUS_RECHARGE,
   weaponSlot,
   weaponIcons,
   WEAPON_ANIMATION_RATE,
@@ -692,6 +695,10 @@ export class Game {
   reloadLockouts = weapons.map(() => 0);
   selected = 2;
   primary: number | null = null;
+  zeus = false;
+  zeusRecharge = 0;
+  /** Zeus purchases this round. */
+  zeusesBought = 0;
   secondary = 2;
   private actorHulls: ActorHull[] = [];
   private botLadderHulls: ActorHull[] = [];
@@ -834,6 +841,7 @@ export class Game {
   weaponAudio = new WeaponAudio();
   soundscape = new Soundscape();
   tracers: Tracer[] = [];
+  private zeusWires = new ZeusWires();
   private impactLibrary = new ImpactLibrary();
   impacts!: ImpactEffects;
   private grenadeLibrary = new GrenadeLibrary();
@@ -941,6 +949,7 @@ export class Game {
     this.view.add(this.viewSun);
     this.viewFlashes = new MuzzleFlashLayer(this.muzzleFlashLibrary, this.view, true);
     this.worldFlashes = new MuzzleFlashLayer(this.muzzleFlashLibrary, this.scene);
+    this.scene.add(this.zeusWires.group);
 
     this.saveSettings();
     this.events();
@@ -965,6 +974,7 @@ export class Game {
       this.weaponAudio.load(),
       this.soundscape.load(),
       loadTracerTextures(),
+      loadZeusWires(),
       this.muzzleFlashLibrary.load(),
       this.impactLibrary.load(),
       this.grenadeLibrary.load().then(() => this.grenadeLibrary.upload(this.renderer)),
@@ -1304,7 +1314,14 @@ export class Game {
         if (this.primary !== null) this.equip(this.primary);
       }
       if (code === "Digit2") this.equip(this.secondary);
-      if (code === "Digit3") this.equip(this.knife);
+      if (code === "Digit3") {
+        const holding =
+          this.selected === this.knife &&
+          !this.bombSelected &&
+          !this.utility.selected &&
+          !this.healthshotAction.selected;
+        this.equip(this.zeus && holding ? ZEUS : this.knife);
+      }
       if (code === "KeyB" && this.canBuy()) {
         toggle("loadout", true);
         this.updateBuyMenu();
@@ -1992,6 +2009,7 @@ export class Game {
     this.deathmatchAward = "";
     this.deathmatchAwardUntil = 0;
     this.primary = null;
+    this.zeus = false;
     this.dead = 0;
     for (const id of ["menu", "pause", "loadout", "settings", "skin-menu", "news-menu"])
       toggle(id, false);
@@ -2135,6 +2153,8 @@ export class Game {
           kit: this.defuseKit,
         }
       : null;
+    if (!preserve && this.mode !== "deathmatch") this.zeus = false;
+    this.zeusRecharge = this.zeusesBought = 0;
     this.takeoverUseHeld = false;
     this.spectated = undefined;
     this.spectatorMode = "first";
@@ -2300,6 +2320,7 @@ export class Game {
     return [
       this.primary,
       this.groundInventory.sidearmDropped ? null : this.secondary,
+      this.zeus ? ZEUS : null,
       this.knife,
     ].filter((id): id is number => id !== null);
   }
@@ -2370,7 +2391,7 @@ export class Game {
       )
         return false;
       const price = this.teamMode ? weaponPrice(index) : 0;
-      if (this.money < price) return false;
+      if (this.money < price || (index === ZEUS && !this.zeusAvailable())) return false;
       const dropped = this.groundInventory.spawn(
         index,
         weapons[index].mag,
@@ -2383,6 +2404,7 @@ export class Game {
       );
       if (!dropped) return false;
       dropped.buyDrop = true;
+      if (index === ZEUS) this.zeusesBought++;
       this.money = addMoney(this.money, -price, this.competitive ? "competitive" : "casual");
       this.updateUI();
       return true;
@@ -2393,6 +2415,7 @@ export class Game {
         !this.canBuy() ||
         !weaponAvailable(index, this.team) ||
         !this.groundInventory.allowed(index) ||
+        (index === ZEUS && !this.zeusAvailable()) ||
         this.money < weaponPrice(index)
       )
         return false;
@@ -2405,6 +2428,17 @@ export class Game {
     if (isKnife(index)) {
       this.knife = index;
       this.groundInventory.newPlayerWeapon(index);
+    }
+    // the Zeus goes to its slot without switching to it
+    if (index === ZEUS && !owned) {
+      this.zeus = true;
+      this.zeusRecharge = 0;
+      this.zeusesBought++;
+      this.magazines[ZEUS] = { ammo: weapons[ZEUS].mag, reserve: 0 };
+      this.groundInventory.newPlayerWeapon(ZEUS);
+      this.groundInventory.purchased(ZEUS, this.teamMode ? weaponPrice(ZEUS) : 0);
+      this.updateUI();
+      return true;
     }
     const slot = weaponSlot(index);
     if (!owned && !isKnife(index)) {
@@ -2424,6 +2458,18 @@ export class Game {
     if (!owned && !isKnife(index))
       this.groundInventory.purchased(index, this.teamMode ? weaponPrice(index) : 0);
     return true;
+  }
+  zeusAvailable() {
+    return !this.teamMode || this.zeusesBought < this.rules.zeusLimit;
+  }
+  /** Sets the charge time left on the Zeus and sounds what that passes. */
+  chargeZeus(left: number) {
+    const before = this.zeusRecharge;
+    this.zeusRecharge = left;
+    if (!this.zeus || this.selected !== ZEUS || this.dead) return;
+    const started = ZEUS_RECHARGE - 0.25;
+    if (before > started && left <= started) this.sound("charging");
+    else if (before > 0 && !left) this.sound("charged");
   }
   canBuy() {
     if (!this.active || this.dead || this.roundPause > 0) return false;
@@ -2631,20 +2677,29 @@ export class Game {
         (weaponAvailable(index, this.team) && this.groundInventory.allowed(index));
       setBuyProperty(button, "hidden", !available);
       const loadout = this.groundInventory.roundLoadout ?? this.groundInventory.loadouts[this.team];
-      setBuyProperty(button.parentElement!.style, "order", String(loadout.indexOf(index)));
-      setBuyProperty(
-        button.dataset,
-        "slot",
-        String(
-          loadout.filter((id) => loadoutCategory(id) === loadoutCategory(index)).indexOf(index) + 1,
-        ),
-      );
+      if (index === ZEUS) setBuyProperty(button.dataset, "slot", "3");
+      else {
+        setBuyProperty(button.parentElement!.style, "order", String(loadout.indexOf(index)));
+        setBuyProperty(
+          button.dataset,
+          "slot",
+          String(
+            loadout.filter((id) => loadoutCategory(id) === loadoutCategory(index)).indexOf(index) +
+              1,
+          ),
+        );
+      }
       const price = this.teamMode && !isKnife(index) ? weaponPrice(index) : 0;
       button.classList.toggle("owned", owned);
       setBuyProperty(
         button,
         "disabled",
-        !owned && !isKnife(index) && (!available || !allowed || this.money < price),
+        !owned &&
+          !isKnife(index) &&
+          (!available ||
+            !allowed ||
+            this.money < price ||
+            (index === ZEUS && !this.zeusAvailable())),
       );
       setBuyProperty(
         button.querySelector(".buy-state")!,
@@ -2755,6 +2810,7 @@ export class Game {
       ? [
           remote.primary,
           remote.magazines[remote.secondary] ? remote.secondary : null,
+          remote.magazines[ZEUS] ? ZEUS : null,
           remote.knife,
         ].filter((id): id is number => id !== null)
       : observer
@@ -3095,7 +3151,7 @@ export class Game {
     }
     this.soundscape.play(kind);
   }
-  worldSound(kind: "bot", position: T.Vector3, weapon = 0, suppressed = true) {
+  worldSound(kind: "bot" | "impact", position: T.Vector3, weapon = 0, suppressed = true) {
     if (!this.audio || !this.settings.volume || !this.settings.effectsVolume) return;
     const range = weaponSoundRange(weapon, suppressed).maxDistance;
     if (position.distanceToSquared(this.camera.position) > range * range) return;
@@ -3323,9 +3379,25 @@ export class Game {
     if (!this.visible(this.camera.position, muzzle)) muzzle.copy(this.camera.position);
     return muzzle;
   }
-  trace(from: T.Vector3, to: T.Vector3, weapon: number, suppressed: boolean, bullet: number) {
+  trace(
+    from: T.Vector3,
+    to: T.Vector3,
+    weapon: number,
+    suppressed: boolean,
+    bullet: number,
+    reach = 0,
+  ) {
     this.utility.bullet(from, to);
     if (!drawsTracer(weapon, suppressed, bullet)) return;
+    if (weapon === ZEUS) {
+      this.zeusWires.fire(from, to);
+      if (reach < ballistics[ZEUS].range / SOURCE_UNITS_PER_METER - 0.01)
+        this.worldFlashes.spawnSystem(
+          "weapon_taser_glow_impact",
+          new T.Matrix4().makeScale(0.0254, 0.0254, 0.0254).setPosition(to),
+        );
+      return;
+    }
     const distance = from.distanceTo(to);
     if (distance < 0.01) return;
     let tracer = this.tracers.find((t) => t.life <= 0);
@@ -3565,6 +3637,8 @@ export class Game {
     }
     if (this.bombSelected) return;
     if (this.network) {
+      if (this.selected === ZEUS && !this.ammo && !this.cooldown && this.locked && !this.dead)
+        this.sound("empty");
       this.network.request.fire = true;
       this.network.request.alternate = alternate;
       return;
@@ -3601,6 +3675,7 @@ export class Game {
       return;
     }
     if (!this.ammo) {
+      if (this.selected === ZEUS) this.sound("empty");
       this.beginReload();
       return;
     }
@@ -3621,7 +3696,8 @@ export class Game {
     this.lastShot = this.selected === 8 && this.ammo === 1;
     this.emptyReload = false;
     this.ammo--;
-    if (!this.ammo && !this.reserve) this.queueEmptyClick(this.selected);
+    if (this.selected === ZEUS) this.zeusRecharge = ZEUS_RECHARGE;
+    else if (!this.ammo && !this.reserve) this.queueEmptyClick(this.selected);
     if (this.burstMode) {
       this.burstRemaining = continuingBurst
         ? Math.max(0, this.burstRemaining - 1)
@@ -3724,6 +3800,7 @@ export class Game {
           );
           this.hit = 0.13;
           this.sound(head ? "head" : "hit");
+          if (this.selected === ZEUS) this.worldSound("impact", data.point, ZEUS);
           el("hitmarker").style.color = head ? "#efac51" : "#fff";
           if (b.health <= 0) {
             this.rewardKill("player", b.team, this.selected, b);
@@ -3754,6 +3831,7 @@ export class Game {
         this.selected,
         this.isSuppressed(this.selected),
         weapons[this.selected].mag - this.ammo,
+        result.endDistance,
       );
     }
     applyFiringInaccuracy(
@@ -4170,6 +4248,14 @@ export class Game {
       this.drawTime = Math.max(0, this.drawTime - dt);
       const after = 1 - this.drawTime / weaponDrawDuration(this.selected);
       if (!this.reload) this.animationSounds("draw", before, after);
+    }
+    if (this.zeusRecharge) {
+      this.chargeZeus(Math.max(0, this.zeusRecharge - dt));
+      if (!this.zeusRecharge && this.zeus) {
+        this.magazines[ZEUS].ammo = weapons[ZEUS].mag;
+        if (this.selected === ZEUS) this.ammo = weapons[ZEUS].mag;
+        this.updateUI();
+      }
     }
     for (let i = 0; i < this.weaponCooldowns.length; i++) {
       this.weaponCooldowns[i] = Math.max(0, this.weaponCooldowns[i] - dt);
@@ -5514,6 +5600,7 @@ export class Game {
     this.weaponCooldowns.fill(0);
     this.reloadLockouts.fill(0);
     this.weaponCooldowns[weapon] = Math.max(0, bot.shot);
+    this.zeus = false;
     this.primary = weaponSlot(weapon) === 1 ? weapon : null;
     this.secondary = weaponSlot(weapon) === 2 ? weapon : this.team === "t" ? 7 : 2;
     if (weaponSlot(weapon) === 1)
@@ -7350,7 +7437,10 @@ export class Game {
       "knife-equipped",
       !utility && !healthshot && (holdingBomb || isKnife(selected)),
     );
-    el("ammo").parentElement!.classList.toggle("utility-equipped", !!utility || healthshot);
+    el("ammo").parentElement!.classList.toggle(
+      "utility-equipped",
+      !!utility || healthshot || (!holdingBomb && selected === ZEUS),
+    );
     this.updateInventory();
     setText("reserve", String(observer?.reserve ?? this.reserve));
     setText(
@@ -7400,6 +7490,7 @@ export class Game {
   }
   animateWeapon(bob = 0, sway = 0) {
     animateGun(this.gun, {
+      charge: 1 - this.zeusRecharge / ZEUS_RECHARGE,
       suppressed: this.isSuppressed(this.selected),
       suppressorAction: this.suppressors[this.selected].action,
       suppressorProgress: this.suppressors[this.selected].progress,
@@ -7510,6 +7601,7 @@ export class Game {
       gloveTeam: bot.team,
       gloveChoice: state?.glove ?? bot.rig.gloveChoice,
       gloveAgent: state?.agent ?? bot.rig.agentId,
+      charge: 1 - (state?.recharge ?? 0) / ZEUS_RECHARGE,
       suppressed: bot.rig.suppressed,
       clock: this.animationTime,
       time: this.animationTime,
@@ -7828,6 +7920,7 @@ export class Game {
           : undefined,
     );
     for (const tracer of this.tracers) updateTracer(tracer, renderDt);
+    this.zeusWires.update(renderDt, this.camera);
     if (this.active) this.drawMap(el("radar") as HTMLCanvasElement, true);
     const speed = Math.hypot(this.velocity.x, this.velocity.z),
       bob = this.active && this.locked && this.grounded ? Math.sin(this.sway) * speed * 0.0017 : 0;

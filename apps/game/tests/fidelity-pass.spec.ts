@@ -247,7 +247,7 @@ test("signed-in inventory renders owned items as a searchable rarity grid", asyn
   await page.locator("#skin-search").fill("Crown");
   await expect(page.locator(".steam-item")).toHaveCount(12);
   await page.locator("#skin-search").fill("nothing matched");
-  await expect(page.locator(".steam-inventory-empty")).toBeVisible();
+  await expect(page.locator(".inventory-suggested button:visible")).toHaveCount(7);
   await page.locator("#inventory-search").click();
   await page.locator("#inventory-sort").selectOption("name");
   await expect(page.locator(".steam-item")).toHaveCount(36);

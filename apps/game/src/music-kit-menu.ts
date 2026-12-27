@@ -1,4 +1,11 @@
 import { assetUrl } from "./asset-url";
+import {
+  matchesSearch,
+  searchMarkup,
+  searchToggleMarkup,
+  setupInventorySearch,
+  sortMarkup,
+} from "./inventory-search";
 import type { Game } from "./game";
 import { defaultMusicKitId, loadMusicKits, musicEventLabels, type MusicKit } from "./music-kits";
 import { inspectButton, placeMenu, sceneryMarkup, setupScenery, shrinkText } from "./inspect-bar";
@@ -10,9 +17,8 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   dialog.id = "music-kit-menu";
   dialog.className = "skin-dialog";
   dialog.setAttribute("aria-label", "Music kits");
-  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="music-kit-search-toggle" class="inventory-search-toggle" aria-label="Search inventory" aria-expanded="false"><img src="${assetUrl("/icons/menu/search.svg")}" alt=""></button><button id="music-kit-weapons" type="button">EVERYTHING</button><button id="music-kit-agents" type="button">AGENTS</button><button id="music-kit-gloves" type="button">GLOVES</button><button type="button" aria-current="page">MUSIC KITS</button><button type="button" id="music-kit-containers">CONTAINERS</button></nav>
-  <div class="inventory-toolbar"><span id="music-kit-status" role="status" aria-live="polite"></span></div>
-  <label class="inventory-search" hidden><span class="visually-hidden">Search music kits</span><input id="music-kit-search" type="search" placeholder="Search Items" autocomplete="off"></label>
+  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category">${searchToggleMarkup("music-kit-search-toggle")}<button id="music-kit-weapons" type="button">EVERYTHING</button><button id="music-kit-agents" type="button">AGENTS</button><button id="music-kit-gloves" type="button">GLOVES</button><button type="button" aria-current="page">MUSIC KITS</button><button type="button" id="music-kit-containers">CONTAINERS</button></nav>
+  <div class="inventory-toolbar"><span id="music-kit-status" role="status" aria-live="polite"></span>${searchMarkup("music-kit-search", "Search music kits")}${sortMarkup("music-kit-sort", ["newest", "name", "equipped"])}</div>
   <div id="music-kit-items" class="inventory-grid" role="group" aria-label="Available music kits"></div>
   <div id="music-kit-context" class="item-menu" role="menu" aria-label="Music kit actions" hidden><button id="inspect-music-kit" type="button" role="menuitem">Inspect</button><div class="item-menu-separator"></div><button id="equip-music-kit" type="button" role="menuitem">Equip Music Kit</button></div>
   <section id="music-kit-inspect" class="inspect-panel" role="dialog" aria-modal="true" aria-labelledby="music-kit-name" hidden>
@@ -32,6 +38,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   const items = get("music-kit-items");
   const tracks = get("music-kit-tracks");
   const search = get<HTMLInputElement>("music-kit-search");
+  const sort = get<HTMLSelectElement>("music-kit-sort");
   const status = get("music-kit-status");
   const playing = get("music-kit-playing");
   const context = get("music-kit-context");
@@ -46,16 +53,13 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     () => game.musicKitPreview!.changeScenery(game.renderer),
   );
   const searchToggle = get("music-kit-search-toggle");
-  const searchBox = search.parentElement!;
+  const finder = setupInventorySearch(dialog, items);
   function setSearch(open: boolean) {
-    searchBox.hidden = !open;
-    searchToggle.setAttribute("aria-expanded", String(open));
-    if (open) return search.focus();
-    if (!search.value) return;
-    search.value = "";
-    list();
+    const listed = !search.value;
+    finder.setOpen(open);
+    if (!listed) list();
   }
-  searchToggle.onclick = () => setSearch(!!searchBox.hidden);
+  searchToggle.onclick = () => setSearch(!finder.isOpen());
   let kits: MusicKit[] = [];
   let defaultId = "";
   let selected: MusicKit | undefined;
@@ -195,10 +199,16 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   }
   function list() {
     context.hidden = true;
-    const query = search.value.trim().toLocaleLowerCase();
+    const listed = kits.filter((kit) =>
+      matchesSearch(`Music Kit ${kit.name} ${kit.artist ?? ""}`, search.value),
+    );
+    // the catalog lists the kits from the oldest
+    if (sort.value === "newest") listed.reverse();
+    else listed.sort((a, b) => a.name.localeCompare(b.name));
+    if (sort.value === "equipped")
+      listed.sort((a, b) => Number(b.id === equippedId()) - Number(a.id === equippedId()));
     items.replaceChildren();
-    for (const kit of kits) {
-      if (!`${kit.name} ${kit.artist ?? ""}`.toLocaleLowerCase().includes(query)) continue;
+    for (const kit of listed) {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "inventory-tile";
@@ -270,7 +280,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     audioButton.setAttribute("aria-expanded", String(opening));
     if (opening) tracks.querySelector<HTMLButtonElement>("[aria-pressed=true]")?.focus();
   };
-  search.oninput = () => {
+  sort.onchange = search.oninput = () => {
     cancelPreparation();
     list();
   };
@@ -320,7 +330,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
       } else if (scenery.dismiss()) {
         // only the scenery list was open
       } else if (!inspect.hidden) closeInspect();
-      else if (!searchBox.hidden) setSearch(false);
+      else if (finder.isOpen()) setSearch(false);
       else return;
       event.preventDefault();
       event.stopPropagation();

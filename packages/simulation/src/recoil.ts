@@ -1,9 +1,10 @@
 import data from "./data/recoil.json";
-import { isKnife, weapons } from "./physics";
+import zeus from "./data/zeus.json";
+import { ZEUS, isKnife, weapons } from "./physics";
 
 /** Shipped CS2 inputs. RecoveryTime* describe accuracy recovery, not aim-punch decay. */
 export const recoilParameters = weapons.map((_, id) => ({
-  ...data.weapons[isKnife(id) ? 4 : id],
+  ...(id === ZEUS ? zeus.recoil : data.weapons[isKnife(id) ? 4 : id]),
   id,
 }));
 

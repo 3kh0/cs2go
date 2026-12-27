@@ -20,7 +20,7 @@ import {
 } from "./agent-animations";
 import { AgentWeaponAnimation } from "./agent-weapon-animation";
 import { updateGloveModel, unregisterGloveModel, type GloveChoice } from "./gloves";
-import { isKnife, weaponSlot } from "./physics";
+import { weaponFamily } from "./physics";
 import { characterLocomotion, characterPhase } from "@cs2go/simulation/character-locomotion";
 import {
   characterAirPose,
@@ -97,11 +97,7 @@ export async function loadSoldierModels() {
         T.AnimationUtils.makeClipAdditive(
           clip,
           0,
-          animations.find(
-            (base) =>
-              base.name ===
-              stance + (isKnife(index) ? "knife" : weaponSlot(index) === 2 ? "pistol" : "rifle"),
-          )!,
+          animations.find((base) => base.name === stance + weaponFamily(index))!,
         );
       }
       animations.push(...gripClips);
@@ -367,11 +363,7 @@ function prepareNativeActions(soldier: Soldier) {
             ) ??
           templates
             .get("t")!
-            .animations.find(
-              (clip) =>
-                clip.name ===
-                `idle_${isKnife(index) ? "knife" : weaponSlot(index) === 2 ? "pistol" : "rifle"}`,
-            )!;
+            .animations.find((clip) => clip.name === `idle_${weaponFamily(index)}`)!;
         let references = preparedActions.get(source);
         let clip = references?.get(reference);
         if (!clip) {
@@ -446,10 +438,10 @@ function poseWeapon(soldier: Soldier) {
   } else {
     weaponMatrix.lookAt(soldier.grip, soldier.support, up);
     soldier.weapon.quaternion.setFromRotationMatrix(weaponMatrix).multiply(weaponGripRotation);
-    if (weaponSlot(soldier.weaponIndex) === 2)
+    if (weaponFamily(soldier.weaponIndex) === "pistol")
       soldier.weapon.quaternion.setFromAxisAngle(up, Math.PI);
     soldier.weapon.position
-      .copy(weaponSlot(soldier.weaponIndex) === 2 ? pistolGripOffset : gripOffset)
+      .copy(weaponFamily(soldier.weaponIndex) === "pistol" ? pistolGripOffset : gripOffset)
       .applyQuaternion(soldier.weapon.quaternion)
       .negate()
       .add(soldier.grip);
@@ -581,11 +573,7 @@ export function animateSoldier(soldier: Soldier, speed: number, dt: number, aliv
         : T.MathUtils.clamp(progress, 0, 1) * action.getClip().duration;
     soldier.activeActions.add(action);
   };
-  const family = isKnife(soldier.weaponIndex)
-    ? "knife"
-    : weaponSlot(soldier.weaponIndex) === 2
-      ? "pistol"
-      : "rifle";
+  const family = weaponFamily(soldier.weaponIndex);
   const crouch = T.MathUtils.clamp(soldier.crouch, 0, 1);
   const network = soldier.networkPose;
   if (network)

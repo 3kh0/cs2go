@@ -67,6 +67,7 @@ test("complete local armory loads real meshes and exercises distinctive firearm 
     };
     const equip = (id: number) => {
       assert(g.buy(id), `Could not equip ${weapons[id].name}`);
+      if (g.selected !== id) g.equip(id);
       g.cooldown = g.drawTime = g.reload = g.shotTime = g.boltTime = 0;
       g.weaponCooldowns.fill(0);
       g.firing = false;
@@ -244,7 +245,7 @@ test("complete local armory loads real meshes and exercises distinctive firearm 
     g.firing = false;
     return { models, selected: g.selected, audioCount: g.weaponAudio.buffers.size };
   });
-  expect(result.models).toHaveLength(56);
+  expect(result.models).toHaveLength(57);
   expect(result.selected).toBe(33);
   expect(result.audioCount).toBeGreaterThan(100);
   expect(failedAssets).toEqual([]);

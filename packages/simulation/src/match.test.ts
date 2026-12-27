@@ -15,9 +15,10 @@ import {
   startRound,
 } from "./match";
 import { movePlayer } from "./movement";
+import { ZEUS, ZEUS_RECHARGE } from "./physics";
 import { rulesFor } from "./economy";
 import { testMap } from "./test-map";
-import { dust2BombSites } from "./buy-zones";
+import { dust2BombSites, dust2BuyZones } from "./buy-zones";
 function fixture(mode: "casual" | "competitive" = "casual") {
   const match = createMatch(mode, testMap());
   const ct = createPlayer("ct", "CT", "ct"),
@@ -379,4 +380,96 @@ test("equipped knives stay independent across multiplayer team switches", () => 
   expect(player.knife).toBe(38);
   expect(switchTeam(match, player, "ct")).toBeNull();
   expect(player.knife).toBe(4);
+});
+
+const press = (id: string, input: Partial<Input>) =>
+  new Map([[id, { ...neutralInput(), ...input }]]);
+/** A live competitive match whose CT bought a Zeus; `buy` runs one step in the buy zone. */
+function zeusFixture() {
+  const f = fixture("competitive");
+  const zone = dust2BuyZones.zones.find(({ team }) => team === "ct")!;
+  const center = [0, 1, 2].map((axis) => (zone.min[axis]! + zone.max[axis]!) / 2);
+  Object.assign(f.ct, { money: 10000, x: center[0], y: center[1], z: center[2] });
+  const buy = (input: Partial<Input> = { buy: ZEUS }) => {
+    stepMatch(f.match, press("ct", input));
+    stepMatch(f.match, new Map());
+  };
+  buy();
+  return { ...f, buy };
+}
+
+test("a Zeus goes to its own slot, can be refunded and is limited per round", () => {
+  const { match, ct, buy } = zeusFixture();
+  const held = ct.weapon;
+  expect(ct.money).toBe(9800);
+  expect(ct.magazines[ZEUS]).toEqual({ ammo: 1, reserve: 0 });
+  expect(ct.magazines[ct.secondary]).toBeDefined();
+  expect(ct.weapon).toBe(held);
+  buy({ refund: ZEUS });
+  expect(ct.money).toBe(10000);
+  expect(ct.magazines[ZEUS]).toBeUndefined();
+  // the refund gave its purchase back
+  for (let i = 0; i < 7; i++) buy({ buy: ZEUS, buyDrop: true });
+  expect(match.state.drops.filter(({ weapon }) => weapon === ZEUS)).toHaveLength(
+    rulesFor("competitive").zeusLimit,
+  );
+  expect(ct.money).toBe(10000 - 200 * rulesFor("competitive").zeusLimit);
+});
+
+test("a Zeus fires once, charges for 30 seconds even while holstered, and fires again", () => {
+  const { match, ct } = zeusFixture();
+  live(match);
+  match.state.remaining = 1000;
+  stepMatch(match, press("ct", { select: ZEUS }));
+  expect(ct.weapon).toBe(ZEUS);
+  advance(match, 1.1);
+  stepMatch(match, press("ct", { fire: true }));
+  expect(ct.ammo).toBe(0);
+  expect(ct.recharge).toBeGreaterThan(ZEUS_RECHARGE - 0.1);
+  advance(match, 1);
+  stepMatch(match, press("ct", { fire: true, reload: true }));
+  expect(ct.ammo).toBe(0);
+  expect(ct.reloadTime).toBe(0);
+  stepMatch(match, press("ct", { select: ct.knife }));
+  advance(match, ZEUS_RECHARGE - 2);
+  expect(ct.magazines[ZEUS]!.ammo).toBe(0);
+  advance(match, 1.5);
+  expect(ct.recharge).toBe(0);
+  expect(ct.magazines[ZEUS]!.ammo).toBe(1);
+  stepMatch(match, press("ct", { select: ZEUS }));
+  expect(ct.ammo).toBe(1);
+});
+
+test("a dropped Zeus keeps the charge it had, and a dead player leaves theirs behind", () => {
+  const { match, ct, t } = zeusFixture();
+  live(match);
+  match.state.remaining = 1000;
+  stepMatch(match, press("ct", { select: ZEUS }));
+  advance(match, 1.1);
+  stepMatch(match, press("ct", { fire: true }));
+  stepMatch(match, press("ct", { drop: true }));
+  expect(ct.magazines[ZEUS]).toBeUndefined();
+  expect(ct.weapon).not.toBe(ZEUS);
+  const drop = match.state.drops.find(({ weapon }) => weapon === ZEUS)!;
+  expect(drop.recharge).toBeGreaterThan(29);
+  advance(match, 2);
+  const held = t.weapon;
+  Object.assign(t, { x: drop.x, y: drop.y, z: drop.z });
+  advance(match, 0.2);
+  expect(t.magazines[ZEUS]).toEqual({ ammo: 0, reserve: 0 });
+  expect(t.weapon).toBe(held);
+  expect(t.recharge).toBeLessThan(28.5);
+  expect(t.recharge).toBeGreaterThan(26);
+});
+
+test("a surviving player carries a charged Zeus into the next round", () => {
+  const { match, ct } = zeusFixture();
+  live(match);
+  ct.recharge = 20;
+  ct.magazines[ZEUS]!.ammo = 0;
+  endRound(match, "ct", "timeout");
+  match.state.round = 2;
+  startRound(match);
+  expect(ct.magazines[ZEUS]).toEqual({ ammo: 1, reserve: 0 });
+  expect(ct.recharge).toBe(0);
 });

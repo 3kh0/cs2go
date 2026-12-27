@@ -55,8 +55,8 @@ describe("CS2 round economy", () => {
     expect(weaponPrice(27)).toBe(1400);
   });
   it("preserves saved IDs while classifying the complete firearm roster", () => {
-    expect(weapons).toHaveLength(56);
-    expect(weapons.filter((_, id) => !isKnife(id))).toHaveLength(34);
+    expect(weapons).toHaveLength(57);
+    expect(weapons.filter((_, id) => !isKnife(id))).toHaveLength(35);
     expect(weapons.filter((_, id) => isKnife(id))).toHaveLength(22);
     for (const knife of knifeDefinitions) {
       expect(weapons[knife.id].name).toBe(knife.name);

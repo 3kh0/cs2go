@@ -1,6 +1,7 @@
 import soundRanges from "./data/sound-ranges.json";
 import { loadAudioClip } from "./audio-bank";
 import type { Vector3 } from "three";
+import { ZEUS } from "./physics";
 import type { SpatialAudio, SoundRange } from "./spatial-audio";
 export type WeaponSound =
   | `silencerscrew${"onstart" | "offend" | 1 | 2 | 3 | 4 | 5}`
@@ -14,8 +15,12 @@ export type WeaponSound =
   | "bolt"
   | "boltForward"
   | "scope"
-  | "draw";
-const kits = [
+  | "draw"
+  | "empty"
+  | "charging"
+  | "charged"
+  | "impact";
+const kits: (({ shot: string } & Partial<Record<WeaponSound, string>>) | undefined)[] = [
   {
     shot: "ak47-1",
     reload: "ak47_clipout",
@@ -301,6 +306,14 @@ const kits = [
     draw: "negev_draw",
   },
 ];
+kits[ZEUS] = {
+  shot: "taser_shoot",
+  draw: "taser_draw",
+  empty: "taser_empty",
+  charging: "taser_charging",
+  charged: "taser_charge_ready",
+  impact: "taser_hit",
+};
 const ranges = soundRanges.clips as Record<
   string,
   { volume: number; occlusion: number; curve: number[][] }
@@ -380,18 +393,7 @@ export class WeaponAudio {
           ? (kits[weapon]?.scope ?? "zoom")
           : kind === "bot"
             ? kits[weapon]?.shot
-            : kits[weapon]?.[
-                kind as
-                  | "shot"
-                  | "reload"
-                  | "reloadIn"
-                  | "reloadSlide"
-                  | "reloadLeft"
-                  | "reloadRight"
-                  | "bolt"
-                  | "boltForward"
-                  | "draw"
-              ];
+            : kits[weapon]?.[kind];
     if (!name) return;
     const range = clipSoundRange(name);
     if (

@@ -1,6 +1,9 @@
 import type { ImportedItemActions } from "./skin-menu";
 import { assetUrl } from "./asset-url";
-import { skinCatalog, setSkin } from "./skins";
+import { matchesSearch, rarityColors } from "./inventory-search";
+import { loadInspectText } from "./native-inspect-text";
+import { weapons } from "./physics";
+import { skinCatalog, skinChoices, setSkin } from "./skins";
 import { matchSteamSkin, steamChoice, type SteamItem } from "./steam-inventory";
 import { setPlayerProfile, type SteamProfile } from "./player-profile";
 import "./steam-account.css";
@@ -132,22 +135,45 @@ export function setupSteamAccount() {
     if (version !== renderVersion) return;
     grid.replaceChildren();
     let supported = 0;
-    const query = el<HTMLInputElement>("skin-search").value.trim().toLowerCase();
+    const query = el<HTMLInputElement>("skin-search").value;
     const sort = el<HTMLSelectElement>("inventory-sort").value;
-    const visible = items
-      .filter(
-        (item) =>
-          (filter === "all" ||
-            (filter === "knives"
-              ? /knife|bayonet|karambit|daggers/i.test(item.weaponName)
-              : matchSteamSkin(item, catalog)?.weapon === Number(filter))) &&
-          `${item.name} ${item.type ?? ""}`.toLowerCase().includes(query),
-      )
-      .toSorted(
+    const visible = items.filter(
+      (item) =>
+        (filter === "all" ||
+          (filter === "knives"
+            ? /knife|bayonet|karambit|daggers/i.test(item.weaponName)
+            : matchSteamSkin(item, catalog)?.weapon === Number(filter))) &&
+        matchesSearch(`${item.name} ${item.type ?? ""}`, query),
+    );
+    // Steam lists the newest first
+    if (sort !== "newest") {
+      const text =
+        sort === "collection" ? await loadInspectText().catch(() => undefined) : undefined;
+      if (version !== renderVersion) return;
+      const collection = (item: SteamItem) => {
+        const index = text?.finishCollections[matchSteamSkin(item, catalog)?.id ?? ""];
+        return index === undefined ? "\uffff" : text!.collections[index];
+      };
+      const worn = (item: SteamItem) => {
+        const skin = matchSteamSkin(item, catalog);
+        const choice = skin && steamChoice(item, skin);
+        const { id, wear, seed } = skin ? skinChoices[skin.weapon] : skinChoices[0];
+        return !!choice && choice.id === id && choice.wear === wear && choice.seed === seed;
+      };
+      const rank = (item: SteamItem) => rarityColors.indexOf(item.color?.toLowerCase() ?? "");
+      const keyed = visible.map((item) => ({
+        item,
+        rank: sort === "quality" ? -rank(item) : sort === "equipped" ? -Number(worn(item)) : 0,
+        group: sort === "collection" ? collection(item) : sort === "type" ? (item.type ?? "") : "",
+      }));
+      keyed.sort(
         (a, b) =>
-          (sort === "weapon" ? a.weaponName.localeCompare(b.weaponName) : 0) ||
-          a.name.localeCompare(b.name),
+          a.rank - b.rank ||
+          a.group.localeCompare(b.group) ||
+          a.item.name.localeCompare(b.item.name),
       );
+      visible.splice(0, visible.length, ...keyed.map(({ item }) => item));
+    }
     for (const item of visible) {
       const skin = matchSteamSkin(item, catalog);
       // Cases, stickers, unsupported weapons and missing finishes remain visible as names.
@@ -155,6 +181,8 @@ export function setupSteamAccount() {
       const row = document.createElement("div");
       row.className = "steam-item inventory-tile";
       row.dataset.steamAsset = item.assetId;
+      row.dataset.name = item.name;
+      if (skin) row.dataset.kind = weapons[skin.weapon].label;
       row.style.setProperty(
         "--item-rarity",
         /^#[0-9a-f]{6}$/i.test(item.color ?? "") ? item.color! : "#b0c3d9",

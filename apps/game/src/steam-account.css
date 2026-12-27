@@ -14,6 +14,9 @@
   font-size: 12px;
   color: #d3d7d7;
 }
+#steam-status:empty {
+  display: none;
+}
 #steam-items {
   display: contents;
 }

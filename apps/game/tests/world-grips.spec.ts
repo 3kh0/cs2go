@@ -59,7 +59,7 @@ for (const custom of [false, true])
       }
       return results;
     }, custom);
-    expect(samples).toHaveLength(34 * 2 * 2);
+    expect(samples).toHaveLength(35 * 2 * 2);
     for (const sample of samples) {
       expect(sample.finite, JSON.stringify(sample)).toBe(true);
       expect(sample.right, JSON.stringify(sample)).toBeLessThan(0.25);
@@ -115,6 +115,6 @@ test("repeated carried-gun normalization preserves exact grips for poses and sup
     }
     return results;
   });
-  expect(differences).toHaveLength(34 * 3);
+  expect(differences).toHaveLength(35 * 3);
   expect(differences.every((difference) => difference === 0)).toBe(true);
 });

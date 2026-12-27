@@ -1,0 +1,82 @@
+{
+  "source": "CS2 1.42.0.2, depot 2347770 manifest 2937179926468589707, scripts/weapons.vdata weapon_taser",
+  "recharge": 30,
+  "stats": {
+    "id": 56,
+    "slug": "taser",
+    "name": "Zeus x27",
+    "team": "both",
+    "price": 200,
+    "killAward": 100,
+    "damage": 500,
+    "mag": 1,
+    "reserveCount": 0,
+    "reserveAsClips": false,
+    "head": 4.0,
+    "armorRatio": 2.0,
+    "power": 0.0,
+    "range": 120.0,
+    "modifier": 0.99,
+    "auto": false,
+    "pellets": 1,
+    "delay": [0.15, 0.3],
+    "maxSpeed": [230.0, 230.0],
+    "spread": [0.0, 0.0],
+    "reload": 0,
+    "deploy": 1.0,
+    "burstCycle": 0,
+    "burstSpacing": 0,
+    "zoomTime0": 0,
+    "zoomTime1": 0,
+    "zoomTime2": 0,
+    "zoomLevels": 0,
+    "zoomFov1": 90,
+    "zoomFov2": 90,
+    "unzoomsAfterShot": false
+  },
+  "accuracy": {
+    "id": 56,
+    "slug": "taser",
+    "stand": [0.06, 0.06],
+    "crouch": [0.05, 0.05],
+    "move": [0.013, 0.013],
+    "fire": [0.05, 0.05],
+    "jump": [0.01, 0.01],
+    "land": [0.0001, 0.0001],
+    "ladder": [0.01, 0.01],
+    "spread": [0.0, 0.0],
+    "maxSpeed": [230.0, 230.0],
+    "jumpInitial": 0.0,
+    "jumpApex": 0.0,
+    "reload": 0.0
+  },
+  "recoil": {
+    "id": 56,
+    "slug": "taser",
+    "seed": 687,
+    "angle": [0.0, 0.0],
+    "angleVariance": [0.0, 0.0],
+    "magnitude": [0.0, 0.0],
+    "magnitudeVariance": [0.0, 0.0],
+    "cycleTime": [0.15, 0.3],
+    "fullAuto": false,
+    "recoveryStand": 0.0,
+    "recoveryCrouch": 0.0,
+    "recoveryStandFinal": 0.0,
+    "recoveryCrouchFinal": 0.0,
+    "recoveryTransitionStart": 0,
+    "recoveryTransitionEnd": 0
+  },
+  "actions": {
+    "draw": {
+      "duration": 1,
+      "markers": {},
+      "loopDuration": 0
+    },
+    "shoot1": {
+      "duration": 0.3999999761581421,
+      "markers": {},
+      "loopDuration": 0
+    }
+  }
+}

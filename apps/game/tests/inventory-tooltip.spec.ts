@@ -10,7 +10,7 @@ test("inventory hover details cancel, support focus, stay on screen and do not l
     localStorage.setItem(
       "cs2go-local-inventory",
       JSON.stringify([
-        ...Array.from({ length: 56 }, (_, weapon) => ({ weapon, id: "", wear: 0.01, seed: 1 })),
+        ...Array.from({ length: 57 }, (_, weapon) => ({ weapon, id: "", wear: 0.01, seed: 1 })),
         { weapon: 25, id: "11_712", wear: 0.22, seed: 948 },
       ]),
     ),

@@ -1,4 +1,6 @@
 import * as T from "three";
+import { assetUrl } from "./asset-url";
+import type { WeaponCase } from "./cases";
 import { loadModel } from "./gltf";
 import { InspectPlate, drawInspection } from "./inspect-scenery";
 import {
@@ -26,6 +28,66 @@ const INTRO_SECONDS = 1;
 const OPEN_SECONDS = 1.5;
 const OPEN_DELAY = 0.75;
 const BACK_SECONDS = 0.5;
+// the ground each model covers, for its shadow
+const footprints = { classic: [1.85, 1.65], modern: [2.1, 1.65] };
+
+async function loadTexture(path: string, color: boolean) {
+  const texture = await new T.TextureLoader().loadAsync(assetUrl(path));
+  texture.flipY = false;
+  texture.wrapS = texture.wrapT = T.RepeatWrapping;
+  texture.anisotropy = 8;
+  if (color) texture.colorSpace = T.SRGBColorSpace;
+  return texture;
+}
+/** Paints the decal over the body, as csgo_vertexlitgeneric does with its second UV set. */
+function addDecal(material: T.MeshStandardMaterial, decalMap: T.Texture) {
+  // a material property, so that disposing the material's textures finds it
+  Object.assign(material, { decalMap });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.decalMap = { value: decalMap };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "attribute vec2 uv1; varying vec2 vDecalUv;\n#include <common>")
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvDecalUv = uv1;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "uniform sampler2D decalMap; varying vec2 vDecalUv;\n#include <common>",
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        vec4 decal = texture2D(decalMap, vDecalUv);
+        diffuseColor.rgb = mix(diffuseColor.rgb, decal.rgb, decal.a);`,
+      );
+  };
+  material.customProgramCacheKey = () => "case-decal";
+}
+/** The two crate models are shared; what a case adds is its paint. */
+async function loadCrate({ id, crate }: WeaponCase) {
+  const { rig, body, rough, flat, metalness = 0 } = crate!;
+  const classic = rig === "classic";
+  const [gltf, decal, side, bodyMap, roughnessMap] = await Promise.all([
+    loadModel(`/cases/crates/${rig}.glb`),
+    loadTexture(`/cases/${id}/decal.webp`, true),
+    classic ? loadTexture(`/cases/${id}/side.webp`, true) : undefined,
+    classic ? loadTexture(`/cases/crates/${body}.webp`, true) : undefined,
+    classic ? loadTexture(`/cases/crates/${rough}.webp`, false) : undefined,
+  ]);
+  gltf.scene.traverse((object) => {
+    if (!(object instanceof T.Mesh)) return;
+    const material = object.material as T.MeshStandardMaterial;
+    if (!classic) {
+      if (material.name === "decal") material.map = decal;
+      return;
+    }
+    material.map = bodyMap!;
+    material.metalness = metalness;
+    if (flat && material.name === "body") material.roughness = 0.5;
+    else material.roughnessMap = roughnessMap!;
+    if (material.name !== "body") addDecal(material, material.name === "side" ? side! : decal);
+  });
+  return gltf;
+}
 
 /** Where a level horizon falls in a 30 degree view, from its bottom edge. */
 const horizon = (pitch: number) =>
@@ -113,7 +175,7 @@ export class CasePreview {
 
   /** Spins the case on the floor, until it is unlocked. */
   private turn(angle: number) {
-    if (this.opening) return;
+    if (this.opening || !this.model) return;
     this.yaw = T.MathUtils.euclideanModulo(this.yaw + angle + Math.PI, Math.PI * 2) - Math.PI;
     this.stage.dataset.yaw = String(this.yaw);
   }
@@ -128,10 +190,15 @@ export class CasePreview {
   }
   private play(name: string) {
     this.mixer!.stopAllAction();
-    const action = this.mixer!.clipAction(T.AnimationClip.findByName(this.clips, name)!);
+    // the older rig has no clip of its own for standing open
+    const clip =
+      T.AnimationClip.findByName(this.clips, name) ??
+      T.AnimationClip.findByName(this.clips, "open")!;
+    const action = this.mixer!.clipAction(clip);
     action.setLoop(T.LoopOnce, 1);
     action.clampWhenFinished = true;
     this.action = action.reset().play();
+    if (clip.name !== name) action.time = clip.duration;
     this.mixer!.update(0);
     this.stage.dataset.clip = name;
   }
@@ -141,23 +208,32 @@ export class CasePreview {
     this.seconds = still ? 0 : seconds;
   }
   /** Resolves false when hide() or a newer show() came first. */
-  async show(renderer: T.WebGLRenderer, model: string, keyed: () => boolean) {
+  async show(renderer: T.WebGLRenderer, shown: WeaponCase, keyed: () => boolean) {
     this.hide();
     const generation = ++this.generation;
     this.active = true;
-    const [gltf] = await Promise.all([loadModel(model), this.changeScenery(renderer)]).catch(
-      (error: unknown) => {
-        if (generation === this.generation) this.hide();
-        throw error;
-      },
-    );
+    const [gltf] = await Promise.all([
+      shown.crate && loadCrate(shown),
+      this.changeScenery(renderer),
+    ]).catch((error: unknown) => {
+      if (generation === this.generation) this.hide();
+      throw error;
+    });
     if (generation !== this.generation) {
-      this.dispose(gltf.scene);
+      if (gltf) this.dispose(gltf.scene);
       return false;
     }
+    this.shadow.visible = !!gltf;
+    if (!gltf) {
+      this.move(shots.view, shots.view, 0, 0);
+      this.stage.dataset.case = "ready";
+      return true;
+    }
+    const [width, depth] = footprints[shown.crate!.rig];
+    this.shadow.scale.set(width, depth, 1);
     this.model = gltf.scene;
     this.clips = gltf.animations;
-    this.root = gltf.scene.getObjectByName("crate_root")!;
+    this.root = gltf.scene.getObjectByName(shown.crate!.rig === "modern" ? "crate_root" : "case")!;
     this.mixer = new T.AnimationMixer(gltf.scene);
     // the clips move the case outside its bind-pose bounds
     gltf.scene.traverse((object) => (object.frustumCulled = false));
@@ -181,11 +257,12 @@ export class CasePreview {
   }
   /** With a key in hand CS2 waits at the intro camera, so the opening moves in from there. */
   stepBack() {
-    if (this.stage.dataset.case && !this.opening) this.move(this.now, shots.intro, 0, BACK_SECONDS);
+    if (this.model && !this.opening) this.move(this.now, shots.intro, 0, BACK_SECONDS);
   }
   open() {
-    this.opening = true;
     this.dragging = undefined;
+    if (!this.model) return;
+    this.opening = true;
     this.move(this.now, shots.open, 0, OPEN_SECONDS);
   }
   hide() {
@@ -233,7 +310,7 @@ export class CasePreview {
     ) {
       if (this.reducedMotion.matches) this.play("open_idle");
       else if (this.elapsed >= OPEN_DELAY) this.play("open");
-    } else this.mixer!.update(step);
+    } else this.mixer?.update(step);
     this.stage.dataset.settled = String(!this.action?.isRunning());
 
     const progress = this.seconds
@@ -246,11 +323,13 @@ export class CasePreview {
     this.item.rotation.y = FRONT + this.yaw * (this.opening ? 1 - progress : 1);
     this.camera.position.set(0, up * INCH, back * INCH);
     this.camera.rotation.x = -T.MathUtils.degToRad(pitch);
-    const height = this.root!.position.y;
-    (this.shadow.material.uniforms.strength as T.IUniform<number>).value =
-      1 / (1 + Math.max(0, height) * 6);
-    this.shadow.position.x = this.root!.position.x;
-    this.shadow.position.z = this.root!.position.z;
+    if (this.root) {
+      const { x, y, z } = this.root.position;
+      (this.shadow.material.uniforms.strength as T.IUniform<number>).value =
+        1 / (1 + Math.max(0, y) * 6);
+      this.shadow.position.x = x;
+      this.shadow.position.z = z;
+    }
     // The agent still is level, so its horizon is moved to where this camera's would be.
     const zoom = T.MathUtils.clamp(horizon(pitch) / this.plateHorizon, 1, 2.2);
     drawInspection(renderer, this.plate, this.camera, this.scene, zoom, -1);

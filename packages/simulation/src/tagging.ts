@@ -1,13 +1,14 @@
 import stats from "./data/weapon-stats.json" with { type: "json" };
 import tagging from "./data/tagging.json" with { type: "json" };
 import convarData from "./data/convars.json" with { type: "json" };
-import { SOURCE_UNIT } from "./physics";
+import { SOURCE_UNIT, ZEUS } from "./physics";
 
 export type Flinch = { large: number; small: number };
 const flinch = tagging.weapons as Record<string, Flinch>;
 const KNIFE_SPEED = 250;
 export type Taggable = { flinchStack?: number; velocityModifier?: number; stamina?: number };
 export function weaponFlinch(weapon: number | "hegrenade"): Flinch {
+  if (weapon === ZEUS) return flinch.taser;
   return flinch[weapon === "hegrenade" ? weapon : (stats.weapons[weapon]?.slug ?? "knife")];
 }
 // cs:go sdk CCSPlayer::OnTakeDamage: the victim's held speed scales and caps the slowdown,

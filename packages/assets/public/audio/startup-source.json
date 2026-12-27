@@ -2,8 +2,8 @@
   "format": 1,
   "generator": "python3 packages/assets/prepare-audio-pack.py",
   "description": "Lossless concatenation of existing encoded Ogg effects and native PCM WAV effects. Original payloads and curated firearm/utility URLs are preserved byte-for-byte. Effect provenance remains in source/manifest.json and source/map-door-sounds.json and source/prop-break-sounds.json; footstep provenance is in footsteps/source.json; music streams separately.",
-  "bytes": 7764814,
-  "sha256": "6455ba99f9928da668c5b92f46a98f8f369e78259da0971c3709a130e9793cea",
+  "bytes": 7845347,
+  "sha256": "9c7c34d8df0d53e6d241592e8066ca6437c57ae5863967044cb1566dba62ac4b",
   "clips": [
     {
       "url": "/audio/ak47-1.ogg",
@@ -3550,6 +3550,42 @@
       "offset": 7672333,
       "length": 1223,
       "sha256": "0dbfd8b47f35928baa5ea348570b4ebab78b592a80ab86ceca0c0520c2d29a30"
+    },
+    {
+      "url": "/audio/taser_charge_ready.ogg",
+      "offset": 7673556,
+      "length": 6902,
+      "sha256": "d46bf784d4b6e8d17069d07d53771527fc1c5391036c715ca2771139c22b87db"
+    },
+    {
+      "url": "/audio/taser_charging.ogg",
+      "offset": 7680458,
+      "length": 23827,
+      "sha256": "b44288bb78069be91d03f943ae95c399ca1171c145979a4d55ca9fe641edd4df"
+    },
+    {
+      "url": "/audio/taser_draw.ogg",
+      "offset": 7704285,
+      "length": 7153,
+      "sha256": "0f57bf14c9852766f0717b8c9bd1d3657c3c08fe0b697884e43051ed76b54cb6"
+    },
+    {
+      "url": "/audio/taser_empty.ogg",
+      "offset": 7711438,
+      "length": 4035,
+      "sha256": "4d6ac14a9ca67a33a5a8823f0657e4afa3004b001096249030d7fef99831f613"
+    },
+    {
+      "url": "/audio/taser_hit.ogg",
+      "offset": 7715473,
+      "length": 20622,
+      "sha256": "45ce1a2b5acc9318933c4c655d275d5cdea71231c5ef74a2af15ab971694bbfc"
+    },
+    {
+      "url": "/audio/taser_shoot.ogg",
+      "offset": 7736095,
+      "length": 17144,
+      "sha256": "2ecc35111823336869ecef149242e2774cedeb71d3db1d29ae1d29d95facc704"
     }
   ]
 }

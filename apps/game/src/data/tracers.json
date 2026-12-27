@@ -138,6 +138,10 @@
     "negev": {
       "system": "mach",
       "frequency": [1, 1]
+    },
+    "taser": {
+      "system": "taser",
+      "frequency": [1, 1]
     }
   }
 }

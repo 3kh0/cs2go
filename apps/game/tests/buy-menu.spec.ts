@@ -43,7 +43,7 @@ test("CS2 buy menu previews items, filters teams, buys and refunds without custo
   await expect(page.locator("#loadout")).toBeVisible();
   await expect(page.locator("#loadout")).toHaveAttribute("data-layout", "columns");
   await expect(page.locator("#loadout [data-category]")).toHaveCount(5);
-  await expect(page.locator("#loadout [data-weapon]")).toHaveCount(34);
+  await expect(page.locator("#loadout [data-weapon]")).toHaveCount(35);
   await expect(page.locator('[data-category="rifles"] [data-weapon="9"] b')).toHaveText("M4A4");
   await expect(page.locator('[data-category="mid-tier"] [data-weapon="10"] b')).toHaveText("Nova");
   await expect(page.locator('[data-weapon="0"]')).toBeHidden();

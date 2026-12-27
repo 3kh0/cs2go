@@ -59,8 +59,6 @@ test("full-page native settings and saved showcase weapons share equipped legacy
     const beforeFinish = [...hdRequests];
     await page.locator("#skins-button").click();
     await page.locator("#inventory-weapon").selectOption("0");
-    await page.locator("#inventory-search").click();
-    await page.locator("#skin-search").fill("");
     await page.locator(`[data-skin="${id}"]`).click();
     if (id) {
       await page.locator("#weapon-action-customize").click();

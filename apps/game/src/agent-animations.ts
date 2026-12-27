@@ -280,7 +280,7 @@ export async function loadAgentGameplayClips() {
 const itemIds = [
   7, 60, 61, 9, 500, 515, 507, 4, 1, 16, 35, 34, 32, 36, 3, 30, 63, 64, 2, 10, 13, 8, 39, 40, 38,
   11, 17, 33, 23, 24, 19, 26, 25, 27, 29, 14, 28, 42, 59, 503, 505, 506, 508, 509, 512, 514, 516,
-  517, 518, 519, 520, 521, 522, 523, 525, 526,
+  517, 518, 519, 520, 521, 522, 523, 525, 526, 31,
 ];
 export async function agentWeaponAnimationPacks(index: number) {
   return (await manifest()).weapon_packs[String(itemIds[index])] ?? [];

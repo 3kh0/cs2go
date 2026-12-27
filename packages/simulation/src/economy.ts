@@ -17,6 +17,7 @@ function cvar(mode: MatchMode, name: string) {
 }
 function modeRules(mode: MatchMode, teamSize: number, maxRounds = cvar(mode, "mp_maxrounds")) {
   const roundMinutes = cvar(mode, "mp_roundtime_defuse") || cvar(mode, "mp_roundtime");
+  const zeusLimit = cvar(mode, "mp_weapons_allow_zeus");
   return {
     startMoney: cvar(mode, "mp_startmoney"),
     maxMoney: cvar(mode, "mp_maxmoney"),
@@ -48,6 +49,8 @@ function modeRules(mode: MatchMode, teamSize: number, maxRounds = cvar(mode, "mp
     friendlyFireOther: cvar(mode, "ff_damage_reduction_other"),
     grenadeLimit: cvar(mode, "ammo_grenade_limit_total"),
     flashLimit: cvar(mode, "ammo_grenade_limit_flashbang"),
+    /** Zeus purchases a player may make in a round. */
+    zeusLimit: zeusLimit < 0 ? Infinity : zeusLimit,
     respawnImmunity: Math.max(0, cvar(mode, "mp_respawn_immunitytime")),
     spectatorFreezeTime: cvar(mode, "spec_freeze_time"),
   };

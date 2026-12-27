@@ -14,7 +14,9 @@ python3 scripts/import-utility-data.py
 bun run format
 ```
 
-They need curl. Review changed inputs deliberately rather than following upstream HEAD. Inventory IDs 0-36 stay stable and the extra knives append at 37-55; use `isKnife` and `weaponSlot`, not numeric ranges.
+They need curl. Review changed inputs deliberately rather than following upstream HEAD. Inventory IDs 0-36 stay stable, the extra knives append at 37-55 and the Zeus x27 is 56; use `isKnife` and `weaponSlot`, not numeric ranges.
+
+The Zeus is `ZEUS` in `physics.ts`, with its numbers in `data/zeus.json` from CS2 1.42.0.2. It costs $200, reaches 120 units, holds one shot and charges for 30 seconds after it, also while holstered. It has a place of its own beside the knife, is for sale to both teams without a loadout slot, and a dropped one keeps its charge time. `mp_weapons_allow_zeus` limits purchases per round to 5 in competitive and 2 in casual. A new round charges it. Buying or picking one up does not switch to it, which is an assumption about CS2. Bots do not use it.
 
 Magazine-fed guns discard the remaining rounds on reload and spend one spare magazine; the HUD shows reserve as bullets. The Nova, XM1014 and Sawed-Off load single shells; the MAG-7 uses magazines. Reload readiness and deployment use the shipped seconds independently of cosmetic playback. Ammo transfers at the imported reload markers. Burst spacing and zoom durations come from the weapon data.
 

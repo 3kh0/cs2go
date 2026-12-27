@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { isKnife } from "./physics";
+import { isKnife, ZEUS } from "./physics";
 import {
   accuracyRecovery,
   accuracyDefaults,
@@ -28,7 +28,8 @@ it("keeps all diagonal samples within the circular cone", () => {
 
 it("treats negative final recovery values as the starting recovery", () => {
   for (let weapon = 0; weapon < accuracyParameters.length; weapon++) {
-    if (isKnife(weapon)) continue;
+    // weapons.vdata gives the Zeus no recovery time at all
+    if (isKnife(weapon) || weapon === ZEUS) continue;
     for (const crouched of [false, true]) {
       expect(accuracyRecovery(weapon, 100, crouched)).toBeGreaterThan(0);
     }

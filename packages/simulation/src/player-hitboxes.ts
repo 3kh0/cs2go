@@ -2,7 +2,7 @@ import * as T from "three";
 import { orderCharacterLayers } from "./character-layers";
 import { TICK_RATE, type PlayerState, type PlayerAnimation } from "@cs2go/protocol";
 import source from "./data/player-hitboxes.json";
-import { movement, weaponSlot, isKnife, SOURCE_UNIT } from "./physics";
+import { movement, weaponFamily, SOURCE_UNIT } from "./physics";
 import { rayCapsuleInterval } from "./ray-capsule";
 import { hitgroupRegion } from "./damage";
 import { characterLocomotion, characterPhase } from "./character-locomotion";
@@ -242,7 +242,7 @@ export class PlayerHitboxes {
         this.mixer.uncacheAction(action.getClip());
         this.actions.delete(name);
       }
-    const family = isKnife(weapon) ? "knife" : weaponSlot(weapon) === 2 ? "pistol" : "rifle";
+    const family = weaponFamily(weapon);
     for (const stance of ["stand", "crouch"] as const) {
       const pose = grips[weapon]?.[stance];
       if (!pose) continue;
@@ -292,11 +292,7 @@ export class PlayerHitboxes {
     const speed = Math.hypot(player.vx, player.vz);
     const x = player.vx * Math.cos(yaw) - player.vz * Math.sin(yaw),
       z = player.vx * Math.sin(yaw) + player.vz * Math.cos(yaw);
-    const family = isKnife(player.weapon)
-      ? "knife"
-      : weaponSlot(player.weapon) === 2
-        ? "pistol"
-        : "rifle";
+    const family = weaponFamily(player.weapon);
     for (const a of this.active) a.setEffectiveWeight(0);
     const pose = (name: string, weight: number, progress?: number) => {
       const action = this.actions.get(name);

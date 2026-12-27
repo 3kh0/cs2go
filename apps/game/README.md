@@ -88,11 +88,15 @@ Then run `uv run scripts/bake-inspect-scenery/bake.py [map ...]` and `bun run as
 
 ## Cases
 
-`src/case-menu.ts` adds the Kilowatt Case and its key to the inventory and runs the opening, `src/case-preview.ts` draws the case, and `src/cases.ts` holds the drop table, odds and rolls. Keys are free and one is used per opening. GET KEY hands out 1 to 20 and only shows without a key. `cs2go-cases-v1` in local storage keeps the keys and the last 200 pulls. A pull is saved and put in the inventory before its animation starts. Every drop is its own item in `cs2go-local-inventory`, marked with the time it was unboxed (`at`), so duplicates keep their own wear and pattern and adding or editing an item never overwrites one. Cases lock nothing: every finish stays free to equip.
+`src/case-menu.ts` adds all 42 weapon cases and their keys to the inventory and runs the opening, `src/case-preview.ts` draws the case, and `src/cases.ts` holds the odds and rolls over the generated `src/data/cases.json` (see `packages/assets/public/cases/README.md`). CONTAINERS lists every case, EVERYTHING only those there is a key for or that were added with ADD ITEM. Keys are free; an opening uses one, and one added copy of the case if there is any. GET KEY hands out 1 to 20 and only shows without a key. `cs2go-cases-v1` in local storage keeps the keys by kind, the added cases and the last 200 pulls, plus every glove pull, which are stored nowhere else. A pull is saved and put in the inventory before its animation starts. Every drop is its own item in `cs2go-local-inventory`, marked with the time it was unboxed (`at`), so duplicates keep their own wear and pattern and adding or editing an item never overwrites one. Glove drops sit in EVERYTHING and open the cosmetic inspector; the GLOVES page still lists the whole catalog. Cases lock nothing: every finish stays free to equip.
 
-The timing, tick times and tile sizes come from CS2's `popup_capability_decodable` script and styles. The scroll easing, the overlay opacities and the camera waiting at `cam_case_intro` once there is a key were measured from a 60 fps recording of CS2, because the stylesheet's curve and opacities do not match what the game shows. StatTrak is left out, and the Zeus x27 can be pulled but not equipped, because the game has no Zeus. The case can be spun by dragging, although `inspect.js` sets `mouse_rotate` to false for it. The page does not show the odds.
+The timing, tick times and tile sizes come from CS2's `popup_capability_decodable` script and styles. The scroll easing, the overlay opacities and the camera waiting at `cam_case_intro` once there is a key were measured from a 60 fps recording of CS2, because the stylesheet's curve and opacities do not match what the game shows. StatTrak is left out. The case can be spun by dragging, although `inspect.js` sets `mouse_rotate` to false for it. The page does not show the odds. The eSports cases have no model in CS2 either, so their picture is shown and the scroll starts without an opening.
 
 CS2 frames the case with its own cameras, `cam_case_intro`, `cam_case` and `cam_case_open`. No stills were taken with them, so the background is the agent still, zoomed until its horizon matches the case camera's.
+
+## Inventory search
+
+`src/inventory-search.ts` runs the search field of every inventory page. While nothing matches, it suggests five items: the best of a few kinds, then the best of the rest. The sort menu has CS2's Newest, Quality, Alphabetical, Type, Collection and Equipped.
 
 ## Match loading
 

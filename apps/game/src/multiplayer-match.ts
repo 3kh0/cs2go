@@ -18,7 +18,7 @@ import {
 } from "@cs2go/protocol";
 import { MatchConnection } from "./multiplayer-connection";
 import type { Game } from "./game";
-import { weapons, movement, isKnife } from "./physics";
+import { weapons, movement, isKnife, ZEUS } from "./physics";
 import { showScopeOverlay } from "./scope-overlay";
 import { createWeaponInstance } from "./weapon-instance";
 import { bindWeaponInstance, skinChoices } from "./skins";
@@ -441,6 +441,8 @@ export class MultiplayerMatch {
     g.secondary = local.secondary;
     g.groundInventory.sidearmDropped = !local.magazines[local.secondary];
     g.knife = local.knife;
+    g.zeus = !!local.magazines[ZEUS];
+    g.chargeZeus(local.recharge ?? 0);
     g.health = local.health;
     g.dead = local.health > 0 ? 0 : Infinity;
     g.armor = local.armor;
@@ -604,7 +606,8 @@ export class MultiplayerMatch {
           g.drawTime = 0;
           g.kick = 0.07;
           g.sound("shot");
-          if (!local.ammo && !local.reserve) g.queueEmptyClick(event.weapon);
+          if (!local.ammo && !local.reserve && event.weapon !== ZEUS)
+            g.queueEmptyClick(event.weapon);
         } else if (!event.pellet) {
           const peer = this.peers.get(event.shooter);
           if (peer) {
@@ -630,7 +633,13 @@ export class MultiplayerMatch {
         const remote = this.peers.get(event.shooter);
         const remoteMuzzle = remote?.rig.weapon.userData.muzzle as T.Vector3 | undefined;
         if (remote && remoteMuzzle) remote.rig.weapon.localToWorld(muzzle.copy(remoteMuzzle));
-        g.trace(muzzle, end, event.weapon, !!event.suppressed, event.bullet);
+        const reach = Math.hypot(
+          event.to.x - event.from.x,
+          event.to.y - event.from.y,
+          event.to.z - event.from.z,
+        );
+        g.trace(muzzle, end, event.weapon, !!event.suppressed, event.bullet, reach);
+        if (event.weapon === ZEUS && event.victim) g.worldSound("impact", end, ZEUS);
         if (remote && !(g.dead && g.spectatorMode === "first" && g.spectated?.rig === remote.rig))
           g.worldMuzzleFlash(
             remote.rig.weapon,

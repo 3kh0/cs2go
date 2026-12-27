@@ -2,7 +2,7 @@ import * as T from "three";
 import type { MatchEvent, PlayerState } from "@cs2go/protocol";
 import type { Match } from "./match";
 import { dropWeapon } from "./match";
-import { weapons, movement, isKnife } from "./physics";
+import { weapons, movement, isKnife, ZEUS } from "./physics";
 import { applyArmorDamage, friendlyFireScale, hitRegionMultiplier, type HitRegion } from "./damage";
 import { addMoney, killReward } from "./economy";
 import { ballistics } from "./ballistics";
@@ -109,8 +109,10 @@ export function damagePlayer(
   if (victim.health > 0) return hurt;
   const appearance = shooter?.appearances[weapon];
   // Deathmatch keeps the arena clear: weapons vanish with the player.
-  if (match.state.mode !== "deathmatch")
+  if (match.state.mode !== "deathmatch") {
+    if (victim.magazines[ZEUS]) dropWeapon(match, victim, false, ZEUS);
     for (let i = 0; i < 2 && !isKnife(victim.weapon); i++) dropWeapon(match, victim);
+  }
   victim.deaths++;
   if (enemy) match.stats.kill(shooter.id, victim.id, weapon, headshot);
   victim.reloadTime = 0;

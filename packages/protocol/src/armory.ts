@@ -24,7 +24,9 @@ export const knifeDefinitions = [
   { id: 54, item: 525, name: "Skeleton Knife", icon: "skeleton", token: "knife_skeleton" },
   { id: 55, item: 526, name: "Kukri Knife", icon: "kukri", token: "knife_kukri" },
 ] as const;
-export const WEAPON_COUNT = 56;
+/** The Zeus x27 follows the knives, so saved inventory IDs stay put. */
+export const ZEUS = 56;
+export const WEAPON_COUNT = 57;
 const knifeIds = new Set<number>(knifeDefinitions.map((knife) => knife.id));
 export function isKnife(index: number) {
   return knifeIds.has(index);

@@ -1,6 +1,7 @@
 import stats from "./data/weapon-stats.json" with { type: "json" };
-import { isKnife, knifeDefinitions } from "@cs2go/protocol";
-export { isKnife, knifeDefinitions } from "@cs2go/protocol";
+import zeus from "./data/zeus.json" with { type: "json" };
+import { isKnife, knifeDefinitions, ZEUS } from "@cs2go/protocol";
+export { isKnife, knifeDefinitions, ZEUS } from "@cs2go/protocol";
 import { knifeCooldown } from "./melee";
 import convarData from "./data/convars.json" with { type: "json" };
 const convars = convarData.convars;
@@ -173,12 +174,20 @@ export const weaponIcons = [
   "negev",
 ];
 weaponIcons.push(...knifeDefinitions.filter((knife) => knife.id >= 37).map((knife) => knife.icon));
+weaponIcons.push("taser");
 export function weaponSlot(index: number): 1 | 2 | 3 {
-  return isKnife(index)
+  return isKnife(index) || index === ZEUS
     ? 3
     : index === 2 || index === 7 || index === 8 || (index >= 12 && index <= 18)
       ? 2
       : 1;
+}
+/** Seconds an empty Zeus takes to recharge, held or not. */
+export const ZEUS_RECHARGE = zeus.recharge;
+/** The third-person pose family; the Zeus shares the knife's slot but is held like a pistol. */
+export function weaponFamily(index: number) {
+  if (isKnife(index)) return "knife";
+  return index === ZEUS || weaponSlot(index) === 2 ? "pistol" : "rifle";
 }
 // All cosmetic knife variants share weapon_knife's pinned vdata. Preserve the
 // original snapshot and append variants without renumbering guns or saved skins.
@@ -191,6 +200,7 @@ const roster = [
       id: knife.id,
       name: knife.name,
     })),
+  zeus.stats,
 ];
 export const weapons = roster.map((weapon, index) => {
   const knife = isKnife(index);
@@ -204,17 +214,19 @@ export const weapons = roster.map((weapon, index) => {
     slot: weaponSlot(index),
     label: knife
       ? "KNIFE"
-      : weaponSlot(index) === 2
-        ? "SIDEARM"
-        : weapon.pellets > 1
-          ? "SHOTGUN"
-          : weapon.zoomLevels > 1
-            ? "SNIPER RIFLE"
-            : (index >= 26 && index <= 31) || index === 11
-              ? "SUBMACHINE GUN"
-              : index >= 35
-                ? "MACHINE GUN"
-                : "ASSAULT RIFLE",
+      : index === ZEUS
+        ? "EQUIPMENT"
+        : weaponSlot(index) === 2
+          ? "SIDEARM"
+          : weapon.pellets > 1
+            ? "SHOTGUN"
+            : weapon.zoomLevels > 1
+              ? "SNIPER RIFLE"
+              : (index >= 26 && index <= 31) || index === 11
+                ? "SUBMACHINE GUN"
+                : index >= 35
+                  ? "MACHINE GUN"
+                  : "ASSAULT RIFLE",
     reserve: weapon.reserveAsClips ? weapon.reserveCount * weapon.mag : weapon.reserveCount,
     reserveClips: weapon.reserveAsClips ? weapon.reserveCount : 0,
     damage: knife ? 35 : weapon.damage,

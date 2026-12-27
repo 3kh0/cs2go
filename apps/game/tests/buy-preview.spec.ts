@@ -78,6 +78,7 @@ test("native buy poses preview every firearm and utility on both agents without 
     34: "sawedoff_02",
     35: "m249_02",
     36: "negev_02",
+    56: "taser",
   };
   for (const team of ["t", "ct"] as const) {
     await page.evaluate((side) => {
@@ -87,7 +88,7 @@ test("native buy poses preview every firearm and utility on both agents without 
     const weapons = await page
       .locator("#loadout [data-weapon]:visible")
       .evaluateAll((cards) => cards.map((card) => (card as HTMLElement).dataset.weapon!));
-    expect(weapons).toHaveLength(34);
+    expect(weapons).toHaveLength(35);
     for (const id of weapons) {
       const card = page.locator(`#loadout [data-weapon="${id}"]`);
       await card.hover();

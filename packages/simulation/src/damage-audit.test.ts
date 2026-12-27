@@ -5,7 +5,7 @@ import { shoot } from "./combat";
 import { weaponShotSpread } from "./accuracy";
 import { MapCollision } from "./map-collision";
 import { testMap } from "./test-map";
-import { isKnife, movement, weapons } from "./physics";
+import { isKnife, movement, weapons, ZEUS } from "./physics";
 
 // Isolate damage from aiming error; the actual trace, penetration, hit-region,
 // armor, health and feedback dispatch still run through authoritative combat.
@@ -139,6 +139,21 @@ for (const [id, chest, head, armoredChest, armoredHead] of golden)
     expect(10000 - victim.health).toBe(Math.floor(head + 1e-9));
   });
 
+test("the Zeus kills through armor inside its 120 units and reaches no further", () => {
+  for (const [distance, hit] of [
+    [2.9, true],
+    [3.2, false],
+  ] as const)
+    for (const group of [1, 2, 6]) {
+      const f = fixture(ZEUS, distance);
+      aim(f, group, distance);
+      shoot(f.match, f.shooter);
+      const scale = { 1: 4, 2: 1, 6: 0.75 }[group]!;
+      const damage = Math.floor(500 * scale * 0.99 ** (distance / 12.7));
+      expect(10000 - f.victim.health, `${group} at ${distance}`).toBe(hit ? damage : 0);
+    }
+});
+
 test("AK clear helmet headshots kill at A-site distances; range and cover can legitimately reduce them", () => {
   for (const [distance, lethal] of [
     [10, true],
@@ -197,7 +212,7 @@ test("competitive knife team damage uses the same other-damage scale as offline"
 });
 
 test("the damage audit covers the complete firearm roster", () => {
-  expect(golden.map((row) => row[0])).toEqual(
+  expect([...golden.map((row) => row[0]), ZEUS]).toEqual(
     weapons.flatMap((_, id) => (isKnife(id) ? [] : [id])),
   );
 });

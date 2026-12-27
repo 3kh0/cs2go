@@ -1,8 +1,10 @@
-import { isKnife, weapons, weaponSlot } from "./physics";
+import { isKnife, weapons, weaponSlot, ZEUS } from "./physics";
 import { weaponAvailable, type Team } from "./economy";
 export const defaultKnife = (team: Team) => (team === "ct" ? 37 : 38);
 export const midTier = new Set([10, 11, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]);
 export type Loadouts = Record<Team, number[]>;
+/** The knife and the Zeus are always carried or for sale, never a loadout choice. */
+export const inLoadouts = (id: number) => !!weapons[id] && !isKnife(id) && id !== ZEUS;
 export const loadoutCategory = (id: number) =>
   weaponSlot(id) === 2 ? "Pistols" : midTier.has(id) ? "Mid-Tier" : "Rifles";
 export function defaultLoadouts(): Loadouts {
@@ -18,7 +20,7 @@ export function readLoadouts(value: unknown): Loadouts {
     const ids = (value as Loadouts)[team];
     if (!Array.isArray(ids)) continue;
     const valid = [...new Set(ids)].filter(
-      (id) => Number.isInteger(id) && weapons[id] && !isKnife(id) && weaponAvailable(id, team),
+      (id) => Number.isInteger(id) && inLoadouts(id) && weaponAvailable(id, team),
     );
     if (
       ["Pistols", "Mid-Tier", "Rifles"].every(
@@ -40,7 +42,8 @@ export function readLoadouts(value: unknown): Loadouts {
 }
 export function loadoutChoices(team: Team, category: string, slot: number) {
   return weapons.flatMap((_, id) => {
-    if (isKnife(id) || !weaponAvailable(id, team) || loadoutCategory(id) !== category) return [];
+    if (!inLoadouts(id) || !weaponAvailable(id, team) || loadoutCategory(id) !== category)
+      return [];
     if (category === "Pistols") {
       const starting = team === "ct" ? id === 2 || id === 12 : id === 7;
       if (starting !== (slot === 0)) return [];
@@ -49,7 +52,7 @@ export function loadoutChoices(team: Team, category: string, slot: number) {
   });
 }
 export function changeLoadout(loadouts: Loadouts, team: Team, id: number) {
-  if (!weapons[id] || isKnife(id) || !weaponAvailable(id, team)) return false;
+  if (!inLoadouts(id) || !weaponAvailable(id, team)) return false;
   const list = loadouts[team];
   if (list.includes(id)) {
     list.splice(list.indexOf(id), 1);

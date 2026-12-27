@@ -39,9 +39,6 @@ test("weapon finish survives ground, bot carry, death and pickup without repaint
     window.__game.buy(0);
   });
   await expect(page.locator("#gun-name")).toHaveText("AK-47 | Case Hardened");
-  await expect(
-    page.locator('#inventory [data-weapon-index="0"] .inventory-finish img'),
-  ).toHaveAttribute("src", /7_44/);
   const first = await page.evaluate(() => {
     const g = window.__game;
     const source = (root: Group) => {

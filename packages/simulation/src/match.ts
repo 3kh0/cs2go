@@ -23,6 +23,7 @@ import {
   cancelWeaponActions,
   canTrigger,
   commitTrigger,
+  rechargeZeus,
   type WeaponActions,
 } from "./weapon-actions";
 import {
@@ -48,7 +49,15 @@ import ballOrigin from "./data/world-ball-origin.json";
 import { movePlayer } from "./movement";
 import { groundSpawn } from "./spawn-position";
 import { characterAirHeight } from "./character-air";
-import { fallDamage, isKnife, knifeDefinitions, movement, weaponSlot, weapons } from "./physics";
+import {
+  fallDamage,
+  isKnife,
+  knifeDefinitions,
+  movement,
+  weaponSlot,
+  weapons,
+  ZEUS,
+} from "./physics";
 import {
   rulesFor,
   addMoney,
@@ -100,7 +109,7 @@ export type Match = {
   shotsHeld: Set<string>;
   weaponCooldowns: Map<string, Record<number, number>>;
   /** Deathmatch primary/secondary restored on each respawn. */
-  deathmatchLoadouts: Map<string, { primary: number | null; secondary: number }>;
+  deathmatchLoadouts: Map<string, { primary: number | null; secondary: number; zeus: boolean }>;
 };
 export function createMatch(mode: MatchMode, map: DustMap): Match {
   // Room health/collision never mutate the shared startup map or another lobby.
@@ -407,6 +416,7 @@ export function respawn(player: PlayerState, match: Match, preserve = false) {
     }
   }
   const rules = rulesFor(match.state.mode);
+  player.recharge = 0;
   if (rules.freeArmor) {
     player.armor = 100;
     player.helmet = true;
@@ -436,7 +446,7 @@ function applyDeathmatchLoadout(match: Match, player: PlayerState) {
     player.secondary = secondary;
   }
   player.primary = primary;
-  for (const id of [primary, secondary]) {
+  for (const id of saved?.zeus ? [primary, secondary, ZEUS] : [primary, secondary]) {
     player.magazines[id] = { ammo: weapons[id].mag, reserve: weapons[id].reserve };
     newAppearance(match, player, id);
   }
@@ -454,12 +464,19 @@ function buyDeathmatch(match: Match, player: PlayerState, index: number) {
     isKnife(index) ||
     !weapons[index] ||
     !weaponAvailable(index, player.team) ||
-    (match.configurations.has(player.id) && !player.allowedWeapons.includes(index)) ||
+    (index !== ZEUS &&
+      match.configurations.has(player.id) &&
+      !player.allowedWeapons.includes(index)) ||
     player.magazines[index]
   )
     return;
   const slot = weaponSlot(index);
-  if (slot !== 1 && slot !== 2) return;
+  if (index === ZEUS) {
+    newAppearance(match, player, ZEUS);
+    player.magazines[ZEUS] = { ammo: 1, reserve: 0 };
+    saveDeathmatchLoadout(match, player);
+    return;
+  }
   const previous = slot === 1 ? player.primary : player.secondary;
   cancelWeaponActions(player, match.actions.get(player.id)!);
   if (previous !== null && previous !== index) {
@@ -474,9 +491,13 @@ function buyDeathmatch(match: Match, player: PlayerState, index: number) {
   player.cooldown = weapons[index].deploy;
   player.reloadTime = 0;
   Object.assign(player, player.magazines[index]);
+  saveDeathmatchLoadout(match, player);
+}
+function saveDeathmatchLoadout(match: Match, player: PlayerState) {
   match.deathmatchLoadouts.set(player.id, {
     primary: player.primary,
     secondary: player.secondary,
+    zeus: !!player.magazines[ZEUS],
   });
 }
 export function joinMatch(match: Match, player: PlayerState) {
@@ -786,7 +807,7 @@ function spawnWeaponDrop(
   player: PlayerState,
   item: Pick<
     RoundState["drops"][number],
-    "weapon" | "ammo" | "reserve" | "appearance" | "suppressed"
+    "weapon" | "ammo" | "reserve" | "appearance" | "suppressed" | "recharge"
   >,
   toss = false,
   buyDrop = false,
@@ -831,24 +852,33 @@ function spawnWeaponDrop(
   });
   if (match.state.drops.length > 64) match.state.drops.shift();
 }
-export function dropWeapon(match: Match, player: PlayerState, toss = false) {
-  if (isKnife(player.weapon)) return;
-  match.receipts.get(player.id)!.weapons.delete(player.weapon);
+export function dropWeapon(
+  match: Match,
+  player: PlayerState,
+  toss = false,
+  weapon = player.weapon,
+) {
+  if (isKnife(weapon)) return;
+  match.receipts.get(player.id)!.weapons.delete(weapon);
+  const { ammo, reserve } = weapon === player.weapon ? player : player.magazines[weapon];
   spawnWeaponDrop(
     match,
     player,
     {
-      weapon: player.weapon,
-      ammo: player.ammo,
-      reserve: player.reserve,
-      appearance: player.appearances[player.weapon] ?? newAppearance(match, player, player.weapon),
-      suppressed: match.actions.get(player.id)!.attached[player.weapon],
+      weapon,
+      ammo,
+      reserve,
+      appearance: player.appearances[weapon] ?? newAppearance(match, player, weapon),
+      suppressed: match.actions.get(player.id)!.attached[weapon],
+      ...(weapon === ZEUS && player.recharge ? { recharge: player.recharge } : {}),
     },
     toss,
   );
-  if (player.primary === player.weapon) player.primary = null;
-  delete player.magazines[player.weapon];
-  delete player.appearances[player.weapon];
+  if (player.primary === weapon) player.primary = null;
+  if (weapon === ZEUS) player.recharge = 0;
+  delete player.magazines[weapon];
+  delete player.appearances[weapon];
+  if (weapon !== player.weapon) return;
   player.weapon =
     player.primary ?? (player.magazines[player.secondary] ? player.secondary : player.knife);
   Object.assign(player, player.magazines[player.weapon]);
@@ -857,10 +887,11 @@ export function dropWeapon(match: Match, player: PlayerState, toss = false) {
 }
 function pickupWeapon(match: Match, player: PlayerState, manual: boolean) {
   const index = match.state.drops.findIndex((drop) => {
+    const slot = weaponSlot(drop.weapon);
     const empty =
-      weaponSlot(drop.weapon) === 1 ? player.primary === null : !player.magazines[player.secondary];
+      !player.magazines[slot === 1 ? player.primary! : slot === 2 ? player.secondary : ZEUS];
     return (
-      (empty || manual) &&
+      (empty || (manual && slot !== 3)) &&
       (manual || !drop.buyDrop || drop.owner !== player.id) &&
       canPickupDroppedWeapon(drop, drop.age, drop.owner === player.id, player, (from, to) =>
         match.map.collision.visible(from, to),
@@ -870,6 +901,13 @@ function pickupWeapon(match: Match, player: PlayerState, manual: boolean) {
   if (index < 0) return false;
   const [drop] = match.state.drops.splice(index, 1);
   const slot = weaponSlot(drop.weapon);
+  if (slot === 3) {
+    const recharge = Math.max(0, (drop.recharge ?? 0) - drop.age);
+    player.recharge = recharge;
+    player.appearances[ZEUS] = drop.appearance;
+    player.magazines[ZEUS] = { ammo: recharge ? 0 : 1, reserve: 0 };
+    return true;
+  }
   const previous =
     slot === 1 ? player.primary : player.magazines[player.secondary] ? player.secondary : null;
   if (previous !== null) {
@@ -939,11 +977,14 @@ function buy(match: Match, player: PlayerState, input: Input) {
   if (
     index >= 0 &&
     !isKnife(index) &&
-    (!match.configurations.has(player.id) || player.allowedWeapons.includes(index)) &&
+    (index === ZEUS
+      ? match.receipts.get(player.id)!.zeuses < rulesFor(state.mode).zeusLimit
+      : !match.configurations.has(player.id) || player.allowedWeapons.includes(index)) &&
     weaponAvailable(index, player.team) &&
     (!player.magazines[index] || input.buyDrop) &&
     player.money >= weaponPrice(index)
   ) {
+    if (index === ZEUS) match.receipts.get(player.id)!.zeuses++;
     if (input.buyDrop) {
       spawnWeaponDrop(
         match,
@@ -961,16 +1002,18 @@ function buy(match: Match, player: PlayerState, input: Input) {
       player.money = addMoney(player.money, -weaponPrice(index), state.mode);
       return;
     }
-    const previous = weaponSlot(index) === 1 ? player.primary : player.secondary;
-    if (previous !== null && player.magazines[previous]) {
-      player.magazines[player.weapon] = { ammo: player.ammo, reserve: player.reserve };
-      player.weapon = previous;
-      Object.assign(player, player.magazines[previous]);
-      dropWeapon(match, player);
+    if (index !== ZEUS) {
+      const previous = weaponSlot(index) === 1 ? player.primary : player.secondary;
+      if (previous !== null && player.magazines[previous]) {
+        player.magazines[player.weapon] = { ammo: player.ammo, reserve: player.reserve };
+        player.weapon = previous;
+        Object.assign(player, player.magazines[previous]);
+        dropWeapon(match, player);
+      }
+      cancelWeaponActions(player, match.actions.get(player.id)!);
+      if (weaponSlot(index) === 1) player.primary = index;
+      else player.secondary = index;
     }
-    cancelWeaponActions(player, match.actions.get(player.id)!);
-    if (weaponSlot(index) === 1) player.primary = index;
-    else player.secondary = index;
     newAppearance(match, player, index);
     player.magazines[index] = { ammo: weapons[index].mag, reserve: weapons[index].reserve };
     match.receipts.get(player.id)!.weapons.set(index, {
@@ -979,10 +1022,13 @@ function buy(match: Match, player: PlayerState, input: Input) {
       reserve: weapons[index].reserve,
     });
     player.money = addMoney(player.money, -weaponPrice(index), state.mode);
-    player.weapon = index;
-    player.cooldown = weapons[index].deploy;
-    player.reloadTime = 0;
-    Object.assign(player, player.magazines[index]);
+    // the Zeus goes to its slot without switching to it
+    if (index !== ZEUS) {
+      player.weapon = index;
+      player.cooldown = weapons[index].deploy;
+      player.reloadTime = 0;
+      Object.assign(player, player.magazines[index]);
+    }
   }
   if (input.equipment && (input.equipment !== "kit" || player.team === "ct")) {
     const price = equipmentPrice(input.equipment, player.armor, player.helmet);
@@ -1108,6 +1154,7 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     const locks = match.weaponCooldowns.get(player.id) ?? {};
     for (const id of Object.keys(locks)) locks[Number(id)] = Math.max(0, locks[Number(id)] - STEP);
     match.weaponCooldowns.set(player.id, locks);
+    rechargeZeus(player, STEP);
     if (input.drop) dropWeapon(match, player, true);
     const pickedUp = pickupWeapon(match, player, input.pickup);
     if (match.doors.states.length) {

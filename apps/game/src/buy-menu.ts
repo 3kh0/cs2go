@@ -1,6 +1,6 @@
 import { midTier } from "./loadouts";
 import { grenadeData, grenadeIcons } from "./utility";
-import { weapons, weaponIcons, isKnife, weaponSlot } from "./physics";
+import { weapons, weaponIcons, isKnife, weaponSlot, ZEUS } from "./physics";
 import { assetUrl } from "./asset-url";
 
 // Repeated menu refreshes must not replace text nodes or rewrite attributes
@@ -38,9 +38,10 @@ export function buyMenuMarkup() {
   const indices = weapons.map((_, index) => index);
   const gear = equipment
     .map(
-      ([kind, name, icon], slot) =>
-        `<div class="buy-weapon-entry"><button class="buy-card buy-equipment" data-equipment="${kind}" data-slot="${slot + 1}"><b>${name}</b><img src="${assetUrl(`/icons/buy/${icon}.svg`)}" alt=""><span>Equipment</span><small></small></button></div>`,
+      ([kind, name, icon]) =>
+        `<div class="buy-weapon-entry"><button class="buy-card buy-equipment" data-equipment="${kind}" data-slot="${kind === "kit" ? 4 : kind === "helmet" ? 2 : 1}"><b>${name}</b><img src="${assetUrl(`/icons/buy/${icon}.svg`)}" alt=""><span>Equipment</span><small></small></button></div>`,
     )
+    .toSpliced(2, 0, weaponCard(ZEUS))
     .join("");
   return `<div id="loadout" class="overlay hidden" data-layout="columns"><section class="dialog buy-dialog" aria-label="Buy menu"><header class="buy-header"><strong id="buy-money"></strong><span id="buy-rules"></span></header><div class="buy-body"><div class="buy-columns">${category("Equipment", "equipment", gear)}${category(
     "Pistols",

@@ -39,7 +39,7 @@
   z-index: 20;
   pointer-events: none;
 }
-#case-menu > canvas {
+#case-stage > canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -47,7 +47,13 @@
 }
 body:has(#skin-menu:not(.hidden)[data-case-view]) #menu > :is(.home-header, .home-content),
 #skin-menu[data-case-view]
-  :is(.inventory-sections, .inventory-toolbar, .inventory-search, .inventory-grid, #steam-account) {
+  :is(
+    .inventory-sections,
+    .inventory-toolbar,
+    .inventory-grid,
+    .inventory-suggested,
+    #steam-account
+  ) {
   visibility: hidden;
 }
 #case-stage {
@@ -56,7 +62,17 @@ body:has(#skin-menu:not(.hidden)[data-case-view]) #menu > :is(.home-header, .hom
   outline: none;
   touch-action: none;
 }
-#skin-menu[data-case-view="view"] #case-stage[data-case] {
+#case-flat {
+  position: absolute;
+  top: calc(120 * var(--menu-unit));
+  left: 50%;
+  width: calc(620 * var(--menu-unit));
+  transform: translateX(-50%);
+}
+#case-stage:not([data-case]) > #case-flat {
+  visibility: hidden;
+}
+#skin-menu[data-case-view="view"] #case-stage[data-case]:has(#case-flat[hidden]) {
   cursor: grab;
 }
 #skin-menu[data-case-view="view"] #case-stage[data-case]:active {

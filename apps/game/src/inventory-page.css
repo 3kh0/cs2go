@@ -50,6 +50,7 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
   justify-content: center;
   align-items: center;
   gap: calc(12 * var(--menu-unit));
+  padding-left: var(--social-rail);
   background: rgb(0 0 0 / 25%);
 }
 #skin-menu .inventory-sections button {
@@ -75,16 +76,26 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
   display: grid;
   place-items: center;
 }
-#skin-menu .inventory-search-toggle img {
+#skin-menu .inventory-search-toggle i {
   width: calc(24 * var(--menu-unit));
   height: calc(24 * var(--menu-unit));
+  background: #fff;
+  mask: var(--icon) center / contain no-repeat;
+}
+#skin-menu .inventory-search-toggle[aria-expanded="true"] i {
+  background: #82d8ff;
+}
+#skin-menu .inventory-search-toggle[aria-expanded="true"] ~ #inventory-everything:not(:hover) {
+  background: transparent;
+  color: rgb(255 255 255 / 65%);
 }
 
 /* filter, status and sort */
 #skin-menu .inventory-toolbar {
-  flex: 0 0 calc(42 * var(--menu-unit));
+  position: relative;
+  flex: 0 0 calc(48 * var(--menu-unit));
   display: flex;
-  align-items: end;
+  align-items: center;
   gap: calc(16 * var(--menu-unit));
   padding: 0 calc(16 * var(--menu-unit)) 0 calc(77 * var(--menu-unit));
   font: 400 calc(14 * var(--menu-unit)) / calc(38 * var(--menu-unit)) var(--stratum);
@@ -101,20 +112,40 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
 }
 #skin-menu .inventory-toolbar select {
   box-sizing: border-box;
+  justify-content: space-between;
   width: calc(170 * var(--menu-unit));
   height: calc(38 * var(--menu-unit));
-  padding: 0 calc(8 * var(--menu-unit));
-  background: rgb(0 0 0 / 20%);
+  padding: 0 calc(16 * var(--menu-unit)) 0 calc(8 * var(--menu-unit));
+  background: transparent;
   border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: calc(2 * var(--menu-unit));
-  color: #ddd;
+  border-radius: calc(3 * var(--menu-unit));
+  color: #fff;
   font: 700 calc(14 * var(--menu-unit)) var(--stratum);
+  text-transform: none;
 }
-#skin-menu .inventory-toolbar select:hover {
-  background: rgb(255 255 255 / 5%);
+#skin-menu .inventory-toolbar select:is(:hover, :open) {
+  background: rgb(0 0 0 / 20.5%);
+}
+#skin-menu .inventory-toolbar select::picker(select) {
+  position-area: block-end span-inline-end;
+  width: calc(150 * var(--menu-unit));
+  min-width: 0;
+  max-height: calc(226 * var(--menu-unit));
+  padding: calc(8 * var(--menu-unit)) 0;
+  background: #262626;
+  scrollbar-width: thin;
+}
+#skin-menu .inventory-toolbar label:not(.inventory-sort) select::picker(select) {
+  width: calc(210 * var(--menu-unit));
+  max-height: calc(480 * var(--menu-unit));
 }
 #skin-menu .inventory-toolbar select option {
-  background: #262626;
+  min-height: calc(35 * var(--menu-unit));
+  padding: 0 calc(16 * var(--menu-unit));
+  font: 400 calc(14 * var(--menu-unit)) var(--stratum);
+}
+#skin-menu .inventory-toolbar select option:hover {
+  background: #171717;
 }
 #skin-menu .inventory-toolbar [role="status"] {
   flex: 1;
@@ -122,8 +153,11 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#skin-menu .inventory-toolbar .inventory-sort {
+#skin-menu .inventory-toolbar > :is(.inventory-sort, .inventory-actions) {
   margin-left: auto;
+}
+#skin-menu .inventory-toolbar > .inventory-actions ~ .inventory-sort {
+  margin-left: 0;
 }
 #skin-menu :is(.inventory-actions, .steam-account-actions) {
   display: flex;
@@ -148,10 +182,20 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
   color: #fff;
 }
 #skin-menu .inventory-search {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: center;
-  padding-bottom: calc(10 * var(--menu-unit));
+  position: absolute;
+  left: calc(50% + var(--social-rail) / 2);
+  bottom: 0;
+  translate: -50% 0;
+}
+/* searching covers everything, so only the field and the sort order stay */
+#skin-menu
+  .inventory-toolbar:has(> .inventory-search:not([hidden]))
+  > :is(label:not(.inventory-search, .inventory-sort), [id$="-count"]),
+#skin-menu .inventory-toolbar:has(> .inventory-search:not([hidden])) .steam-account-actions {
+  display: none;
+}
+#skin-menu .inventory-toolbar:has(> .inventory-search:not([hidden])) > [role="status"] {
+  max-width: calc(50% - 349 * var(--menu-unit));
 }
 #skin-menu .inventory-search input {
   box-sizing: border-box;
@@ -174,6 +218,94 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
   color: #ddd;
   opacity: 1;
 }
+#skin-menu input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+  width: calc(16 * var(--menu-unit));
+  height: calc(16 * var(--menu-unit));
+  margin-left: calc(8 * var(--menu-unit));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m2 2 12 12M14 2 2 14'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0.7;
+  cursor: pointer;
+}
+#skin-menu input[type="search"]::-webkit-search-cancel-button:hover {
+  opacity: 1;
+}
+
+.inventory-suggested,
+#skin-menu [data-suggested] > .inventory-grid {
+  display: none;
+}
+#skin-menu [data-suggested] > .inventory-suggested {
+  flex: 1;
+  min-height: 0;
+  display: block;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  padding: calc(32 * var(--menu-unit)) 0 calc(32 * var(--menu-unit)) calc(64 * var(--menu-unit));
+  transform-origin: top;
+  transition:
+    transform 0.2s ease-in-out,
+    opacity 0.2s ease-in-out;
+}
+@starting-style {
+  #skin-menu [data-suggested] > .inventory-suggested {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #skin-menu [data-suggested] > .inventory-suggested {
+    transition: none;
+  }
+}
+#skin-menu .inventory-suggested h4 {
+  margin: 0 0 calc(20 * var(--menu-unit));
+  color: #ccc;
+  font: 500 calc(30 * var(--menu-unit)) / calc(38 * var(--menu-unit)) var(--stratum);
+}
+.inventory-suggested > div {
+  display: flex;
+  flex-wrap: wrap;
+}
+#skin-menu .inventory-suggested button {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(232 * var(--menu-unit));
+  min-width: 0;
+  margin: calc(8 * var(--menu-unit)) 0 calc(8 * var(--menu-unit)) calc(16 * var(--menu-unit));
+  padding: calc(16 * var(--menu-unit)) calc(16 * var(--menu-unit)) calc(9 * var(--menu-unit));
+  border: 0;
+  border-radius: calc(2 * var(--menu-unit));
+  background: rgb(61 61 61 / 30%);
+  color: #ccc;
+  text-align: left;
+  font: 500 calc(16 * var(--menu-unit)) / calc(20 * var(--menu-unit)) var(--stratum);
+  transition: filter 0.2s ease-in-out;
+}
+#skin-menu .inventory-suggested button:is(:hover, :focus-visible) {
+  filter: brightness(1.5);
+}
+.inventory-suggested button::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(6 * var(--menu-unit));
+  background: var(--item-rarity);
+}
+.inventory-suggested img {
+  display: block;
+  width: 100%;
+  height: calc(150 * var(--menu-unit));
+  margin-bottom: calc(16 * var(--menu-unit));
+  object-fit: contain;
+}
+.inventory-suggested span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* item tiles */
 #skin-menu .inventory-grid {
@@ -186,7 +318,7 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
   gap: 0;
   overflow: hidden auto;
   margin-right: calc(16 * var(--menu-unit));
-  padding: calc(8 * var(--menu-unit)) calc(8 * var(--menu-unit)) calc(16 * var(--menu-unit));
+  padding: calc(16 * var(--menu-unit)) calc(8 * var(--menu-unit));
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 25%) transparent;
   font: 400 calc(14 * var(--menu-unit)) var(--stratum);
@@ -367,7 +499,13 @@ body:has(#skin-menu:not(.hidden):is([data-inspect="true"], [data-music-inspect="
   #menu
   > :is(.home-header, .home-content),
 #skin-menu:is([data-inspect="true"], [data-music-inspect="true"])
-  :is(.inventory-sections, .inventory-toolbar, .inventory-search, .inventory-grid, #steam-account) {
+  :is(
+    .inventory-sections,
+    .inventory-toolbar,
+    .inventory-grid,
+    .inventory-suggested,
+    #steam-account
+  ) {
   visibility: hidden;
 }
 #skin-menu .inspect-panel {

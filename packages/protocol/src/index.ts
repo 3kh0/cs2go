@@ -3,8 +3,8 @@ export { SnapshotEncoder, SnapshotDecoder } from "./snapshot-codec";
 import { isKnife, WEAPON_COUNT } from "./armory";
 import { isMapId, type MapId } from "./maps";
 export { MAPS, MAP_IDS, isMapId, type MapId } from "./maps";
-export { isKnife, knifeDefinitions, WEAPON_COUNT } from "./armory";
-export const PROTOCOL_VERSION = 18;
+export { isKnife, knifeDefinitions, WEAPON_COUNT, ZEUS } from "./armory";
+export const PROTOCOL_VERSION = 19;
 export type DoorState = {
   id: string;
   angle: number;
@@ -186,6 +186,8 @@ export type PlayerState = Vec3 & {
   reserve: number;
   cooldown: number;
   reloadTime: number;
+  /** Seconds until an empty Zeus has its charge back. */
+  recharge?: number;
   respawnTime: number;
   spawn: number;
   kills: number;
@@ -297,6 +299,7 @@ export type RoundState = {
     tossed: boolean;
     appearance: WeaponAppearance;
     suppressed: boolean;
+    recharge?: number;
     yaw: number;
     age: number;
   })[];

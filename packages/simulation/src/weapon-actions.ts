@@ -1,9 +1,18 @@
 import actionData from "./data/weapon-actions.json";
+import zeus from "./data/zeus.json";
 import type { Input, PlayerState } from "@cs2go/protocol";
-import { isKnife, reloadMagazine, weapons, WEAPON_ANIMATION_RATE } from "./physics";
+import {
+  isKnife,
+  reloadMagazine,
+  weapons,
+  WEAPON_ANIMATION_RATE,
+  ZEUS,
+  ZEUS_RECHARGE,
+} from "./physics";
 import { knifeCooldown, REVOLVER_COCK_TIME } from "./melee";
 type Clip = { duration: number; markers: Record<string, number>; loopDuration: number };
-export const actionClips = actionData.weapons as Record<string, Clip>[];
+export const actionClips = [...actionData.weapons] as Record<string, Clip>[];
+actionClips[ZEUS] = zeus.actions;
 export function createWeaponActions() {
   return {
     inserted: false,
@@ -54,6 +63,14 @@ export function beginReload(player: PlayerState, state: WeaponActions) {
   state.shell = "intro";
   state.burst = state.charge = 0;
   player.reloadTime = w.reloadStyle === "shell" ? shellDuration(player, state) : w.reload;
+}
+/** Charges an owned Zeus back up, whatever is held. */
+export function rechargeZeus(player: PlayerState, dt: number) {
+  if (!player.recharge) return;
+  player.recharge = Math.max(0, player.recharge - dt);
+  if (player.recharge || !player.magazines[ZEUS]) return;
+  player.magazines[ZEUS].ammo = 1;
+  if (player.weapon === ZEUS) player.ammo = 1;
 }
 /** Ammo commits at the same imported marker as the viewmodel, independently of holstering. */
 export function advanceWeaponActions(
@@ -139,6 +156,7 @@ export function canTrigger(player: PlayerState, state: WeaponActions, input: Inp
 export function commitTrigger(player: PlayerState, state: WeaponActions, input: Input) {
   const w = weapons[player.weapon];
   if (!isKnife(player.weapon)) player.ammo--;
+  if (player.weapon === ZEUS) player.recharge = ZEUS_RECHARGE;
   const bursting = input.burst && (player.weapon === 7 || player.weapon === 19);
   const continuing = state.burst > 0;
   state.burst = continuing ? state.burst - 1 : bursting ? Math.min(2, player.ammo) : 0;

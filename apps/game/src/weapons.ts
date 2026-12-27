@@ -266,6 +266,7 @@ export type GunPose = {
   gloveChoice?: GloveChoice;
   gloveTeam?: Team;
   gloveAgent?: string;
+  charge?: number;
   suppressed?: boolean;
   suppressorAction?: "silencer_attach" | "silencer_detach" | null;
   suppressorProgress?: number;

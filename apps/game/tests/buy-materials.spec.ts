@@ -50,7 +50,7 @@ test("every firearm preview renders a lit surface instead of a black silhouette"
         await page.screenshot({ path: `artifacts/buy-material-${id}.png` });
     }
   }
-  expect(checked.size).toBe(34);
+  expect(checked.size).toBe(35);
   await test.info().attach("firearm-surface-measurements", {
     body: JSON.stringify(measurements, null, 2),
     contentType: "application/json",
