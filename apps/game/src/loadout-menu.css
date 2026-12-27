@@ -1,15 +1,18 @@
 /* The social rail and top navigation reserve their own space on every menu page. */
 body:has(#loadout-editor),
-body:has(#skin-menu:not(.hidden)) {
+body:has(#skin-menu:not(.hidden)),
+body:has(#news-menu:not(.hidden)) {
   --menu-header: calc(64 * var(--menu-unit));
   --social-rail: calc(64 * var(--menu-unit));
 }
 body:has(#loadout-editor) #menu > .home-header,
-body:has(#skin-menu:not(.hidden)) #menu > .home-header {
+body:has(#skin-menu:not(.hidden)) #menu > .home-header,
+body:has(#news-menu:not(.hidden)) #menu > .home-header {
   z-index: 40;
 }
 body:has(#loadout-editor) .home-social,
-body:has(#skin-menu:not(.hidden)) .home-social {
+body:has(#skin-menu:not(.hidden)) .home-social,
+body:has(#news-menu:not(.hidden)) .home-social {
   position: fixed;
   top: var(--menu-header);
   bottom: 0;
@@ -21,6 +24,8 @@ body:has(#skin-menu:not(.hidden)) .home-social {
 }
 body:has(#loadout-editor) :is(.home-cards, .home-profile, #home-scenery-button, #home-scenery),
 body:has(#skin-menu:not(.hidden))
+  :is(.home-cards, .home-profile, #home-scenery-button, #home-scenery),
+body:has(#news-menu:not(.hidden))
   :is(.home-cards, .home-profile, #home-scenery-button, #home-scenery) {
   visibility: hidden !important;
 }

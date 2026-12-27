@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { createNewsHandler } from "./news-feed.mjs";
 import { createSteamHandler } from "./steam-auth.mjs";
 
 /** Serve the built client tree and same-origin Steam endpoint. */
@@ -14,6 +15,7 @@ export async function startClientServer({
     files.set(`/${path}`, Bun.file(resolve(directory, path)));
   if (!files.has("/index.html")) throw new Error("Build the client before starting its server.");
   const steam = createSteamHandler({ origin: steamOrigin, secret });
+  const news = createNewsHandler();
   return Bun.serve({
     port,
     hostname,
@@ -24,6 +26,7 @@ export async function startClientServer({
         const target = steamOrigin ? new URL(url.pathname + url.search, steamOrigin) : url;
         return steam(new Request(target, request));
       }
+      if (url.pathname === "/api/news") return news(request);
       if (request.method !== "GET" && request.method !== "HEAD")
         return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
       if (url.pathname === "/healthz") return Response.json({ ok: true });

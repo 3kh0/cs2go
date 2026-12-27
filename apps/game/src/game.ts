@@ -1199,7 +1199,8 @@ export class Game {
       if (this.matchLoading || this.chat.open) return;
       if (
         !el("settings").classList.contains("hidden") ||
-        document.getElementById("skin-menu")?.classList.contains("hidden") === false
+        document.getElementById("skin-menu")?.classList.contains("hidden") === false ||
+        document.getElementById("news-menu")?.classList.contains("hidden") === false
       )
         return;
       const code = canonicalKey(e.code, this.settings.bindings);
@@ -1992,7 +1993,8 @@ export class Game {
     this.deathmatchAwardUntil = 0;
     this.primary = null;
     this.dead = 0;
-    for (const id of ["menu", "pause", "loadout", "settings", "skin-menu"]) toggle(id, false);
+    for (const id of ["menu", "pause", "loadout", "settings", "skin-menu", "news-menu"])
+      toggle(id, false);
     toggle("hud", true);
     el("killfeed").replaceChildren();
     this.magazines = weapons.map((w) => ({ ammo: w.mag, reserve: w.reserve }));
@@ -2030,7 +2032,8 @@ export class Game {
     this.setScope(0);
     this.rescope = 0;
     if (document.pointerLockElement === this.canvas) document.exitPointerLock();
-    for (const id of ["hud", "pause", "settings", "loadout", "skin-menu"]) toggle(id, false);
+    for (const id of ["hud", "pause", "settings", "loadout", "skin-menu", "news-menu"])
+      toggle(id, false);
     toggle("menu", true);
     this.soundscape.playMusic("menu");
     this.bots.forEach((b) => (b.group.visible = false));

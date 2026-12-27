@@ -58,6 +58,22 @@ test("native homepage presents both agents, local navigation and a working match
   await page.route(listingUrl, (route) =>
     route.fulfill({ json: { version: PROTOCOL_VERSION, lobbies: [] } }),
   );
+  await page.route("**/api/news", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            gid: "687524885344290673",
+            date: "2026-12-16",
+            title: "FURIA, Champions of Singapore",
+            description: "Major Grand Finals recap.",
+            image: null,
+            link: "https://www.counter-strike.net/newsentry/687524885344290673",
+          },
+        ],
+      },
+    }),
+  );
   const errors: string[] = [],
     external: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -122,9 +138,13 @@ test("native homepage presents both agents, local navigation and a working match
   await page.locator("#home-panel-close").click();
   await expect(page.locator("#store-button")).toBeFocused();
   await page.locator("#news-button").click();
-  await expect(page.locator("#home-panel-title")).toHaveText("News unavailable");
+  await expect(page.locator("#news-menu")).toBeVisible();
+  await expect(page.locator("#news-list .news-entry").first()).toHaveAttribute(
+    "href",
+    "https://www.counter-strike.net/newsentry/687524885344290673",
+  );
   await page.keyboard.press("Escape");
-  await expect(page.locator("#home-panel")).toBeHidden();
+  await expect(page.locator("#news-menu")).toBeHidden();
   await expect(page.locator("#news-button")).toBeFocused();
   await page.locator("#home-scenery-button").click();
   await expect(page.locator("#home-showcase-agent")).toHaveCount(0);

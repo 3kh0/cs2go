@@ -62,7 +62,7 @@ try:
         assert request("/api/steam?action=sync", method="POST", headers={"Origin": "https://game.example"}).status == 401
         login = request("/api/steam?action=session", headers={"X-Forwarded-Host": "attacker.example"})
         assert login.status == 200
-        for path in ("/client-server.mjs", "/steam-auth.mjs", "/.env", "/%2e%2e/server.js", "/missing.js"):
+        for path in ("/client-server.mjs", "/news-feed.mjs", "/steam-auth.mjs", "/.env", "/%2e%2e/server.js", "/missing.js"):
             assert request(path).status == 404, path
         assert request("/", method="POST").status == 405
     else:

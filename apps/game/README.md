@@ -13,7 +13,7 @@ Set these runtime environment variables in Coolify for Steam login:
 - `STEAM_ORIGIN=https://cs2go.3kh0.net`
 - `STEAM_SESSION_SECRET`: a stable secret of at least 32 characters. Preserve the existing value during migration to retain signed sessions.
 
-The Bun server serves `/api/steam`, static files, and `/healthz`. Hashed bundles receive immutable caching; HTML and the service worker require revalidation.
+The Bun server serves `/api/steam`, `/api/news`, static files, and `/healthz`. Hashed bundles receive immutable caching; HTML and the service worker require revalidation.
 
 The generated service worker embeds the original built homepage for offline use. Online navigation stays network-first, so Cloudflare can inject per-request markup without breaking installation or changing the offline document. Bundles and assets still require matching revision hashes before they are cached. `bun run --cwd apps/game test:startup service-worker.spec.ts` exercises modified online HTML, cache reuse, offline navigation, and rejection of corrupted bundles in Chromium.
 
@@ -50,6 +50,10 @@ Every value above comes from the convar dump pinned in `packages/simulation/READ
 The tabs, section titles, row names and measurements follow CS2 1.42.0.1's `panorama/layout/settings/*.vxml` and `panorama/scripts/settingsmenu*.vts`. `src/settings-rows.ts` builds the rows from a list and binds them to `game.settings`; `src/settings-tabs.ts` holds the lists. As in CS2, the crosshair page has a preview over map screenshots and the viewmodel has none.
 
 These parts are ours. Browser and performance controls (render scale, occlusion culling, startup CPU use, GPU help) sit in Video. Field of View, the viewmodel sliders, Auto Bunnyhop and Play As sit in Game. The page background is the Play menu's `rgba(20, 20, 20, 0.4)`; CS2's own settings page is darker, at 75% black. The Classic viewmodel position (68, 2.5, 0, -1.5) was entered from memory and is not checked against a CS2 file. Follow Recoil, sniper sight width, the grenade line-up crosshair, Telemetry and the New tab are not implemented.
+
+## News menu
+
+The News page (`src/news-menu.ts`, `src/news-menu.css`) follows CS2 1.42.0.2's `panorama/layout/mainmenu_news.vxml` and `panorama/styles/mainmenu_news.vcss`. `news-feed.mjs` serves `/api/news` (in Vite dev/preview and `client-server.mjs`), fetching Steam's `store.steampowered.com/events/ajaxgetpartnereventspageable/` feed for app 730, skipping patch-note entries (`event_type === 12`) as `client.dll` (`CUiComponent_Blog`) does, proxying validated `clan.fastly.steamstatic.com` capsule images on the same origin, and linking each card to `https://www.counter-strike.net/newsentry/<gid>`.
 
 ## Homepage scenery
 

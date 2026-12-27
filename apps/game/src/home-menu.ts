@@ -93,13 +93,15 @@ export function setupHomeMenu(game: Game) {
       ? "inventory-button"
       : visible("skin-menu")
         ? "skins-button"
-        : visible("settings")
-          ? "settings-button"
-          : visible("home-panel")
-            ? el("menu").dataset.navPopup
-            : el("menu").dataset.page === "play"
-              ? "home-play"
-              : "home-button";
+        : visible("news-menu")
+          ? "news-button"
+          : visible("settings")
+            ? "settings-button"
+            : visible("home-panel")
+              ? el("menu").dataset.navPopup
+              : el("menu").dataset.page === "play"
+                ? "home-play"
+                : "home-button";
     navButtons.forEach((button) => {
       if (button.id === active) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
@@ -114,11 +116,13 @@ export function setupHomeMenu(game: Game) {
           ? document.getElementById("loadout-editor")
           : active === "skins-button"
             ? document.querySelector<HTMLElement>("#skin-menu:not(.hidden)")
-            : active === "settings-button"
-              ? document.getElementById("settings")
-              : active === "home-play"
-                ? document.querySelector<HTMLElement>(".home-match-card")
-                : null;
+            : active === "news-button"
+              ? document.getElementById("news-menu")
+              : active === "settings-button"
+                ? document.getElementById("settings")
+                : active === "home-play"
+                  ? document.querySelector<HTMLElement>(".home-match-card")
+                  : null;
       if (page && !reducedMotion.matches) {
         // Native mainmenu-content enters from -100% over .25 s; switching
         // existing tabs uses the child's .25 s opacity transition.
@@ -153,13 +157,13 @@ export function setupHomeMenu(game: Game) {
   const navigationObserver = new MutationObserver((records) => {
     for (const record of records)
       for (const node of record.addedNodes)
-        if (node instanceof HTMLElement && node.id === "skin-menu")
+        if (node instanceof HTMLElement && (node.id === "skin-menu" || node.id === "news-menu"))
           navigationObserver.observe(node, { attributes: true, attributeFilter: ["class"] });
     syncNavigation();
   });
   navigationObserver.observe(document.body, { childList: true });
   navigationObserver.observe(el("app"), { childList: true });
-  for (const id of ["menu", "skin-menu", "settings", "home-panel"]) {
+  for (const id of ["menu", "skin-menu", "news-menu", "settings", "home-panel"]) {
     const node = document.getElementById(id);
     if (node)
       navigationObserver.observe(node, {
@@ -236,8 +240,6 @@ export function setupHomeMenu(game: Game) {
   el("store-button").onclick = () => {
     show("Store unavailable", `<p>The Store is not available in this version.</p>`);
   };
-  el("news-button").onclick = () =>
-    show("News unavailable", `<p>News is not available in this version.</p>`);
   el("watch-button").onclick = () =>
     show(
       "WATCH",

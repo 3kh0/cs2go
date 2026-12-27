@@ -23,6 +23,7 @@ import { validRoom, isMapId, isMatchMode, MAPS, type MapId } from "@cs2go/protoc
 import { prepareTeamSelector } from "./team-select";
 import { openMatchLoading } from "./match-loading";
 import { setupSteamAccount } from "./steam-account";
+import { setupNewsMenu } from "./news-menu";
 import { startIntro } from "./intro";
 import { startAssetCache } from "./asset-cache";
 import { setupPublicLobbies } from "./public-lobbies";
@@ -77,13 +78,14 @@ const cosmeticMenu = setupCosmeticMenu(game);
 setupMusicKitMenu(game, () => cosmeticMenu.close());
 setupCaseMenu(game, skinMenu);
 setupSteamAccount();
+setupNewsMenu();
 // Panorama navigation switches full pages; it must not stack their overlays.
 document.addEventListener(
   "click",
   (event) => {
     if (!(event.target instanceof Element) || !event.target.closest(".home-header button")) return;
     game.groundInventory.closeLoadout();
-    for (const id of ["skin-menu", "settings", "home-panel"])
+    for (const id of ["skin-menu", "news-menu", "settings", "home-panel"])
       document.getElementById(id)?.classList.add("hidden");
   },
   true,

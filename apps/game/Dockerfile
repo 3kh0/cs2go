@@ -24,7 +24,7 @@ LABEL org.opencontainers.image.source=https://github.com/3kh0/cs2go \
       org.opencontainers.image.description="CS2GO browser client and Steam endpoint, served by Bun"
 ENV NODE_ENV=production PORT=3000
 COPY --from=build --chown=65532:65532 /app/apps/game/dist ./dist
-COPY --chown=65532:65532 apps/game/client-server.mjs apps/game/steam-auth.mjs apps/game/steam-inventory-data.mjs ./
+COPY --chown=65532:65532 apps/game/client-server.mjs apps/game/news-feed.mjs apps/game/steam-auth.mjs apps/game/steam-inventory-data.mjs ./
 USER 65532:65532
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
