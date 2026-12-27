@@ -309,7 +309,7 @@ async function prepareMatchSelection(
   }
 }
 
-// Persistent lobbies rotate maps after each match: load the new map and rejoin
+// Online lobbies move to the voted map after each match: load it and rejoin
 // the same PIN on the same side without reopening team selection.
 window.addEventListener("cs2go-map-change", (event) => {
   const detail = (event as CustomEvent<MapChangeDetail>).detail;

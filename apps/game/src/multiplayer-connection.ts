@@ -16,6 +16,7 @@ import {
   type Team,
   type ChatChannel,
   type LobbyVisibility,
+  type MapId,
 } from "@cs2go/protocol";
 import { movePlayer } from "@cs2go/simulation/movement";
 import type { DustMap } from "@cs2go/simulation/dust-map";
@@ -306,6 +307,11 @@ export class MatchConnection {
     if (this.reconnecting || !this.local || this.socket.readyState !== WebSocket.OPEN) return false;
     this.stopInput();
     this.socket.send(JSON.stringify({ type: "team", team }));
+    return true;
+  }
+  vote(map: MapId) {
+    if (this.reconnecting || this.socket.readyState !== WebSocket.OPEN) return false;
+    this.socket.send(JSON.stringify({ type: "vote", map }));
     return true;
   }
   sendChat(channel: ChatChannel, text: string) {

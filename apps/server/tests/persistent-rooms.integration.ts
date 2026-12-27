@@ -28,6 +28,7 @@ const app = startServer({
   origins: [allowed],
   persistentModes: ["casual", "deathmatch"],
   rotationDelay: 0.2,
+  voteResultDelay: 0.1,
   random: () => 0,
   botFill: { casual: 4 },
 });

@@ -40,6 +40,15 @@ test("native imported maps are available to matchmaking", () => {
   for (const id of MAP_IDS) expect(isMapId(id)).toBe(true);
 });
 
+test("votes name a known map and carry nothing else", () => {
+  expect(parseClientMessage(JSON.stringify({ type: "vote", map: "nuke", player: "x" }))).toEqual({
+    type: "vote",
+    map: "nuke",
+  });
+  for (const map of ["de_nuke", "__proto__", 3, undefined])
+    expect(parseClientMessage(JSON.stringify({ type: "vote", map }))).toBeNull();
+});
+
 test("chat accepts bounded text and channels without trusting supplied identity", () => {
   expect(
     parseClientMessage(

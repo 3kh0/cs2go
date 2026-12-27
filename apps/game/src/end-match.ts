@@ -1,4 +1,4 @@
-import { MAPS, MAP_IDS, type MapId } from "@cs2go/protocol";
+import { MAPS, MAP_IDS, type MapId, type MapVote } from "@cs2go/protocol";
 import { assetUrl } from "./asset-url";
 import { loadAudioFile } from "./audio-bank";
 import { prepareEndMatchLineup, type LineupPlayer } from "./end-match-lineup";
@@ -19,8 +19,8 @@ export type EndMatchResult = {
   map: MapId;
   players: EndMatchPlayer[];
   damageKnown: boolean;
-  /** Offline matches choose the next map here; online lobbies rotate on the server. */
-  vote: boolean;
+  /** The server counts online votes and moves the lobby; offline the player decides. */
+  online: boolean;
 };
 const WIN_SECONDS = 5;
 const VOTE_SECONDS = 20;
@@ -133,9 +133,8 @@ export function openEndMatch(game: Game, result: EndMatchResult, onNextMap: (map
   score.replaceChildren();
   if (result.score) score.append(node("b", "", String(result.score[0])), ` - ${result.score[1]}`);
   find(".eom-score").hidden = !result.score;
-  find<HTMLElement>('.eom-tabs [data-panel="vote"]').hidden = !result.vote;
   find<HTMLElement>('.eom-tabs [data-panel="win"]').hidden = deathmatch;
-  find("#again").hidden = !result.vote;
+  find("#again").hidden = result.online;
   find(".eom-timer").hidden = true;
   const progress = find(".eom-progress");
   progress.getAnimations().forEach((animation) => animation.cancel());
@@ -185,24 +184,44 @@ export function openEndMatch(game: Game, result: EndMatchResult, onNextMap: (map
   };
 
   let advance: ReturnType<typeof setInterval> | undefined;
+  let voteReady = false;
+  let vote: MapVote | undefined = result.online
+    ? undefined
+    : { maps: [...MAP_IDS], votes: {}, remaining: VOTE_SECONDS };
+  let voteEnds = 0;
+  const maps = find(".eom-maps");
+  maps.replaceChildren();
+  const renderVote = () => {
+    for (const button of maps.querySelectorAll<HTMLButtonElement>("button")) {
+      const map = button.dataset.voteMap as MapId;
+      button.querySelector(".eom-votes")!.textContent = String(vote!.votes[map] || "");
+      button.setAttribute("aria-pressed", String(vote!.choice === map));
+      button.disabled = !!vote!.winner;
+      button.classList.toggle("winner", vote!.winner === map);
+    }
+  };
+  const decideOffline = (map: MapId) => {
+    vote!.winner = map;
+    renderVote();
+    void wait(2).then(() => {
+      if (!closed) onNextMap(map);
+    });
+  };
+  const castVote = (map: MapId) => {
+    if (vote!.choice || vote!.winner) return;
+    if (result.online && !game.network?.connection.vote(map)) return;
+    vote!.choice = map;
+    sound("vote-select");
+    if (result.online) return renderVote();
+    vote!.votes[map] = 1;
+    decideOffline(map);
+  };
   const openVote = () => {
-    showPanel("vote", VOTE_SECONDS);
+    if (!result.online) voteEnds = performance.now() + VOTE_SECONDS * 1000;
+    showPanel("vote", Math.max(0, (voteEnds - performance.now()) / 1000));
     sound("vote-open");
-    const maps = find(".eom-maps");
-    let decided: MapId | undefined;
-    const decide = (map: MapId) => {
-      if (decided) return;
-      decided = map;
-      for (const button of maps.querySelectorAll<HTMLButtonElement>("button")) {
-        button.disabled = true;
-        button.classList.toggle("winner", button.dataset.voteMap === map);
-      }
-      void wait(2).then(() => {
-        if (!closed) onNextMap(map);
-      });
-    };
     maps.replaceChildren(
-      ...MAP_IDS.map((map) => {
+      ...vote!.maps.map((map) => {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.voteMap = map;
@@ -213,23 +232,19 @@ export function openEndMatch(game: Game, result: EndMatchResult, onNextMap: (map
           node("i", "eom-check"),
           node("b", "", MAPS[map].name),
         );
-        button.onclick = () => {
-          button.setAttribute("aria-pressed", "true");
-          button.querySelector(".eom-votes")!.textContent = "1";
-          sound("vote-select");
-          decide(map);
-        };
+        button.onclick = () => castVote(map);
         return button;
       }),
     );
+    renderVote();
     find(".eom-timer").hidden = false;
-    const ends = performance.now() + VOTE_SECONDS * 1000;
     const tick = () => {
-      const left = Math.max(0, Math.ceil((ends - performance.now()) / 1000));
+      const left = Math.max(0, Math.ceil((voteEnds - performance.now()) / 1000));
       find(".eom-timer strong").textContent = `0:${String(left).padStart(2, "0")}`;
-      if (left || decided) return;
+      if (left) return;
       clearInterval(advance);
-      decide(MAP_IDS[Math.floor(Math.random() * MAP_IDS.length)]);
+      if (!result.online && !vote!.winner)
+        decideOffline(MAP_IDS[Math.floor(Math.random() * MAP_IDS.length)]);
     };
     tick();
     advance = setInterval(tick, 200);
@@ -277,10 +292,19 @@ export function openEndMatch(game: Game, result: EndMatchResult, onNextMap: (map
       await wait(WIN_SECONDS);
     } else await wait(shown.length * 0.5 + 2);
     if (closed) return;
-    if (result.vote) openVote();
+    voteReady = true;
+    if (vote) openVote();
   })();
 
   return {
+    updateVote(next: MapVote) {
+      if (closed) return;
+      const opened = voteReady && !vote;
+      vote = next;
+      voteEnds = performance.now() + next.remaining * 1000;
+      if (opened) openVote();
+      else renderVote();
+    },
     close() {
       if (closed) return;
       closed = true;

@@ -34,9 +34,12 @@ import {
 
 type Room = Match & {
   visibility: LobbyVisibility;
-  /** Server-owned: never removed, reset when empty, rotates map after a match. */
+  /** Server-owned: never removed, reset when empty. */
   persistent: boolean;
   finishedFor: number;
+  vote?: { choices: Map<string, MapId>; winner?: MapId; rotateAt: number };
+  /** Seconds a rotated player lobby has waited for its players to return. */
+  emptyFor: number;
   bots: BotRoster;
   /** Total players (people plus bots) the server keeps in the room. */
   botFill: number;
@@ -74,8 +77,10 @@ export type ServerOptions = {
   onTick?: (milliseconds: number) => void;
   /** Modes that always have one public room available. */
   persistentModes?: MatchMode[];
-  /** Seconds a finished persistent match shows its result before rotating. */
+  /** Seconds a finished match shows its result and takes votes for the next map. */
   rotationDelay?: number;
+  /** Seconds the winning map is shown before the room moves to it. */
+  voteResultDelay?: number;
   random?: () => number;
   /** Persistent rooms are topped up with bots to this many players per mode. */
   botFill?: Partial<Record<MatchMode, number>>;
@@ -85,6 +90,8 @@ const humans = (room: Match) => {
   for (const player of room.players.values()) if (!player.bot) count++;
   return count;
 };
+/** How long a rotated player lobby keeps its PIN while its players load the map. */
+const REJOIN_SECONDS = 120;
 const PERSISTENT_NAMES: Record<MatchMode, string> = {
   casual: "Casual",
   competitive: "Competitive",
@@ -119,7 +126,8 @@ export function startServer(options: ServerOptions) {
   let nextRoomLabel = 1;
   const log = (message: string) => options.log?.(message);
   const random = options.random ?? Math.random;
-  const rotationDelay = options.rotationDelay ?? 15;
+  const rotationDelay = options.rotationDelay ?? 28;
+  const voteResultDelay = options.voteResultDelay ?? 2;
   function newCode() {
     const start = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
     for (let offset = 0; offset < 1000000; offset++) {
@@ -141,6 +149,7 @@ export function startServer(options: ServerOptions) {
       visibility,
       persistent,
       finishedFor: 0,
+      emptyFor: 0,
       bots: new Map(),
       botFill: persistent ? (options.botFill?.[mode] ?? 0) : 0,
       name,
@@ -159,7 +168,13 @@ export function startServer(options: ServerOptions) {
   function resetRoom(room: Room, match: Match) {
     for (const [token, saved] of detached)
       if (saved.connection.room === room) detached.delete(token);
-    Object.assign(room, match, { events: [], finishedFor: 0, bots: new Map() });
+    Object.assign(room, match, {
+      events: [],
+      finishedFor: 0,
+      emptyFor: 0,
+      vote: undefined,
+      bots: new Map(),
+    });
     encoders.delete(room);
   }
   const navigations = new Map<MapId, BotNavigation | undefined>();
@@ -193,11 +208,55 @@ export function startServer(options: ServerOptions) {
     for (const [key, value] of rooms) if (value === room) return key;
     return "";
   }
-  /** Pick a different random map, then ask every peer to reload and rejoin. */
-  function rotateRoom(room: Room) {
+  function sendVote(room: Room, socket: ServerWebSocket<Connection>) {
+    if (!room.vote) return;
+    const votes: Partial<Record<MapId, number>> = {};
+    for (const map of room.vote.choices.values()) votes[map] = (votes[map] ?? 0) + 1;
+    send(socket, {
+      type: "map-vote",
+      maps: [...maps.keys()],
+      votes,
+      remaining: Math.max(
+        0,
+        (room.vote.winner ? room.vote.rotateAt : rotationDelay) - room.finishedFor,
+      ),
+      choice: room.vote.choices.get(socket.data.id),
+      winner: room.vote.winner,
+    });
+  }
+  function broadcastVote(room: Room) {
+    for (const socket of room.connections) sendVote(room, socket);
+  }
+  function decideVote(room: Room) {
+    const pick = (ids: MapId[]): MapId | undefined => ids[Math.floor(random() * ids.length)];
     const current = room.map.id ?? defaultMap;
-    const choices = [...maps.keys()].filter((id) => id !== current);
-    let next = choices.length ? choices[Math.floor(random() * choices.length)] : current;
+    const counts = new Map<MapId, number>();
+    for (const map of room.vote!.choices.values()) counts.set(map, (counts.get(map) ?? 0) + 1);
+    const most = Math.max(...counts.values());
+    return (
+      pick([...counts].filter(([, count]) => count === most).map(([map]) => map)) ??
+      pick([...maps.keys()].filter((map) => map !== current)) ??
+      current
+    );
+  }
+  function stepVote(room: Room, elapsed: number) {
+    room.finishedFor += elapsed;
+    if (!room.vote) {
+      room.vote = { choices: new Map(), rotateAt: Infinity };
+      broadcastVote(room);
+    }
+    const { vote } = room;
+    if (vote.winner) {
+      if (room.finishedFor >= vote.rotateAt) rotateRoom(room, vote.winner);
+    } else if (room.finishedFor >= rotationDelay || vote.choices.size >= humans(room)) {
+      vote.winner = decideVote(room);
+      vote.rotateAt = room.finishedFor + voteResultDelay;
+      broadcastVote(room);
+    }
+  }
+  /** Load the next map, then ask every peer to reload and rejoin. */
+  function rotateRoom(room: Room, next: MapId) {
+    const current = room.map.id ?? defaultMap;
     let match: Match;
     try {
       match = createMatch(room.state.mode, maps.get(next)!);
@@ -235,6 +294,11 @@ export function startServer(options: ServerOptions) {
       rooms.delete(code);
       log(`Room #${roomLabels.get(room)} removed - empty`);
     }
+  }
+  function removePlayer(room: Room, id: string) {
+    leaveMatch(room, id);
+    if (room.vote?.choices.delete(id)) broadcastVote(room);
+    releaseEmptyRoom(room);
   }
   const clientLabel = (socket: ServerWebSocket<Connection>) => socket.data.id.slice(0, 8);
   const headers = (origin: string) => ({
@@ -477,6 +541,7 @@ export function startServer(options: ServerOptions) {
             map: room.map.id ?? "dust2",
             mode: room.state.mode,
           });
+          sendVote(room, socket);
         } else if (!connection.room) return reject(socket, "Join a room first");
         else if (message.type === "team") {
           const player = connection.room.players.get(connection.id)!;
@@ -491,6 +556,17 @@ export function startServer(options: ServerOptions) {
               error ??
               `Joined ${player.team === "ct" ? "Counter-Terrorists" : "Terrorists"}.${player.waiting ? " You will spawn next round." : ""}`,
           });
+        } else if (message.type === "vote") {
+          const { room } = connection;
+          if (
+            room.vote &&
+            !room.vote.winner &&
+            !room.vote.choices.has(connection.id) &&
+            maps.has(message.map)
+          ) {
+            room.vote.choices.set(connection.id, message.map);
+            broadcastVote(room);
+          }
         } else if (message.type === "configure")
           configurePlayer(
             connection.room,
@@ -553,8 +629,7 @@ export function startServer(options: ServerOptions) {
           log(`Client ${clientLabel(socket)} awaiting reconnect (20s)`);
           return;
         }
-        leaveMatch(room, socket.data.id);
-        releaseEmptyRoom(room);
+        removePlayer(room, socket.data.id);
       },
     },
   });
@@ -576,12 +651,14 @@ export function startServer(options: ServerOptions) {
       if (saved.expires > now) continue;
       detached.delete(token);
       const room = saved.connection.room!;
-      leaveMatch(room, saved.connection.id);
-      releaseEmptyRoom(room);
+      removePlayer(room, saved.connection.id);
     }
+    const elapsed = (now - previousNow) / 1000;
     for (const room of rooms.values())
-      if (room.persistent && room.state.phase === "finished" && humans(room))
-        if ((room.finishedFor += now - previousNow) / 1000 >= rotationDelay) rotateRoom(room);
+      if (humans(room)) {
+        if (room.state.phase === "finished") stepVote(room, elapsed);
+      } else if (!room.persistent && (room.emptyFor += elapsed) >= REJOIN_SECONDS)
+        releaseEmptyRoom(room);
     let catchup = 0;
     while (accumulator >= STEP && catchup++ < 32) {
       const started = options.onTick ? performance.now() : 0;

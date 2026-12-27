@@ -253,6 +253,10 @@ const control = Bun.serve({
       room.state.phase = "live";
       room.state.remaining = 0.001;
     }
+    if (command.op === "finish") {
+      room.state.scores = { ct: 8, t: 3 };
+      room.state.phase = "finished";
+    }
     if (command.op === "reset") {
       room.state.pause = 0.001;
     }

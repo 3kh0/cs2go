@@ -12,6 +12,7 @@ import {
   type DoorState,
   type MatchMode,
   type MapId,
+  type MapVote,
   type ServerMessage,
   type PlayerState,
 } from "@cs2go/protocol";
@@ -67,6 +68,7 @@ export class MultiplayerMatch {
   private health = 100;
   private beep = 0;
   private finished = false;
+  mapVote?: MapVote;
   private wasReconnecting = false;
   private readonly footstepStride = new FootstepStride();
   private spectatingView = false;
@@ -283,6 +285,11 @@ export class MultiplayerMatch {
     }
     if (message.type === "error") {
       this.game.notices.showAlert(message.message);
+      return;
+    }
+    if (message.type === "map-vote") {
+      this.mapVote = message;
+      this.game.endMatch?.updateVote(message);
       return;
     }
     if (message.type === "map-change") {

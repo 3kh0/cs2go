@@ -4,7 +4,7 @@ import { isKnife, WEAPON_COUNT } from "./armory";
 import { isMapId, type MapId } from "./maps";
 export { MAPS, MAP_IDS, isMapId, type MapId } from "./maps";
 export { isKnife, knifeDefinitions, WEAPON_COUNT } from "./armory";
-export const PROTOCOL_VERSION = 17;
+export const PROTOCOL_VERSION = 18;
 export type DoorState = {
   id: string;
   angle: number;
@@ -24,7 +24,7 @@ export type PublicLobby = {
   capacity: number;
   teams: Record<Team, number>;
   phase: RoundState["phase"];
-  /** Server-owned rooms that always exist and rotate maps between matches. */
+  /** Server-owned rooms that always exist. */
   persistent?: boolean;
   /** Server bots currently filling the room; not included in `players`. */
   bots?: number;
@@ -327,6 +327,15 @@ export type RoundState = {
     planter: string | null;
   };
 };
+export type MapVote = {
+  maps: MapId[];
+  votes: Partial<Record<MapId, number>>;
+  /** Seconds until the vote closes or, with a winner, until the room moves. */
+  remaining: number;
+  /** The receiving player's own vote. */
+  choice?: MapId;
+  winner?: MapId;
+};
 export type ServerMessage =
   | ChatMessage
   | { type: "chat-status"; message: string }
@@ -348,11 +357,13 @@ export type ServerMessage =
       round: RoundState;
     }
   | { type: "pong"; time: number }
+  | ({ type: "map-vote" } & MapVote)
   /** The room moved to another map. Reload it and rejoin the same room. */
   | { type: "map-change"; map: MapId; room: string }
   | { type: "error"; message: string };
 export type ClientMessage =
   | { type: "team"; team: Team }
+  | { type: "vote"; map: MapId }
   | { type: "chat"; channel: ChatChannel; text: string }
   | {
       type: "join";
@@ -480,6 +491,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   }
   if (value.type === "team")
     return value.team === "ct" || value.team === "t" ? { type: "team", team: value.team } : null;
+  if (value.type === "vote") return isMapId(value.map) ? { type: "vote", map: value.map } : null;
   if (value.type === "chat") {
     if (
       (value.channel !== "team" && value.channel !== "all") ||

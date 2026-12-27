@@ -36,7 +36,13 @@ A failure requesting one server deployment does not cancel the other. A successf
 
 - Created at startup on a random loaded map, listed publicly even when empty, and never deleted.
 - Bots join only while at least one person is in the room. A person joining a full team takes a bot's seat; bots leave when the last person does, and the room resets on the same map.
-- When a match finishes, the result shows for 15 seconds. The room then switches to a different random map, keeps its PIN, and sends `map-change`. Clients reload that map and rejoin on the same side. A client that joins with a stale map is redirected the same way.
+- A client that joins with a stale map gets `map-change` and is redirected to the current one.
+
+## Map vote
+
+- Every online room, persistent or player-made, takes votes for the next map for 28 seconds after a match finishes. Clients send `vote`, one per player, and the server answers with `map-vote`: the counts, the time left and, once decided, the winner.
+- The vote closes early when every person has voted. The most votes win, a tie is broken at random, and with no votes the room moves to a different random map.
+- The winner shows for 2 seconds. The room then switches map, keeps its PIN, and sends `map-change`. Clients reload that map and rejoin on the same side. A player-made room is deleted if nobody returns within 2 minutes.
 
 ## Online deathmatch
 

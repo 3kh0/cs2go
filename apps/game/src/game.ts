@@ -3967,6 +3967,7 @@ export class Game {
     this.scoreboard();
     this.endMatch?.close();
     this.endMatch = openEndMatch(this, this.matchResult(), (map) => this.nextMap(map));
+    if (this.network?.mapVote) this.endMatch.updateVote(this.network.mapVote);
   }
   /** Set by the app, which owns match loading. */
   nextMap: (map: MapId) => void = () => {};
@@ -4040,7 +4041,7 @@ export class Game {
         won: !this.teamMode || winner === undefined || row.team === winner,
       })),
       damageKnown: !this.network || !!this.network.statsFor("player"),
-      vote: !this.network,
+      online: !!this.network,
     };
   }
   updateDuckInput(dt: number) {
