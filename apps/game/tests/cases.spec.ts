@@ -442,3 +442,64 @@ test("gloves, Doppler phases, shared keys and flat cases all open", async ({ pag
   await expect(page.locator('#skin-grid > [data-skin="500_415"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test("inspecting a case's contents steps through its items", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = watch(page);
+  await openContainers(page);
+  await page.locator('[data-case-tile="case-recoil"]').first().click();
+  await page.getByRole("menuitem", { name: "Unlock Container" }).click();
+  await expect(page.locator("#case-loot button")).toHaveCount(17);
+  await page.locator('#case-loot button[aria-label*="UMP-45"]').click();
+  const title = page.locator("#inspect-contents-title");
+  const previous = page.locator('#inspect-contents [data-step="-1"]');
+  const next = page.locator('#inspect-contents [data-step="1"]');
+  const stage = page.locator("#weapon-inspect-stage");
+  await expect(title).toHaveText("Inspecting the Recoil Case6/18", { timeout: 30_000 });
+  await expect(page.locator("#skin-title")).toHaveText("UMP-45 | Roadblock");
+  await expect(previous).toHaveText("Negev | Drop Me");
+  await expect(next).toHaveText("Glock-18 | Winterized");
+  await expect(stage).toHaveAttribute("data-intro", "settled");
+  // past the warm-up of the case's first item
+  await page.waitForTimeout(2500);
+  expect(
+    await page.evaluate(
+      () => (window.__game.weaponInspectPreview as unknown as { weapon: number }).weapon,
+    ),
+  ).toBe(29);
+  await shot(page, "40-contents");
+  await page.locator('[data-inspect-view="first-person"]').click();
+  await next.click();
+  await expect(title).toContainText("7/18");
+  await expect(page.locator("#skin-title")).toHaveText("Glock-18 | Winterized");
+  await expect(stage).toHaveAttribute("data-weapon", "7", { timeout: 20_000 });
+  await expect(stage).toHaveAttribute("data-view", "weapon");
+  // the last one before the rare special item, which cannot be inspected
+  for (let at = 8; at <= 17; at++) {
+    await next.click();
+    await expect(title).toContainText(`${at}/18`);
+  }
+  await expect(next).toBeDisabled();
+  await expect(previous).toBeFocused();
+  await page.waitForTimeout(1500);
+  await shot(page, "41-contents-last");
+  const last = (await page.locator("#skin-title").textContent())!;
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect", /./);
+  await expect(page.locator("#case-loot button").last()).toBeFocused();
+  expect(await page.locator("#case-loot button").last().getAttribute("aria-label")).toContain(last);
+  await page.locator("#case-inspect-items").click();
+  await expect(title).toContainText("1/18", { timeout: 20_000 });
+  await expect(previous).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect", /./);
+  // an owned item has no neighbors
+  await page.keyboard.press("Escape");
+  await page.locator("#inventory-everything").click();
+  await page.locator("#skin-grid > [data-item-weapon]").first().click();
+  await page.locator("#weapon-action-inspect").click();
+  await expect(page.locator("#skin-menu")).toHaveAttribute("data-inspect", "true");
+  await expect(title).toBeHidden();
+  await expect(next).toBeHidden();
+  expect(errors).toEqual([]);
+});

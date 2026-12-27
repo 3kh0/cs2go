@@ -54,6 +54,11 @@
         "resource": "panorama/images/icons/ui/picture.vsvg_c",
         "runtime": "picture.svg",
         "sha256": "826d1091a3b72dc23cb75f1663da020da89b237a2ea05627deacc11ef0854f7f"
+      },
+      {
+        "resource": "panorama/images/icons/ui/expand.vsvg_c",
+        "runtime": "expand.svg",
+        "sha256": "eed021291cfa17ff8a687e19411bf9cc623af09ea02a96bac801e561422c68ae"
       }
     ]
   }

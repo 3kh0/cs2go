@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "b8a5b6fbc147547e5eb3357493e5b0f2acd20671b1a1b848c5282c0759fa7393",
+  "release": "d6c7ff453520835734ae7c6df66407f958422e5238ca6457db690c1c25ecde60",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -159858,6 +159858,17 @@
       },
       "object": "objects/b06d198a948ad82247f9e2e5623af3eed7fd319fcd12b9c1cfa02e1d70f372da.svg.br"
     },
+    "ui/inspect/expand.svg": {
+      "sha256": "eed021291cfa17ff8a687e19411bf9cc623af09ea02a96bac801e561422c68ae",
+      "bytes": 748,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "c2b6ae41278e5b5871feeda72d1b179b21ddcdd8f724ca6ff1dcf138a880132d",
+        "bytes": 354
+      },
+      "object": "objects/c2b6ae41278e5b5871feeda72d1b179b21ddcdd8f724ca6ff1dcf138a880132d.svg.br"
+    },
     "ui/inspect/first_person.svg": {
       "sha256": "a8ac7e981fad3207017db1c42473f24e4d8ca87dc4db61cf936a36a592006974",
       "bytes": 6527,
@@ -160964,15 +160975,15 @@
       "object": "objects/b8555a684488d959123c665e9370e1798ee9f9a51685c3b7603e29c40be488dd.webp"
     },
     "ui/inspect/source.json": {
-      "sha256": "8bffdd8fc4395bcc1ec441f7a2e708f57a39f7e4a7051d4789349b42d62f5a75",
-      "bytes": 2328,
+      "sha256": "94682860c4b2e8de8d1758957125c711e7cc939912dea81d1a0b48313cb1340a",
+      "bytes": 2525,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "985a72b5e89f2a386d53f45e12b02c499c0bbd607baa4ee9e4f3ee711aa529c2",
-        "bytes": 752
+        "sha256": "1c87c559542e8aaab1a18a5652ae9de208720bb5d7405dd57fa5732b02c920a1",
+        "bytes": 799
       },
-      "object": "objects/985a72b5e89f2a386d53f45e12b02c499c0bbd607baa4ee9e4f3ee711aa529c2.json.br"
+      "object": "objects/1c87c559542e8aaab1a18a5652ae9de208720bb5d7405dd57fa5732b02c920a1.json.br"
     },
     "ui/loading/cache-0.webp": {
       "sha256": "8904e27a72c1a8e8adbe2bac9259e92bd06c148aa4ea8208d927ada12cd92018",

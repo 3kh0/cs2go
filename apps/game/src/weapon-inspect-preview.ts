@@ -304,7 +304,8 @@ export class WeaponInspectPreview {
       await yieldLoadingWork();
     }
   }
-  async show(renderer: T.WebGLRenderer, weapon: number, choice: SkinChoice) {
+  /** `intro` moves the camera in from further away, which CS2 skips for a case's contents. */
+  async show(renderer: T.WebGLRenderer, weapon: number, choice: SkinChoice, intro = true) {
     const generation = ++this.generation;
     const wasOpen = this.open;
     const fresh = !wasOpen || this.weapon !== weapon;
@@ -317,9 +318,10 @@ export class WeaponInspectPreview {
     ]);
     if (generation !== this.generation) return;
     this.setModel(weapon, choice);
-    if (fresh) {
-      this.introElapsed = 0;
-      this.stage.dataset.intro = this.reducedMotion.matches ? "settled" : "hold";
+    if (fresh || !intro) {
+      if (wasOpen && !intro) this.reset();
+      this.introElapsed = intro ? 0 : Infinity;
+      this.stage.dataset.intro = !intro || this.reducedMotion.matches ? "settled" : "hold";
     }
     this.stage.dataset.weapon = String(weapon);
     this.stage.dataset.skin = choice.id;

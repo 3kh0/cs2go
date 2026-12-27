@@ -67,11 +67,21 @@ export type ImportedItemActions = {
 // .PopupPanel.Hidden in popups_shared
 export const POPUP_MS = 500;
 export const POPUP_SCALE = 1.2;
+/** The case an item is one of, to step through what is in it. */
+export type ShownContents = {
+  name: string;
+  entries: { weapon: number; choice: SkinChoice; name: string; color: string }[];
+  /** Which entry is shown. */
+  at: number;
+  /** The entries and what cannot be inspected. */
+  total: number;
+};
 export type ShownItem = {
   weapon: number;
   choice: SkinChoice;
   /** The drop this is, if it is owned and can be equipped. */
   at?: number;
+  contents?: ShownContents;
   /** Comes in over the case page, with CS2's popup transition. */
   reveal: boolean;
   /** Runs as the inspect view takes over the screen. */
@@ -92,6 +102,8 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     <div id="skin-grid" class="inventory-grid" role="group" aria-label="Items"></div>
     <section id="weapon-inspect" class="inspect-panel" role="dialog" aria-modal="true" aria-labelledby="skin-title">
       <div id="weapon-inspect-stage" class="inspect-stage" tabindex="0" role="img" aria-label="3D weapon. Drag to rotate; scroll to zoom; arrow keys rotate; Home resets."><span id="weapon-inspect-loading" role="status"></span></div>
+      <p id="inspect-contents-title" role="status" hidden><span></span><b></b></p>
+      <div id="inspect-contents" role="group" aria-label="Container contents" hidden><button type="button" data-step="-1"><i style="--icon:url('${assetUrl("/ui/inspect/expand.svg")}')"></i><span></span></button><button type="button" data-step="1"><i style="--icon:url('${assetUrl("/ui/inspect/expand.svg")}')"></i><span></span></button></div>
       <div class="inspect-heading"><img id="weapon-inspect-collection-icon" alt="" hidden><div class="inspect-heading-text"><h3 id="skin-title"></h3><p id="weapon-inspect-collection"></p></div></div>
       <div id="weapon-inspect-description" class="inspect-description"></div>
       <div class="inspect-bar">
@@ -434,6 +446,42 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     agentButton.setAttribute("aria-expanded", "true");
     agentMenu.querySelector<HTMLButtonElement>("[aria-checked=true]")?.focus();
   };
+  const contents = get("inspect-contents");
+  const contentsTitle = get("inspect-contents-title");
+  const stepButtons = [...contents.querySelectorAll("button")];
+  function showContents() {
+    const list = shownItem?.contents;
+    contents.hidden = contentsTitle.hidden = !list;
+    if (!list) return;
+    contentsTitle.querySelector("span")!.textContent = `Inspecting the ${list.name}`;
+    contentsTitle.querySelector("b")!.textContent = `${list.at + 1}/${list.total}`;
+    for (const button of stepButtons) {
+      const back = button.dataset.step === "-1";
+      const entry = list.entries[list.at + Number(button.dataset.step)];
+      button.disabled = !entry;
+      button.querySelector("span")!.textContent = entry?.name ?? "";
+      button.ariaLabel = `${back ? "Previous" : "Next"} item${entry ? `: ${entry.name}` : ""}`;
+      button.style.setProperty("--item-rarity", entry?.color ?? "transparent");
+    }
+  }
+  function step(by: number) {
+    const list = shownItem?.contents;
+    const entry = list?.entries[list.at + by];
+    if (!list || !entry || closingInspect) return;
+    list.at += by;
+    weapon = entry.weapon;
+    draft = { ...entry.choice };
+    closePopups();
+    setStatus("");
+    markView("weapon");
+    getGame().weaponInspectPreview!.showWeapon();
+    showContents();
+    detail();
+    // a disabled button drops the focus
+    if (document.activeElement?.matches(":disabled"))
+      (stepButtons.find((button) => !button.disabled) ?? get("weapon-inspect-stage")).focus();
+  }
+  for (const button of stepButtons) button.onclick = () => step(Number(button.dataset.step));
   async function updatePreview() {
     if (!inspecting()) return;
     const version = ++previewGeneration;
@@ -442,7 +490,12 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     try {
       await ensurePreview();
       if (version !== previewGeneration || !inspecting()) return;
-      await getGame().weaponInspectPreview!.show(getGame().renderer, weapon, { ...draft });
+      await getGame().weaponInspectPreview!.show(
+        getGame().renderer,
+        weapon,
+        { ...draft },
+        !shownItem?.contents,
+      );
       if (version === previewGeneration) get("weapon-inspect-loading").textContent = "";
       if (version === previewGeneration && view === "character" && agent)
         await showCharacter(agent);
@@ -490,6 +543,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       options.hidden = false;
       customize.setAttribute("aria-expanded", "true");
     }
+    showContents();
     detail();
     get("weapon-inspect-stage").focus();
     void animateInspection(true, shownItem?.reveal).then(() => {

@@ -545,6 +545,91 @@ body:has(#skin-menu:not(.hidden):is([data-inspect="true"], [data-music-inspect="
   width: 100%;
   text-align: center;
 }
+/* .inv-lootlist-* and .inv-arrow-btn in popup_inventory_inspect */
+#skin-menu #inspect-contents-title {
+  position: absolute;
+  top: calc(16 * var(--menu-unit));
+  margin: 0;
+  color: #ccc;
+  font: 400 calc(18 * var(--menu-unit)) / calc(24 * var(--menu-unit)) var(--label);
+  pointer-events: none;
+}
+#inspect-contents-title b {
+  margin-left: calc(8 * var(--menu-unit));
+  color: #fff;
+  font-size: calc(20 * var(--menu-unit));
+  font-variant-numeric: tabular-nums;
+}
+#skin-menu :is(#inspect-contents, #inspect-contents-title)[hidden] {
+  display: none;
+}
+#inspect-contents {
+  position: absolute;
+  top: calc(48 * var(--menu-unit));
+  left: 50%;
+}
+#skin-menu #inspect-contents button {
+  position: absolute;
+  right: calc(388 * var(--menu-unit));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: calc(224 * var(--menu-unit));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  opacity: 0.5;
+  transition: opacity 0.25s ease-in-out;
+}
+#skin-menu #inspect-contents button[data-step="1"] {
+  right: auto;
+  left: calc(388 * var(--menu-unit));
+  align-items: flex-end;
+}
+#skin-menu #inspect-contents button:is(:hover, :focus-visible):not(:disabled) {
+  opacity: 1;
+}
+#skin-menu #inspect-contents button:disabled {
+  color: #555;
+  cursor: default;
+}
+#inspect-contents i {
+  width: calc(64 * var(--menu-unit));
+  height: calc(64 * var(--menu-unit));
+  margin-bottom: calc(16 * var(--menu-unit));
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+  rotate: 90deg;
+}
+#inspect-contents [data-step="1"] i {
+  rotate: -90deg;
+}
+#inspect-contents span {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: calc(24 * var(--menu-unit));
+  font: 400 calc(14 * var(--menu-unit)) / calc(18 * var(--menu-unit)) var(--label);
+  white-space: nowrap;
+}
+#inspect-contents [data-step="1"] span {
+  flex-direction: row-reverse;
+}
+#inspect-contents span::before {
+  content: "";
+  flex: none;
+  width: calc(12 * var(--menu-unit));
+  height: calc(12 * var(--menu-unit));
+  margin: calc(6 * var(--menu-unit));
+  border-radius: 50%;
+  background: var(--item-rarity);
+  box-shadow: 0 0 calc(4 * var(--menu-unit)) #0008;
+}
+#inspect-contents button:disabled span {
+  visibility: hidden;
+}
 .inspect-heading {
   position: relative;
   display: flex;

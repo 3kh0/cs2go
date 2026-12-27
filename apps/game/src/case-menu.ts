@@ -21,7 +21,7 @@ import { wearCondition } from "./cosmetic-wear";
 import type { Game } from "./game";
 import { gloveChoices, setGloves } from "./gloves";
 import { placeMenu } from "./inspect-bar";
-import { POPUP_MS, POPUP_SCALE, type SkinMenu } from "./skin-menu";
+import { POPUP_MS, POPUP_SCALE, type ShownContents, type SkinMenu } from "./skin-menu";
 import type { SkinChoice } from "./skins";
 
 // popup_capability_decodable.js _SetUpCaseOpeningScroll
@@ -441,20 +441,34 @@ export function setupCaseMenu(game: Game, skins: SkinMenu, cosmetics: CosmeticMe
     const flat = get<HTMLImageElement>("case-flat");
     flat.hidden = !!crate;
     if (!crate) flat.src = assetUrl(image);
-    loot.replaceChildren(
-      ...items
-        .filter((item) => item.rarity !== "rare")
-        .map((item) => {
-          if (item.weapon === null) return itemTile("div", item);
-          const card = itemTile("button", item);
-          card.setAttribute("aria-label", `Inspect ${caseItemName(item)}, ${rarityOf(item).name}`);
-          card.onclick = () =>
-            void inspect({
+    const inspected = items.flatMap((item) =>
+      item.rarity === "rare" || item.weapon === null
+        ? []
+        : [
+            {
               item,
+              weapon: item.weapon,
               choice: { id: item.skin, wear: Math.max(0.01, item.wear[0]), seed: 1 },
-            });
-          return card;
-        }),
+              name: caseItemName(item),
+              color: rarityOf(item).color,
+            },
+          ],
+    );
+    loot.replaceChildren(
+      ...inspected.map((entry, at) => {
+        const { item } = entry;
+        const card = itemTile("button", item);
+        card.setAttribute("aria-label", `Inspect ${caseItemName(item)}, ${rarityOf(item).name}`);
+        card.onclick = () =>
+          void inspect(entry, undefined, undefined, {
+            name,
+            entries: inspected,
+            at,
+            // the rare special item counts too
+            total: inspected.length + 1,
+          });
+        return card;
+      }),
       tile("div", assetUrl(rareImage), rareName, "", caseRarities.rare.color),
     );
     loot.scrollLeft = loot.scrollTop = 0;
@@ -512,6 +526,7 @@ export function setupCaseMenu(game: Game, skins: SkinMenu, cosmetics: CosmeticMe
   }
   /** Gets the first draw of an item out of the way, so the reveal does not stall on it. */
   async function prime() {
+    if (primed) return;
     const token = generation;
     const { weapon, skin, wear } = current.items.find((item) => item.weapon !== null)!;
     await skins.warm(weapon!, { id: skin, wear: wear[0], seed: 1 }).catch(() => {});
@@ -643,13 +658,16 @@ export function setupCaseMenu(game: Game, skins: SkinMenu, cosmetics: CosmeticMe
     get("close-case").focus();
   }
   /** Resolves whether the 3D inspect view took over. */
-  function inspect(shown: Result, at?: number, ready = () => {}) {
+  function inspect(shown: Result, at?: number, ready = () => {}, contents?: ShownContents) {
     const { item, choice } = shown;
+    // warming up now would replace the item in the inspect view
+    primed = true;
     const back = stage() === "view" ? (document.activeElement as HTMLElement | null) : undefined;
     const { weapon } = item;
     return new Promise<boolean>((resolve) => {
       const view = {
         choice,
+        contents,
         reveal: stage() !== "view" && !!stage(),
         ready() {
           ready();
@@ -658,7 +676,8 @@ export function setupCaseMenu(game: Game, skins: SkinMenu, cosmetics: CosmeticMe
         closed() {
           resolve(false);
           left();
-          if (stage()) back?.focus();
+          if (stage())
+            (contents ? loot.querySelectorAll<HTMLElement>("button")[contents.at] : back)?.focus();
           else {
             skins.refresh();
             focusTile(anchor);
