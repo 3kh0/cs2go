@@ -53,6 +53,30 @@
       "conversion": "Source2Viewer CLI 20.1 --decompile",
       "readable_path": "readable/panorama/images/icons/ui/sort.svg",
       "readable_sha256": "9b5a626559ade2026ee1e428ef8217fe209b7257874f69ea1c10b7bff2c5b599"
+    },
+    {
+      "resource_path": "panorama/images/icons/ui/plus.vsvg_c",
+      "archive": "game/csgo/pak01_502.vpk",
+      "depot_manifest": "2937179926468589707",
+      "patch_version": "1.42.0.2",
+      "bytes": 1571,
+      "crc32": "4fd6462e",
+      "sha256": "2d8e305327503b2057c5b22a32c2f7c42390917fd8f3eabb82efee6061cd2134",
+      "conversion": "Source2Viewer CLI 21.2 --decompile",
+      "readable_path": "readable/panorama/images/icons/ui/plus.svg",
+      "readable_sha256": "e5baf4a71ebdfcb54b184221db6e4117d6652a52c32d433c293555a70b8e9e86"
+    },
+    {
+      "resource_path": "panorama/images/icons/ui/steam_logo_white.vsvg_c",
+      "archive": "game/csgo/pak01_407.vpk",
+      "depot_manifest": "2937179926468589707",
+      "patch_version": "1.42.0.2",
+      "bytes": 4011,
+      "crc32": "def12f9d",
+      "sha256": "0dd9af7e139a3d42d4e0f3b20756e378b1c2d3d5add33f5b561bdb71ad3a9b3f",
+      "conversion": "Source2Viewer CLI 21.2 --decompile",
+      "readable_path": "readable/panorama/images/icons/ui/steam_logo_white.svg",
+      "readable_sha256": "0ec8e9208d6c573d360a3ec5a35f8c7f9a7cce8b7fccd7e7be307bcb3c1c2503"
     }
   ]
 }

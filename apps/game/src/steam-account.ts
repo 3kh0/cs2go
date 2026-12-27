@@ -1,24 +1,33 @@
-import type { ImportedItemActions } from "./skin-menu";
-import { assetUrl } from "./asset-url";
-import { matchesSearch, rarityColors } from "./inventory-search";
-import { loadInspectText } from "./native-inspect-text";
-import { weapons } from "./physics";
-import { skinCatalog, skinChoices, setSkin } from "./skins";
-import { matchSteamSkin, steamChoice, type SteamItem } from "./steam-inventory";
+import { loadAgentCatalog } from "./agent-roster";
+import type { CaseMenu } from "./case-menu";
+import { loadGloveCatalog } from "./gloves";
+import { matchesSearch, rarityColors, toolbarIcon } from "./inventory-search";
+import { loadMusicKits } from "./music-kits";
+import type { SkinMenu } from "./skin-menu";
+import { skinCatalog } from "./skins";
+import { translateSteamItem, type SteamItem } from "./steam-inventory";
 import { setPlayerProfile, type SteamProfile } from "./player-profile";
 import "./steam-account.css";
 import { importSteamInventory } from "../steam-inventory-data.mjs";
 
-export function setupSteamAccount() {
+export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
   const overlay = document.createElement("section");
   overlay.id = "steam-account";
   overlay.setAttribute("aria-label", "Steam sync");
-  overlay.innerHTML = `<p id="steam-status" role="status" aria-live="polite"></p><details id="steam-local-import" hidden><summary>IMPORT FROM THIS DEVICE</summary><p>Open your inventory on Steam, save the JSON page, then select the saved file here. Importing runs on your device.</p><a id="steam-local-open" class="secondary" target="_blank" rel="noopener noreferrer">OPEN STEAM INVENTORY</a><label class="secondary">IMPORT JSON<input id="steam-local-file" type="file" accept=".json,application/json" multiple></label><small>If Steam returns more_items, save every page using last_assetid as start_assetid, then import all pages together in order.</small></details>`;
+  overlay.innerHTML = `<p id="steam-status" role="status" aria-live="polite"></p>`;
   document.querySelector("#skin-menu .inventory-toolbar")!.after(overlay);
   const actions = document.createElement("div");
   actions.className = "steam-account-actions";
-  actions.innerHTML = `<button id="steam-sync" type="button">SYNC WITH STEAM</button><button id="steam-logout" type="button" hidden>SIGN OUT</button>`;
+  actions.innerHTML = `<button id="steam-sync" type="button">${toolbarIcon("steam_logo_white")}<span>SYNC WITH STEAM</span></button><button id="steam-import-open" type="button" hidden>IMPORT FILE</button><button id="steam-logout" type="button" hidden>SIGN OUT</button>`;
   document.querySelector("#skin-menu .inventory-actions")!.prepend(actions);
+  const importer = document.createElement("section");
+  importer.id = "steam-import";
+  importer.className = "popup-overlay hidden";
+  importer.setAttribute("role", "dialog");
+  importer.setAttribute("aria-modal", "true");
+  importer.setAttribute("aria-labelledby", "steam-import-title");
+  importer.innerHTML = `<div class="home-popup"><h2 id="steam-import-title">IMPORT INVENTORY</h2><p>Open your Steam inventory, save the page as a file, then choose that file here. It is read on this device and never uploaded.</p><p class="steam-import-note">If the file says <b>more_items</b>, open the page again with <b>start_assetid</b> set to its <b>last_assetid</b>, save that too, and choose all the files together.</p><input id="steam-local-file" type="file" accept=".json,application/json" multiple hidden><div class="home-popup-actions"><a id="steam-local-open" target="_blank" rel="noopener noreferrer">OPEN STEAM INVENTORY</a><button id="steam-local-choose" type="button">CHOOSE FILES</button><button id="steam-import-close" type="button">CLOSE</button></div></div>`;
+  document.getElementById("app")!.append(importer);
   const steamGrid = document.createElement("div");
   steamGrid.id = "steam-items";
   steamGrid.setAttribute("aria-label", "Owned Steam items");
@@ -28,10 +37,12 @@ export function setupSteamAccount() {
   let profile: SteamProfile | null = null;
   let busy = false;
   let items: SteamItem[] = [];
+  /** What this game has no counterpart for, only shown. */
+  let others: SteamItem[] = [];
   let reportedTotal = 0;
   let adding = false;
   let filter = "all";
-  let renderVersion = 0;
+  let applied = 0;
   let retryUntil = 0;
   let retryTimer = 0;
   try {
@@ -54,7 +65,7 @@ export function setupSteamAccount() {
     try {
       const data = JSON.parse(localStorage.getItem(cacheKey) || "null");
       if (
-        data?.steamId !== profile?.steamId ||
+        (profile && data?.steamId !== profile.steamId) ||
         !Array.isArray(data.items) ||
         data.items.length > 100000 ||
         !Number.isFinite(data.syncedAt) ||
@@ -83,8 +94,9 @@ export function setupSteamAccount() {
   function controls() {
     el("steam-logout").hidden = !profile;
     el<HTMLButtonElement>("steam-sync").disabled = busy || (!!profile && Date.now() < retryUntil);
-    el("steam-local-import").hidden = !profile;
-    el<HTMLInputElement>("steam-local-file").disabled = busy;
+    el("steam-import-open").hidden = !profile;
+    if (!profile) showImporter(false);
+    el<HTMLButtonElement>("steam-local-choose").disabled = busy;
     if (profile)
       el<HTMLAnchorElement>("steam-local-open").href =
         `https://steamcommunity.com/inventory/${profile.steamId}/730/2?l=english&count=2000`;
@@ -110,8 +122,6 @@ export function setupSteamAccount() {
       if (response.status === 401) {
         profile = null;
         setPlayerProfile(null);
-        items = [];
-        steamGrid.replaceChildren();
       }
       throw new Error(
         (data.error || "Steam could not be reached.") +
@@ -122,160 +132,97 @@ export function setupSteamAccount() {
     }
     return data;
   }
-  async function renderItems() {
-    const grid = steamGrid;
-    const version = ++renderVersion;
-    if (!items.length || adding) {
-      grid.replaceChildren();
-      el("inventory-count").textContent =
-        `${el("skin-grid").querySelectorAll(":scope > button, #case-items > button").length} items`;
-      return;
-    }
-    const catalog = await skinCatalog().catch(() => []);
-    if (version !== renderVersion) return;
-    grid.replaceChildren();
-    let supported = 0;
-    const query = el<HTMLInputElement>("skin-search").value;
-    const sort = el<HTMLSelectElement>("inventory-sort").value;
-    const visible = items.filter(
-      (item) =>
-        (filter === "all" ||
-          (filter === "knives"
-            ? /knife|bayonet|karambit|daggers/i.test(item.weaponName)
-            : matchSteamSkin(item, catalog)?.weapon === Number(filter))) &&
-        matchesSearch(`${item.name} ${item.type ?? ""}`, query),
+  /** Turns the Steam items into the game's own; returns how many have a counterpart. */
+  async function apply(next: SteamItem[]) {
+    const version = ++applied;
+    const [skinList, gloves, agents, { kits }] = await Promise.all([
+      skinCatalog(),
+      loadGloveCatalog(),
+      loadAgentCatalog(),
+      loadMusicKits(),
+    ]);
+    if (version !== applied) return 0;
+    const catalogs = { skins: skinList, gloves, agents, kits };
+    const found = next.map((item) => ({ item, match: translateSteamItem(item, catalogs) }));
+    items = next;
+    others = found.flatMap(({ item, match }) => (match ? [] : [item]));
+    cases.setSteam(
+      found.flatMap(({ item: { assetId: asset }, match }) =>
+        match?.kind === "container" ? [{ asset, type: match.type, of: match.of }] : [],
+      ),
+      found.flatMap(({ item: { assetId: asset }, match }) =>
+        match?.kind === "cosmetic" ? [{ ...match.cosmetic, asset }] : [],
+      ),
     );
     // Steam lists the newest first
+    const saved = await skins.setSteam(
+      found
+        .toReversed()
+        .flatMap(({ item: { assetId: steam }, match }) =>
+          match?.kind === "skin" ? [{ weapon: match.weapon, ...match.choice, steam }] : [],
+        ),
+    );
+    if (!saved) throw new Error("Browser storage is full, so these items last until you leave.");
+    return items.length - others.length;
+  }
+  const summary = (ready: number) =>
+    `${items.length} Steam items synced, ${ready} ready to use.${reportedTotal > items.length ? ` Steam lists ${reportedTotal} in total and does not share the rest.` : ""}`;
+  function renderItems() {
+    const query = el<HTMLInputElement>("skin-search").value;
+    const sort = el<HTMLSelectElement>("inventory-sort").value;
+    const visible =
+      adding || filter !== "all"
+        ? []
+        : others.filter((item) => matchesSearch(`${item.name} ${item.type ?? ""}`, query));
     if (sort !== "newest") {
-      const text =
-        sort === "collection" ? await loadInspectText().catch(() => undefined) : undefined;
-      if (version !== renderVersion) return;
-      const collection = (item: SteamItem) => {
-        const index = text?.finishCollections[matchSteamSkin(item, catalog)?.id ?? ""];
-        return index === undefined ? "\uffff" : text!.collections[index];
-      };
-      const worn = (item: SteamItem) => {
-        const skin = matchSteamSkin(item, catalog);
-        const choice = skin && steamChoice(item, skin);
-        const { id, wear, seed } = skin ? skinChoices[skin.weapon] : skinChoices[0];
-        return !!choice && choice.id === id && choice.wear === wear && choice.seed === seed;
-      };
-      const rank = (item: SteamItem) => rarityColors.indexOf(item.color?.toLowerCase() ?? "");
-      const keyed = visible.map((item) => ({
-        item,
-        rank: sort === "quality" ? -rank(item) : sort === "equipped" ? -Number(worn(item)) : 0,
-        group: sort === "collection" ? collection(item) : sort === "type" ? (item.type ?? "") : "",
-      }));
-      keyed.sort(
+      const rank = (item: SteamItem) =>
+        sort === "quality" ? rarityColors.indexOf(item.color?.toLowerCase() ?? "") : 0;
+      const group = (item: SteamItem) => (sort === "type" ? (item.type ?? "") : "");
+      visible.sort(
         (a, b) =>
-          a.rank - b.rank ||
-          a.group.localeCompare(b.group) ||
-          a.item.name.localeCompare(b.item.name),
+          rank(b) - rank(a) || group(a).localeCompare(group(b)) || a.name.localeCompare(b.name),
       );
-      visible.splice(0, visible.length, ...keyed.map(({ item }) => item));
     }
-    for (const item of visible) {
-      const skin = matchSteamSkin(item, catalog);
-      // Cases, stickers, unsupported weapons and missing finishes remain visible as names.
-      const choice = skin && steamChoice(item, skin);
-      const row = document.createElement("div");
-      row.className = "steam-item inventory-tile";
-      row.dataset.steamAsset = item.assetId;
-      row.dataset.name = item.name;
-      if (skin) row.dataset.kind = weapons[skin.weapon].label;
-      row.style.setProperty(
-        "--item-rarity",
-        /^#[0-9a-f]{6}$/i.test(item.color ?? "") ? item.color! : "#b0c3d9",
-      );
-      const art = document.createElement("div");
-      art.className = "inventory-item-art";
-      row.append(art);
-      if (item.image || skin) {
-        const image = document.createElement("img");
-        image.src = item.image || assetUrl(skin!.image);
-        image.loading = "lazy";
-        image.alt = "";
-        image.referrerPolicy = "no-referrer";
-        art.append(image);
-      }
-      const name = document.createElement("b");
-      name.textContent = item.weaponName ? item.name.split(" | ")[0] : item.name;
-      row.title = `${item.name}\n${item.type ?? ""}${item.rarity ? ` - ${item.rarity}` : ""}`;
-      const detail = document.createElement("span");
-      detail.textContent = item.finish || item.type || item.rarity || "";
-      row.title += choice
-        ? `\nWear ${item.wear} - Pattern ${item.seed}`
-        : skin
-          ? "\nSteam did not return exact wear and pattern for this item."
-          : "";
-      row.append(name, detail);
-      if (skin && choice) {
-        supported++;
-        const equip = async () => {
-          if (busy) return;
-          busy = true;
-          controls();
-          try {
-            await setSkin(skin.weapon, choice);
-            status.textContent = `Equipped ${item.name} with its Steam wear and pattern.`;
-          } catch (error) {
-            status.textContent =
-              error instanceof Error ? error.message : "This finish could not load.";
-          } finally {
-            busy = false;
-            controls();
-          }
-        };
-        row.tabIndex = 0;
-        row.setAttribute("role", "group");
-        row.setAttribute("aria-label", item.name);
-        row.setAttribute("aria-haspopup", "menu");
-        row.classList.add("steam-item-inspectable");
-        const openActions = (event?: MouseEvent) => {
-          if (busy) return;
-          const detail: ImportedItemActions = {
-            weapon: skin.weapon,
-            choice: { ...choice },
-            anchor: row,
-            pointer: event?.detail || event?.type === "contextmenu" ? event : undefined,
-            equip: () => {
-              void equip();
-            },
-          };
-          document.dispatchEvent(new CustomEvent("cs2go-imported-item-actions", { detail }));
-        };
-        row.onclick = openActions;
-        row.oncontextmenu = (event) => {
-          event.preventDefault();
-          openActions(event);
-        };
-        row.onkeydown = (event) => {
-          if (event.target === row && (event.key === "Enter" || event.key === " ")) {
-            event.preventDefault();
-            openActions();
-          }
-        };
-      }
-      grid.append(row);
-    }
+    steamGrid.replaceChildren(
+      ...visible.map((item) => {
+        const card = document.createElement("div");
+        card.className = "steam-item inventory-tile";
+        card.dataset.steamAsset = item.assetId;
+        card.dataset.name = item.name;
+        card.style.setProperty(
+          "--item-rarity",
+          /^#[0-9a-f]{6}$/i.test(item.color ?? "") ? item.color! : "#b0c3d9",
+        );
+        card.title = [item.name, item.type, item.rarity].filter(Boolean).join("\n");
+        const art = document.createElement("div");
+        art.className = "inventory-item-art";
+        if (item.image) {
+          const image = document.createElement("img");
+          image.src = item.image;
+          image.loading = "lazy";
+          image.alt = "";
+          image.referrerPolicy = "no-referrer";
+          art.append(image);
+        }
+        const name = document.createElement("b");
+        name.textContent = item.weaponName ? item.name.split(" | ")[0] : item.name;
+        const detail = document.createElement("span");
+        detail.textContent = item.finish || item.type || item.rarity || "";
+        card.append(art, name, detail);
+        return card;
+      }),
+    );
     el("inventory-count").textContent =
       `${el("skin-grid").querySelectorAll(":scope > button, #case-items > button").length + visible.length} items`;
     const empty = el("skin-grid").firstChild;
     if (visible.length && empty?.nodeType === Node.TEXT_NODE) empty.remove();
-    if (!visible.length && filter !== "containers") {
-      const empty = document.createElement("p");
-      empty.className = "steam-inventory-empty";
-      empty.textContent = "No items match your filters.";
-      grid.append(empty);
-    }
-    status.textContent = `${profile?.name}: ${items.length} visible Steam items synced - ${supported} finishes ready to equip.${reportedTotal > items.length ? ` Steam reports ${reportedTotal} total items; the remaining items were not exposed by Steam.` : ""}`;
   }
   document.addEventListener("cs2go-inventory-render", (event) => {
     const state = (event as CustomEvent<{ adding: boolean; filter: string }>).detail;
     adding = state.adding;
     filter = state.filter;
     el("skin-grid").append(steamGrid);
-    void renderItems();
+    renderItems();
   });
   async function sync() {
     if (busy || !profile || Date.now() < retryUntil) return;
@@ -284,16 +231,14 @@ export function setupSteamAccount() {
     status.textContent = "Syncing your CS2 inventory...";
     try {
       const data = await api("sync", "POST");
-      items = data.items;
       reportedTotal = data.reportedTotal;
       saveSnapshot(data);
-      await renderItems();
-      if (!items.length) status.textContent = "Your public CS2 inventory is empty.";
+      const ready = await apply(data.items);
+      status.textContent = items.length ? summary(ready) : "Your public CS2 inventory is empty.";
     } catch (error) {
       status.textContent =
         (error instanceof Error ? error.message : "Steam sync failed. Try again later.") +
         (items.length ? " Showing your last successful inventory." : "");
-      el<HTMLDetailsElement>("steam-local-import").open = true;
     } finally {
       busy = false;
       controls();
@@ -303,6 +248,7 @@ export function setupSteamAccount() {
     const input = event.target as HTMLInputElement;
     const files = [...(input.files || [])];
     if (busy || !profile || !files.length) return;
+    showImporter(false);
     busy = true;
     controls();
     try {
@@ -312,11 +258,9 @@ export function setupSteamAccount() {
       const data = importSteamInventory(
         pages.flatMap((page) => (Array.isArray(page) ? page : [page])),
       );
-      items = data.items;
       reportedTotal = data.reportedTotal;
       saveSnapshot(data);
-      await renderItems();
-      status.textContent = `Imported ${items.length} visible Steam items on this device. No inventory data was uploaded.`;
+      status.textContent = summary(await apply(data.items));
     } catch (error) {
       status.textContent =
         error instanceof Error ? error.message : "Inventory JSON could not be imported.";
@@ -326,6 +270,30 @@ export function setupSteamAccount() {
       controls();
     }
   };
+  function showImporter(open: boolean) {
+    if (importer.classList.contains("hidden") !== open) return;
+    importer.classList.toggle("hidden", !open);
+    importer.inert = !open;
+    el("skin-menu").inert = open;
+    if (open) el("steam-local-open").focus();
+    else if (!el("steam-import-open").hidden) el("steam-import-open").focus();
+  }
+  el("steam-import-open").onclick = () => showImporter(true);
+  el("steam-import-close").onclick = () => showImporter(false);
+  el("steam-local-choose").onclick = () => el("steam-local-file").click();
+  importer.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      showImporter(false);
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      const controls = [...importer.querySelectorAll<HTMLElement>("a, button:not(:disabled)")];
+      const step = event.shiftKey ? -1 : 1;
+      const at = controls.indexOf(document.activeElement as HTMLElement);
+      controls[(at + step + controls.length) % controls.length].focus();
+    }
+  });
   const open = () => {
     if (el("skin-menu").classList.contains("hidden")) el("skins-button").click();
     el("steam-sync").focus();
@@ -346,9 +314,8 @@ export function setupSteamAccount() {
         localStorage.removeItem(cacheKey);
       } catch {}
       setPlayerProfile(null);
-      items = [];
-      steamGrid.replaceChildren();
-      status.textContent = "Signed out. Applied local finishes are saved.";
+      await apply([]);
+      status.textContent = "Signed out. Your Steam items are gone; equipped finishes stay.";
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : "Sign out failed.";
     } finally {
@@ -407,13 +374,14 @@ export function setupSteamAccount() {
       profile = (await api("session")).profile;
       setPlayerProfile(profile);
       controls();
+      // a lapsed sign-in keeps the items; signing out removes them
+      const saved = restoreSnapshot();
+      if (saved) {
+        reportedTotal = saved.reportedTotal;
+        const ready = await apply(saved.items);
+        if (profile) status.textContent = summary(ready);
+      }
       if (profile) {
-        const saved = restoreSnapshot();
-        if (saved) {
-          items = saved.items;
-          reportedTotal = saved.reportedTotal;
-          await renderItems();
-        }
         if (!saved || Date.now() - saved.syncedAt > 600000) await sync();
       } else
         status.textContent =

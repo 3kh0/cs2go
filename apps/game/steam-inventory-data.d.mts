@@ -4,6 +4,11 @@ export type SteamInventorySnapshot = {
   reportedTotal: number;
   syncedAt: number;
 };
+export function certificateId(
+  certificate: unknown,
+  wear: number | null,
+  seed: number | null,
+): string | undefined;
 export function steamInventoryPage(data: unknown): {
   items: SteamItem[];
   reportedTotal: number;

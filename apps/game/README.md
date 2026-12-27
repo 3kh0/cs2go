@@ -94,6 +94,12 @@ The timing, tick times and tile sizes come from CS2's `popup_capability_decodabl
 
 CS2 frames the case with its own cameras, `cam_case_intro`, `cam_case` and `cam_case_open`. No stills were taken with them, so the background is the agent still, zoomed until its horizon matches the case camera's.
 
+## Steam inventory
+
+A sync, or an imported file, turns Steam items into the game's own. `steam-inventory-data.mjs` reads the inventory pages and `translateSteamItem` in `src/steam-inventory.ts` finds each counterpart: weapon cases and keys, finishes, knives, gloves, agents and music kits. The item certificate (property 6) names the exact paint, which is the only way to tell Doppler phases apart; without one, items match by name and a Doppler stays without a counterpart. StatTrak items become the plain ones.
+
+Finishes go to `cs2go-local-inventory` marked with their Steam asset id (`steam`), cases and keys to `steam` in `cs2go-cases-v1`, and gloves, agents and kits are shown from the `cs2go-steam-inventory` snapshot. Each sync replaces what the last one brought. A case or key used here is remembered in `used`, so a sync does not bring it back. Stickers, capsules, graffiti, medals and charms are only shown. Signing out removes the Steam items except finishes that are equipped.
+
 ## Inventory search
 
 `src/inventory-search.ts` runs the search field of every inventory page. While nothing matches, it suggests five items: the best of a few kinds, then the best of the rest. The sort menu has CS2's Newest, Quality, Alphabetical, Type, Collection and Equipped.

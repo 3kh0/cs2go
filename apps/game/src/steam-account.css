@@ -6,13 +6,10 @@
 .steam-account-actions [hidden] {
   display: none;
 }
-#skin-menu .steam-account-actions button {
-  background: #416579;
-}
 #steam-status {
-  margin: 0 0 8px;
-  font-size: 12px;
-  color: #d3d7d7;
+  margin: 0 0 calc(8 * var(--menu-unit));
+  font: 400 calc(14 * var(--menu-unit)) var(--stratum);
+  color: #c8c8c8;
 }
 #steam-status:empty {
   display: none;
@@ -26,10 +23,6 @@
   place-items: center;
   height: 100%;
   color: #cad4db;
-}
-.steam-inventory-empty {
-  grid-column: 1 / -1;
-  color: #bfc7ca;
 }
 #steam-account-button {
   background: none;
@@ -59,44 +52,16 @@
 #steam-account-button [hidden] {
   display: none;
 }
-#steam-local-import {
-  flex: 0 0 auto;
-  padding: 8px 12px;
-  margin: 4px 0 10px;
-  background: #18212677;
-  font-size: 13px;
+#steam-import {
+  z-index: 70;
 }
-#steam-local-import summary {
-  cursor: pointer;
-  color: #b9dbea;
+#steam-import .home-popup {
+  width: min(640px, 100%);
 }
-#steam-local-import p {
-  margin: 8px 0;
+#steam-import .steam-import-note {
+  font-size: 15px;
+  color: #979797;
 }
-#steam-local-import .secondary {
-  display: inline-block;
-  width: auto;
-  color: #d3e2ec;
-  text-decoration: none;
-  padding: 7px 12px;
-  margin: 0 8px 8px 0;
-  font-size: 12px;
-  cursor: pointer;
-}
-#steam-local-import input {
-  max-width: 240px;
-  margin-left: 10px;
-}
-#steam-local-import small {
-  display: block;
-  color: #b4b9ba;
-  margin-bottom: 4px;
-}
-
-.steam-item-inspectable {
-  cursor: pointer;
-}
-.steam-item-inspectable:focus-visible {
-  outline: 1px solid #ddd;
-  outline-offset: -1px;
+#steam-import b {
+  color: #ccc;
 }

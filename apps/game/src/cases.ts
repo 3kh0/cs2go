@@ -201,7 +201,31 @@ const storageKey = "cs2go-cases-v1";
 export const MAX_KEYS = 999;
 export const MAX_PULLS = 200;
 type Counts = Record<string, number>;
-type Saved = { keys: Counts; cases: Counts; pulls: CasePull[] };
+/** A case or key from a Steam inventory. */
+export type SteamContainer = { asset: string; type: "case" | "key"; of: string };
+type Saved = {
+  keys: Counts;
+  cases: Counts;
+  pulls: CasePull[];
+  steam: SteamContainer[];
+  /** Steam items already used here, which another sync must not bring back. */
+  used: string[];
+};
+const steamCount = (steam: SteamContainer[], type: SteamContainer["type"], id: string) =>
+  steam.filter((entry) => entry.type === type && entry.of === id).length;
+/** Takes one away, the game's own before those from Steam. */
+function spend(saved: Saved, type: SteamContainer["type"], id: string): Saved {
+  const group = type === "key" ? "keys" : "cases";
+  const own = saved[group][id] ?? 0;
+  if (own) return { ...saved, [group]: { ...saved[group], [id]: own - 1 } };
+  const spent = saved.steam.find((entry) => entry.type === type && entry.of === id);
+  if (!spent) return saved;
+  return {
+    ...saved,
+    steam: saved.steam.filter((entry) => entry !== spent),
+    used: [...saved.used, spent.asset],
+  };
+}
 
 /** Only the case history is capped: gloves are kept nowhere else. */
 const trim = (pulls: CasePull[]) =>
@@ -218,8 +242,11 @@ const readCounts = (entries: readonly { id: string }[], saved: unknown): Counts 
   );
 
 export function parseCases(text: string | null): Saved {
-  type Raw = { keys?: unknown; cases?: unknown; pulls?: CasePull[] } | null;
-  let raw = null as Raw;
+  type Raw = { keys?: unknown; cases?: unknown; pulls?: CasePull[] } & {
+    steam?: SteamContainer[];
+    used?: unknown[];
+  };
+  let raw = null as Raw | null;
   try {
     raw = JSON.parse(text ?? "null") as Raw;
   } catch {
@@ -244,13 +271,20 @@ export function parseCases(text: string | null): Saved {
           Number.isFinite(pull.at),
       ),
     ),
+    steam: (Array.isArray(raw?.steam) ? raw.steam : []).filter(
+      (entry) =>
+        typeof entry?.asset === "string" &&
+        ((entry.type === "case" && weaponCases.some(({ id }) => id === entry.of)) ||
+          (entry.type === "key" && caseKeys.some(({ id }) => id === entry.of))),
+    ),
+    used: (Array.isArray(raw?.used) ? raw.used : []).filter((id) => typeof id === "string"),
   };
 }
 
 /** Case keys, added cases and past pulls, newest first, kept in this browser. */
 export class CaseStore {
   private storage?: Pick<Storage, "getItem" | "setItem">;
-  private memory: Saved = { keys: {}, cases: {}, pulls: [] };
+  private memory: Saved = { keys: {}, cases: {}, pulls: [], steam: [], used: [] };
 
   constructor(storage?: Pick<Storage, "getItem" | "setItem">) {
     this.storage = storage;
@@ -274,7 +308,8 @@ export class CaseStore {
     }
   }
   keys(key: CaseKey) {
-    return this.read().keys[key.id] ?? 0;
+    const { keys, steam } = this.read();
+    return (keys[key.id] ?? 0) + steamCount(steam, "key", key.id);
   }
   get pulls(): readonly CasePull[] {
     return this.read().pulls;
@@ -285,7 +320,14 @@ export class CaseStore {
     this.write({ ...saved, keys: { ...saved.keys, [key.id]: total } });
   }
   cases({ id }: WeaponCase) {
-    return this.read().cases[id] ?? 0;
+    const { cases, steam } = this.read();
+    return (cases[id] ?? 0) + steamCount(steam, "case", id);
+  }
+  /** Replaces everything from Steam with these, without what was used here. */
+  setSteam(entries: SteamContainer[]) {
+    const saved = this.read();
+    const used = new Set(saved.used);
+    this.write({ ...saved, steam: entries.filter(({ asset }) => !used.has(asset)) });
   }
   addCase({ id }: WeaponCase) {
     const saved = this.read();
@@ -294,19 +336,15 @@ export class CaseStore {
   }
   /** Spends a key, and an added case if there is one, and records the result before anything is shown; undefined without a key. */
   open({ id, key, items }: WeaponCase, random: Random = secureRandom) {
-    const { keys, cases, pulls } = this.read();
-    const left = (keys[key.id] ?? 0) - 1;
-    if (left < 0) return;
+    if (!this.keys(key)) return;
+    const saved = spend(spend(this.memory, "key", key.id), "case", id);
+    const { pulls } = saved;
     const result = rollCase(items, random);
     const { wear, seed } = result.choice;
     // two openings in the same millisecond must stay two items
     const at = Math.max(Date.now(), (pulls[0]?.at ?? 0) + 1);
     const pull = { item: result.item.id, wear, seed, at };
-    this.write({
-      keys: { ...keys, [key.id]: left },
-      cases: { ...cases, [id]: Math.max(0, (cases[id] ?? 0) - 1) },
-      pulls: trim([pull, ...pulls]),
-    });
+    this.write({ ...saved, pulls: trim([pull, ...pulls]) });
     return result;
   }
 }

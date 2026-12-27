@@ -11,6 +11,8 @@ const sorts = {
 export type InventorySort = keyof typeof sorts;
 const sortKeys = Object.keys(sorts) as InventorySort[];
 
+export const toolbarIcon = (name: string) =>
+  `<img class="menu-control-icon" src="${assetUrl(`/icons/menu/${name}.svg`)}" alt="">`;
 export const searchToggleMarkup = (id: string) =>
   `<button type="button" id="${id}" class="inventory-search-toggle" aria-label="Search inventory" aria-expanded="false"><i style="--icon:url('${assetUrl("/icons/menu/search.svg")}')"></i></button>`;
 export const searchMarkup = (id: string, label: string) =>

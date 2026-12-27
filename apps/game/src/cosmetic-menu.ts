@@ -65,9 +65,11 @@ export type CosmeticItem = {
   agent?: AgentDefinition;
   taunt?: string;
 };
-export type ShownGloves = {
+export type ShownCosmetic = {
+  category: Category;
+  /** Agents only use the id. */
   choice: GloveChoice;
-  /** Whether this is a drop that can be equipped. */
+  /** Whether this is an item that can be equipped. */
   owned: boolean;
   /** Grows in over the case page instead of fading. */
   reveal: boolean;
@@ -215,7 +217,7 @@ export function setupCosmeticMenu(game: Game) {
     previewTimer: ReturnType<typeof setTimeout> | undefined,
     transition: Animation[] = [],
     closing = false,
-    shown: ShownGloves | undefined;
+    shown: ShownCosmetic | undefined;
   const info = setupItemInfo(get<HTMLButtonElement>("cosmetic-info"), get("cosmetic-certificate"));
   const scenery = setupScenery(
     get<HTMLButtonElement>("cosmetic-scenery"),
@@ -448,18 +450,21 @@ export function setupCosmeticMenu(game: Game) {
     });
   }
 
-  /** Inspects a pair of gloves from outside this page. */
-  async function show(next: ShownGloves) {
+  /** Inspects an agent or a pair of gloves from outside this page. */
+  async function show(next: ShownCosmetic) {
     close();
     const current = ++generation;
     shown = next;
-    category = "gloves";
+    ({ category } = next);
     try {
-      items = await loadCosmetics(category);
+      [items, animations] = await Promise.all([
+        loadCosmetics(category),
+        category === "agents" ? loadAgentAnimations() : animations,
+      ]);
       if (current !== generation) return;
       selected = items.find((item) => item.id === next.choice.id);
       draft = { ...next.choice };
-      if (!selected) throw new Error("These gloves are not in the catalog.");
+      if (!selected) throw new Error("This item is not in the catalog.");
       if (!(await loadPreview()) || current !== generation) return;
     } catch {
       if (current !== generation) return;
@@ -473,6 +478,7 @@ export function setupCosmeticMenu(game: Game) {
     dialog.classList.remove("hidden");
     overlay.dataset.inspect = "true";
     next.ready();
+    if (selected.agent) listAnimations();
     detail();
     get("close-cosmetic").focus();
     const version = previewVersion;
@@ -647,6 +653,20 @@ export function setupCosmeticMenu(game: Game) {
       if (current === generation) setStatus(`${message(error)} Close and reopen to retry.`);
     }
   }
+  async function wearAgent(team: AgentTeam, id: string, wanted = () => true) {
+    const appearance = await acquireAgentAppearance(id);
+    try {
+      if (!wanted()) return;
+      setSelectedAgent(team, id);
+      if (game.active) return;
+      game.homeScene.stopAnimation(team);
+      game.setTeam(team);
+      const settingsTeam = document.getElementById("agent-team") as HTMLSelectElement | null;
+      if (settingsTeam) settingsTeam.value = team;
+    } finally {
+      appearance?.release();
+    }
+  }
   async function equip(teams: AgentTeam[]) {
     const item = selected;
     if (busy || !item) return;
@@ -660,20 +680,8 @@ export function setupCosmeticMenu(game: Game) {
     refreshActions();
     try {
       if (item.agent) {
-        const [team] = teams;
-        const appearance = await acquireAgentAppearance(item.id);
-        try {
-          if (current !== generation) return;
-          setSelectedAgent(team, item.id);
-          if (!game.active) {
-            game.homeScene.stopAnimation(team);
-            game.setTeam(team);
-            const settingsTeam = document.getElementById("agent-team") as HTMLSelectElement | null;
-            if (settingsTeam) settingsTeam.value = team;
-          }
-        } finally {
-          appearance?.release();
-        }
+        await wearAgent(teams[0], item.id, () => current === generation);
+        if (current !== generation) return;
       } else for (const team of teams) await setGloves(team, choice);
       if (current === generation)
         setStatus(
@@ -811,6 +819,6 @@ export function setupCosmeticMenu(game: Game) {
     const next = (event as CustomEvent<unknown>).detail;
     if (next === "agents" || next === "gloves") void open(next);
   });
-  return { open, close, show, cancelShow };
+  return { open, close, show, cancelShow, wearAgent };
 }
 export type CosmeticMenu = ReturnType<typeof setupCosmeticMenu>;

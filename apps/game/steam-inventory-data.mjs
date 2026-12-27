@@ -1,3 +1,38 @@
+/**
+ * The catalog id (`<item>_<paint>`) in an item certificate: a protobuf message behind an XOR key
+ * byte, with four checksum bytes at the end.
+ */
+export function certificateId(certificate, wear, seed) {
+  if (typeof certificate !== "string" || !/^(?:[0-9a-f]{2}){6,2048}$/i.test(certificate)) return;
+  const bytes = Uint8Array.from(certificate.match(/../g), (byte) => parseInt(byte, 16));
+  const body = bytes.subarray(1, -4).map((byte) => byte ^ bytes[0]);
+  let at = 0;
+  const varint = () => {
+    let value = 0;
+    for (let scale = 1; at < body.length; scale *= 128) {
+      const byte = body[at++];
+      value += (byte & 127) * scale;
+      if (byte < 128) return value;
+    }
+    return NaN;
+  };
+  const fields = {};
+  while (at < body.length) {
+    const tag = varint();
+    const type = tag & 7;
+    if (type === 0) fields[Math.floor(tag / 8)] = varint();
+    else if (type === 2) at += varint();
+    else if (type === 5) at += 4;
+    else return;
+    if (!(at <= body.length)) return;
+  }
+  const { 3: item, 4: paint = 0, 7: bits = 0, 8: pattern = 0 } = fields;
+  if (!item) return;
+  const float = new Float32Array(Uint32Array.of(bits).buffer)[0];
+  if (wear !== null && (Math.abs(float - wear) > 1e-6 || pattern !== seed)) return;
+  return `${item}_${paint}`;
+}
+
 /** Normalize a public Steam Community inventory page on either client or server. */
 export function steamInventoryPage(data) {
   if (
@@ -30,6 +65,7 @@ export function steamInventoryPage(data) {
     const rawSeed = props.find((p) => p.propertyid === 1)?.int_value;
     const wear = rawWear === undefined ? null : Number(rawWear);
     const seed = rawSeed === undefined ? null : Number(rawSeed);
+    const certificate = props.find((p) => p.propertyid === 6)?.string_value;
     const rarityColor = d.tags?.find((t) => t.category === "Rarity")?.color || d.name_color;
     items.set(asset.assetid, {
       assetId: asset.assetid,
@@ -49,6 +85,7 @@ export function steamInventoryPage(data) {
             / \((?:Factory New|Minimal Wear|Field-Tested|Well-Worn|Battle-Scarred)\)$/,
             "",
           ) || "",
+      catalogId: certificateId(certificate, wear, seed),
       wear: Number.isFinite(wear) && wear >= 0 && wear <= 1 ? wear : null,
       seed: Number.isInteger(seed) && seed >= 0 && seed <= 1000 ? seed : null,
     });

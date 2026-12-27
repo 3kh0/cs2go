@@ -52,7 +52,7 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
         });
       return route.fulfill({
         json: {
-          reportedTotal: 3,
+          reportedTotal: 4,
           syncedAt: Date.now(),
           items: [
             {
@@ -66,6 +66,14 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
             {
               assetId: "2",
               name: "Unmatched Sticker",
+              weaponName: "",
+              finish: "",
+              wear: null,
+              seed: null,
+            },
+            {
+              assetId: "3",
+              name: "Kilowatt Case",
               weaponName: "",
               finish: "",
               wear: null,
@@ -88,21 +96,20 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
     "/api/steam?action=avatar",
   );
   await page.locator("#steam-account-button").click();
-  await expect(page.locator("#steam-status")).toContainText("1 finishes ready to equip");
+  await expect(page.locator("#steam-status")).toContainText("3 Steam items synced, 2 ready to use");
   await expect(page.locator("#skin-menu")).toBeVisible();
-  await expect(page.locator("#skin-grid > #steam-items")).toHaveCount(1);
   await expect(page.locator('#skin-grid > button[data-skin=""]')).not.toHaveCount(0);
+  await expect(page.locator('[data-steam-asset="2"]')).toBeVisible();
+  await expect(page.locator(".steam-item")).toHaveCount(1);
+  const imported = page.locator('#skin-grid > [data-skin="7_44"]');
   await page.locator("#inventory-search").click();
   await page.locator("#skin-search").fill("Case Hardened");
-  await expect(page.locator('[data-steam-asset="1"]')).toBeVisible();
+  await expect(imported).toBeVisible();
   await expect(page.locator('#skin-grid > button[data-skin=""]')).toHaveCount(0);
   await page.locator("#inventory-search").click();
-  await expect(page.locator("#steam-status")).toContainText("3 total items");
+  await expect(page.locator("#steam-status")).toContainText("Steam lists 4 in total");
   await expect(page.locator("#steam-logout")).toBeVisible();
   await page.screenshot({ path: "artifacts/steam-account-inventory.png" });
-  const imported = page.locator('.steam-item[data-steam-asset="1"]');
-  await imported.hover();
-  await expect(imported.locator("button")).toHaveCount(0);
   const beforeInspection = await page.evaluate(() => localStorage.getItem("cs2go-skins-v1"));
   await imported.click({ button: "right" });
   await expect(page.locator("#weapon-inspect-context")).toBeVisible();
@@ -138,16 +145,24 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
   await imported.press("Enter");
   await expect(page.locator("#weapon-inspect-context")).toBeVisible();
   await page.locator("#weapon-inspect-context [data-equip-team]:visible").first().click();
-  await expect(page.locator("#steam-status")).toContainText("Equipped AK-47", { timeout: 30_000 });
+  await expect(page.locator("#skin-status")).toContainText("AK-47 | Case Hardened equipped", {
+    timeout: 30_000,
+  });
 
   const choice = await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0]);
   expect(choice).toEqual({ id: "7_44", wear: 0.231234565, seed: 661 });
   failSync = true;
   await page.locator("#steam-sync").click();
   await expect(page.locator("#steam-status")).toContainText("inventory is private");
-  await expect(page.locator('[data-steam-asset="1"]')).toBeVisible();
+  await expect(imported).toHaveCount(1);
+  const kilowatt = page.locator('#case-items [data-case-tile="case-kilowatt"]');
+  await expect(kilowatt).toHaveCount(1);
   await page.locator("#steam-logout").click();
   await expect(page.locator("#steam-status")).toContainText("Signed out");
+  // what is worn stays
+  await expect(imported).toHaveCount(1);
+  await expect(kilowatt).toHaveCount(0);
+  await expect(page.locator(".steam-item")).toHaveCount(0);
   await expect(page.locator("#steam-sync")).toBeVisible();
   await expect(page.locator("#steam-avatar")).toBeHidden();
   await expect(page.locator("#home-player-name")).toHaveText("PLAYER");
@@ -226,21 +241,24 @@ test("rate-limited sync offers a local import and reuses its snapshot after relo
       input.dispatchEvent(new Event("change", { bubbles: true }));
     }, value);
   await selectJSON(data);
-  await expect(page.locator("#steam-status")).toContainText(
-    "Imported 1 visible Steam items on this device",
-  );
-  await expect(page.locator('[data-steam-asset="5"]')).toBeVisible();
+  await expect(page.locator("#steam-status")).toContainText("1 Steam items synced, 1 ready to use");
+  await expect(page.locator('#skin-grid > [data-skin="7_44"]')).toBeVisible();
   await page.screenshot({ path: "artifacts/steam-local-import.png" });
   await page.reload();
   await expect(page.locator("#play")).toBeEnabled({ timeout: 100000 });
   await page.locator("#steam-account-button").click();
-  await expect(page.locator('[data-steam-asset="5"]')).toBeVisible();
+  await expect(page.locator('#skin-grid > [data-skin="7_44"]')).toBeVisible();
   expect(syncs).toBe(1);
   // A partial replacement must not destroy the last successful snapshot.
-  await page.locator("#steam-local-import summary").click();
+  await page.locator("#steam-import-open").click();
+  await expect(page.locator("#steam-local-choose")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#steam-import")).toBeHidden();
+  await expect(page.locator("#steam-import-open")).toBeFocused();
+  await expect(page.locator("#skin-menu")).toBeVisible();
   await selectJSON({ ...data, more_items: 1, last_assetid: "5" });
   await expect(page.locator("#steam-status")).toContainText("Incomplete inventory");
-  await expect(page.locator('[data-steam-asset="5"]')).toBeVisible();
+  await expect(page.locator('#skin-grid > [data-skin="7_44"]')).toBeVisible();
 });
 
 test("Steam popup signs in without navigating the game", async ({ page, context }) => {

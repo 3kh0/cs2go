@@ -360,4 +360,16 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     document.getElementById(id)!.onclick = () => {
       void open();
     };
+  return {
+    /** Opens the music kits page on one kit's inspect view. */
+    async inspect(id: string) {
+      await open();
+      const kit = kits.find((entry) => entry.id === id);
+      const card = items.querySelector<HTMLButtonElement>(`[data-music-kit="${id}"]`);
+      if (!kit || !card) return;
+      choose(kit, card);
+      await inspectSelected();
+    },
+  };
 }
+export type MusicKitMenu = ReturnType<typeof setupMusicKitMenu>;

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "release": "d6c7ff453520835734ae7c6df66407f958422e5238ca6457db690c1c25ecde60",
+  "release": "30b1542259a3c4e3b934357d3da7ce0886b328cffa0d6b0751e0b5ed40b5969e",
   "files": {
     "audio/acoustics/dust2-pathing.bin.gz": {
       "sha256": "97831ef76e36e3e3792c81b294078fe1ecb1b913b27ac70175047671234434da",
@@ -19368,16 +19368,27 @@
       },
       "object": "objects/fcce8506cf4e9ec7de2147832d587b1dd82659895eb8dde306f6c3be9b12a3f2.svg.br"
     },
-    "icons/menu/README.md": {
-      "sha256": "6bfa7b93813fe00726d205ef38294e1ea50fbb852b6f6226f2ea8a6ae513e4ef",
-      "bytes": 709,
+    "icons/menu/plus.svg": {
+      "sha256": "e5baf4a71ebdfcb54b184221db6e4117d6652a52c32d433c293555a70b8e9e86",
+      "bytes": 765,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "b83742103bbab6f1253a93f532825a33c4416d576f30d3ddc9862ebb27845e01",
-        "bytes": 361
+        "sha256": "42e45d5b6461cf985e704c8f60b2a78dd24544db07b818f1303a99ecf6733f1b",
+        "bytes": 391
       },
-      "object": "objects/b83742103bbab6f1253a93f532825a33c4416d576f30d3ddc9862ebb27845e01.md.br"
+      "object": "objects/42e45d5b6461cf985e704c8f60b2a78dd24544db07b818f1303a99ecf6733f1b.svg.br"
+    },
+    "icons/menu/README.md": {
+      "sha256": "b981ead0af10ba52b1d949c9e96995ff94c1bfe5d6002758f77abdee50975cb3",
+      "bytes": 796,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "e42b2f86089a6b1ad8868c545a34de3455e80496d9dc4a6256a12aa2bb58cac0",
+        "bytes": 394
+      },
+      "object": "objects/e42b2f86089a6b1ad8868c545a34de3455e80496d9dc4a6256a12aa2bb58cac0.md.br"
     },
     "icons/menu/search.svg": {
       "sha256": "4024f395eaf789ad18ea0b5f6e8467aeee43400f620785193a76e97a59f6d5fe",
@@ -19402,15 +19413,26 @@
       "object": "objects/9ede75ea0731973a653713d1060d8e91b7e0bde4b47827f7f155a1ebd7eab75b.svg.br"
     },
     "icons/menu/source.json": {
-      "sha256": "e9543810c4788d19338613752d47459ff9f1e275e5a56f93911ece9e7f183e59",
-      "bytes": 2760,
+      "sha256": "9d81b638223af35cc61ff93988d5777600f826aa13b1e177c3549004dc9e2ebb",
+      "bytes": 3890,
       "transport": {
         "encoding": "br",
         "quality": 11,
-        "sha256": "7b73930b450cb3cd38536d86931712ce5826a0b73ae937525bdbb29899675d40",
-        "bytes": 705
+        "sha256": "4190b8b3a9990ee0ea6ffc4c2a51b009e0a0b0d7820722f23329272f4926cabf",
+        "bytes": 950
       },
-      "object": "objects/7b73930b450cb3cd38536d86931712ce5826a0b73ae937525bdbb29899675d40.json.br"
+      "object": "objects/4190b8b3a9990ee0ea6ffc4c2a51b009e0a0b0d7820722f23329272f4926cabf.json.br"
+    },
+    "icons/menu/steam_logo_white.svg": {
+      "sha256": "0ec8e9208d6c573d360a3ec5a35f8c7f9a7cce8b7fccd7e7be307bcb3c1c2503",
+      "bytes": 3269,
+      "transport": {
+        "encoding": "br",
+        "quality": 11,
+        "sha256": "d96bb8ca6afbcd2cce82ab9f3a22e00d35e674aeeb43ced5bfcfcf32159ea736",
+        "bytes": 1405
+      },
+      "object": "objects/d96bb8ca6afbcd2cce82ab9f3a22e00d35e674aeeb43ced5bfcfcf32159ea736.svg.br"
     },
     "icons/mp5sd.png": {
       "sha256": "82ed14bb5a01aae724b4702a32c8f2c219aabc10c11031d5fba3dc96a96b26ba",

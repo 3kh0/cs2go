@@ -162,24 +162,31 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
 #skin-menu :is(.inventory-actions, .steam-account-actions) {
   display: flex;
   align-items: center;
-  gap: calc(8 * var(--menu-unit));
+  gap: calc(4 * var(--menu-unit));
 }
+/* csgostyles PopupButton */
 #skin-menu .inventory-actions button {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--menu-unit));
   height: calc(38 * var(--menu-unit));
   margin: 0;
-  padding: 0 calc(16 * var(--menu-unit));
+  padding: 0 calc(12 * var(--menu-unit));
+  border: 0;
   border-radius: calc(2 * var(--menu-unit));
-  font: 700 calc(14 * var(--menu-unit)) var(--stratum);
-  white-space: nowrap;
-}
-#skin-menu #add-inventory-item {
-  background: rgb(255 255 255 / 10%);
-  color: #ddd;
+  background: transparent;
   box-shadow: none;
+  color: #eee;
+  font:
+    700 calc(17 * var(--menu-unit)) "Stratum2 Condensed",
+    var(--stratum);
+  white-space: nowrap;
+  transition: background-color 0.1s ease-in-out;
 }
-#skin-menu #add-inventory-item:is(:hover, :focus-visible) {
-  background: rgb(255 255 255 / 20%);
+#skin-menu .inventory-actions button:enabled:is(:hover, :focus-visible) {
+  background: #ffffff20;
   color: #fff;
+  outline: none;
 }
 #skin-menu .inventory-search {
   position: absolute;

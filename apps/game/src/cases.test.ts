@@ -167,7 +167,7 @@ test("the history is capped, but never loses gloves", () => {
 });
 
 test("damaged or blocked storage falls back safely", () => {
-  const empty = { keys: {}, cases: {}, pulls: [] };
+  const empty = { keys: {}, cases: {}, pulls: [], steam: [], used: [] };
   expect(parseCases("{")).toEqual(empty);
   expect(parseCases('{"keys":-3,"pulls":[null,{"item":"nope"}]}')).toEqual(empty);
   expect(parseCases('{"keys":{"kilowatt":1.5,"nope":4,"csgo":"2"}}')).toEqual(empty);
@@ -181,4 +181,33 @@ test("damaged or blocked storage falls back safely", () => {
   store.addKeys(kilowatt.key, 1);
   expect(caseItem(store.open(kilowatt)!.item.id)).toBeDefined();
   expect(store.keys(kilowatt.key)).toBe(0);
+});
+
+test("Steam cases and keys open once and a later sync does not bring them back", () => {
+  const data = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+  };
+  const kilowatt = weaponCases.find(({ id }) => id === "kilowatt")!;
+  const steam = [
+    { asset: "11", type: "case" as const, of: "kilowatt" },
+    { asset: "12", type: "case" as const, of: "kilowatt" },
+    { asset: "13", type: "key" as const, of: kilowatt.key.id },
+  ];
+  const store = new CaseStore(storage);
+  store.addCase(kilowatt);
+  store.setSteam(steam);
+  store.setSteam(steam);
+  expect([store.cases(kilowatt), store.keys(kilowatt.key)]).toEqual([3, 1]);
+  expect(store.open(kilowatt)).toBeDefined();
+  expect([store.cases(kilowatt), store.keys(kilowatt.key)]).toEqual([2, 0]);
+  expect(store.open(kilowatt)).toBeUndefined();
+  store.addKeys(kilowatt.key, 1);
+  store.open(kilowatt);
+  const reloaded = new CaseStore(storage);
+  reloaded.setSteam(steam);
+  expect([reloaded.cases(kilowatt), reloaded.keys(kilowatt.key)]).toEqual([1, 0]);
+  reloaded.setSteam([]);
+  expect(reloaded.cases(kilowatt)).toBe(0);
 });

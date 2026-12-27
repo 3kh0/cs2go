@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { importSteamInventory } from "../steam-inventory-data.mjs";
+import { certificateId, importSteamInventory } from "../steam-inventory-data.mjs";
 const page = (id = "1", more = false) => ({
   success: 1,
   assets: [{ assetid: id, classid: "4", instanceid: "0" }],
@@ -33,4 +33,18 @@ test("local JSON import preserves exact properties and rejects partial or repeat
   expect(() => importSteamInventory([page("1", true), page("1")])).toThrow("Duplicate");
   expect(() => importSteamInventory([{ success: 1, total_inventory_count: 2000 }])).toThrow();
   expect(() => importSteamInventory([{ ...page(), descriptions: [] }])).toThrow("incomplete");
+});
+
+test("a certificate names the exact finish, and only if it fits the item", () => {
+  // item 507, paint 418, float 0.25, pattern 661, behind the key 0x5a and with a blank checksum
+  const plain = [0x18, 0xfb, 3, 0x20, 0xa2, 3, 0x38, 0x80, 0x80, 0x80, 0xf4, 3, 0x40, 0x95, 5];
+  const hex = [0x5a, ...plain.map((byte) => byte ^ 0x5a), 0, 0, 0, 0]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  expect(certificateId(hex, 0.25, 661)).toBe("507_418");
+  expect(certificateId(hex, null, null)).toBe("507_418");
+  expect(certificateId(hex, 0.5, 661)).toBeUndefined();
+  expect(certificateId(hex, 0.25, 662)).toBeUndefined();
+  for (const broken of [undefined, "", "zz", hex.slice(0, 14), "00".repeat(9)])
+    expect(certificateId(broken, 0.25, 661)).toBeUndefined();
 });

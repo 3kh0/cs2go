@@ -75,9 +75,8 @@ const game = new Game(loadProgress);
 setupSettingsTabs(game);
 setupHomeMenu(game);
 const cosmeticMenu = setupCosmeticMenu(game);
-setupMusicKitMenu(game, () => cosmeticMenu.close());
-setupCaseMenu(game, skinMenu, cosmeticMenu);
-setupSteamAccount();
+const musicKitMenu = setupMusicKitMenu(game, () => cosmeticMenu.close());
+setupSteamAccount(skinMenu, setupCaseMenu(game, skinMenu, cosmeticMenu, musicKitMenu));
 setupNewsMenu();
 // Panorama navigation switches full pages; it must not stack their overlays.
 document.addEventListener(
