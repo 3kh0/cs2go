@@ -140,7 +140,7 @@ export function setupCosmeticMenu(game: Game) {
   const dialog = document.createElement("section");
   dialog.id = "cosmetic-menu";
   dialog.className = "skin-dialog cosmetic-dialog hidden";
-  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="cosmetic-search-toggle" class="inventory-search-toggle" aria-label="Search inventory">${icon("/icons/menu/search.svg")}</button><button type="button" id="cosmetic-weapons">EVERYTHING</button><button type="button" data-cosmetic-category="agents">AGENTS</button><button type="button" data-cosmetic-category="gloves">GLOVES</button><button type="button" id="cosmetic-music-kits">MUSIC KITS</button></nav>
+  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="cosmetic-search-toggle" class="inventory-search-toggle" aria-label="Search inventory">${icon("/icons/menu/search.svg")}</button><button type="button" id="cosmetic-weapons">EVERYTHING</button><button type="button" data-cosmetic-category="agents">AGENTS</button><button type="button" data-cosmetic-category="gloves">GLOVES</button><button type="button" id="cosmetic-music-kits">MUSIC KITS</button><button type="button" id="cosmetic-containers">CONTAINERS</button></nav>
     <div class="inventory-toolbar"><label><img class="menu-control-icon" src="${assetUrl("/icons/menu/filter.svg")}" alt="Filter"> <select id="cosmetic-filter"></select></label><span id="cosmetic-count"></span><span id="cosmetic-status" role="status" aria-live="polite"></span><label class="inventory-sort"><img class="menu-control-icon" src="${assetUrl("/icons/menu/sort.svg")}" alt="Sort"> <select id="cosmetic-sort"><option value="quality">Quality</option><option value="name">Alphabetical</option><option value="equipped">Equipped</option></select></label></div>
     <label class="inventory-search" hidden><span class="visually-hidden">Search inventory</span><input id="cosmetic-search" type="search" placeholder="Search Items" autocomplete="off"></label>
     <div id="cosmetic-items" class="inventory-grid" role="group" aria-label="Available cosmetics"></div>
@@ -627,6 +627,10 @@ export function setupCosmeticMenu(game: Game) {
   get("cosmetic-weapons").onclick = () => {
     close();
     document.getElementById("inventory-everything")!.click();
+  };
+  get("cosmetic-containers").onclick = () => {
+    close();
+    document.getElementById("inventory-containers")!.click();
   };
   get("cosmetic-search-toggle").onclick = () => setSearch(!!search.parentElement!.hidden);
   for (const button of dialog.querySelectorAll<HTMLElement>("[data-cosmetic-category]"))

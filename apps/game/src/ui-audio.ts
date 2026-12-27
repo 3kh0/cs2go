@@ -29,12 +29,15 @@ export function uiActivation(node: HTMLElement): UiInteraction | undefined {
     "close-item-details": "inspect-close",
     "close-cosmetic": "inspect-close",
     "close-music-kit-inspect": "inspect-close",
+    "close-case": "inspect-close",
     "inspect-music-kit": "inspect-item",
     "inspect-cosmetic": "inspect-item",
   };
   if (node.id === "home-play" && document.getElementById("menu")?.dataset.page === "play")
     return undefined;
   if (navigation[node.id]) return navigation[node.id];
+  // these play the case's own sounds
+  if (node.matches("[data-case-sound]")) return undefined;
   if (node.matches("#weapon-action-inspect, #weapon-action-customize"))
     return node.closest("[data-inspects=knife]") ? "inspect-knife" : "inspect-weapon";
   if (node.matches("[data-inspect-view], .inspect-options [data-equip-team]"))

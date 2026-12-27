@@ -125,7 +125,7 @@ export function setupSteamAccount() {
     if (!items.length || adding) {
       grid.replaceChildren();
       el("inventory-count").textContent =
-        `${el("skin-grid").querySelectorAll(":scope > button").length} items`;
+        `${el("skin-grid").querySelectorAll(":scope > button, #case-items > button").length} items`;
       return;
     }
     const catalog = await skinCatalog().catch(() => []);
@@ -231,10 +231,10 @@ export function setupSteamAccount() {
       grid.append(row);
     }
     el("inventory-count").textContent =
-      `${el("skin-grid").querySelectorAll(":scope > button").length + visible.length} items`;
+      `${el("skin-grid").querySelectorAll(":scope > button, #case-items > button").length + visible.length} items`;
     const empty = el("skin-grid").firstChild;
     if (visible.length && empty?.nodeType === Node.TEXT_NODE) empty.remove();
-    if (!visible.length) {
+    if (!visible.length && filter !== "containers") {
       const empty = document.createElement("p");
       empty.className = "steam-inventory-empty";
       empty.textContent = "No items match your filters.";

@@ -74,6 +74,7 @@ PROFILES = {
     "music": ("item4", "cam_musickit_close", "4"),
     "gloves": ("item7", "cam_gloves", "7"),
     "agent": ("vanity_character5", "cam_char_inspect_wide", None),
+    "case": ("item6", "cam_case", "6"),
 }
 # a plate shows this many times the camera's height, wide enough for a 21:9 screen
 ASPECT = 2.4
@@ -320,9 +321,12 @@ def bake(name, record):
             origin, angles = numbers(found[0]["origin"]), numbers(found[0]["angles"])
         else:
             origin, angles = camera["origin"], [0, 0, 0]
-        # agents are placed by their feet
-        at = origin if profile != "agent" else [origin[0], origin[1], origin[2] + 46]
+        # agents and cases stand on the floor
+        at = [origin[0], origin[1], origin[2] + {"agent": 46, "case": 10}.get(profile, 0)]
         index, yaw = probe(items, at)
+        if profile == "case":
+            # case-preview.ts tilts its own camera, so the item's floor stays level
+            camera = camera | {"angles": [0, camera["angles"][1], 0]}
         entry["profiles"][profile] = {
             "item": origin,
             "itemAngles": angles,

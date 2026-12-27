@@ -427,6 +427,12 @@ export class WeaponInspectPreview {
     applyViewmodelCamera(this.handCamera, clientWidth, clientHeight, this.settings);
   }
 
+  /** Draws the prepared item once, since some drivers only finish compiling on the first draw. */
+  prime(renderer: T.WebGLRenderer) {
+    if (!this.model || this.open) return;
+    this.camera.position.z = this.distance * this.introDistanceRatio;
+    drawInspection(renderer, this.plate, this.camera, this.scene);
+  }
   render(renderer: T.WebGLRenderer, dt = 0) {
     if (!this.open || !this.stage.checkVisibility()) return false;
     if (!this.stage.dataset.weapon) {

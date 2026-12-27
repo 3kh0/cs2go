@@ -20,7 +20,7 @@ export const inspectScenes = {
   warehouse: "Warehouse",
 } as const;
 export type InspectScene = keyof typeof inspectScenes;
-export type InspectionProfile = "weapon" | "melee" | "music" | "agent" | "gloves";
+export type InspectionProfile = "weapon" | "melee" | "music" | "agent" | "gloves" | "case";
 
 const storageKey = "cs2go-inspect-scenery";
 const isScene = (value: string): value is InspectScene => Object.hasOwn(inspectScenes, value);
@@ -53,7 +53,7 @@ export function setInspectScene(next: InspectScene | "mainmenu") {
 
 /** A still: an item type's camera, or `weapon-<n>` for the weapon classes and `-look` for first person. */
 export type InspectShot =
-  | Exclude<InspectionProfile, "weapon">
+  | Exclude<InspectionProfile, "weapon" | "case">
   | `weapon-${string}`
   | "melee-look"
   | "character";

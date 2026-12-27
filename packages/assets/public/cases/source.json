@@ -1,0 +1,106 @@
+{
+  "author": "Valve",
+  "patchVersion": "1.42.0.2",
+  "depot": "2347770",
+  "depotManifest": "2937179926468589707",
+  "vpk": "game/csgo/pak01_dir.vpk",
+  "tool": "Source2Viewer-CLI 21.2",
+  "files": {
+    "kilowatt/case.glb": {
+      "sha256": "c1dac126d17c67f4df1a65e193b14aa741e1ea2b2d9c7112b074186febc97d2e",
+      "resources": {
+        "models/props/crates/csgo_drop_crate_community_33.vmdl_c": "61bfb2b53d8f18b515fafcdee2b0e8529c0e9ca7399488875c222aff6948d7d5",
+        "models/props/crates/cs2_drop_crate_anims.vmdl_c": "25f34843a145c6483c6edda917a8d8538290f980854c923ccccb1c741bbea137",
+        "materials/models/props/crates/cs2_drop_crate/cs2_drop_crate_01a.vmat_c": "3bba76ac32c808dc1731842f1a70a976cd5a3653f460d648d9979a9763d5fd54",
+        "materials/models/props/crates/cs2_drop_crate/dropcrate_01a_color_tga_e015a4fd.vtex_c": "87eb015a2135439a9001596ac3fea62f9eacea265c3445edef3200c62ea5e755",
+        "materials/models/props/crates/cs2_drop_crate/dropcrate_01a_normal_tga_b3aa90ee.vtex_c": "f18a30f56d3256bb3be9c10b8080af2ec92724c2df9ac8a3f7f600eca1b08461",
+        "materials/models/props/crates/cs2_drop_crate/dropcrate_01a_mask_tga_bf9d60e4.vtex_c": "a7ca4b44d9dffbff8f12574d96eac6ffff15f67c323e4c7dce7b3ef3793abf84",
+        "materials/models/props/crates/cs2_drop_crate/decals/cs2_drop_crate_decal_community_33_color_psd_e9e035c1.vtex_c": "6562c264e5a27561266245cad5955fd409813706d18d83c4f64578eb2d32a6f4"
+      }
+    },
+    "kilowatt/case.webp": {
+      "sha256": "331881b4787fcc1a5b78e09a1b175a5ac9134a0765d98dea261a715cd01d6115",
+      "resources": {
+        "panorama/images/econ/weapon_cases/crate_community_33_png.vtex_c": "9816998635d323221b79748cf5ed1d6544fa982cd554eb136aa6361aafae6747"
+      }
+    },
+    "kilowatt/rare.webp": {
+      "sha256": "ad05ea3b6e90c83c5f14e2e1327b2b222cf4e60191c33e0df8ba8339a4428e17",
+      "resources": {
+        "panorama/images/econ/weapon_cases/crate_community_33_rare_item_png.vtex_c": "deb6cca81e32e2ad38b96262e173f160110cb15841ffc66c9116bd50cd3c02d1"
+      }
+    },
+    "kilowatt/key.webp": {
+      "sha256": "8ba53e71298ff6bbcc20d6c05da15e4b980673b31fe3d5fc941b2799b4aba60b",
+      "resources": {
+        "panorama/images/econ/tools/crate_key_community_33_png.vtex_c": "e3543a58a0228d35219b45d226a447be7c95bba36b8fdf00d5951da85966d005"
+      }
+    },
+    "kilowatt/zeus.webp": {
+      "sha256": "0cf828be2a6efa9862a8cbad7f858a045f29a6a163a7d0a854c63d11c1f7cf8d",
+      "resources": {
+        "panorama/images/econ/default_generated/weapon_taser_zeus_thunder_god_light_png.vtex_c": "bbde2c55d125f3aad6ee9a71d4e5fe0f67a6f126691c8b431f0ab6ae198ed8b3"
+      }
+    },
+    "lens.svg": {
+      "sha256": "ed7319a39873242face1cb0eaf7da548121428df6d934830b8e41250d1922e72",
+      "resources": {
+        "panorama/images/masks/case-opening.vsvg_c": "51e4dc8e492160054a0478e5db4eb05a3bcfaa116b7ba39e11591b93a6b2579e"
+      }
+    },
+    "lens-outer.svg": {
+      "sha256": "23ce984e4927f40a0647564658e10283fb2d76ca1b760b2c228afb44ed40816d",
+      "resources": {
+        "panorama/images/masks/case-opening-outer.vsvg_c": "8968784ae6e5359b30f71075d216c1c5f1742040f781beafcde4cefba961b829"
+      }
+    },
+    "fall.ogg": {
+      "sha256": "16684f6bbc03c9e8c2e50eb9854b25b0eb47d7fa090040526b3bbd856f425241",
+      "resources": {
+        "sounds/ui/panorama/case_drop_01.vsnd_c": "ed51a5a402a96b8dc28c1c7894d5f8b71098ac5fa2720349e15aefb1694a92a3"
+      }
+    },
+    "open.ogg": {
+      "sha256": "fb15686f81a25d9508f7a00d263b2b1caf82464b9eebe694821166706d2d1cf0",
+      "resources": {
+        "sounds/ui/panorama/case_unlock_01.vsnd_c": "a94fcc96ae2de2ee60826a592818ddb4490b33be8af012c559837ead23ea6197"
+      }
+    },
+    "ticker.ogg": {
+      "sha256": "150443584d20fabb8e62cdd68940d4a102ae33ba5bbf7388e40122d8f3320652",
+      "resources": {
+        "sounds/ui/csgo_ui_crate_item_scroll.vsnd_c": "2d9351bb5ac69911f814c59373af65454a9bb351213f7294e95d9c0722fac81d"
+      }
+    },
+    "key.ogg": {
+      "sha256": "8541e116e7b56eee724b6a32d93ff12aa4fb5633a830c2361524c02c41b2928d",
+      "resources": {
+        "sounds/ui/panorama/case_purchase_key_01.vsnd_c": "159601e43639628f49b9d2b86cf5d8e67affd410e9e58feffb80a76411772674"
+      }
+    },
+    "reveal-common.ogg": {
+      "sha256": "659afd2a66c904e13bb5210aaf3017f2a09db1be51bd246206f1b0c54bf2ae38",
+      "resources": {
+        "sounds/ui/panorama/case_reveal_rare_01.vsnd_c": "9cbb31e4d92ef87e14f6084daf696709fed64bb053158a47912174856ed9bc7c"
+      }
+    },
+    "reveal-uncommon.ogg": {
+      "sha256": "f906910a6b98ecc11716dc99e9efe4cde711898248fec2e6784f30527ad8309f",
+      "resources": {
+        "sounds/ui/panorama/case_reveal_mythical_01.vsnd_c": "b3a6ce946e16ad756b9879f022899114d8ff12a995770838af63e82fde81d8b0"
+      }
+    },
+    "reveal-rare.ogg": {
+      "sha256": "ccf285f1d9c805cd7ab3e84eedf399748b91a95f6b09d4f8f0a2009518543acb",
+      "resources": {
+        "sounds/ui/panorama/case_reveal_legendary_01.vsnd_c": "aeffccc31e9ffb4558add7302870d2e8a33c686659a4ab3d1acdc94ddd5e5237"
+      }
+    },
+    "reveal-mythical.ogg": {
+      "sha256": "19e65655317de1434829087e04964d85650318131ae0c41607026846b1e13808",
+      "resources": {
+        "sounds/ui/panorama/case_reveal_ancient_01.vsnd_c": "cdd290d082f18069a19406bba7b1f960b674c10dcc29a4ef2ef797343839c63a"
+      }
+    }
+  }
+}

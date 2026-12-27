@@ -21,6 +21,7 @@ export type Cue =
   | UtilityCue
   | `ui-${UiInteraction}`
   | `endmatch-${string}`
+  | `case-${string}`
   | "dry-fire"
   | "revolver-prepare"
   | "knife-deploy"

@@ -111,6 +111,7 @@ export function setupInventoryTooltip(
     !overlay.hidden &&
     !overlay.classList.contains("hidden") &&
     !overlay.dataset.inspect &&
+    !overlay.dataset.caseView &&
     overlay.dataset.musicKits !== "true" &&
     !card.matches(":disabled") &&
     !overlay.querySelector("[role=menu]:not([hidden])") &&

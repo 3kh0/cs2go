@@ -10,7 +10,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   dialog.id = "music-kit-menu";
   dialog.className = "skin-dialog";
   dialog.setAttribute("aria-label", "Music kits");
-  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="music-kit-search-toggle" class="inventory-search-toggle" aria-label="Search inventory" aria-expanded="false"><img src="${assetUrl("/icons/menu/search.svg")}" alt=""></button><button id="music-kit-weapons" type="button">EVERYTHING</button><button id="music-kit-agents" type="button">AGENTS</button><button id="music-kit-gloves" type="button">GLOVES</button><button type="button" aria-current="page">MUSIC KITS</button></nav>
+  dialog.innerHTML = `<nav class="inventory-sections" aria-label="Inventory category"><button type="button" id="music-kit-search-toggle" class="inventory-search-toggle" aria-label="Search inventory" aria-expanded="false"><img src="${assetUrl("/icons/menu/search.svg")}" alt=""></button><button id="music-kit-weapons" type="button">EVERYTHING</button><button id="music-kit-agents" type="button">AGENTS</button><button id="music-kit-gloves" type="button">GLOVES</button><button type="button" aria-current="page">MUSIC KITS</button><button type="button" id="music-kit-containers">CONTAINERS</button></nav>
   <div class="inventory-toolbar"><span id="music-kit-status" role="status" aria-live="polite"></span></div>
   <label class="inventory-search" hidden><span class="visually-hidden">Search music kits</span><input id="music-kit-search" type="search" placeholder="Search Items" autocomplete="off"></label>
   <div id="music-kit-items" class="inventory-grid" role="group" aria-label="Available music kits"></div>
@@ -252,9 +252,13 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     delete overlay.dataset.musicKits;
     document.getElementById(id)?.click();
   };
-  get("music-kit-weapons").onclick = () => returnTo("skins-button");
+  get("music-kit-weapons").onclick = () => {
+    returnTo("skins-button");
+    document.getElementById("inventory-everything")!.click();
+  };
   get("music-kit-agents").onclick = () => returnTo("inventory-agents");
   get("music-kit-gloves").onclick = () => returnTo("inventory-gloves");
+  get("music-kit-containers").onclick = () => returnTo("inventory-containers");
   get("inspect-music-kit").onclick = () => {
     void inspectSelected();
   };

@@ -82,6 +82,14 @@ To rebuild, fill `artifacts/cs2/inspect-src/` with Source2Viewer-CLI output:
 
 Then run `uv run scripts/bake-inspect-scenery/bake.py [map ...]` and `bun run assets:prepare`.
 
+## Cases
+
+`src/case-menu.ts` adds the Kilowatt Case and its key to the inventory and runs the opening, `src/case-preview.ts` draws the case, and `src/cases.ts` holds the drop table, odds and rolls. Keys are free and one is used per opening. GET KEY hands out 1 to 20 and only shows without a key. `cs2go-cases-v1` in local storage keeps the keys and the last 200 pulls. A pull is saved and put in the inventory before its animation starts. Every drop is its own item in `cs2go-local-inventory`, marked with the time it was unboxed (`at`), so duplicates keep their own wear and pattern and adding or editing an item never overwrites one. Cases lock nothing: every finish stays free to equip.
+
+The timing, tick times and tile sizes come from CS2's `popup_capability_decodable` script and styles. The scroll easing, the overlay opacities and the camera waiting at `cam_case_intro` once there is a key were measured from a 60 fps recording of CS2, because the stylesheet's curve and opacities do not match what the game shows. StatTrak is left out, and the Zeus x27 can be pulled but not equipped, because the game has no Zeus. The case can be spun by dragging, although `inspect.js` sets `mouse_rotate` to false for it. The page does not show the odds.
+
+CS2 frames the case with its own cameras, `cam_case_intro`, `cam_case` and `cam_case_open`. No stills were taken with them, so the background is the agent still, zoomed until its horizon matches the case camera's.
+
 ## Match loading
 
 `src/match-loading-slides.ts` follows `panorama/scripts/loadingscreen.vts`: a random first image that settles from 110% scale, then the next one every 4 seconds with the location name from `loadingscreen_title_*`. CS2 ships no titles for Cache. Image provenance is in `packages/assets/public/ui/loading/source.json`.

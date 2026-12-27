@@ -71,6 +71,7 @@ import { flashWeapon, MuzzleFlashLayer, MuzzleFlashLibrary } from "./muzzle-flas
 import { ImpactEffects, ImpactLibrary } from "./impact-effects";
 import { HomeScene } from "./home-scene";
 import { BuyPreview } from "./buy-preview";
+import type { CasePreview } from "./case-preview";
 import type { MusicKitPreview } from "./music-kit-preview";
 import type { WeaponInspectPreview } from "./weapon-inspect-preview";
 import type { CosmeticPreview } from "./cosmetic-preview";
@@ -409,6 +410,7 @@ export class Game {
   buyPreview = new BuyPreview();
   musicKitPreview?: MusicKitPreview;
   weaponInspectPreview?: WeaponInspectPreview;
+  casePreview?: CasePreview;
   cosmeticPreview?: CosmeticPreview;
   homeScene = new HomeScene();
   canvas = el("game") as HTMLCanvasElement;
@@ -7804,6 +7806,7 @@ export class Game {
         this.groundInventory.renderPreviews(this.renderer);
       else if (
         !this.weaponInspectPreview?.render(this.renderer, renderDt) &&
+        !this.casePreview?.render(this.renderer, renderDt) &&
         !this.musicKitPreview?.render(this.renderer, renderDt)
       )
         this.homeScene.render(this.renderer, this.team, renderDt);
@@ -7987,7 +7990,10 @@ export class Game {
         : 0,
     );
     if (this.assetsReady) this.buyPreview.render(this.renderer, this.team, this.selected);
-    if (!this.weaponInspectPreview?.render(this.renderer, renderDt))
+    if (
+      !this.weaponInspectPreview?.render(this.renderer, renderDt) &&
+      !this.casePreview?.render(this.renderer, renderDt)
+    )
       this.musicKitPreview?.render(this.renderer, renderDt);
   }
 }

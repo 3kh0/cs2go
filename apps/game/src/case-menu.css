@@ -1,0 +1,417 @@
+/* Sizes, timings and colours are popup_capability_decodable's and itemtile's at 1080 units high. */
+#case-items {
+  display: contents;
+}
+#case-items h4 {
+  grid-column: 1 / -1;
+  align-self: end;
+  margin: 0;
+  padding: 0 calc(13 * var(--menu-unit)) calc(10 * var(--menu-unit));
+  color: #ddd;
+  font: 700 calc(18 * var(--menu-unit)) var(--stratum);
+}
+#skin-menu[data-containers] .inventory-toolbar > label,
+#skin-menu[data-containers] .inventory-actions {
+  visibility: hidden;
+}
+
+#case-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  overflow: hidden;
+  color: #ccc;
+  font: 400 calc(16.75 * var(--menu-unit)) / calc(23 * var(--menu-unit)) var(--label);
+}
+#skin-menu[data-case-view]:not([data-inspect]) {
+  inset: 0;
+  z-index: 60;
+  background: transparent;
+  backdrop-filter: none;
+}
+#skin-menu[data-case-view]:not([data-inspect]) > #case-menu,
+#skin-menu[data-case-leaving] > #case-menu {
+  display: block;
+}
+#skin-menu[data-case-leaving] > #case-menu {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+#case-menu > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+body:has(#skin-menu:not(.hidden)[data-case-view]) #menu > :is(.home-header, .home-content),
+#skin-menu[data-case-view]
+  :is(.inventory-sections, .inventory-toolbar, .inventory-search, .inventory-grid, #steam-account) {
+  visibility: hidden;
+}
+#case-stage {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  touch-action: none;
+}
+#skin-menu[data-case-view="view"] #case-stage[data-case] {
+  cursor: grab;
+}
+#skin-menu[data-case-view="view"] #case-stage[data-case]:active {
+  cursor: grabbing;
+}
+#case-loading {
+  position: absolute;
+  top: 40%;
+  width: 100%;
+  text-align: center;
+}
+#case-heading {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  padding: calc(40 * var(--menu-unit)) 0 calc(60 * var(--menu-unit));
+  background: linear-gradient(#000a, #0000);
+  text-align: center;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+#case-heading h3 {
+  margin: 0;
+  color: #ddd;
+  font: 500 calc(44 * var(--menu-unit)) / calc(54 * var(--menu-unit)) var(--stratum);
+  letter-spacing: normal;
+}
+#case-heading p {
+  margin: 0;
+  font-size: calc(20 * var(--menu-unit));
+  line-height: calc(30 * var(--menu-unit));
+}
+#case-heading b {
+  color: #fff;
+}
+#case-heading .case-warning {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(10 * var(--menu-unit));
+  font-size: calc(17 * var(--menu-unit));
+}
+.case-warning i {
+  width: calc(22 * var(--menu-unit));
+  height: calc(22 * var(--menu-unit));
+  background: #fff;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* contents */
+#case-footer {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* panorama blends in linear light: its 40% black darkens like 19% here, and the lens's 50% like 27% */
+#case-contents {
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  padding: 0 calc(64 * var(--menu-unit)) calc(80 * var(--menu-unit));
+  background: rgb(0 0 0 / 19%);
+}
+#case-contents h4 {
+  margin: 0;
+  color: #fff;
+  font: 500 calc(20 * var(--menu-unit)) / calc(48 * var(--menu-unit)) var(--stratum);
+  text-align: center;
+}
+#skin-menu #case-inspect-items {
+  position: absolute;
+  top: calc(4 * var(--menu-unit));
+  right: calc(68 * var(--menu-unit));
+  margin: 0;
+  padding: calc(10 * var(--menu-unit));
+  border: 0;
+  border-radius: calc(3 * var(--menu-unit));
+  background: transparent;
+  color: #fff;
+  font: 500 calc(16 * var(--menu-unit)) / calc(20 * var(--menu-unit)) var(--stratum);
+}
+#skin-menu #case-inspect-items:is(:hover, :focus-visible) {
+  background: rgb(0 0 0 / 44%);
+}
+#case-loot {
+  display: flex;
+  flex-wrap: wrap;
+  max-height: calc(400 * var(--menu-unit));
+  padding-top: calc(16 * var(--menu-unit));
+  overflow: hidden auto;
+  border-top: 1px solid rgb(255 255 255 / 25%);
+  scrollbar-width: thin;
+}
+#skin-menu #case-loot .inventory-tile {
+  box-sizing: border-box;
+  width: calc(173 * var(--menu-unit));
+  height: calc(166 * var(--menu-unit));
+  padding: 0 calc(12 * var(--menu-unit));
+}
+#case-loot .inventory-item-art {
+  height: calc(113 * var(--menu-unit));
+}
+#skin-menu:not([data-case-view="view"]) #case-contents {
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.5s ease-in-out,
+    visibility 0s 0.5s;
+}
+#skin-menu:not([data-case-view="view"]) :is(#case-amount, #case-get-keys),
+#case-menu[data-keyless] .case-warning,
+#skin-menu[data-case-view="result"]
+  :is(#case-heading, #case-key-art, #case-key-text, #case-unlock) {
+  display: none;
+}
+
+/* action bar */
+#case-key-art {
+  height: calc(60 * var(--menu-unit));
+}
+#case-key-text {
+  margin: 0 auto 0 calc(12 * var(--menu-unit));
+}
+#case-key-text b {
+  color: #fff;
+}
+#case-amount option {
+  background: #262626;
+}
+#case-amount {
+  white-space: nowrap;
+}
+#case-amount select {
+  height: calc(38 * var(--menu-unit));
+  margin-left: calc(8 * var(--menu-unit));
+  padding: 0 calc(8 * var(--menu-unit));
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 700 calc(20 * var(--menu-unit)) var(--stratum);
+}
+#skin-menu :is(#case-get-keys, #case-unlock) {
+  height: calc(48 * var(--menu-unit));
+  margin: 0 0 0 calc(16 * var(--menu-unit));
+  padding: 0 calc(14 * var(--menu-unit));
+  border: 0;
+  border-radius: calc(3 * var(--menu-unit));
+  background: #12a560;
+  color: #fff;
+  font:
+    500 calc(24 * var(--menu-unit)) / 1 "Stratum2 Condensed",
+    sans-serif;
+  white-space: nowrap;
+}
+#skin-menu :is(#case-get-keys, #case-unlock):is(:hover, :focus-visible) {
+  background: #1dbf73;
+}
+#skin-menu #case-unlock[aria-busy] {
+  position: relative;
+  width: calc(130 * var(--menu-unit));
+  background: rgb(255 255 255 / 15%);
+  opacity: 1;
+}
+#case-unlock[aria-busy] > span {
+  visibility: hidden;
+}
+#case-unlock[aria-busy]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: calc(32 * var(--menu-unit));
+  height: calc(32 * var(--menu-unit));
+  margin: auto;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent var(--ring-from),
+    #fff var(--ring-from) var(--ring-to),
+    transparent var(--ring-to)
+  );
+  mask: radial-gradient(closest-side, transparent 62%, #000 64%);
+  animation: case-ring 1.25s cubic-bezier(0.3, 0.2, 0.7, 0.8) infinite;
+}
+@property --ring-from {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+@property --ring-to {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+/* fills counterclockwise from the top, then empties the same way */
+@keyframes case-ring {
+  0% {
+    --ring-from: 360deg;
+    --ring-to: 360deg;
+  }
+  50% {
+    --ring-from: 0deg;
+    --ring-to: 360deg;
+  }
+  100% {
+    --ring-from: 0deg;
+    --ring-to: 0deg;
+  }
+}
+#skin-menu #case-menu .inspect-close {
+  position: relative;
+  margin-left: calc(14 * var(--menu-unit));
+}
+#skin-menu #case-menu[data-keyless] .inspect-close {
+  margin-left: calc(45 * var(--menu-unit));
+}
+#case-menu[data-keyless] .inspect-close::before {
+  content: "";
+  position: absolute;
+  left: calc(-24 * var(--menu-unit));
+  top: calc(50% - 32 * var(--menu-unit));
+  height: calc(64 * var(--menu-unit));
+  border-left: 1px solid rgb(145 145 145 / 50%);
+}
+#skin-menu[data-case-view="result"] #case-menu .inspect-close {
+  margin-left: auto;
+}
+
+/* scroll */
+#case-scroll {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+#skin-menu[data-case-view="scroll"] #case-scroll {
+  visibility: visible;
+  background: radial-gradient(circle at center, rgb(255 255 255 / 5%) 1px, transparent 1.5px) 0 0 /
+    4px 4px;
+  backdrop-filter: blur(calc(12 * var(--menu-unit))) brightness(0.735);
+}
+#case-scroll > div {
+  position: absolute;
+  inset: 0;
+}
+#skin-menu[data-case-view="scroll"] #case-scroll > div {
+  animation: case-unfold 0.25s ease-in;
+}
+#case-scroll > div::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 720 * var(--menu-unit));
+  background: radial-gradient(closest-side, #fff, transparent);
+  opacity: 0;
+}
+#skin-menu[data-case-view="scroll"] #case-scroll > div::before {
+  animation: case-flash 0.25s ease-in;
+}
+@keyframes case-unfold {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes case-flash {
+  from {
+    opacity: 1;
+  }
+}
+.case-row {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 720 * var(--menu-unit));
+  display: flex;
+  align-items: center;
+  width: calc(1440 * var(--menu-unit));
+  height: calc(1080 * var(--menu-unit));
+  overflow: hidden;
+}
+.case-row-outer {
+  mask: url("/cases/lens-outer.svg") center / 100% 100% no-repeat;
+}
+.case-row-lens {
+  mask: url("/cases/lens.svg") center / 100% 100% no-repeat;
+  background: rgb(0 0 0 / 27%);
+}
+.case-row > div {
+  display: flex;
+  flex: none;
+  will-change: transform;
+}
+.case-row > div > div {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: calc(320 * var(--menu-unit));
+  height: calc(224 * var(--menu-unit));
+  margin: 0 calc(10 * var(--menu-unit));
+  background:
+    linear-gradient(to top, var(--item-rarity), transparent) bottom / 100% 40% no-repeat,
+    radial-gradient(rgb(145 145 145 / 85%), rgb(100 100 110 / 85%));
+  background-blend-mode: soft-light, normal;
+}
+.case-row > div > div::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(12 * var(--menu-unit));
+  background: var(--item-rarity);
+}
+.case-row-outer > div > div {
+  filter: brightness(0.73) blur(calc(3 * var(--menu-unit)));
+}
+.case-row-lens > div > div {
+  width: calc(360 * var(--menu-unit));
+  height: calc(270 * var(--menu-unit));
+  border: 1px solid rgb(68 68 68);
+  border-radius: calc(2 * var(--menu-unit));
+}
+.case-row img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#case-scroll > div > i {
+  position: absolute;
+  top: calc(50% - 134 * var(--menu-unit));
+  left: calc(50% - 2 * var(--menu-unit));
+  width: calc(4 * var(--menu-unit));
+  height: calc(268 * var(--menu-unit));
+  background: #c6b949;
+  box-shadow: calc(-2 * var(--menu-unit)) calc(-2 * var(--menu-unit)) calc(4 * var(--menu-unit))
+    calc(4 * var(--menu-unit)) rgb(65 65 65 / 25%);
+}
+
+/* result without a 3D model */
+#case-result {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  background: rgb(0 0 0 / 60%);
+  backdrop-filter: blur(calc(4 * var(--menu-unit)));
+}
+#skin-menu[data-case-view="result"] #case-result {
+  display: flex;
+  animation: case-result 0.5s ease-in-out;
+}
+@keyframes case-result {
+  from {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+#case-result > img {
+  width: calc(680 * var(--menu-unit));
+  height: calc(560 * var(--menu-unit));
+  object-fit: contain;
+}

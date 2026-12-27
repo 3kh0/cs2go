@@ -260,6 +260,10 @@ export class InspectionLighting {
     this.view.fov = camera.fov;
     for (let i = 0; i < LIGHTS; i++) this.setLight(i, lights[i]);
   }
+  /** Degrees a profile's camera looks down. */
+  pitch(profile: InspectionProfile) {
+    return current.data.profiles[profile].camera.angles[0];
+  }
   /** Lights a first-person model, which hangs off the camera instead of the item's spot. */
   attachToCamera() {
     this.origin.value.add(

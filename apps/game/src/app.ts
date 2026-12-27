@@ -3,6 +3,7 @@ import { equipKnife } from "./equipped-knives";
 import { homeMenuMarkup, setupHomeMenu } from "./home-menu";
 import { setupSkinMenu } from "./skin-menu";
 import { setupMusicKitMenu } from "./music-kit-menu";
+import { setupCaseMenu } from "./case-menu";
 import { setupCosmeticMenu } from "./cosmetic-menu";
 import "./fonts.css";
 import "./style.css";
@@ -61,7 +62,7 @@ ${buyMenuMarkup()}
 ${endMatchMarkup()}
 <div id="unsupported" class="overlay hidden"><section class="dialog"><h2>DESKTOP REQUIRED</h2><p>Grab a mouse and keyboard, and open this page in a desktop browser with WebGL to play.</p></section></div>`;
 
-setupSkinMenu(
+const skinMenu = setupSkinMenu(
   (index) => {
     equipKnife(game.team, index, true);
     if (game.active && !game.dead) game.buy(index);
@@ -74,6 +75,7 @@ setupSettingsTabs(game);
 setupHomeMenu(game);
 const cosmeticMenu = setupCosmeticMenu(game);
 setupMusicKitMenu(game, () => cosmeticMenu.close());
+setupCaseMenu(game, skinMenu);
 setupSteamAccount();
 // Panorama navigation switches full pages; it must not stack their overlays.
 document.addEventListener(
