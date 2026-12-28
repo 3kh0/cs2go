@@ -3,7 +3,7 @@ import { caseKeys, weaponCases, type SteamContainer } from "./cases";
 import type { GloveDefinition } from "./gloves";
 import type { MusicKit } from "./music-kits";
 import type { Skin, SkinChoice } from "./skins";
-import type { AgentTeam } from "./soldier";
+import type { Cosmetic } from "./owned-cosmetics";
 import { isKnife, weapons } from "./physics";
 
 export type SteamItem = {
@@ -53,15 +53,10 @@ export type SteamCatalogs = {
   agents: AgentDefinition[];
   kits: MusicKit[];
 };
-export type SteamCosmetic = { image: string; name: string; detail: string; color: string } & (
-  | { kind: "gloves"; choice: SkinChoice }
-  | { kind: "agent"; id: string; team: AgentTeam }
-  | { kind: "music"; id: string }
-);
 export type SteamMatch =
   | { kind: "skin"; weapon: number; choice: SkinChoice }
   | ({ kind: "container" } & Omit<SteamContainer, "asset">)
-  | { kind: "cosmetic"; cosmetic: SteamCosmetic }
+  | { kind: "cosmetic"; cosmetic: Cosmetic }
   /** A default weapon, which every inventory has. */
   | { kind: "stock" };
 
@@ -86,44 +81,17 @@ export function translateSteamItem(
   const finish = skin && steamChoice(item, skin);
   if (finish) return { kind: "skin", weapon, choice: finish };
 
-  const color = item.color ?? "#b0c3d9";
   const [type, detail = ""] = item.name.replace(/ \([^()]*\)$/, "").split(" | ");
   const glove =
     gloves.find(({ id }) => id === item.catalogId) ?? named(gloves, `${type} | ${detail}`);
   const choice = glove && steamChoice(item, glove);
-  if (choice)
-    return {
-      kind: "cosmetic",
-      cosmetic: { kind: "gloves", choice, image: glove.image, name: type, detail, color },
-    };
+  if (choice) return { kind: "cosmetic", cosmetic: { kind: "gloves", ...choice } };
+  const plain = { wear: 0, seed: 0 };
   const listed = named(agents, item.name);
   // looks that share a model are equipped as the first of them
   const agent =
     listed && agents.find(({ team, model }) => team === listed.team && model === listed.model);
-  if (agent)
-    return {
-      kind: "cosmetic",
-      cosmetic: {
-        kind: "agent",
-        id: agent.id,
-        team: agent.team,
-        image: agent.image ?? "",
-        name: type,
-        detail,
-        color,
-      },
-    };
+  if (agent) return { kind: "cosmetic", cosmetic: { kind: "agents", id: agent.id, ...plain } };
   const kit = /music kit$/i.test(type) && named(kits, detail);
-  if (kit)
-    return {
-      kind: "cosmetic",
-      cosmetic: {
-        kind: "music",
-        id: kit.id,
-        image: kit.image,
-        name: "Music Kit",
-        detail: kit.name,
-        color,
-      },
-    };
+  if (kit) return { kind: "cosmetic", cosmetic: { kind: "music", id: kit.id, ...plain } };
 }

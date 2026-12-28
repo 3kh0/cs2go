@@ -63,6 +63,7 @@ test("searching the inventory suggests items until something matches", async ({ 
   await expect(page.locator("#skin-grid")).toBeVisible();
   await expect(page.locator("#inventory-weapon")).toBeVisible();
 
+  await page.locator("#store-button").click();
   await page.locator("#inventory-gloves").click();
   await expect(page.locator("#cosmetic-items .inventory-tile").first()).toBeVisible();
   await page.locator("#cosmetic-search-toggle").click();

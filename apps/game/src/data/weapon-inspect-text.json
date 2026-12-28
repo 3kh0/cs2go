@@ -4,7 +4,7 @@
     "itemsSha256": "1edea31ef2af0a46d1b38b4e4a6337de534bb61629f4b527137617ef03879fed",
     "localization": "resource/csgo_english.txt",
     "localizationSha256": "1f3bc34de739beadc7492279cd321076cbfc6c5b730de43833130df1c852b5bb",
-    "conversion": "Retain all repeated paint_kits/item_sets; resolve item prefab descriptions; localize native description_string and collection name. Raw native emphasis is rendered through a restricted DOM formatter."
+    "conversion": "Retain all repeated paint_kits/item_sets; resolve item prefab descriptions; localize native description_string and collection name. Raw native emphasis is rendered through a restricted DOM formatter. 16_309 (Howl) is added by hand: item_sets leaves it out since it moved to removed_items."
   },
   "weapons": [
     "Powerful and reliable, the AK-47 is one of the most popular assault rifles in the world. It is most deadly in short, controlled bursts of fire.",
@@ -2596,6 +2596,7 @@
     "16_449": 69,
     "16_400": 81,
     "16_384": 70,
+    "16_309": 49,
     "16_336": 49,
     "16_255": 71,
     "16_215": 86,

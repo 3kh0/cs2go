@@ -1,3 +1,4 @@
+import type { NewItem } from "./new-items";
 import { matchesSearch } from "./inventory-search";
 import "./case-menu.css";
 import { assetUrl } from "./asset-url";
@@ -21,12 +22,25 @@ import type { CosmeticMenu } from "./cosmetic-menu";
 import { wearCondition } from "./cosmetic-wear";
 import type { Game } from "./game";
 import { gloveChoices, setGloves } from "./gloves";
-import { placeMenu } from "./inspect-bar";
+import { markAdded, resetGet } from "./inspect-bar";
+import { defaultMusicKitId } from "./music-kits";
+import { closeItemMenu, setItemMenu, type ItemAction } from "./item-menu";
+import { addNewItem } from "./new-items";
+import {
+  adoptWorn,
+  loadCosmeticInfo,
+  ownedCosmetics,
+  setSteamCosmetics,
+  steamCosmetics,
+  type Cosmetic,
+  type CosmeticInfo,
+  type SteamCosmetic,
+} from "./owned-cosmetics";
 import { POPUP_MS, POPUP_SCALE, type ShownContents, type SkinMenu } from "./skin-menu";
 import type { MusicKitMenu } from "./music-kit-menu";
 import type { SkinChoice } from "./skins";
+import type { AgentTeam } from "./soldier";
 import { selectedAgentId } from "./agent-roster";
-import type { SteamCosmetic } from "./steam-inventory";
 
 // popup_capability_decodable.js _SetUpCaseOpeningScroll
 const SCROLL_AT = 2;
@@ -62,7 +76,6 @@ type Sound = keyof typeof sounds;
 type Stage = "view" | "opening" | "scroll" | "result";
 type Result = { item: CaseItem; choice: SkinChoice };
 
-const teams = ["ct", "t"] as const;
 const rarityOf = (item: CaseItem) => caseRarities[item.rarity];
 
 function tile(tag: "button" | "div", art: string, name: string, detail: string, color: string) {
@@ -85,6 +98,7 @@ export function setupCaseMenu(
   skins: SkinMenu,
   cosmetics: CosmeticMenu,
   music: MusicKitMenu,
+  showDrop: (drop: NewItem) => void,
 ) {
   let storage: Storage | undefined;
   try {
@@ -101,15 +115,16 @@ export function setupCaseMenu(
       }),
     );
   receive(store.pulls.toReversed());
+  const pulledGloves = () =>
+    store.pulls.flatMap(({ item, wear, seed, at }) => {
+      const { weapon, skin } = caseItem(item)!;
+      return weapon === null ? [{ kind: "gloves" as const, id: skin, wear, seed, at }] : [];
+    });
+  adoptWorn(pulledGloves());
   const overlay = document.getElementById("skin-menu")!;
   const grid = document.getElementById("skin-grid")!;
   const tiles = document.createElement("div");
   tiles.id = "case-items";
-  const context = document.createElement("div");
-  context.id = "case-context";
-  context.className = "item-menu";
-  context.setAttribute("role", "menu");
-  context.hidden = true;
   const page = document.createElement("section");
   page.id = "case-menu";
   page.setAttribute("role", "dialog");
@@ -131,10 +146,11 @@ export function setupCaseMenu(
         <label id="case-amount"><select id="case-key-amount" aria-label="Quantity">${Array.from({ length: MAX_AMOUNT }, (_, n) => `<option>${n + 1}</option>`).join("")}</select></label>
         <button type="button" id="case-get-keys" data-case-sound>GET KEY</button>
         <button type="button" id="case-unlock" data-case-sound><span>UNLOCK CONTAINER</span></button>
+        <button type="button" id="case-get" class="inspect-get">GET</button>
         <button type="button" id="close-case" class="inspect-close">CLOSE</button>
       </div>
     </div>`;
-  overlay.append(page, context);
+  overlay.append(page);
   const get = <E extends HTMLElement>(id: string) => page.querySelector<E>(`#${id}`)!;
   const amount = get<HTMLSelectElement>("case-key-amount");
   const loot = get("case-loot");
@@ -149,7 +165,7 @@ export function setupCaseMenu(
   let primed = false;
   let generation = 0;
   let pending: Result | undefined;
-  let steam: (SteamCosmetic & { asset: string })[] = [];
+  let cosmeticInfo: Map<string, CosmeticInfo> | undefined;
   let current = weaponCases[0];
   let anchor = `case-${current.id}`;
   let previewLoad: Promise<void> | undefined;
@@ -253,7 +269,8 @@ export function setupCaseMenu(
     name.textContent = current.key.name;
     get("case-key-text").replaceChildren(keys ? "Use " : "This action requires a ", name);
     get("case-unlock").hidden = !keys;
-    get("case-get-keys").hidden = get("case-amount").hidden = !!keys;
+    get("case-get-keys").hidden = !!keys;
+    get("case-amount").hidden = !!keys && !page.hasAttribute("data-store");
     get("case-get-keys").textContent = Number(amount.value) > 1 ? "GET KEYS" : "GET KEY";
     page.toggleAttribute("data-keyless", !keys);
   }
@@ -269,211 +286,204 @@ export function setupCaseMenu(
   }
 
   function focusTile(id: string) {
-    // the last key is gone once it is used
+    // the last key is gone once it is used, and weapon drops are not among these tiles
     const card =
       tiles.querySelector<HTMLElement>(`[data-case-tile="${id}"]`) ??
-      tiles.querySelector<HTMLElement>("[data-case-tile]");
+      tiles.querySelector<HTMLElement>(`[data-case-tile="case-${current.id}"]`) ??
+      tiles.querySelector<HTMLElement>("[data-case-tile]") ??
+      document.getElementById("inventory-search");
     card?.focus();
   }
-  function openMenu(card: HTMLElement, actions: [string, () => void][], pointer?: MouseEvent) {
-    context.replaceChildren(
-      ...actions.map(([label, run]) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.setAttribute("role", "menuitem");
-        button.textContent = label;
-        button.onclick = () => {
-          context.hidden = true;
-          run();
-        };
-        return button;
-      }),
-    );
-    context.setAttribute("aria-label", `${card.getAttribute("aria-label")} actions`);
-    anchor = card.dataset.caseTile!;
-    placeMenu(context, overlay, card, pointer);
-    context.querySelector("button")!.focus();
-  }
-  function gridTile(id: string, card: HTMLElement, label: string, actions: [string, () => void][]) {
+  function gridTile(id: string, card: HTMLElement, label: string, actions: ItemAction[]) {
     if (/^(case|key)-/.test(id)) Object.assign(card.dataset, { kind: "CONTAINER", name: label });
     card.dataset.caseTile = id;
     card.setAttribute("aria-label", label);
-    card.setAttribute("aria-haspopup", "menu");
-    card.onclick = (event) => openMenu(card, actions, event.detail ? event : undefined);
-    card.oncontextmenu = (event) => {
-      event.preventDefault();
-      openMenu(card, actions, event);
-    };
+    setItemMenu(
+      overlay,
+      card,
+      actions.map(([name, run]) => [
+        name,
+        () => {
+          anchor = id;
+          run();
+        },
+      ]),
+    );
     return card;
   }
-  function add(entry: WeaponCase) {
-    store.addCase(entry);
-    skins.finishAdding(`${entry.name} added to your inventory.`);
-    focusTile(anchor);
+  function getCase() {
+    const button = get<HTMLButtonElement>("case-get");
+    if (button.dataset.added !== undefined) return;
+    const count = Number(amount.value);
+    store.addCase(current, count);
+    addNewItem({ kind: "case", id: current.id }, count);
+    // A spare key opens just the offer over the current inventory.
+    if (!skins.inStore()) {
+      anchor = `case-${current.id}`;
+      close();
+      document.dispatchEvent(new Event("cs2go-inventory-open"));
+      return;
+    }
+    markAdded(button, () => resetGet(button));
+    skins.setStatus(
+      `${count > 1 ? `${count} x ` : ""}${current.name} added to your inventory.`,
+      true,
+    );
   }
   async function wear(name: string, on: string, apply: () => Promise<unknown>) {
     skins.setStatus("Preparing your selection...");
     try {
       await apply();
-      skins.setStatus(`${name} equipped${on}.`);
+      skins.setStatus(`${name} equipped${on}.`, true);
     } catch {
       skins.setStatus(`${name} could not load. Please try again.`);
     }
     skins.refresh();
     if (!stage()) focusTile(anchor);
   }
-  function showWorn(card: HTMLElement, worn: string) {
-    card.dataset.equipped = worn;
+  /** Gloves, agents and music kits, whichever way they came. */
+  function cosmeticTile(id: string, item: Cosmetic, info: CosmeticInfo) {
+    const { kind, wear: rating, seed } = item;
+    const { name: type, detail } = info;
+    const choice = { id: info.isDefault && kind === "gloves" ? "" : item.id, wear: rating, seed };
+    const card = tile("button", assetUrl(info.image), type, detail, info.color);
+    const name = detail ? `${type} | ${detail}` : type;
+    const closed = () => {
+      skins.setStatus("");
+      skins.refresh();
+      focusTile(anchor);
+    };
+    const actions: [string, () => void][] = [];
+    let worn: string[];
+    if (kind === "music") {
+      const kits = game.soundscape.musicKits;
+      const equipped =
+        kits.kitId === item.id || (info.isDefault && kits.kitId === defaultMusicKitId);
+      worn = equipped ? ["any"] : [];
+      actions.push([
+        "Inspect",
+        () => {
+          skins.setStatus("Preparing inspection...");
+          music.inspect(item.id, closed).catch(() => {
+            skins.setStatus("This music kit could not load. Please try again.");
+          });
+        },
+      ]);
+      if (!equipped)
+        actions.push(["Equip Music Kit", () => void wear(name, "", () => kits.setKit(item.id))]);
+    } else {
+      const chosen = info.teams.filter((team) => {
+        if (kind === "agents") return selectedAgentId(team) === item.id;
+        const now = gloveChoices[team];
+        return now.id === choice.id && (!now.id || (now.wear === rating && now.seed === seed));
+      });
+      worn = chosen;
+      const [team] = info.teams;
+      const view = { category: kind, choice, team, owned: true, reveal: false, closed };
+      actions.push(["Inspect", () => void cosmetics.show({ ...view, ready() {} })]);
+      const replace = (on: AgentTeam[]) => () =>
+        void wear(name, ` on ${on.length > 1 ? "both teams" : on[0].toUpperCase()}`, async () => {
+          for (const team of on)
+            await (kind === "agents"
+              ? cosmetics.wearAgent(team, item.id)
+              : setGloves(team, choice));
+        });
+      if (info.teams.length > 1 && !chosen.length)
+        actions.push(["Replace on Both Teams", replace(info.teams)]);
+      for (const team of info.teams)
+        if (!chosen.includes(team))
+          actions.push([`Replace on ${team.toUpperCase()}`, replace([team])]);
+      if (kind === "gloves" && choice.id) card.title = `${name} (${wearCondition(rating)})`;
+    }
+    card.dataset.equipped = worn.join(" ");
     card
       .querySelector("img")!
       .insertAdjacentHTML(
         "afterend",
         `<div class="item-dots"><i data-dot="ct"></i><i data-dot="t"></i><i data-dot="any"></i></div>`,
       );
+    return gridTile(id, card, name, actions);
   }
-  function gloveActions(card: HTMLElement, name: string, choice: SkinChoice) {
-    const worn = teams.filter((team) => {
-      const { id, wear, seed } = gloveChoices[team];
-      return id === choice.id && wear === choice.wear && seed === choice.seed;
-    });
-    showWorn(card, worn.join(" "));
-    const replace = (chosen: readonly (typeof teams)[number][]) => () =>
-      void wear(
-        name,
-        ` on ${chosen.length > 1 ? "both teams" : chosen[0].toUpperCase()}`,
-        async () => {
-          for (const team of chosen) await setGloves(team, choice);
+  function listCosmetics(filter: string, matches: (name: string) => boolean) {
+    const every = filter === "all";
+    const owned: [string, Cosmetic][] = [
+      ...ownedCosmetics().map((item): [string, Cosmetic] => [`own-${item.at}`, item]),
+      ...pulledGloves().map((item): [string, Cosmetic] => [`pull-${item.at}`, item]),
+      ...steamCosmetics().map((item): [string, Cosmetic] => [`steam-${item.asset}`, item]),
+    ].filter(([, { kind }]) => every || kind === filter);
+    if (every && !owned.length) return;
+    if (!cosmeticInfo) {
+      void loadCosmeticInfo().then(
+        (info) => {
+          cosmeticInfo = info;
+          if (!skins.inStore() && !overlay.dataset.inspect && !stage()) skins.refresh();
         },
+        () => skins.setStatus("Some items could not load. Close and reopen to retry."),
       );
-    const actions: [string, () => void][] = [];
-    if (!worn.length) actions.push(["Replace on Both Teams", replace(teams)]);
-    for (const team of teams)
-      if (!worn.includes(team)) actions.push([`Replace on ${team.toUpperCase()}`, replace([team])]);
-    return actions;
-  }
-  /** Gloves, agents and music kits from Steam. */
-  function steamTile(item: SteamCosmetic & { asset: string }) {
-    const { kind, detail, color } = item;
-    const card = tile("button", assetUrl(item.image), item.name, detail, color);
-    const name = `${item.name} | ${detail}`;
-    const actions: [string, () => void][] = [];
-    if (kind === "music") {
-      const kits = game.soundscape.musicKits;
-      const worn = kits.kitId === item.id;
-      showWorn(card, worn ? "any" : "");
-      actions.push(["Inspect", () => void music.inspect(item.id)]);
-      if (!worn)
-        actions.push(["Equip Music Kit", () => void wear(name, "", () => kits.setKit(item.id))]);
-    } else {
-      const choice = kind === "gloves" ? item.choice : { id: item.id, wear: 0, seed: 0 };
-      const category = kind === "gloves" ? "gloves" : "agents";
-      const closed = () => {
-        skins.refresh();
-        focusTile(anchor);
-      };
-      const view = { category, choice, owned: true, reveal: false, ready() {}, closed } as const;
-      actions.push(["Inspect", () => void cosmetics.show(view)]);
-      if (kind === "gloves") {
-        card.title = `${name} (${wearCondition(choice.wear)})`;
-        actions.push(...gloveActions(card, name, choice));
-      } else {
-        const { team } = item;
-        const worn = selectedAgentId(team) === item.id;
-        showWorn(card, worn ? team : "");
-        const on = ` on ${team.toUpperCase()}`;
-        if (!worn)
-          actions.push([
-            `Replace${on}`,
-            () => void wear(name, on, () => cosmetics.wearAgent(team, item.id)),
+      return;
+    }
+    // everything leaves the defaults to their own sections
+    const defaults = every
+      ? []
+      : [...cosmeticInfo]
+          .filter(([key, { isDefault }]) => isDefault && key.startsWith(`${filter}:`))
+          .map(([key]): [string, Cosmetic] => [
+            `default-${key}`,
+            {
+              kind: filter as Cosmetic["kind"],
+              id: key.slice(filter.length + 1),
+              wear: 0.01,
+              seed: 1,
+            },
           ]);
-      }
+    for (const [id, item] of [...defaults, ...owned]) {
+      const info = cosmeticInfo.get(`${item.kind}:${item.id}`);
+      if (info && matches(`${info.name} ${info.detail}`))
+        tiles.append(cosmeticTile(id, item, info));
     }
-    return gridTile(`steam-${item.asset}`, card, name, actions);
   }
-  function pullTile(pull: CasePull) {
-    const item = caseItem(pull.item)!;
-    const card = itemTile("button", item);
-    const exterior = item.skin ? ` (${wearCondition(pull.wear)})` : "";
-    const choice = { id: item.skin, wear: pull.wear, seed: pull.seed };
-    card.title = `${caseItemName(item)}${exterior}\nUnboxed ${new Date(pull.at).toLocaleString()}`;
-    const actions: [string, () => void][] = [
-      ["Inspect", () => void inspect({ item, choice }, pull.at)],
-    ];
-    if (item.weapon === null) actions.push(...gloveActions(card, caseItemName(item), choice));
-    gridTile(`pull-${pull.at}`, card, `${caseItemName(item)}${exterior}, unboxed`, actions);
-    if (item.weapon !== null) {
-      card.onclick = (event) =>
-        void skins.dropActions(pull.at, card, event.detail ? event : undefined);
-      card.oncontextmenu = (event) => {
-        event.preventDefault();
-        void skins.dropActions(pull.at, card, event);
-      };
-    }
-    return card;
-  }
-  function list(adding: boolean, filter: string) {
-    context.hidden = true;
+  function list(inStore: boolean, filter: string) {
+    closeItemMenu();
     tiles.replaceChildren();
     grid.append(tiles);
-    if (!["all", "containers"].includes(filter)) return;
+    if (!["all", "agents", "gloves", "music", "containers"].includes(filter)) return;
     const query = document.querySelector<HTMLInputElement>("#skin-search")!.value;
     const matches = (name: string) => matchesSearch(name, query);
-    const { pulls } = store;
+    const containers = filter === "all" || filter === "containers";
     for (const key of caseKeys) {
-      if (adding || !matches(key.name)) continue;
+      if (inStore || !containers || !matches(key.name)) continue;
       const opens = weaponCases.filter((entry) => entry.key === key);
-      const actions = opens.map((entry): [string, () => void] => [
-        opens.length > 1 ? `Unlock ${entry.name}` : "Unlock Container",
-        () => void open(entry),
-      ]);
+      const ready = opens.filter((entry) => store.cases(entry) > 0);
+      const actions = (ready.length ? ready : opens).map((entry): [string, () => void] => {
+        const name = opens.length > 1 ? entry.name : "Container";
+        if (ready.length) return [`Unlock ${name}`, () => void open(entry)];
+        return [`Get ${entry.name}`, () => void open(entry, true)];
+      });
       for (let count = store.keys(key); count > 0; count--)
         tiles.append(
           gridTile(
             `key-${key.id}`,
-            tile("button", assetUrl(key.image), key.name, "Base Grade Key", "#b0c3d9"),
+            tile("button", assetUrl(key.image), key.name, "", "#b0c3d9"),
             key.name,
             actions,
           ),
         );
     }
     for (const entry of weaponCases) {
-      if (!matches(entry.name)) continue;
-      // every case can always be opened from containers; everything has those added or with a key
-      const listed = adding || filter === "containers" || store.keys(entry.key) > 0;
-      const copies = adding ? 1 : Math.max(Number(listed), store.cases(entry));
+      if (!containers || !matches(entry.name)) continue;
+      // the weapons page of the store only finds cases by name
+      const copies = inStore ? Number(filter === "containers" || !!query) : store.cases(entry);
       for (let count = copies; count > 0; count--)
         tiles.append(
           gridTile(
             `case-${entry.id}`,
-            tile("button", assetUrl(entry.image), entry.name, "Base Grade Container", "#b0c3d9"),
+            tile("button", assetUrl(entry.image), entry.name, "", "#b0c3d9"),
             entry.name,
-            [
-              adding
-                ? ["Add to Inventory", () => add(entry)]
-                : ["Unlock Container", () => void open(entry)],
-            ],
+            [[inStore ? "Inspect" : "Unlock Container", () => void open(entry)]],
           ),
         );
     }
-    // the rest of the drops are ordinary inventory items
-    if (filter === "all" && !adding)
-      tiles.append(
-        ...pulls
-          .filter((pull) => {
-            const item = caseItem(pull.item)!;
-            return item.weapon === null && matches(caseItemName(item));
-          })
-          .map(pullTile),
-        ...steam.filter(({ name, detail }) => matches(`${name} ${detail}`)).map(steamTile),
-      );
-    if (filter === "containers") {
-      const past = pulls.filter((pull) => matches(caseItemName(caseItem(pull.item)!)));
-      if (past.length) {
-        const heading = document.createElement("h4");
-        heading.textContent = `Unboxed items (${past.length})`;
-        tiles.append(heading, ...past.map(pullTile));
-      }
-    }
+    if (!inStore && filter !== "containers") listCosmetics(filter, matches);
     const shown = tiles.querySelectorAll("button").length;
     if (shown) {
       if (grid.firstChild?.nodeType === Node.TEXT_NODE) grid.firstChild.remove();
@@ -483,12 +493,16 @@ export function setupCaseMenu(
       `${grid.querySelectorAll(":scope > button").length + shown} items`;
   }
 
-  function fillPage() {
+  function fillPage(inStore: boolean) {
     const { name, image, crate, items, key, rareName, rareImage } = current;
     get("case-stage").setAttribute(
       "aria-label",
       crate ? `${name}. Drag or use the arrow keys to spin it; Home resets.` : name,
     );
+    amount.value = "1";
+    resetGet(get<HTMLButtonElement>("case-get"));
+    page.toggleAttribute("data-store", inStore);
+    get("case-title").textContent = inStore ? name : "Unlock Container";
     get("case-name").textContent = name;
     get<HTMLImageElement>("case-key-art").src = assetUrl(key.image);
     const flat = get<HTMLImageElement>("case-flat");
@@ -512,7 +526,7 @@ export function setupCaseMenu(
         const { item } = entry;
         const card = itemTile("button", item);
         card.setAttribute("aria-label", `Inspect ${caseItemName(item)}, ${rarityOf(item).name}`);
-        card.onclick = () =>
+        const inspectItem = () =>
           void inspect(entry, undefined, undefined, {
             name,
             entries: inspected,
@@ -520,13 +534,14 @@ export function setupCaseMenu(
             // the rare special item counts too
             total: inspected.length + 1,
           });
+        setItemMenu(page, card, [["Inspect", inspectItem]]);
+        if (at === 0) get("case-inspect-items").onclick = inspectItem;
         return card;
       }),
       tile("div", assetUrl(rareImage), rareName, "", caseRarities.rare.color),
     );
     loot.scrollLeft = loot.scrollTop = 0;
   }
-  get("case-inspect-items").onclick = () => loot.querySelector("button")!.click();
 
   function preparePreview() {
     previewLoad ??= import("./case-preview")
@@ -539,10 +554,10 @@ export function setupCaseMenu(
       });
     return previewLoad;
   }
-  async function open(next: WeaponCase) {
+  async function open(next: WeaponCase, offer = skins.inStore()) {
     left();
     current = next;
-    fillPage();
+    fillPage(offer);
     stopOpening();
     silence();
     const token = generation;
@@ -562,7 +577,7 @@ export function setupCaseMenu(
       const ready = await game.casePreview!.show(
         game.renderer,
         next,
-        () => store.keys(next.key) > 0,
+        () => !offer && store.keys(next.key) > 0,
       );
       if (!ready || token !== generation) return;
     } catch {
@@ -575,7 +590,7 @@ export function setupCaseMenu(
     if (next.crate && !reducedMotion.matches) play("fall");
     if (!primed) later(PRIME_AT, () => void prime());
     if (page.contains(document.activeElement))
-      get(store.keys(next.key) ? "case-unlock" : "case-get-keys").focus();
+      get(offer ? "case-get" : store.keys(next.key) ? "case-unlock" : "case-get-keys").focus();
   }
   /** Gets the first draw of an item out of the way, so the reveal does not stall on it. */
   async function prime() {
@@ -592,6 +607,7 @@ export function setupCaseMenu(
   function close(focus = true) {
     left();
     if (!stage()) return;
+    closeItemMenu();
     const lost = pending;
     pending = undefined;
     stopOpening();
@@ -745,52 +761,57 @@ export function setupCaseMenu(
 
   get("case-get-keys").onclick = () => void getKeys();
   get("case-unlock").onclick = unlock;
+  get("case-get").onclick = getCase;
   get("close-case").onclick = () => close();
   document.addEventListener("cs2go-inventory-render", (event) => {
-    const { adding, filter } = (event as CustomEvent<{ adding: boolean; filter: string }>).detail;
-    list(adding, filter);
-  });
-  document.addEventListener("pointerdown", (event) => {
-    if (!context.contains(event.target as Node)) context.hidden = true;
+    const { store, filter } = (event as CustomEvent<{ store: boolean; filter: string }>).detail;
+    list(store, filter);
   });
   new MutationObserver(() => {
     if (!overlay.classList.contains("hidden")) return;
-    context.hidden = true;
+    closeItemMenu();
     close(false);
   }).observe(overlay, { attributes: true, attributeFilter: ["class"] });
   // runs before the inventory's own Escape handling
   overlay.addEventListener(
     "keydown",
     (event) => {
-      const menu = context.hidden ? undefined : context;
-      if (overlay.dataset.inspect || (!menu && !stage())) return;
-      const list = menu ?? page;
+      if (overlay.dataset.inspect || !stage()) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        if (menu) {
-          menu.hidden = true;
-          focusTile(anchor);
-        } else close();
+        const drop = pending;
+        pending = undefined;
+        close();
+        if (drop) {
+          const {
+            item: { weapon },
+            choice,
+          } = drop;
+          showDrop(
+            weapon === null ? { kind: "gloves", ...choice } : { kind: "weapon", weapon, ...choice },
+          );
+        }
         return;
       }
-      if (event.key !== "Tab" && !(menu && ["ArrowDown", "ArrowUp"].includes(event.key))) return;
-      const controls = [...list.querySelectorAll<HTMLElement>("button, select, [tabindex]")].filter(
+      if (event.key !== "Tab") return;
+      const controls = [...page.querySelectorAll<HTMLElement>("button, select, [tabindex]")].filter(
         (node) => !node.matches(":disabled") && node.checkVisibility({ visibilityProperty: true }),
       );
       const index = controls.indexOf(document.activeElement as HTMLElement);
-      const backwards = event.key === "ArrowUp" || event.shiftKey;
       event.stopPropagation();
       event.preventDefault();
-      controls[(index + (backwards ? -1 : 1) + controls.length) % controls.length]?.focus();
+      controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length]?.focus();
     },
     true,
   );
   return {
+    /** Every owned glove, agent and music kit, newest of each source first. */
+    cosmetics: (): Cosmetic[] => [...ownedCosmetics(), ...pulledGloves(), ...steamCosmetics()],
     /** Replaces what came from Steam; the caller redraws the inventory. */
-    setSteam(containers: SteamContainer[], items: typeof steam) {
+    setSteam(containers: SteamContainer[], items: SteamCosmetic[]) {
       store.setSteam(containers);
-      steam = items;
+      setSteamCosmetics(items);
     },
   };
 }

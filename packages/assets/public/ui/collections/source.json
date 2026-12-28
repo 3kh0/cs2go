@@ -1,5 +1,5 @@
 {
-  "attribution": "Counter-Strike collection artwork \u00a9 Valve Corporation. Mirrored by ByMykel/counter-strike-image-tracker.",
+  "attribution": "Counter-Strike collection artwork © Valve Corporation. Mirrored by ByMykel/counter-strike-image-tracker.",
   "catalog": "https://github.com/ByMykel/CSGO-API/blob/main/public/api/en/collections.json",
   "reference": "https://csgoskins.gg/collections/the-spectrum-collection",
   "icons": {
@@ -474,5 +474,26 @@
       "sha256": "1c3112be0314221a38220ab5e1d9a522aa38a1b54f49c4324a048bb64fa84191"
     }
   },
-  "imageTrackerCommit": "345ffef9404127bd38c290284f4e62f47340b33e"
+  "imageTrackerCommit": "345ffef9404127bd38c290284f4e62f47340b33e",
+  "agents": {
+    "source": "CS2 1.42.0.1, depot 2347770 manifest 5999080774450858427, game/csgo/pak01",
+    "tool": "Source2Viewer-CLI 21.2",
+    "icons": {
+      "Shattered Web Agents": {
+        "file": "set_op9_characters_png.png",
+        "member": "panorama/images/econ/set_icons/set_op9_characters_png.vtex_c",
+        "sha256": "72dc7d9b9684cf601973e53518ecb97ec6b36137961f6fd5d35e33631e79ecfe"
+      },
+      "Broken Fang Agents": {
+        "file": "set_op10_characters_png.png",
+        "member": "panorama/images/econ/set_icons/set_op10_characters_png.vtex_c",
+        "sha256": "0a73b02ac1892c09296596d878ae2050f6034086d2a2ce526d073f3fdd6a1bf1"
+      },
+      "Operation Riptide Agents": {
+        "file": "set_op11_characters_png.png",
+        "member": "panorama/images/econ/set_icons/set_op11_characters_png.vtex_c",
+        "sha256": "08c16fc001c0f546ef5a1b161d99a744f503ed63bc741abfe744b7e2774e3de2"
+      }
+    }
+  }
 }

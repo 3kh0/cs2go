@@ -1,3 +1,4 @@
+import { inspectTile } from "./inventory";
 import { expect, test } from "@playwright/test";
 
 test("draft agents and gloves render native poses without equipping and close cleanly", async ({
@@ -24,13 +25,12 @@ test("draft agents and gloves render native poses without equipping and close cl
     gloves: localStorage.getItem("cs2go-gloves"),
     team: (window as unknown as { __game: { team: string } }).__game.team,
   }));
-  await page.locator("#skins-button").click();
+  await page.locator("#store-button").click();
   await page.locator("#inventory-gloves").click();
   const stage = page.locator("#cosmetic-preview-stage");
   const inspecting = page.locator("#skin-menu[data-inspect]");
   const inspect = async (id: string) => {
-    await page.locator(`[data-cosmetic-item="${id}"]`).click();
-    await page.locator("#inspect-cosmetic").click();
+    await inspectTile(page, page.locator(`[data-cosmetic-item="${id}"]`));
   };
   const glove = await page.evaluate(async () => {
     const path = "/src/gloves.ts";

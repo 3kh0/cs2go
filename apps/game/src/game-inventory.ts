@@ -17,7 +17,14 @@ import {
 import { BuyPreview } from "./buy-preview";
 import { assetUrl } from "./asset-url";
 import { setBuyProperty } from "./buy-menu";
-import { skinChoices, skinCatalog, type Skin } from "./skins";
+import {
+  setSkin,
+  skinChoices,
+  skinCatalog,
+  skinRarityColor,
+  type Skin,
+  type SkinChoice,
+} from "./skins";
 import "./loadout-menu.css";
 import { MenuBackdrop } from "./menu-backdrop";
 import {
@@ -27,7 +34,8 @@ import {
   setSelectedAgent,
   acquireAgentAppearance,
 } from "./agent-roster";
-import { gloveChoices, loadGloveCatalog, setGloves, type GloveDefinition } from "./gloves";
+import { defaultGloveChoice, gloveChoices, setGloves } from "./gloves";
+import type { Cosmetic, CosmeticInfo } from "./owned-cosmetics";
 
 type Drop = {
   id: number;
@@ -45,6 +53,30 @@ type Drop = {
   /** Charge time a Zeus had left when it was dropped. */
   recharge?: number;
 };
+type OwnedWeapon = SkinChoice & { weapon: number };
+/** What the inventory holds, oldest weapon first and newest cosmetic first. */
+type OwnedItems = {
+  weapons: () => readonly OwnedWeapon[];
+  wornWeapon: (weapon: number) => OwnedWeapon | undefined;
+  cosmetics: () => Cosmetic[];
+  cosmeticInfo: () => Promise<Map<string, CosmeticInfo>>;
+};
+type Candidate = {
+  category: string;
+  id: string;
+  name: string;
+  detail?: string;
+  image: string;
+  color?: string;
+  equipped: boolean;
+  weapon?: number;
+  wear: () => Promise<void>;
+};
+const defaultGloves = {
+  ct: "/skins/gloves/thumbs/5029_0.webp",
+  t: "/skins/gloves/thumbs/5028_0.webp",
+};
+const defaultFinish = (): SkinChoice => ({ id: "", wear: 0.01, seed: 1 });
 type EquipmentKind = "kevlar" | "helmet" | "kit";
 type EquipmentState = { armor: number; helmet: boolean; kit: boolean };
 type EquipmentReceipt = {
@@ -84,7 +116,9 @@ export class GameInventory {
   private previews: BuyPreview[] = [];
   private backdrop?: MenuBackdrop;
   private panelRect?: DOMRect;
-  private gloveCatalog: GloveDefinition[] = [];
+  owned?: OwnedItems;
+  private cosmeticInfo?: Map<string, CosmeticInfo>;
+  private dragged?: Candidate;
   private skinCatalog: Skin[] = [];
   private catalogLoading = false;
   private playerAlive = true;
@@ -107,7 +141,7 @@ export class GameInventory {
     });
     document.addEventListener("click", (event) => {
       const target = (event.target as HTMLElement).closest<HTMLElement>(
-        "[data-refund], #inventory-button, [data-inventory-team], .loadout-opponent, [data-inventory-slot], [data-loadout-weapon], [data-grenade]",
+        "[data-refund], #inventory-button, [data-inventory-team], .loadout-opponent, [data-inventory-slot], [data-grenade]",
       );
       if (!target) return;
       if (target.dataset.grenade)
@@ -128,40 +162,165 @@ export class GameInventory {
         this.editorFilter = this.editorCategory;
         this.showLoadout();
       } else if (target.dataset.refund !== undefined) this.refund(Number(target.dataset.refund));
-      else if (target.dataset.loadoutWeapon !== undefined) {
-        const id = Number(target.dataset.loadoutWeapon);
-        if (
-          this.editorFilter === "All Items" &&
-          !loadoutChoices(this.editorTeam, this.editorCategory, this.editorSlot).includes(id)
-        ) {
-          this.editorCategory = loadoutCategory(id);
-          this.editorSlot =
-            [0, 1].find((slot) =>
-              loadoutChoices(this.editorTeam, this.editorCategory, slot).includes(id),
-            ) ?? 0;
-        }
-        const list = this.loadouts[this.editorTeam];
-        if (!loadoutChoices(this.editorTeam, this.editorCategory, this.editorSlot).includes(id))
-          return;
-        const choices = list.filter((other) => loadoutCategory(other) === this.editorCategory);
-        const previous = choices[this.editorSlot];
-        const existing = list.indexOf(id);
-        const position = list.indexOf(previous);
-        // Swap occupied choices, so replacing one slot never creates duplicates.
-        if (position >= 0) {
-          if (existing >= 0) list[existing] = previous;
-          list[position] = id;
-        } else if (existing < 0) list.push(id);
-        try {
-          localStorage.setItem("cs2go-loadouts", JSON.stringify(this.loadouts));
-          window.dispatchEvent(new Event("cs2go-loadouts-change"));
-        } catch {
-          /* Session selection remains usable. */
-        }
-        this.showLoadout();
-      }
       game.updateBuyMenu();
     });
+  }
+  /** Puts a weapon in the selected slot, trading places if it is already in another. */
+  private placeWeapon(id: number) {
+    const list = this.loadouts[this.editorTeam];
+    const previous = list.filter((other) => loadoutCategory(other) === this.editorCategory)[
+      this.editorSlot
+    ];
+    const existing = list.indexOf(id);
+    const position = list.indexOf(previous);
+    if (position >= 0) {
+      if (existing >= 0) list[existing] = previous;
+      list[position] = id;
+    } else if (existing < 0) list.push(id);
+    try {
+      localStorage.setItem("cs2go-loadouts", JSON.stringify(this.loadouts));
+      window.dispatchEvent(new Event("cs2go-loadouts-change"));
+    } catch {
+      /* Session selection remains usable. */
+    }
+  }
+  private async equipCandidate(item: Candidate, dropped = false) {
+    const id = item.weapon;
+    if (id !== undefined) {
+      const fits = () =>
+        loadoutChoices(this.editorTeam, this.editorCategory, this.editorSlot).includes(id);
+      const all = this.editorFilter === "All Items" && !dropped;
+      if (all && !fits()) {
+        this.editorCategory = loadoutCategory(id);
+        this.editorSlot =
+          [0, 1].find((slot) =>
+            loadoutChoices(this.editorTeam, this.editorCategory, slot).includes(id),
+          ) ?? 0;
+      }
+      if (!fits()) return;
+      // without a chosen slot, one that already holds the weapon only changes its finish
+      if (!all || !this.loadouts[this.editorTeam].includes(id)) this.placeWeapon(id);
+      this.showLoadout();
+      this.game.updateBuyMenu();
+    }
+    try {
+      await item.wear();
+      if (document.getElementById("loadout-editor")) this.showLoadout();
+    } catch (error) {
+      const status = document.querySelector<HTMLElement>("#loadout-editor .loadout-filter span");
+      if (status)
+        status.textContent = error instanceof Error ? error.message : "Could not equip item.";
+    }
+  }
+  /** What the inventory has for this team and category, newest first, then the defaults. */
+  private candidates(): Candidate[] {
+    const team = this.editorTeam;
+    const filter = this.editorFilter;
+    const all = filter === "All Items";
+    const weaponIds = all
+      ? weapons.flatMap((_, id) => (inLoadouts(id) && weaponAvailable(id, team) ? [id] : []))
+      : ["Agents", "Gloves", "Knives"].includes(filter)
+        ? []
+        : loadoutChoices(team, this.editorCategory, this.editorSlot);
+    const weaponItem = (id: number, copy?: OwnedWeapon): Candidate[] => {
+      const skin = this.skinCatalog.find((skin) => skin.weapon === id && skin.id === copy?.id);
+      if (copy?.id && !skin) return [];
+      const knife = isKnife(id);
+      const worn = copy ? copy === this.owned?.wornWeapon(id) : !skinChoices[id].id;
+      const { wear, seed } = copy ?? defaultFinish();
+      return [
+        {
+          category: knife ? "Knives" : loadoutCategory(id),
+          id: String(id),
+          weapon: knife ? undefined : id,
+          name: weapons[id].name,
+          // CS2 never names the phase
+          detail: skin?.name.replace(/^((?:Gamma )?Doppler) \| .+$/, "$1"),
+          image: skin?.image ?? `/skins/defaults/${id}.webp`,
+          color: skinRarityColor(copy?.id ?? ""),
+          equipped:
+            worn && (knife ? equippedKnives[team] === id : this.loadouts[team].includes(id)),
+          wear: async () => {
+            await setSkin(id, { id: copy?.id ?? "", wear, seed });
+            if (!knife) return;
+            equipKnife(team, id, true);
+            this.game.updateUI();
+          },
+        },
+      ];
+    };
+    const agent = (
+      id: string,
+      name: string,
+      image: string,
+      detail?: string,
+      color?: string,
+    ): Candidate => ({
+      category: "Agents",
+      id,
+      name,
+      detail,
+      image,
+      color,
+      equipped: selectedAgentId(team) === id,
+      wear: async () => {
+        const appearance = await acquireAgentAppearance(id);
+        try {
+          setSelectedAgent(team, id);
+        } finally {
+          appearance?.release();
+        }
+      },
+    });
+    const cosmetics = (this.owned?.cosmetics() ?? []).flatMap((item): Candidate[] => {
+      const { kind, id, wear, seed } = item;
+      const info = this.cosmeticInfo?.get(`${kind}:${id}`);
+      if (!info || kind === "music" || !info.teams.includes(team)) return [];
+      if (kind === "agents") return [agent(id, info.name, info.image, info.detail, info.color)];
+      const now = gloveChoices[team];
+      return [
+        {
+          category: "Gloves",
+          id,
+          name: info.name,
+          detail: info.detail,
+          image: info.image,
+          color: info.color,
+          equipped: now.id === id && now.wear === wear && now.seed === seed,
+          wear: () => setGloves(team, { id, wear, seed }),
+        },
+      ];
+    });
+    const guns = (this.owned?.weapons() ?? []).toReversed().flatMap((item) => {
+      const allowed = isKnife(item.weapon)
+        ? weaponAvailable(item.weapon, team)
+        : weaponIds.includes(item.weapon);
+      return allowed ? weaponItem(item.weapon, item) : [];
+    });
+    const [original, worn] = [defaultAgent(team), selectedAgent(team)];
+    const has = (category: string, id: string) =>
+      cosmetics.some((item) => item.category === category && item.id === id);
+    const knife = equippedKnives[team];
+    const ownKnife = team === "ct" ? 37 : 38;
+    return [
+      ...cosmetics,
+      ...guns,
+      ...weaponIds.flatMap((id) => weaponItem(id)),
+      agent(original.id, original.name, original.image ?? ""),
+      ...(worn.id !== original.id && !has("Agents", worn.id)
+        ? [agent(worn.id, worn.name, worn.image ?? "")]
+        : []),
+      {
+        category: "Gloves",
+        id: "",
+        name: `Default ${team.toUpperCase()} Gloves`,
+        image: defaultGloves[team],
+        equipped: !gloveChoices[team].id,
+        wear: () => setGloves(team, defaultGloveChoice()),
+      },
+      ...weaponItem(ownKnife),
+      ...(knife !== ownKnife && !this.owned?.wornWeapon(knife) ? weaponItem(knife) : []),
+    ].filter((item) => all || item.weapon !== undefined || item.category === filter);
   }
   allowed(id: number) {
     return (
@@ -246,7 +405,7 @@ export class GameInventory {
         ? focused.id
           ? `#${CSS.escape(focused.id)}`
           : [...focused.attributes]
-              .filter((attribute) => attribute.name.startsWith("data-"))
+              .filter(({ name }) => name.startsWith("data-") && name !== "data-equipped")
               .map((attribute) => `[${attribute.name}="${CSS.escape(attribute.value)}"]`)
               .join("")
         : "";
@@ -286,74 +445,36 @@ export class GameInventory {
       overlay.style.setProperty(property, `url("${assetUrl(`/icons/menu/${name}.svg`)}")`);
     overlay.dataset.activeTeam = this.editorTeam;
     const otherTeam = this.editorTeam === "ct" ? "t" : "ct";
+    const rarity = (color?: string) => (color ? `style="--item-rarity:${color}"` : "");
     const cosmetics = (team: "ct" | "t") => {
       const agent = selectedAgent(team);
-      const glove = this.gloveCatalog.find((item) => item.id === gloveChoices[team].id);
+      const glove = this.cosmeticInfo?.get(`gloves:${gloveChoices[team].id}`);
+      const gloveName = glove
+        ? `${glove.name} | ${glove.detail}`
+        : `Default ${team.toUpperCase()} Gloves`;
       const knife = equippedKnives[team];
       const finish = this.skinCatalog.find(
         (item) => item.weapon === knife && item.id === skinChoices[knife].id,
       );
       return `<aside class="loadout-cosmetics" aria-label="${team.toUpperCase()} cosmetics">
-        <button data-loadout-cosmetic="agents" data-cosmetic-team="${team}" title="Agent" aria-label="Choose ${team.toUpperCase()} agent"><img src="${assetUrl(agent.image ?? `/models/agents/inspects/thumbs/${team === "ct" ? 5600 : 5105}.webp`)}" alt="${agent.name}"></button>
-        <button data-loadout-cosmetic="gloves" data-cosmetic-team="${team}" title="Gloves" aria-label="Choose ${team.toUpperCase()} gloves">${glove ? `<img src="${assetUrl(glove.image)}" alt="${glove.name}">` : '<svg viewBox="0 0 64 64" aria-label="Default gloves"><path d="M20 56 10 34Q8 28 13 27L20 34 16 14Q15 9 20 9L26 28 25 8Q25 3 30 5L34 27 36 10Q37 5 41 9L42 30 46 18Q48 13 52 17L49 43 42 56Z" fill="#374650" stroke="#b2c0c9" stroke-width="2"/></svg>'}</button>
-        <button data-loadout-cosmetic="knives" data-cosmetic-team="${team}" title="Knife" aria-label="Choose ${team.toUpperCase()} knife"><img src="${assetUrl(finish?.image ?? `/skins/defaults/${knife}.webp`)}" alt="${weapons[knife].name}"></button>
+        <button data-loadout-cosmetic="agents" data-cosmetic-team="${team}" title="Agent" aria-label="Choose ${team.toUpperCase()} agent" ${rarity(this.cosmeticInfo?.get(`agents:${agent.id}`)?.color)}><img src="${assetUrl(agent.image ?? `/models/agents/inspects/thumbs/${team === "ct" ? 5600 : 5105}.webp`)}" alt="${agent.name}"></button>
+        <button data-loadout-cosmetic="gloves" data-cosmetic-team="${team}" title="Gloves" aria-label="Choose ${team.toUpperCase()} gloves" ${rarity(glove?.color)}><img src="${assetUrl(glove?.image ?? defaultGloves[team])}" alt="${gloveName}"></button>
+        <button data-loadout-cosmetic="knives" data-cosmetic-team="${team}" title="Knife" aria-label="Choose ${team.toUpperCase()} knife" ${rarity(skinRarityColor(skinChoices[knife].id))}><img src="${assetUrl(finish?.image ?? `/skins/defaults/${knife}.webp`)}" alt="${weapons[knife].name}"></button>
       </aside>`;
     };
-    const cosmeticCategory = ["Agents", "Gloves", "Knives"].includes(this.editorFilter);
-    const ownedKnives = this.ownedKnives();
-    const candidateItems = [
-      ...[defaultAgent(this.editorTeam), selectedAgent(this.editorTeam)]
-        .filter(
-          (agent, index, entries) => entries.findIndex((entry) => entry.id === agent.id) === index,
-        )
-        .map((agent) => ({
-          category: "Agents",
-          id: agent.id,
-          name: agent.name,
-          image: agent.image ?? "",
-          active: selectedAgentId(this.editorTeam) === agent.id,
-        })),
-      {
-        category: "Gloves",
-        id: "",
-        name: "Default gloves",
-        image: "",
-        active: !gloveChoices[this.editorTeam].id,
-      },
-      ...this.gloveCatalog
-        .filter((glove) => glove.id === gloveChoices[this.editorTeam].id)
-        .map((glove) => ({
-          ...glove,
-          category: "Gloves",
-          active: gloveChoices[this.editorTeam].id === glove.id,
-        })),
-      ...weapons.flatMap((weapon, id) =>
-        isKnife(id) &&
-        (id === (this.editorTeam === "ct" ? 37 : 38) ||
-          id === equippedKnives[this.editorTeam] ||
-          skinChoices[id].id ||
-          ownedKnives.has(id))
-          ? [
-              {
-                category: "Knives",
-                id: String(id),
-                name: weapon.name,
-                image:
-                  this.skinCatalog.find(
-                    (skin) => skin.weapon === id && skin.id === skinChoices[id].id,
-                  )?.image ?? `/skins/defaults/${id}.webp`,
-                active: equippedKnives[this.editorTeam] === id,
-              },
-            ]
-          : [],
-      ),
-    ].filter((item) => this.editorFilter === "All Items" || item.category === this.editorFilter);
-    const cosmeticCandidates = candidateItems
-      .map(
-        (item) =>
-          `<button draggable="true" data-cosmetic-choice="${item.id}" data-choice-category="${item.category}" aria-pressed="${item.active}"><div class="inventory-item-art">${item.image ? `<img loading="lazy" src="${assetUrl(item.image)}" alt="">` : '<span class="default-item-image">DEFAULT</span>'}</div><b></b></button>`,
-      )
-      .join("");
+    const candidates = this.candidates();
+    const slotWeapon = this.loadouts[this.editorTeam].filter(
+      (other) => loadoutCategory(other) === this.editorCategory,
+    )[this.editorSlot];
+    const cards = candidates.map((item, index) => {
+      const { weapon, category, id, image, color, equipped } = item;
+      const attributes =
+        weapon === undefined
+          ? `data-cosmetic-choice="${id}" data-choice-category="${category}"`
+          : `data-loadout-weapon="${weapon}"`;
+      const pressed = equipped && (weapon === undefined || weapon === slotWeapon);
+      return `<button draggable="true" data-candidate="${index}" ${attributes} data-equipped="${equipped}" aria-pressed="${pressed}" ${rarity(color)}><div class="inventory-item-art"><img loading="lazy" src="${assetUrl(image)}" alt=""></div><b></b><span></span></button>`;
+    });
     overlay.innerHTML = `<header class="loadout-page-heading"><span>LOADOUT</span><nav aria-label="Loadout team">${(["ct", "t"] as const).map((team) => `<button data-inventory-team="${team}" aria-pressed="${this.editorTeam === team}">${team === "ct" ? "COUNTER-TERRORISTS" : "TERRORISTS"}</button>`).join("")}</nav><small>Changes apply next round</small></header><div class="loadout-teams">${[
       this.editorTeam,
     ]
@@ -376,7 +497,7 @@ export class GameInventory {
                       : this.skinCatalog.find(
                           (s) => s.weapon === id && s.id === skinChoices[id].id,
                         );
-                  return `${category === "Pistols" && slot === 1 ? `<h3 class="loadout-other-pistols"><button data-filter-category="Pistols" data-filter-slot="1" aria-pressed="${this.editorFilter === "Pistols" && this.editorSlot > 0}">OTHER PISTOLS</button></h3>` : ""}<button class="loadout-slot" data-loadout-slot data-inventory-slot="${slot}" data-preview-team="${team}" data-category="${category}" ${id === undefined ? "" : `data-weapon="${id}"`} aria-pressed="${this.editorFilter !== "All Items" && this.editorTeam === team && this.editorCategory === category && this.editorSlot === slot}">${id === undefined ? "<span>Empty slot</span>" : `<img src="${assetUrl(skin?.image ?? `/skins/defaults/${id}.webp`)}" alt=""><small>$${weaponPrice(id).toLocaleString()}</small><b>${weapons[id].name}</b>`}</button>`;
+                  return `${category === "Pistols" && slot === 1 ? `<h3 class="loadout-other-pistols"><button data-filter-category="Pistols" data-filter-slot="1" aria-pressed="${this.editorFilter === "Pistols" && this.editorSlot > 0}">OTHER PISTOLS</button></h3>` : ""}<button class="loadout-slot" data-loadout-slot data-inventory-slot="${slot}" data-preview-team="${team}" data-category="${category}" ${id === undefined ? "" : `data-weapon="${id}" ${rarity(skinRarityColor(skinChoices[id].id))}`} aria-pressed="${this.editorFilter !== "All Items" && this.editorTeam === team && this.editorCategory === category && this.editorSlot === slot}">${id === undefined ? "<span>Empty slot</span>" : `<img src="${assetUrl(skin?.image ?? `/skins/defaults/${id}.webp`)}" alt=""><small>$${weaponPrice(id).toLocaleString()}</small><b>${weapons[id].name}</b>`}</button>`;
                 },
               ).join("")}</section>`;
             })
@@ -384,27 +505,7 @@ export class GameInventory {
       )
       .join(
         "",
-      )}<section class="loadout-opponent" data-team="${otherTeam}"><button class="loadout-team-title" data-inventory-team="${otherTeam}">EQUIP ${otherTeam.toUpperCase()}</button><div class="loadout-agent" id="loadout-agent-${otherTeam}"></div>${cosmetics(otherTeam)}</section></div><footer class="loadout-candidates"><div class="loadout-filter"><label><img class="menu-control-icon" src="${assetUrl("/icons/menu/filter.svg")}" alt="Category"> <select id="loadout-category" aria-label="Category">${["All Items", "Pistols", "Mid-Tier", "Rifles", "Agents", "Gloves", "Knives"].map((c) => `<option ${c === this.editorFilter ? "selected" : ""}>${c}</option>`).join("")}</select></label><span>${this.editorFilter === "All Items" ? "All equipment" : this.editorTeam.toUpperCase()} - ${this.editorFilter === "All Items" ? "Choose an item" : this.editorCategory === "Pistols" && this.editorSlot === 0 ? "Starting pistol" : `Slot ${this.editorSlot + 1}`} - Click or drag an item to equip</span></div><div class="inventory-choices">${
-      cosmeticCategory
-        ? cosmeticCandidates
-        : (this.editorFilter === "All Items"
-            ? weapons.flatMap((_, id) =>
-                inLoadouts(id) && weaponAvailable(id, this.editorTeam) ? [id] : [],
-              )
-            : loadoutChoices(this.editorTeam, this.editorCategory, this.editorSlot)
-          )
-            .map((id) => {
-              const skin = this.skinCatalog.find(
-                (s) => s.weapon === id && s.id === skinChoices[id].id,
-              );
-              return `<button draggable="true" data-loadout-weapon="${id}" data-equipped="${this.loadouts[this.editorTeam].includes(id)}" aria-pressed="${this.loadouts[this.editorTeam].filter((other) => loadoutCategory(other) === this.editorCategory)[this.editorSlot] === id}"><div class="inventory-item-art"><img loading="lazy" src="${assetUrl(skin?.image ?? `/skins/defaults/${id}.webp`)}" alt=""></div><b>${weapons[id].name}</b><small>$${weaponPrice(id).toLocaleString()}</small></button>`;
-            })
-            .join("")
-    }</div></footer>`;
-    if (this.editorFilter === "All Items")
-      overlay
-        .querySelector(".inventory-choices")!
-        .insertAdjacentHTML("beforeend", cosmeticCandidates);
+      )}<section class="loadout-opponent" data-team="${otherTeam}"><button class="loadout-team-title" data-inventory-team="${otherTeam}">EQUIP ${otherTeam.toUpperCase()}</button><div class="loadout-agent" id="loadout-agent-${otherTeam}"></div>${cosmetics(otherTeam)}</section></div><footer class="loadout-candidates"><div class="loadout-filter"><label><img class="menu-control-icon" src="${assetUrl("/icons/menu/filter.svg")}" alt="Category"> <select id="loadout-category" aria-label="Category">${["All Items", "Pistols", "Mid-Tier", "Rifles", "Agents", "Gloves", "Knives"].map((c) => `<option ${c === this.editorFilter ? "selected" : ""}>${c}</option>`).join("")}</select></label><span>${this.editorFilter === "All Items" ? "All equipment" : this.editorTeam.toUpperCase()} - ${this.editorFilter === "All Items" ? "Choose an item" : this.editorCategory === "Pistols" && this.editorSlot === 0 ? "Starting pistol" : `Slot ${this.editorSlot + 1}`} - Click or drag an item to equip</span></div><div class="inventory-choices">${cards.join("")}</div></footer>`;
     document.getElementById("app")!.append(overlay);
     overlay.querySelector(".loadout-candidates")!.scrollTop = scrollTop;
     // Rebuilding a team/filter must not lose keyboard control or jump the collection.
@@ -419,45 +520,17 @@ export class GameInventory {
         new BuyPreview("loadout-agent-t", "loadout-editor", "t"),
       ];
     else for (const preview of this.previews) preview.refreshLayout();
-    const equipCosmetic = async (id: string, category: string) => {
-      const team = this.editorTeam;
-      try {
-        if (category === "Agents") {
-          if (![defaultAgent(team).id, selectedAgentId(team)].includes(id)) return;
-          const appearance = await acquireAgentAppearance(id);
-          try {
-            setSelectedAgent(team, id);
-          } finally {
-            appearance?.release();
-          }
-        } else if (category === "Gloves") {
-          if (id && !this.gloveCatalog.some((glove) => glove.id === id)) return;
-          await setGloves(team, { id, wear: 0.01, seed: 1 });
-        } else if (category === "Knives" && /^\d+$/.test(id) && isKnife(Number(id))) {
-          equipKnife(team, Number(id), true);
-          this.game.updateUI();
-        }
-        if (document.getElementById("loadout-editor")) this.showLoadout();
-      } catch (error) {
-        const status = overlay.querySelector<HTMLElement>(".loadout-filter span");
-        if (status)
-          status.textContent = error instanceof Error ? error.message : "Could not equip item.";
-      }
-    };
-    overlay.querySelectorAll<HTMLButtonElement>("[data-cosmetic-choice]").forEach((button, i) => {
-      button.querySelector("b")!.textContent = candidateItems[i].name;
-      button.onclick = () => {
-        void equipCosmetic(button.dataset.cosmeticChoice!, button.dataset.choiceCategory!);
-      };
+    overlay.querySelectorAll<HTMLButtonElement>("[data-candidate]").forEach((button, index) => {
+      const item = candidates[index];
+      button.querySelector("b")!.textContent = item.name;
+      button.querySelector("span")!.textContent = item.detail ?? "";
+      button.onclick = () => void this.equipCandidate(item);
       button.ondragstart = (event) => {
-        event.dataTransfer?.setData(
-          "application/x-cs2go-cosmetic",
-          JSON.stringify({
-            category: button.dataset.choiceCategory,
-            id: button.dataset.cosmeticChoice,
-          }),
-        );
+        this.dragged = item;
+        event.dataTransfer?.setData("text/plain", item.name);
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
       };
+      button.ondragend = () => (this.dragged = undefined);
     });
     overlay.querySelectorAll<HTMLButtonElement>("[data-loadout-cosmetic]").forEach((button) => {
       button.onclick = () => {
@@ -469,29 +542,15 @@ export class GameInventory {
           this.editorFilter === this.editorCategory ? "All Items" : this.editorCategory;
         this.showLoadout();
       };
+      const accepts = () =>
+        button.dataset.cosmeticTeam === this.editorTeam &&
+        this.dragged?.category.toLowerCase() === button.dataset.loadoutCosmetic;
       button.ondragover = (event) => {
-        if (event.dataTransfer?.types.includes("application/x-cs2go-cosmetic"))
-          event.preventDefault();
+        if (accepts()) event.preventDefault();
       };
       button.ondrop = (event) => {
         event.preventDefault();
-        try {
-          const item = JSON.parse(
-            event.dataTransfer?.getData("application/x-cs2go-cosmetic") ?? "null",
-          );
-          const category = { agents: "Agents", gloves: "Gloves", knives: "Knives" }[
-            button.dataset.loadoutCosmetic!
-          ];
-          if (
-            item?.category !== category ||
-            button.dataset.cosmeticTeam !== this.editorTeam ||
-            typeof item.id !== "string"
-          )
-            return;
-          void equipCosmetic(item.id, item.category);
-        } catch {
-          /* Ignore unrelated dragged data. */
-        }
+        if (accepts()) void this.equipCandidate(this.dragged!);
       };
     });
     overlay.querySelector<HTMLSelectElement>("#loadout-category")!.onchange = (event) => {
@@ -513,12 +572,6 @@ export class GameInventory {
         this.showLoadout();
       };
     });
-    overlay.querySelectorAll<HTMLElement>("[data-loadout-weapon]").forEach((card) => {
-      card.ondragstart = (event) => {
-        event.dataTransfer?.setData("text/plain", card.dataset.loadoutWeapon!);
-        if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
-      };
-    });
     overlay.querySelectorAll<HTMLElement>("[data-loadout-slot]").forEach((slot) => {
       slot.ondragover = (event) => {
         event.preventDefault();
@@ -528,17 +581,17 @@ export class GameInventory {
       slot.ondrop = (event) => {
         event.preventDefault();
         slot.classList.remove("drag-target");
-        const raw = event.dataTransfer?.getData("text/plain");
-        if (!raw || !/^\d+$/.test(raw)) return;
-        const id = Number(raw);
+        const item = this.dragged;
         const category = slot.dataset.category!;
         const index = Number(slot.dataset.inventorySlot);
-        if (!loadoutChoices(this.editorTeam, category, index).includes(id)) return;
+        if (
+          item?.weapon === undefined ||
+          !loadoutChoices(this.editorTeam, category, index).includes(item.weapon)
+        )
+          return;
         this.editorCategory = category;
         this.editorSlot = index;
-        // Use the same validated swap/persistence path as click-to-equip.
-        const choice = overlay.querySelector<HTMLButtonElement>(`[data-loadout-weapon="${id}"]`);
-        choice?.click();
+        void this.equipCandidate(item, true);
       };
     });
     overlay.onkeydown = (event) => {
@@ -547,17 +600,23 @@ export class GameInventory {
         this.closeLoadout();
       }
     };
-    // Default loadouts need no cosmetic catalogs. Resolve equipped custom metadata
+    // Default loadouts need no cosmetic catalogs. Resolve owned and equipped metadata
     // together, then refresh once instead of rebuilding for every catalog response.
-    const needsGloves =
-      !this.gloveCatalog.length && Object.values(gloveChoices).some((choice) => choice.id);
-    const needsSkins = !this.skinCatalog.length && skinChoices.some((choice) => choice.id);
-    if (!this.catalogLoading && (needsGloves || needsSkins)) {
+    const { owned } = this;
+    const needsCosmetics =
+      !!owned &&
+      !this.cosmeticInfo &&
+      (owned.cosmetics().some(({ kind }) => kind !== "music") ||
+        Object.values(gloveChoices).some((choice) => choice.id));
+    const needsSkins =
+      !this.skinCatalog.length &&
+      (skinChoices.some((choice) => choice.id) || !!owned?.weapons().some(({ id }) => id));
+    if (!this.catalogLoading && (needsCosmetics || needsSkins)) {
       this.catalogLoading = true;
       void Promise.allSettled([
-        needsGloves
-          ? loadGloveCatalog().then((catalog) => {
-              this.gloveCatalog = catalog;
+        needsCosmetics
+          ? owned.cosmeticInfo().then((info) => {
+              this.cosmeticInfo = info;
             })
           : Promise.resolve(),
         needsSkins
@@ -572,21 +631,6 @@ export class GameInventory {
       });
     }
   }
-  private ownedKnives() {
-    try {
-      const items: unknown = JSON.parse(localStorage.getItem("cs2go-local-inventory") ?? "[]");
-      return new Set<number>(
-        Array.isArray(items)
-          ? items.flatMap((item) =>
-              Number.isInteger(item?.weapon) && isKnife(item.weapon) ? [item.weapon] : [],
-            )
-          : [],
-      );
-    } catch {
-      return new Set<number>();
-    }
-  }
-
   reset(preserve = false) {
     this.receipts.clear();
     if (!preserve) this.instances.clear();

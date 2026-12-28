@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+import { acceptNew, inspectTile } from "./inventory";
 import type { Game } from "../src/game";
 declare global {
   interface Window {
@@ -6,7 +7,7 @@ declare global {
   }
 }
 
-test("inventory equips gloves per team, previews agent animations and restores defaults", async ({
+test("store gloves and agents go to the inventory, are worn per team, and defaults come back", async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -26,26 +27,42 @@ test("inventory equips gloves per team, previews agent animations and restores d
   await page.goto("/");
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await expect(page.locator("#startup")).toHaveCount(0);
-  await page.locator("#skins-button").click();
+  await page.locator("#store-button").click();
   const menu = page.locator("#cosmetic-menu");
   const stage = page.locator("#cosmetic-preview-stage");
   const status = page.locator("#cosmetic-status");
-  const context = page.locator("#cosmetic-context");
   const options = page.locator("#cosmetic-options");
+  const obtain = page.locator("#get-cosmetic");
   const card = (id: string) => page.locator(`[data-cosmetic-item="${id}"]`);
-  const inspect = async (id: string) => {
-    await card(id).click();
-    await context.getByRole("menuitem", { name: "Inspect" }).click();
+  const ready = async (id: string) => {
     await expect(page.locator("#skin-menu")).toHaveAttribute("data-inspect", "true", {
       timeout: 60_000,
     });
     await expect(stage).toHaveAttribute("data-item", id);
     await expect(stage).toHaveAttribute("data-ready", "true");
   };
+  const inspect = async (id: string) => {
+    await inspectTile(page, card(id));
+    await ready(id);
+  };
+  // the same things as inventory items
+  const tile = (id: string) => page.locator(`[data-case-tile="${id}"]`);
+  const owned = page.locator('[data-case-tile^="own-"]');
+  const act = async (item: Locator, name: string) => {
+    await item.click();
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  };
+  const equipped = (on: string) =>
+    expect(page.locator("#skin-status")).toContainText(`equipped on ${on}`, { timeout: 45_000 });
+  const openInventory = async (section: string) => {
+    await page.locator("#skins-button").click();
+    await expect(menu).toBeHidden();
+    await acceptNew(page);
+    await page.locator(`#inventory-${section}`).click();
+  };
   await page.locator("#inventory-gloves").click();
   await expect(menu).toBeVisible();
-  await expect(card("default-ct")).toHaveAttribute("data-equipped", "ct", { timeout: 30_000 });
-  await expect(card("default-t")).toHaveAttribute("data-equipped", "t");
+  await expect(card("default-ct")).toHaveCount(0);
   const glove = await page.evaluate(async () => {
     const path = "/src/gloves.ts";
     const { loadGloveCatalog } = (await import(path)) as typeof import("../src/gloves");
@@ -57,17 +74,41 @@ test("inventory equips gloves per team, previews agent animations and restores d
   await inspect(glove.id);
   await page.locator("#cosmetic-customize").click();
   await page.locator("#glove-float").fill("1.2");
-  await options.locator('[data-equip-team="ct"]').click();
+  await expect(options.locator("[data-equip-team]:visible")).toHaveCount(0);
+  await obtain.click();
   expect(
     await page
       .locator("#glove-float")
       .evaluate((element) => (element as HTMLInputElement).validity.valid),
   ).toBe(false);
-  await expect(card(glove.id)).toHaveAttribute("data-equipped", "");
+  await expect(page.locator("#skin-menu")).toHaveAttribute("data-inspect", "true");
   await page.locator("#glove-float").fill("0.123456");
   await page.locator("#glove-seed").fill("749");
-  await options.locator('[data-equip-team="ct"]').click();
-  await expect(status).toContainText("equipped for Counter-Terrorists", { timeout: 30_000 });
+  // Escape steps back one layer at a time: options, inspection, page.
+  await page.keyboard.press("Escape");
+  await expect(options).toBeHidden();
+  await page.locator("#cosmetic-customize").click();
+  await obtain.click();
+  await expect(obtain).toHaveText("ADDED");
+  await page.locator("#close-cosmetic").click();
+  await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect");
+  await expect(status).toContainText("added to your inventory");
+  await page.locator("#cosmetic-search-toggle").click();
+  await expect(page.locator("#cosmetic-search")).toBeFocused();
+  await page.locator("#cosmetic-search").fill("pandora");
+  await expect(page.locator("#cosmetic-count")).toHaveText("1 item");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#cosmetic-count")).not.toHaveText("1 item");
+
+  await openInventory("gloves");
+  await expect(tile("default-gloves:default-ct")).toHaveAttribute("data-equipped", "ct", {
+    timeout: 30_000,
+  });
+  await expect(tile("default-gloves:default-t")).toHaveAttribute("data-equipped", "t");
+  await expect(owned).toHaveCount(1);
+  await expect(owned).toHaveAttribute("data-equipped", "");
+  await act(owned, "Replace on CT");
+  await equipped("CT");
   const choices = () =>
     page.evaluate(
       () =>
@@ -77,39 +118,39 @@ test("inventory equips gloves per team, previews agent animations and restores d
         >,
     );
   expect((await choices()).ct).toEqual({ id: glove.id, wear: 0.123456, seed: 749 });
+  await expect(owned).toHaveAttribute("data-equipped", "ct");
+  await act(owned, "Inspect");
+  await ready(glove.id);
+  await expect(obtain).toBeHidden();
+  await page.locator("#cosmetic-customize").click();
+  await expect(page.locator("#glove-details")).toBeHidden();
   await page.screenshot({ path: "artifacts/inventory-gloves.png" });
-  // Escape steps back one layer at a time: options, inspection, page.
   await page.keyboard.press("Escape");
-  await expect(options).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect");
-  await expect(card(glove.id)).toHaveAttribute("data-equipped", "ct");
-  await card(glove.id).click();
-  await expect(context.locator('[data-equip-team="ct"]')).toBeHidden();
-  await context.locator('[data-equip-team="t"]').click();
-  await expect(status).toContainText("equipped for Terrorists", { timeout: 30_000 });
-  await expect(card(glove.id)).toHaveAttribute("data-equipped", "ct t");
-  await card("default-t").click();
-  await expect(context.locator('[data-equip-team="ct"]')).toBeHidden();
-  await context.locator('[data-equip-team="t"]').click();
-  await expect(status).toContainText("Default T Gloves equipped for Terrorists");
+  await expect(owned).toBeFocused();
+  await owned.click();
+  await expect(page.getByRole("menuitem", { name: "Replace on CT" })).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "Replace on T", exact: true }).click();
+  await equipped("T");
+  await expect(owned).toHaveAttribute("data-equipped", "ct t");
+  await act(tile("default-gloves:default-t"), "Replace on T");
+  await expect(page.locator("#skin-status")).toContainText("Default T Gloves equipped on T");
   expect((await choices()).ct.id).toBe(glove.id);
   expect((await choices()).t.id).toBe("");
-  await page.locator("#cosmetic-search-toggle").click();
-  await expect(page.locator("#cosmetic-search")).toBeFocused();
-  await page.locator("#cosmetic-search").fill("pandora");
-  await expect(page.locator("#cosmetic-count")).toHaveText("1 item");
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#cosmetic-count")).not.toHaveText("1 item");
 
-  await menu.locator('[data-cosmetic-category="agents"]').click();
-  await expect(card("default-t")).toHaveAttribute("data-equipped", "t", { timeout: 30_000 });
+  await page.locator("#store-button").click();
+  await page.locator("#inventory-agents").click();
+  await expect(page.locator("#cosmetic-items img").first()).toBeVisible();
   expect(
     await page
       .locator("#cosmetic-items img")
       .evaluateAll((images) => images.filter((image) => !image.getAttribute("src")).length),
   ).toBe(0);
-  await inspect("default-ct");
+  await openInventory("agents");
+  await expect(tile("default-agents:default-t")).toHaveAttribute("data-equipped", "t");
+  await act(tile("default-agents:default-ct"), "Inspect");
+  await ready("default-ct");
   await page.locator("#cosmetic-customize").click();
   await expect(options.locator("[data-equip-team]:visible")).toHaveCount(0);
   await page.locator("#agent-animation-controls summary").click();
@@ -124,6 +165,8 @@ test("inventory equips gloves per team, previews agent animations and restores d
   await page.locator("#close-cosmetic").click();
   await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect");
 
+  await page.locator("#store-button").click();
+  await page.locator("#inventory-agents").click();
   await page.locator("#cosmetic-filter").selectOption("t");
   await expect(page.locator('#cosmetic-items [data-team="ct"]')).toHaveCount(0);
   const agent = await page.evaluate(async () => {
@@ -131,11 +174,11 @@ test("inventory equips gloves per team, previews agent animations and restores d
     const { loadAgentCatalog } = (await import(path)) as typeof import("../src/agent-roster");
     return (await loadAgentCatalog()).find((agent) => /Little Kev/i.test(agent.name))!;
   });
-  await card(agent.id).click();
-  await context.locator('[data-equip-team="t"]').click();
-  await expect(status).toContainText("equipped for Terrorists", { timeout: 45_000 });
-  await expect(card(agent.id)).toHaveAttribute("data-equipped", "t");
   await inspect(agent.id);
+  await obtain.click();
+  // one of each is enough
+  await expect(obtain).toBeDisabled();
+  await expect(obtain).toHaveText("IN INVENTORY");
   const cheer = page.locator("#agent-cheer");
   await cheer.click();
   await expect(cheer).toHaveAttribute("aria-pressed", "true", { timeout: 45_000 });
@@ -164,11 +207,12 @@ test("inventory equips gloves per team, previews agent animations and restores d
   await page.screenshot({ path: "artifacts/inventory-agent-armed.png" });
   await page.locator("#close-cosmetic").click();
   await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect");
-  await card("default-t").click();
-  await context.locator('[data-equip-team="t"]').click();
-  await expect(status).toContainText("Default T Agent equipped for Terrorists");
-  await page.locator("#cosmetic-weapons").click();
-  await expect(menu).toBeHidden();
+  await openInventory("agents");
+  await act(owned, "Replace on T");
+  await equipped("T");
+  await expect(owned).toHaveAttribute("data-equipped", "t");
+  await act(tile("default-agents:default-t"), "Replace on T");
+  await expect(page.locator("#skin-status")).toContainText("Default T Agent equipped on T");
   await expect(page.locator("#skin-grid")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator("#home-play").click();
@@ -211,7 +255,8 @@ test("inventory equips gloves per team, previews agent animations and restores d
   await page.screenshot({ path: "artifacts/bot-default-gloves.png" });
   await page.locator("#pause-skins").click();
   await page.locator("#inventory-agents").click();
-  await inspect("default-ct");
+  await act(tile("default-agents:default-ct"), "Inspect");
+  await ready("default-ct");
   await page.keyboard.press("Escape");
   await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect");
   await page.keyboard.press("Escape");

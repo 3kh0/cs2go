@@ -92,7 +92,9 @@ export function setupHomeMenu(game: Game) {
     const active = visible("loadout-editor")
       ? "inventory-button"
       : visible("skin-menu")
-        ? "skins-button"
+        ? el("skin-menu").hasAttribute("data-store")
+          ? "store-button"
+          : "skins-button"
         : visible("news-menu")
           ? "news-button"
           : visible("settings")
@@ -114,7 +116,7 @@ export function setupHomeMenu(game: Game) {
       const page =
         active === "inventory-button"
           ? document.getElementById("loadout-editor")
-          : active === "skins-button"
+          : active === "skins-button" || active === "store-button"
             ? document.querySelector<HTMLElement>("#skin-menu:not(.hidden)")
             : active === "news-button"
               ? document.getElementById("news-menu")
@@ -236,9 +238,6 @@ export function setupHomeMenu(game: Game) {
     el("home-scenery").hidden = true;
     el("home-scenery-button").setAttribute("aria-expanded", "false");
     el("play").focus();
-  };
-  el("store-button").onclick = () => {
-    show("Store unavailable", `<p>The Store is not available in this version.</p>`);
   };
   el("watch-button").onclick = () =>
     show(

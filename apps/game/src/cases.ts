@@ -329,14 +329,15 @@ export class CaseStore {
     const used = new Set(saved.used);
     this.write({ ...saved, steam: entries.filter(({ asset }) => !used.has(asset)) });
   }
-  addCase({ id }: WeaponCase) {
+  addCase({ id }: WeaponCase, count = 1) {
     const saved = this.read();
-    const total = Math.min(MAX_KEYS, (saved.cases[id] ?? 0) + 1);
+    const total = Math.min(MAX_KEYS, (saved.cases[id] ?? 0) + count);
     this.write({ ...saved, cases: { ...saved.cases, [id]: total } });
   }
-  /** Spends a key, and an added case if there is one, and records the result before anything is shown; undefined without a key. */
-  open({ id, key, items }: WeaponCase, random: Random = secureRandom) {
-    if (!this.keys(key)) return;
+  /** Spends a key and a case, and records the result before anything is shown; undefined without them. */
+  open(entry: WeaponCase, random: Random = secureRandom) {
+    const { id, key, items } = entry;
+    if (!this.keys(key) || !this.cases(entry)) return;
     const saved = spend(spend(this.memory, "key", key.id), "case", id);
     const { pulls } = saved;
     const result = rollCase(items, random);

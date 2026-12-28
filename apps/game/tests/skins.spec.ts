@@ -1,28 +1,33 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Game } from "../src/game";
-import { addItem, equipItem } from "./inventory";
+import { equipItem, getItem, inspectTile, showStore } from "./inventory";
 declare global {
   interface Window {
     __game: Game;
   }
 }
 
-async function chooseFinish(page: Page, weapon: number, id: string, add = false) {
+async function chooseFinish(page: Page, weapon: number, id: string, store = false) {
   if (await page.locator("#weapon-inspect").isVisible())
     await page.locator("#close-item-details").click();
-  const adding = (await page.locator("#add-inventory-item").textContent())!.includes("BACK");
-  if (adding !== add) await page.locator("#add-inventory-item").click();
+  await expect(page.locator("#skin-menu")).not.toHaveAttribute("data-inspect");
+  await showStore(page, store);
   if (await page.locator("#skin-search").isVisible())
     await page.locator("#inventory-search").click();
   await page.locator("#inventory-weapon").selectOption(String(weapon));
-  await page.locator(`[data-item-weapon="${weapon}"][data-skin="${id}"]`).click();
+  const tile = page.locator(`[data-item-weapon="${weapon}"][data-skin="${id}"]`);
+  if (store) await inspectTile(page, tile);
+  else await tile.click();
   if (!id) return;
-  await page.locator("#weapon-action-customize").click();
+  if (!store) await page.locator("#weapon-action-inspect").click();
   await expect(page.locator("#weapon-inspect")).toBeVisible({ timeout: 30000 });
+  // an owned item that is equipped has nothing left to choose
+  const customize = page.locator("#weapon-inspect-customize");
+  if (await customize.isVisible()) await customize.click();
 }
 
-async function addAndEquip(page: Page, weapon: number, id: string) {
-  await addItem(page);
+async function getAndEquip(page: Page, weapon: number, id: string) {
+  await getItem(page);
   await chooseFinish(page, weapon, id);
   await equipItem(page);
 }
@@ -63,20 +68,21 @@ test("skin catalog customizes wear and seed, persists, and restores default", as
   await chooseFinish(page, 0, "7_44", true);
   await page.locator("#skin-float").fill("0.012345");
   await page.locator("#skin-seed").fill("661");
-  await addAndEquip(page, 0, "7_44");
+  await page.locator("#skin-float").fill("1.2");
+  await page.locator("#get-item").click();
+  await expect(page.locator("#skin-float")).toBeVisible();
+  await expect(page.locator("#skin-menu")).toHaveAttribute("data-inspect");
+  await page.locator("#skin-float").fill("0.012345");
   const thumbnail = await page.locator('[data-skin="7_44"] img').elementHandle();
   await page.locator("#skin-seed").fill("662");
   await page.locator("#skin-seed").fill("661");
-  await expect(page.locator("#weapon-inspect-options [data-equip-team]:visible")).toHaveCount(0);
-  await page.locator("#skin-seed").fill("662");
-  await equipItem(page);
-  await page.locator("#skin-seed").fill("661");
-  await equipItem(page);
   expect(
     await page
       .locator('[data-skin="7_44"] img')
       .evaluate((image, original) => image === original, thumbnail),
   ).toBe(true);
+  await getAndEquip(page, 0, "7_44");
+  await expect(page.locator("#weapon-inspect-options [data-equip-team]:visible")).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0])).toEqual(
     { id: "7_44", wear: 0.012345, seed: 661 },
   );
@@ -263,7 +269,7 @@ test("knife finishes persist independently, animate, and restore their defaults"
     await expect(page.locator("#skin-title")).toHaveText(`★ ${name} | Case Hardened`);
     await page.locator("#skin-float").fill("0.123456");
     await page.locator("#skin-seed").fill(String(400 + index));
-    await addAndEquip(page, index, `${item}_44`);
+    await getAndEquip(page, index, `${item}_44`);
   }
   await page.screenshot({ path: "artifacts/knife-skin-catalog.png" });
   await page.reload();
@@ -405,7 +411,7 @@ test("new gun finishes persist independently and paint both model variants", asy
     ).toBeGreaterThan(0);
     await page.locator("#skin-float").fill((skin.weapon / 100).toFixed(6));
     await page.locator("#skin-seed").fill(String(610 + skin.weapon));
-    await addAndEquip(page, skin.weapon, skin.id);
+    await getAndEquip(page, skin.weapon, skin.id);
   }
   await page.reload();
   await page.waitForFunction(() => window.__game?.assetsReady);
@@ -432,7 +438,7 @@ test("new gun finishes persist independently and paint both model variants", asy
       ).toEqual({ id: skin.id, wear: skin.weapon / 100, seed: 610 + skin.weapon });
     } else {
       await chooseFinish(page, skin.weapon, skin.id, true);
-      await addAndEquip(page, skin.weapon, skin.id);
+      await getAndEquip(page, skin.weapon, skin.id);
       await acquireCurrentFinish(page, skin.weapon);
     }
     const targets = await page.evaluate(async (id) => {

@@ -55,6 +55,16 @@ const colorCorrection = { value: null as T.Data3DTexture | null };
 const colorCorrectionReady = { value: 0 };
 const curve = { value: new Float32Array(6) };
 const exposure = { value: new T.Vector2() };
+/** Draws with the item lit more brightly than its inspect scene does. */
+export function withExposure(scale: number, draw: () => void) {
+  const { x } = exposure.value;
+  exposure.value.x = x * scale;
+  try {
+    draw();
+  } finally {
+    exposure.value.x = x;
+  }
+}
 let current: { id: InspectScene; data: NativeScene; environments: Map<number, T.Texture> };
 let targets: T.WebGLRenderTarget[] = [];
 let catalog: Promise<Record<InspectScene, NativeScene>> | undefined;
@@ -259,10 +269,6 @@ export class InspectionLighting {
       .multiplyScalar(0.0254);
     this.view.fov = camera.fov;
     for (let i = 0; i < LIGHTS; i++) this.setLight(i, lights[i]);
-  }
-  /** Degrees a profile's camera looks down. */
-  pitch(profile: InspectionProfile) {
-    return current.data.profiles[profile].camera.angles[0];
   }
   /** Lights a first-person model, which hangs off the camera instead of the item's spot. */
   attachToCamera() {

@@ -88,14 +88,15 @@ test("inventory hover details cancel, support focus, stay on screen and do not l
   await page.keyboard.press("Escape");
 
   for (const [weapon, team] of [
-    [37, "Counter-Terrorists"],
-    [38, "Terrorists"],
-    [4, "Both Teams"],
+    [37, "Counter-Terrorist"],
+    [38, "Terrorist"],
+    [4, "Any"],
   ] as const) {
     await page.locator("#inventory-weapon").selectOption(String(weapon));
     await page.locator(`[data-item-weapon="${weapon}"][data-skin=""]`).hover();
     await expect(tooltip).toBeVisible();
     await expect(tooltip.getByText(team, { exact: true })).toBeVisible();
+    await expect(tooltip.locator("dd img")).toHaveCount(team === "Any" ? 2 : 1);
   }
 
   await page.setViewportSize({ width: 900, height: 600 });

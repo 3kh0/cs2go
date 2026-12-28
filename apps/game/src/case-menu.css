@@ -2,16 +2,8 @@
 #case-items {
   display: contents;
 }
-#case-items h4 {
-  grid-column: 1 / -1;
-  align-self: end;
-  margin: 0;
-  padding: 0 calc(13 * var(--menu-unit)) calc(10 * var(--menu-unit));
-  color: #ddd;
-  font: 700 calc(18 * var(--menu-unit)) var(--stratum);
-}
-#skin-menu[data-containers] .inventory-toolbar > label,
-#skin-menu[data-containers] .inventory-actions {
+#skin-menu[data-section] .inventory-toolbar > label,
+#skin-menu[data-section] .inventory-actions {
   visibility: hidden;
 }
 
@@ -132,6 +124,7 @@ body:has(#skin-menu:not(.hidden)[data-case-view]) #menu > :is(.home-header, .hom
 }
 /* panorama blends in linear light: its 40% black darkens like 19% here, and the lens's 50% like 27% */
 #case-contents {
+  backdrop-filter: blur(calc(10 * var(--menu-unit)));
   position: absolute;
   inset: auto 0 0;
   box-sizing: border-box;
@@ -170,12 +163,14 @@ body:has(#skin-menu:not(.hidden)[data-case-view]) #menu > :is(.home-header, .hom
 }
 #skin-menu #case-loot .inventory-tile {
   box-sizing: border-box;
-  width: calc(173 * var(--menu-unit));
-  height: calc(166 * var(--menu-unit));
-  padding: 0 calc(12 * var(--menu-unit));
+  width: calc(154 * var(--menu-unit));
+  height: calc(147 * var(--menu-unit));
+  padding: 0 calc(10 * var(--menu-unit));
+  font-size: calc(12 * var(--menu-unit));
+  line-height: calc(14 * var(--menu-unit));
 }
 #case-loot .inventory-item-art {
-  height: calc(113 * var(--menu-unit));
+  height: calc(101 * var(--menu-unit));
 }
 #skin-menu:not([data-case-view="view"]) #case-contents {
   transform: translateY(100%);
@@ -189,6 +184,20 @@ body:has(#skin-menu:not(.hidden)[data-case-view]) #menu > :is(.home-header, .hom
 #skin-menu[data-case-view="result"]
   :is(#case-heading, #case-key-art, #case-key-text, #case-unlock) {
   display: none;
+}
+
+/* in the store */
+#case-menu[data-store]
+  :is(#case-key-art, #case-key-text, #case-get-keys, #case-unlock, #case-heading p),
+#case-menu:not([data-store]) #case-get {
+  display: none;
+}
+
+#case-menu[data-store] #case-amount {
+  margin-left: auto;
+}
+#skin-menu #case-get {
+  margin-left: calc(16 * var(--menu-unit));
 }
 
 /* action bar */

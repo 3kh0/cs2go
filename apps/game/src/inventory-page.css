@@ -39,7 +39,12 @@
 #skin-menu:not([data-music-kits="true"]) > #music-kit-menu {
   display: none;
 }
-body:has(#skin-menu:not(.hidden)) #skins-button {
+#skin-menu[data-store] .inventory-actions,
+#skin-menu[data-store] #steam-account {
+  display: none;
+}
+body:has(#skin-menu:not(.hidden, [data-store])) #skins-button,
+body:has(#skin-menu[data-store]:not(.hidden)) #store-button {
   color: #9ed9f2;
 }
 
@@ -158,6 +163,9 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
 }
 #skin-menu .inventory-toolbar > .inventory-actions ~ .inventory-sort {
   margin-left: 0;
+}
+#skin-menu:is([data-store], [data-section]) .inventory-toolbar > .inventory-sort {
+  margin-left: auto;
 }
 #skin-menu :is(.inventory-actions, .steam-account-actions) {
   display: flex;
@@ -430,10 +438,11 @@ body:has(#skin-menu:not(.hidden)) #skins-button {
 }
 .item-team {
   position: absolute;
-  top: calc(5 * var(--menu-unit));
-  left: calc(5 * var(--menu-unit));
-  width: calc(20 * var(--menu-unit));
-  height: calc(20 * var(--menu-unit));
+  /* itemtile.vcss's item-tile__team */
+  top: 5%;
+  left: calc(5% + 6 * var(--menu-unit));
+  height: 40%;
+  aspect-ratio: 1.2;
   background: #b5d4ee;
   mask: var(--team-logo) center / contain no-repeat;
 }
@@ -871,6 +880,30 @@ body:has(#skin-menu:not(.hidden):is([data-inspect="true"], [data-music-inspect="
   white-space: nowrap;
   font-size: calc(14 * var(--menu-unit));
 }
+#skin-menu .inspect-get {
+  height: calc(48 * var(--menu-unit));
+  margin: 0 0 0 auto;
+  padding: 0 calc(24 * var(--menu-unit));
+  border: 0;
+  border-radius: calc(3 * var(--menu-unit));
+  background: #0f9d58;
+  color: #fff;
+  font:
+    500 calc(24 * var(--menu-unit)) / 1 "Stratum2 Condensed",
+    sans-serif;
+  white-space: nowrap;
+}
+#skin-menu .inspect-get:enabled:is(:hover, :focus-visible) {
+  filter: brightness(1.4);
+}
+#skin-menu .inspect-get[data-added] {
+  background: rgb(18 165 96 / 35%);
+  cursor: default;
+}
+#skin-menu .inspect-get:disabled {
+  background: rgb(255 255 255 / 15%);
+  cursor: default;
+}
 #skin-menu .inspect-close {
   margin: 0 0 0 auto;
   padding: calc(10 * var(--menu-unit)) calc(8 * var(--menu-unit));
@@ -881,6 +914,9 @@ body:has(#skin-menu:not(.hidden):is([data-inspect="true"], [data-music-inspect="
   font:
     500 calc(24 * var(--menu-unit)) / 1 "Stratum2 Condensed",
     sans-serif;
+}
+#skin-menu .inspect-get:not([hidden]) + .inspect-close {
+  margin-left: calc(16 * var(--menu-unit));
 }
 #skin-menu .inspect-close:is(:hover, :focus-visible) {
   background: rgb(255 255 255 / 5%);

@@ -1,9 +1,11 @@
 import { deathcamMarkup } from "./deathcam";
 import { equipKnife } from "./equipped-knives";
 import { homeMenuMarkup, setupHomeMenu } from "./home-menu";
+import { loadCosmeticInfo } from "./owned-cosmetics";
 import { setupSkinMenu } from "./skin-menu";
 import { setupMusicKitMenu } from "./music-kit-menu";
 import { setupCaseMenu } from "./case-menu";
+import { setupNewItemPopup } from "./new-item-popup";
 import { setupCosmeticMenu } from "./cosmetic-menu";
 import "./fonts.css";
 import "./style.css";
@@ -57,7 +59,7 @@ ${homeMenuMarkup()}
  <div id="telemetry">0 FPS &nbsp; - &nbsp; – MS FRAME &nbsp; - &nbsp; 128 TICK</div>
  <div id="scoreboard" class="hidden" role="region" aria-label="Match scoreboard"><header class="scoreboard-title"><h2></h2><span id="scoreboard-clock"></span></header><div id="scoreboard-rows"></div><footer id="scoreboard-lobby" hidden><span>LOBBY ID <strong id="lobby-pin"></strong></span><span id="lobby-server"></span></footer></div>
 </div>
-<div id="pause" class="overlay hidden"><nav class="pause-toolbar" aria-label="Match menu"><button id="resume"><span aria-hidden="true">↶</span>RESUME GAME</button><button id="pause-skins"><img src="/icons/buy/ak47.svg" alt="">INVENTORY</button><button id="pause-teams"><span aria-hidden="true">⇄</span>SWAP TEAMS</button><button id="pause-settings"><img src="/ui/home/settings.svg" alt="">SETTINGS</button><button id="leave"><img src="/ui/home/power.svg" alt="">DISCONNECT</button></nav><section id="leave-confirm" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="leave-confirm-title" aria-describedby="leave-confirm-message"><div class="home-popup"><h2 id="leave-confirm-title">LEAVE MATCH</h2><p id="leave-confirm-message">Do you wish to stop playing now?</p><div class="home-popup-actions"><button id="leave-yes">YES</button><button id="leave-no">NO</button></div></div></section></div>
+<div id="pause" class="overlay hidden"><nav class="pause-toolbar" aria-label="Match menu"><button id="resume"><span aria-hidden="true">↶</span>RESUME GAME</button><button id="pause-skins"><img src="/icons/buy/ak47.svg" alt="">INVENTORY</button><button id="pause-store"><img src="/icons/menu/plus.svg" alt="">STORE</button><button id="pause-teams"><span aria-hidden="true">⇄</span>SWAP TEAMS</button><button id="pause-settings"><img src="/ui/home/settings.svg" alt="">SETTINGS</button><button id="leave"><img src="/ui/home/power.svg" alt="">DISCONNECT</button></nav><section id="leave-confirm" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="leave-confirm-title" aria-describedby="leave-confirm-message"><div class="home-popup"><h2 id="leave-confirm-title">LEAVE MATCH</h2><p id="leave-confirm-message">Do you wish to stop playing now?</p><div class="home-popup-actions"><button id="leave-yes">YES</button><button id="leave-no">NO</button></div></div></section></div>
 <div id="settings" class="overlay hidden" role="dialog" aria-label="Settings"><section class="settings"><button class="close" id="close-settings" aria-label="Close settings">×</button></section></div>
 ${buyMenuMarkup()}
 ${endMatchMarkup()}
@@ -76,13 +78,31 @@ setupSettingsTabs(game);
 setupHomeMenu(game);
 const cosmeticMenu = setupCosmeticMenu(game);
 const musicKitMenu = setupMusicKitMenu(game, () => cosmeticMenu.close());
-setupSteamAccount(skinMenu, setupCaseMenu(game, skinMenu, cosmeticMenu, musicKitMenu));
+const showDrop = setupNewItemPopup(game, skinMenu);
+const caseMenu = setupCaseMenu(game, skinMenu, cosmeticMenu, musicKitMenu, showDrop);
+setupSteamAccount(skinMenu, caseMenu);
+game.groundInventory.owned = {
+  weapons: skinMenu.owned,
+  wornWeapon: skinMenu.wornItem,
+  cosmetics: caseMenu.cosmetics,
+  cosmeticInfo: loadCosmeticInfo,
+};
 setupNewsMenu();
 // Panorama navigation switches full pages; it must not stack their overlays.
 document.addEventListener(
   "click",
   (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest(".home-header button")) return;
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest(".home-header button");
+    if (!button) return;
+    // Play stays current during its exit, when clicking it should cancel the exit.
+    if (
+      button.getAttribute("aria-current") === "page" &&
+      !(button.id === "home-play" && document.querySelector(".home-match-card[inert]"))
+    ) {
+      event.stopPropagation();
+      return;
+    }
     game.groundInventory.closeLoadout();
     for (const id of ["skin-menu", "news-menu", "settings", "home-panel"])
       document.getElementById(id)?.classList.add("hidden");

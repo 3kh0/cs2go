@@ -28,6 +28,8 @@ test("native pause navbar fits the full casual scoreboard and keeps match/settin
   await expect(page.locator(".pause-toolbar button")).toHaveText([
     "↶RESUME GAME",
     "INVENTORY",
+    "STORE",
+    "⇄SWAP TEAMS",
     "SETTINGS",
     "DISCONNECT",
   ]);

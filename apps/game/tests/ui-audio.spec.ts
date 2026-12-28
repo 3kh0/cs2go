@@ -27,6 +27,7 @@ test("native UI cues route trusted nested, forwarded and keyboard actions once a
   });
   await page.locator("#inventory-button").click();
   await expect(page.locator("#loadout-editor")).toBeVisible();
+  await page.locator("#inventory-button").dblclick();
   expect(await page.evaluate(() => window.uiCalls.filter((cue) => cue === "loadout"))).toEqual([
     "loadout",
   ]);
@@ -67,6 +68,8 @@ test("native UI cues route trusted nested, forwarded and keyboard actions once a
   });
   await page.keyboard.press("Enter");
   await expect(page.locator("#skin-menu")).toBeVisible();
+  await page.locator("#skins-button").dblclick();
+  await page.keyboard.press("Enter");
   expect(await page.evaluate(() => window.uiCalls.filter((cue) => cue === "inventory"))).toEqual([
     "inventory",
   ]);

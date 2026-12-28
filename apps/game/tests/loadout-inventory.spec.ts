@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addItem } from "./inventory";
+import { acceptNew, getItem, inspectTile } from "./inventory";
 
 test("separate team loadouts filter, accept drops and persist spawned skins", async ({ page }) => {
   test.setTimeout(180_000);
@@ -129,9 +129,11 @@ test("separate team loadouts filter, accept drops and persist spawned skins", as
     "Butterfly Knife",
   );
   await page.setViewportSize({ width: 1440, height: 900 });
-  const compact = await page.locator("#loadout-editor").boundingBox();
-  const compactRail = await page.locator(".home-social").boundingBox();
-  expect(compact!.x + compact!.width).toBeLessThanOrEqual(compactRail!.x + 1);
+  await expect(async () => {
+    const compact = await page.locator("#loadout-editor").boundingBox();
+    const compactRail = await page.locator(".home-social").boundingBox();
+    expect(compact!.x + compact!.width).toBeLessThanOrEqual(compactRail!.x + 1);
+  }).toPass({ timeout: 5000 });
   await page.locator("#loadout-category").selectOption("Rifles");
   const wideCard = await page
     .locator('[data-category="Rifles"][data-inventory-slot="0"]')
@@ -170,14 +172,16 @@ test("separate team loadouts filter, accept drops and persist spawned skins", as
   ).toBe("none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const defaults = await page.locator("#skin-grid [data-skin]").count();
+  await page.locator("#store-button").click();
   await page.locator("#inventory-weapon").selectOption("0");
-  await page.locator("#add-inventory-item").click();
   const skin = page.locator('#skin-grid [data-skin]:not([data-skin=""])').first();
   await expect(skin).toBeVisible();
   const id = await skin.getAttribute("data-skin");
-  await skin.click();
-  await page.locator("#weapon-action-customize").click();
-  await addItem(page);
+  await inspectTile(page, skin);
+  await getItem(page);
+  await page.locator("#skins-button").click();
+  await acceptNew(page);
+  await page.locator("#inventory-weapon").selectOption("0");
   await expect(page.locator("#skin-grid [data-skin]")).toHaveCount(2);
   await page.locator("#inventory-weapon").selectOption("all");
   await expect(page.locator("#skin-grid [data-skin]")).toHaveCount(defaults + 1);

@@ -1,0 +1,2650 @@
+{
+  "author": "Valve",
+  "build": "1.42.0.2",
+  "depot": "2347770",
+  "manifest": "2937179926468589707",
+  "tools": [
+    "Source2Viewer-CLI 21.2",
+    "scripts/bake-inspect-scenery/case-world.py",
+    "gltfpack 0.24 -cc -km -noq"
+  ],
+  "inputs": "maps/<native>_vanity/world.vwrld_c, lightmaps/irradiance.vtex_c, referenced models and base colors, Cache worldnodes/n0.vwnod_c and n0_lr0_clutter*.vmdl_c",
+  "processing": "Clipped to the case cameras, batched by texture. Baked approximate vertex lighting with per-material RGB gains measured from the case view. Omitted materials outside the sampled views. Source 2 blends, sky, reflections, shadows and wind are approximated.",
+  "maps": {
+    "baggage": {
+      "input": "maps/ar_baggage_vanity.vpk",
+      "inputSha256": "2cb3740e40f0b8b8f8b78cc2d9e655c98e30ca94a3daf9f9cfddea95ff159820",
+      "sha256": "ca8238ca979ed4c0c34a3fc72dadf9a7a1a476e3556e9c16739e3cf1e3252c4a",
+      "materials": {
+        "nuke_noparking_corner_right_trans_psd_7c1e7b3a": [
+          1.36,
+          1.42,
+          1.97
+        ],
+        "stain01_color_psd_c6707092": [
+          1,
+          1,
+          1
+        ],
+        "decalmetalmanhole004a_color_tga_1cc9c239": [
+          1.24,
+          1.25,
+          1.73
+        ],
+        "nuke_wall_x_trans_psd_1a802877": [
+          1,
+          1,
+          1
+        ],
+        "train_cement_stain_01_color_tga_9a662ba": [
+          1.77,
+          1.85,
+          2.57
+        ],
+        "baggage_signage_gates_02_color_psd_71dde2a6": [
+          1,
+          1,
+          1
+        ],
+        "hr_nuke_parking_arrow_trans_psd_2ccf581f": [
+          1.28,
+          1.36,
+          1.91
+        ],
+        "nuke_noparking_tiled_trans_psd_62797646": [
+          1.35,
+          1.5,
+          2.17
+        ],
+        "hr_nuke_parkingstripe_single_trans_psd_3aa6a8d1": [
+          1.07,
+          1.22,
+          1.64
+        ],
+        "luggage_labels_csgo_color_psd_9350bd83": [
+          1.33,
+          1.26,
+          1.38
+        ],
+        "luggage_labels_csgo_02_color_psd_6cca0ead": [
+          0.94,
+          0.9,
+          0.97
+        ],
+        "trash_color_psd_d3cef6af": [
+          1,
+          1,
+          1
+        ],
+        "italy_books_1_color_psd_cd69c9e7": [
+          1,
+          1,
+          1
+        ],
+        "concrete_slabs_wet_1_color_psd_ba953aa9": [
+          1.31,
+          1.37,
+          2.02
+        ],
+        "airplane_medium_01_color_psd_36ff7b5": [
+          1,
+          1,
+          1
+        ],
+        "asphalt_road_worn_01_color_tga_5ec865c7": [
+          3.64,
+          3.56,
+          4.52
+        ],
+        "baggage_cart_01a_body_color_tga_9f1b2194": [
+          1,
+          1,
+          1
+        ],
+        "baggage_cart_01a_tarp_color_tga_78c7cf3a": [
+          0.88,
+          0.6,
+          0.51
+        ],
+        "baggage_cinderblock_02_color_psd_a48e4c20": [
+          0.55,
+          0.51,
+          0.52
+        ],
+        "concrete_slabs_wet_1_color_psd_f8d30794": [
+          1,
+          1,
+          1
+        ],
+        "bagge_luggage_01_color_psd_31f226c1": [
+          7.8,
+          7.8,
+          7.8
+        ],
+        "bagge_luggage_02_color_psd_b736720a": [
+          1.92,
+          1.73,
+          1.99
+        ],
+        "blanket_tartan_color_tif_c7b7b5da": [
+          5.04,
+          4.5,
+          5.25
+        ],
+        "ground_grass01_color_tga_c9e0434a": [
+          1.56,
+          1.52,
+          2.44
+        ],
+        "clothing_pile1_color_tga_8557cc83": [
+          1,
+          1,
+          1
+        ],
+        "clothing_pile2_color_tga_3bf4ed0b": [
+          1,
+          1,
+          1
+        ],
+        "clothing_pile3_color_psd_7a2e36ea": [
+          1,
+          1,
+          1
+        ],
+        "drywall_nonpatched_01_color_psd_54451e17": [
+          1,
+          1,
+          1
+        ],
+        "food_used_color_psd_d0e0204f": [
+          1,
+          1,
+          1
+        ],
+        "hr_metal_corrugated_001_color_psd_1b71c9a8": [
+          1,
+          1,
+          1
+        ],
+        "hr_metal_corrugated_001b_color_psd_a58d1fe0": [
+          1,
+          1,
+          1
+        ],
+        "hr_metal_trim_003_color_psd_614baad4": [
+          1,
+          1,
+          1
+        ],
+        "treeline_01_color_psd_9226a974": [
+          1,
+          1,
+          1
+        ],
+        "metal_door_001_color_psd_a036bbc4": [
+          1,
+          1,
+          1
+        ],
+        "overpass_cardboard_box_04_color_psd_fc3247fd": [
+          2.63,
+          2.29,
+          1.89
+        ],
+        "metal_trim_01_painted_ao_tga_b12bcac": [
+          1,
+          1,
+          1
+        ],
+        "postcard_kit_01_color_psd_ed2fd102": [
+          0.63,
+          0.72,
+          1.01
+        ],
+        "hr_rollup_door_001_color_psd_1214c453": [
+          0.56,
+          0.41,
+          0.57
+        ],
+        "rollup_door_001_color_psd_21da9d79": [
+          1,
+          1,
+          1
+        ],
+        "shoes_hanging_1_color_psd_67949e74": [
+          1,
+          1,
+          1
+        ],
+        "shoes_heel_1_color_psd_e9a08c53": [
+          1.25,
+          1.65,
+          1.72
+        ],
+        "stuffed_animals_color_psd_25fdb3ed": [
+          1,
+          1,
+          1
+        ],
+        "suitcase_001_color_psd_b0dd5a6b": [
+          7.8,
+          7.8,
+          7.8
+        ],
+        "nuke_metal_bollard_color_psd_5925b995": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "italy": {
+      "input": "maps/cs_italy_vanity.vpk",
+      "inputSha256": "63d98f354ab4ccdd92c17f5e602768597c0c2771ef679a46182419bb4aa9d16a",
+      "sha256": "902c914016cf3132abd58ea692bc42b16a4e9c12ea38cc2e1c73a04c45f98ee5",
+      "materials": {
+        "ivy_wall_branch_color_psd_50ebd33b": [
+          1,
+          1,
+          1
+        ],
+        "italy_sign_12_color_psd_ad6df925": [
+          1,
+          1,
+          1
+        ],
+        "italy_window_signs_1_psd_4569c344": [
+          1,
+          1,
+          1
+        ],
+        "sewer_utility_atlas_01_color_tga_c01c7ca5": [
+          0.44,
+          0.46,
+          0.51
+        ],
+        "italy_trim_decal_2_color_tga_5deb1e2a": [
+          7.31,
+          4.59,
+          2.72
+        ],
+        "italy_trim_decal_leakage_01_color_tga_bd3f74fe": [
+          1,
+          1,
+          1
+        ],
+        "italy_trim_decal_1_color_tga_c46f4f4b": [
+          1,
+          1,
+          1
+        ],
+        "cobblestone_grass_blend_1_002_psd_b349b771": [
+          1,
+          1,
+          1
+        ],
+        "italy_cobblestone_01_color_tga_1c6e6659": [
+          3.37,
+          2.08,
+          1.22
+        ],
+        "stone_ground_mud_01_color_psd_f1c9a20e": [
+          2.02,
+          1.83,
+          1.8
+        ],
+        "inferno_plaster_06_color_tga_31c6376": [
+          0.75,
+          0.67,
+          0.58
+        ],
+        "building_stone_trim_1_color_tga_2e2c42f9": [
+          1.91,
+          1.75,
+          1.39
+        ],
+        "building_stone_trim_3_color_psd_5c6fb7a8": [
+          1,
+          1,
+          1
+        ],
+        "plastic_trim_01_color_tga_ae3d533e": [
+          1,
+          1,
+          1
+        ],
+        "building_plaster_trim01a_color_psd_f78c7ef1": [
+          0.7,
+          0.67,
+          0.64
+        ],
+        "planter_kit_01_color_tga_f9674cc4": [
+          1,
+          1,
+          1
+        ],
+        "italy_sewer_grate_1_color_psd_c12a07b2": [
+          1.55,
+          0.93,
+          0.64
+        ],
+        "trash_color_psd_d3cef6af": [
+          1,
+          1,
+          1
+        ],
+        "italy_sign_12_color_psd_c0840649": [
+          1,
+          1,
+          1
+        ],
+        "metal_trim_01_painted_color_tga_c75c9d4b": [
+          1,
+          1,
+          1
+        ],
+        "concrete_trim_02_color_tga_256f6ee8": [
+          0.73,
+          0.62,
+          0.66
+        ],
+        "metal_trim_01_weathered_color_tga_6db9d5fc": [
+          4.63,
+          1.89,
+          0.89
+        ],
+        "overpass_cardboard_box_01_color_psd_2bae75c4": [
+          1,
+          1,
+          1
+        ],
+        "awning_cloth_rounded_1_color_psd_73b5f01": [
+          1,
+          1,
+          1
+        ],
+        "barrel_kit_01_color_tga_56685af7": [
+          1,
+          1,
+          1
+        ],
+        "cobblestone_grass_blend_1_002_psd_b5e18fe2": [
+          1,
+          1,
+          1
+        ],
+        "concrete_15_trim_color_psd_4a2380e8": [
+          1,
+          1,
+          1
+        ],
+        "cress_plant_kit_01_color_psd_eab6293d": [
+          1,
+          1,
+          1
+        ],
+        "door_details_01_color_png_ed930c96": [
+          1,
+          1,
+          1
+        ],
+        "door_simple_56_112_01_color_tga_225dc8ed": [
+          1,
+          1,
+          1
+        ],
+        "flower_lily_01_color_psd_b217f8ab": [
+          1,
+          1,
+          1
+        ],
+        "flower_magnolia_plant_1_color_psd_1f437d1b": [
+          1.06,
+          0.9,
+          1.24
+        ],
+        "gardening_tools_01_color_psd_f9c801d4": [
+          0.68,
+          0.68,
+          0.7
+        ],
+        "generic_patio_umbrella_01_psd_c9cbc35b": [
+          1,
+          1,
+          1
+        ],
+        "hosta_plant_1_color_psd_b37a1f72": [
+          1,
+          1,
+          1
+        ],
+        "interior_light_fixture_2_color_psd_f07dbe6b": [
+          1,
+          1,
+          1
+        ],
+        "italy_archway_128_1_color_psd_4d06c07a": [
+          1,
+          1,
+          1
+        ],
+        "italy_books_1_color_psd_cd69c9e7": [
+          1,
+          1,
+          1
+        ],
+        "italy_cobblestone_01_hostage_color_psd_344acb89": [
+          3.57,
+          2.01,
+          1.11
+        ],
+        "italy_curbs_01_color_tga_2e25c5e2": [
+          0.67,
+          0.36,
+          0.27
+        ],
+        "italy_hanging_clothes_1_color_psd_14a6add4": [
+          1,
+          1,
+          1
+        ],
+        "italy_mailbox_02_color_psd_d6fc9779": [
+          1,
+          1,
+          1
+        ],
+        "italy_manhole_1_color_psd_c651e43e": [
+          1,
+          1,
+          1
+        ],
+        "rust_trim_01_color_tga_3f640b02": [
+          1,
+          1,
+          1
+        ],
+        "italy_pergola_frame_color_psd_66f581c5": [
+          1,
+          1,
+          1
+        ],
+        "inferno_plaster_07_color_tga_8efd705": [
+          1.04,
+          1.02,
+          1.19
+        ],
+        "italy_roof_top_1_color_tga_2b5acc20": [
+          1,
+          1,
+          1
+        ],
+        "italy_roof_trim_1_color_tga_7e66af41": [
+          1,
+          1,
+          1
+        ],
+        "stone_cladding_blend_1_a_color_psd_81aca68c": [
+          0.88,
+          0.86,
+          0.85
+        ],
+        "italy_utilities_color_psd_5f0f92b3": [
+          1,
+          1,
+          1
+        ],
+        "wood_trim_02_painted_clean_color_tga_1563e20b": [
+          1,
+          1,
+          1
+        ],
+        "window_001_layer_1_color_psd_89f65095": [
+          1,
+          1,
+          1
+        ],
+        "italy_wood_ceiling_1_color_psd_2932cb6a": [
+          1,
+          1,
+          1
+        ],
+        "ivy_wall_color_psd_be98df1d": [
+          1,
+          1,
+          1
+        ],
+        "metal_basic_1_color_tga_a5aeaff9": [
+          1,
+          1,
+          1
+        ],
+        "overpass_fuse_box_color_psd_94215045": [
+          1,
+          1,
+          1
+        ],
+        "palm_plant_1_color_psd_d2fce961": [
+          1,
+          1,
+          1
+        ],
+        "pipe_metal01a_color_tga_b3fdeecb": [
+          7.8,
+          7.8,
+          7.8
+        ],
+        "stair_trim_1_color_psd_4892ab87": [
+          1,
+          1,
+          1
+        ],
+        "taro_leaf_plant_1_psd_5d51afa7": [
+          1,
+          1,
+          1
+        ],
+        "terracotta_trim_01_color_tga_9856462f": [
+          1,
+          1,
+          1
+        ],
+        "wood_planks_worn_01_color_psd_ea1ab6a7": [
+          1,
+          1,
+          1
+        ],
+        "wood_trim_02_dirty_color_tga_b99b0997": [
+          1,
+          1,
+          1
+        ],
+        "vespa_1_color_tintable_psd_222aacda": [
+          2.85,
+          0.95,
+          0.59
+        ]
+      }
+    },
+    "office": {
+      "input": "maps/cs_office_vanity.vpk",
+      "inputSha256": "68dc5128bbf0cd87c2744aa622c3dbcbcc8b4398f8934b912c2e0a3bb4404c26",
+      "sha256": "11b9dbec0844d52ce59874a9b441ca2d7246afda6fd4f09d6235f024db98d3b0",
+      "materials": {
+        "rollup_door_02_color_tga_a1d3c2f8": [
+          1,
+          1,
+          1
+        ],
+        "offflrasnow_01_color_tga_2d7c7ae5": [
+          1,
+          1,
+          1
+        ],
+        "awning_long_color_psd_10d14ba3": [
+          1,
+          1,
+          1
+        ],
+        "blendsnow_blacktop_vmat_g_tcolor_c67d1308": [
+          1.96,
+          1.45,
+          1.05
+        ],
+        "branch_city_color_tga_1af1342e": [
+          1,
+          1,
+          1
+        ],
+        "brickwall_snow01_color_psd_6d5d418a": [
+          1.19,
+          2.42,
+          3.49
+        ],
+        "building_trainstation_template002j_color_tga_85cce3e7": [
+          1,
+          1,
+          1
+        ],
+        "cinderwall03b_color_psd_a8c21e18": [
+          1,
+          1,
+          1
+        ],
+        "concreteceiling001a_color_psd_945a722": [
+          1,
+          1,
+          1
+        ],
+        "concretefloor011a_color_psd_1c835453": [
+          1,
+          1,
+          1
+        ],
+        "dust_garbage_dumpster_color_psd_e30ab3b6": [
+          0.54,
+          0.77,
+          0.96
+        ],
+        "ladder_color_tga_e4200595": [
+          1,
+          1,
+          1
+        ],
+        "light_security2_color_tga_210aedde": [
+          1,
+          1,
+          1
+        ],
+        "light_security_color_tga_e83ef113": [
+          1,
+          1,
+          1
+        ],
+        "nuke_light_fixture_pole_color_psd_fd893876": [
+          0.45,
+          0.54,
+          0.56
+        ],
+        "dust_shipping_crate_02_wood_color_psd_a42087ff": [
+          0.99,
+          1.4,
+          1.54
+        ],
+        "prodibeama_color_psd_74dbeada": [
+          1,
+          1,
+          1
+        ],
+        "trees_city_color_tga_9539d872": [
+          0.23,
+          0.34,
+          0.55
+        ],
+        "urban_plasterwall_05a_color_psd_4e830d68": [
+          1,
+          1,
+          1
+        ],
+        "urban_trees_branches02_color_psd_f5545695": [
+          0.3,
+          0.56,
+          1.0
+        ]
+      }
+    },
+    "ancient_night": {
+      "input": "maps/de_ancient_night_vanity.vpk",
+      "inputSha256": "537b0a8d72f1dd64cc443aa1410f0afda42c0eec95e35abd08a8df087834696e",
+      "sha256": "6a6e327cd89192a51ba544d4f6f0c169aa8412e259dc3e549b5a3db8031b6694",
+      "materials": {
+        "dust_shipping_crate_01_decal_tga_825dcdef": [
+          0.44,
+          0.53,
+          0.62
+        ],
+        "hr_ancient_wall_stone_01_grey_color_tga_663b0322": [
+          0.69,
+          0.84,
+          0.9
+        ],
+        "ancient_signs_01_color_tga_ab5d9a9b": [
+          1,
+          1,
+          1
+        ],
+        "ancient_wood_formwork_01_color_tga_294c952f": [
+          1.67,
+          2.28,
+          3.59
+        ],
+        "ancient_decotrim_set_03_color_tga_d011e670": [
+          1,
+          1,
+          1
+        ],
+        "hr_ancient_ground_rock_01_color_tga_99089fa8": [
+          1.48,
+          1.41,
+          1.41
+        ],
+        "hr_ancient_ground_mud_03_color_tga_bf752c5f": [
+          1.33,
+          2.1,
+          3.04
+        ],
+        "hr_ancient_stair_02_color_tga_4b82b4b1": [
+          1,
+          1,
+          1
+        ],
+        "hr_ancient_stair_02_individual_rocks_color_tga_dd5d792f": [
+          1,
+          1,
+          1
+        ],
+        "hr_ancient_wall_01_individual_bricks_grey_color_tga_b0702ca8": [
+          0.53,
+          0.65,
+          0.61
+        ],
+        "hr_ancient_fern_01_color_tga_5e142ba7": [
+          2.64,
+          3.03,
+          7.8
+        ],
+        "hr_aztec_tropical_foliage_01_color_psd_16336e8": [
+          1,
+          1,
+          1
+        ],
+        "hr_aztec_tropical_foliage_02_color_psd_88275b9c": [
+          2.4,
+          2.31,
+          5.48
+        ],
+        "hr_aztec_yucca_01_color_psd_7e162f1c": [
+          1,
+          1,
+          1
+        ],
+        "train_shipping_crate_02_tarp_color_psd_cd5ce857": [
+          1,
+          1,
+          1
+        ],
+        "train_shipping_crate_01_color_psd_424b8a17": [
+          1.3,
+          2.16,
+          3.46
+        ],
+        "train_shipping_crate_02_color_psd_265d6e73": [
+          2.45,
+          3.04,
+          3.72
+        ]
+      }
+    },
+    "ancient": {
+      "input": "maps/de_ancient_vanity.vpk",
+      "inputSha256": "2137f31a9683fbfbe6134c015478607517861f13fc66ddd010d160fb1fb6a700",
+      "sha256": "3fee7edad8c620b3e1a45582ca5c083d847eb455795270c772a598ba7235cb69",
+      "materials": {
+        "dust_shipping_crate_01_decal_tga_825dcdef": [
+          0.42,
+          0.38,
+          0.36
+        ],
+        "hr_ancient_wall_stone_01_grey_color_tga_663b0322": [
+          0.44,
+          0.48,
+          0.47
+        ],
+        "ancient_signs_01_color_tga_ab5d9a9b": [
+          1,
+          1,
+          1
+        ],
+        "ancient_wood_formwork_01_color_tga_294c952f": [
+          1.43,
+          1.41,
+          1.77
+        ],
+        "ancient_decotrim_set_03_color_tga_d011e670": [
+          1,
+          1,
+          1
+        ],
+        "hr_ancient_ground_rock_01_color_tga_99089fa8": [
+          1.61,
+          1.32,
+          1.12
+        ],
+        "hr_ancient_ground_mud_03_color_tga_bf752c5f": [
+          2.16,
+          2.28,
+          2.01
+        ],
+        "hr_ancient_stair_02_color_tga_4b82b4b1": [
+          1,
+          1,
+          1
+        ],
+        "hr_ancient_stair_02_individual_rocks_color_tga_dd5d792f": [
+          1,
+          1,
+          1
+        ],
+        "hr_ancient_wall_01_individual_bricks_grey_color_tga_b0702ca8": [
+          0.68,
+          0.63,
+          0.48
+        ],
+        "hr_ancient_fern_01_color_tga_5e142ba7": [
+          1.43,
+          1.5,
+          5.55
+        ],
+        "hr_aztec_tropical_foliage_01_color_psd_16336e8": [
+          1,
+          1,
+          1
+        ],
+        "hr_aztec_tropical_foliage_02_color_psd_88275b9c": [
+          2.04,
+          1.73,
+          2.46
+        ],
+        "hr_aztec_yucca_01_color_psd_7e162f1c": [
+          1,
+          1,
+          1
+        ],
+        "train_shipping_crate_02_tarp_color_psd_cd5ce857": [
+          1,
+          1,
+          1
+        ],
+        "train_shipping_crate_01_color_psd_424b8a17": [
+          1.0,
+          1.03,
+          1.25
+        ],
+        "train_shipping_crate_02_color_psd_265d6e73": [
+          2.28,
+          2.27,
+          2.38
+        ]
+      }
+    },
+    "anubis": {
+      "input": "maps/de_anubis_vanity.vpk",
+      "inputSha256": "4fb2db89d360291bd62ca4e8b01b620cd3fc640a758bd0984401e0bedcf7ee53",
+      "sha256": "7ff833c1c7be47074f2c3dfae96251ff34a7817dbd79a0c48719fd45497838d1",
+      "materials": {
+        "hay_pile_light_color_psd_5a2c9d8d": [
+          2.26,
+          2.32,
+          1.97
+        ],
+        "glyphs02_color_psd_fbfc2b1": [
+          1,
+          1,
+          1
+        ],
+        "hr_plaster_wall01_color_tga_7f224eae": [
+          1.91,
+          2.19,
+          2.27
+        ],
+        "sandstone_wall01_color_psd_f94ca08e": [
+          1.08,
+          0.96,
+          0.81
+        ],
+        "bombsite_pointer_color_psd_42e9ad0d": [
+          1,
+          1,
+          1
+        ],
+        "rug01_color_psd_2a3a5364": [
+          2.76,
+          2.88,
+          1.76
+        ],
+        "coop_wooden_table_color_psd_c9ba1df5": [
+          0.78,
+          0.76,
+          0.69
+        ],
+        "dust_door_46x106_06_color_psd_8beee1b1": [
+          1.46,
+          1.02,
+          0.74
+        ],
+        "dust_doorframes_01_color_psd_c72ae82b": [
+          1.35,
+          1.95,
+          3.02
+        ],
+        "dust_doorframes_02_color_psd_1899ebdd": [
+          1,
+          1,
+          1
+        ],
+        "dust_kasbah_ladder_color_psd_4ae5a47d": [
+          2.12,
+          2.26,
+          2.3
+        ],
+        "dust_kasbah_small_rocks_color_psd_471a7ae7": [
+          1.48,
+          1.29,
+          1.12
+        ],
+        "dust_ornate_lanterns_01_color_psd_643fcca4": [
+          1.14,
+          0.9,
+          0.74
+        ],
+        "dust_shipping_crate_02_wood_color_psd_8022293a": [
+          1.07,
+          1.06,
+          0.91
+        ],
+        "stone_floor03_color_psd_f01bdf96": [
+          1,
+          1,
+          1
+        ],
+        "hr_stone_ground01_color_psd_9cc7c4d5": [
+          3.12,
+          2.34,
+          1.58
+        ],
+        "sandstone01_color_tga_ea7c8402": [
+          1.02,
+          1.04,
+          0.98
+        ],
+        "sandstone_wall03_color_psd_616e7a90": [
+          1,
+          1,
+          1
+        ],
+        "sandstone01_trim_color_tga_cb475885": [
+          1.14,
+          1.14,
+          0.95
+        ],
+        "ivy01_color_psd_ec30644b": [
+          1,
+          1,
+          1
+        ],
+        "market_bag01_color_psd_77b35ca5": [
+          1,
+          1,
+          1
+        ],
+        "market_bag02_color_psd_244e00b2": [
+          0.94,
+          1.2,
+          1.33
+        ],
+        "mudbrick02_color_tga_800722b0": [
+          1,
+          1,
+          1
+        ],
+        "palm_frond_01_color_psd_84620c87": [
+          1,
+          1,
+          1
+        ],
+        "sagebrush_01b_color_psd_fa11c1a9": [
+          1.83,
+          1.44,
+          1.4
+        ],
+        "stairs03_color_psd_5c3c86ce": [
+          0.83,
+          0.91,
+          0.88
+        ],
+        "stone_blocks_color_psd_fde00e13": [
+          1.01,
+          1.13,
+          1.12
+        ],
+        "stones_single_color_psd_a50052b1": [
+          1.07,
+          1.16,
+          1.1
+        ],
+        "wooden_cage_color_psd_33a4216e": [
+          1.34,
+          1.17,
+          1.03
+        ]
+      }
+    },
+    "cache": {
+      "input": "maps/de_cache_vanity.vpk",
+      "inputSha256": "072a4c16fd4972c333856b83662958527a4f5bddb666aaa796471a1d4cab98b9",
+      "sha256": "6c50416c04f01caaa03adcf9d1907b11fda35fb757592ded2cb4434e11039560",
+      "materials": {
+        "dosimeter_01_color_tga_91682252": [
+          1,
+          1,
+          1
+        ],
+        "painted_concrete_001_color_psd_741d561b": [
+          3.27,
+          2.98,
+          2.49
+        ],
+        "barrier_concrete_02_bare_color_tga_66b82d68": [
+          1.3,
+          1.24,
+          1.06
+        ],
+        "asphalt_003_color_psd_4c96738d": [
+          6.77,
+          5.27,
+          3.36
+        ],
+        "concrete_panel_003_color_psd_ba34d8e9": [
+          3.51,
+          3.15,
+          2.53
+        ],
+        "gravel_001_color_psd_adbc1dcc": [
+          4.81,
+          4.31,
+          2.98
+        ],
+        "concrete_fence_modular_001_color_psd_fbd58844": [
+          1.2,
+          1.15,
+          0.92
+        ],
+        "ch2_curb_001_color_psd_115fad6b": [
+          1.31,
+          1.18,
+          1.0
+        ],
+        "chainlink_fence_wire_001_color_psd_ce42a0da": [
+          1,
+          1,
+          1
+        ],
+        "shrub_dogwood_branch_color_psd_1e137052": [
+          1.27,
+          1.07,
+          0.79
+        ],
+        "tree_poplar_branch_color_psd_d4ec29bd": [
+          4.1,
+          2.81,
+          4.03
+        ],
+        "ch2_detail_foliage_001_color_psd_9156e346": [
+          2.08,
+          1.97,
+          1.75
+        ],
+        "detail_debris_001_color_psd_aea66d1d": [
+          2.04,
+          2.17,
+          1.99
+        ]
+      }
+    },
+    "dust2": {
+      "input": "maps/de_dust2_vanity.vpk",
+      "inputSha256": "2e9836eaeb7871f138dfeb972d91e6ae7adec7e3b739ae262dbf55d977d3b537",
+      "sha256": "86133c97abd10b6a8528570fe3982513af149e340b8f7b94ec82aa9f982efb2b",
+      "materials": {
+        "dust_panel_paint_patch_color_tga_3213628c": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_overlay_sign_02_color_psd_4179acc6": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_decal_road_striping_color_psd_3c1a7134": [
+          2.86,
+          1.8,
+          1.25
+        ],
+        "wall_stain001_color_psd_9c6b7b87": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_overlay_sign_04_color_psd_2825937b": [
+          2.08,
+          1.47,
+          1.18
+        ],
+        "dust_manhole_concrete_color_psd_b269b35b": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_overlay_sign_01_color_psd_f45ae7ec": [
+          1,
+          1,
+          1
+        ],
+        "dust_electric_panel_cover_color_tga_b372de09": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_rollupdoor_metal_02_color_tga_3a34d796": [
+          1.21,
+          1.03,
+          0.89
+        ],
+        "hr_dust_plaster_06c_color_psd_570be460": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_plaster_06_color_psd_3b670aaf": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_plaster_13b_color_psd_c1f11836": [
+          1.94,
+          1.98,
+          1.64
+        ],
+        "hr_dust_brick_ground_04_color_psd_b5d8334a": [
+          2.73,
+          2.31,
+          1.69
+        ],
+        "hr_dust_tile_03_color_psd_e0078021": [
+          2.1,
+          1.63,
+          1.19
+        ],
+        "hr_dust_plaster_05c_color_psd_77224eec": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_plaster_05b_color_psd_8b443cbf": [
+          1.43,
+          1.2,
+          0.98
+        ],
+        "hr_dust_sidewalk01_color_psd_d0d4ec5a": [
+          1.44,
+          1.07,
+          0.87
+        ],
+        "hr_dust_tile_01_color_psd_8fa5e519": [
+          1,
+          1,
+          1
+        ],
+        "sign006_color_psd_fe22aad1": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_stairs001_color_psd_29c20c39": [
+          1,
+          1,
+          1
+        ],
+        "dust_vehicle_glass_opaque_color_psd_615258b1": [
+          1,
+          1,
+          1
+        ],
+        "dust_300d_color_psd_9a165602": [
+          5.85,
+          3.18,
+          2.18
+        ],
+        "dust_300d_wheel_color_psd_ed809751": [
+          1,
+          1,
+          1
+        ],
+        "dust_ac_unit_color_psd_92b3d01": [
+          1,
+          1,
+          1
+        ],
+        "dust_access_panel_01_color_psd_b5598448": [
+          1,
+          1,
+          1
+        ],
+        "dust_access_panel_02_color_psd_1e3cad47": [
+          1,
+          1,
+          1
+        ],
+        "dust_arch_02_color_psd_ca8f99aa": [
+          1.67,
+          1.51,
+          1.29
+        ],
+        "dust_awning_02_color_psd_2f32824b": [
+          1,
+          1,
+          1
+        ],
+        "dust_awning_fabric_01_color_psd_e88d4599": [
+          1,
+          1,
+          1
+        ],
+        "dust_awning_fabric_frame_01_color_psd_74b2b17c": [
+          1,
+          1,
+          1
+        ],
+        "dust_awning_fabric_ripped_01_color_psd_789780ed": [
+          1,
+          1,
+          1
+        ],
+        "dust_breeze_blocks_01_color_psd_3acccac7": [
+          1,
+          1,
+          1
+        ],
+        "dust_chainlink_fence_001_color_psd_f6c093f1": [
+          1,
+          1,
+          1
+        ],
+        "dust_curbs_001_painted_color_psd_eadf6b61": [
+          2.48,
+          1.94,
+          1.54
+        ],
+        "dust_door_46x106_02_color_psd_8e2d5aa0": [
+          1.32,
+          1.11,
+          0.94
+        ],
+        "dust_door_46x106_03_color_psd_a36c4d9b": [
+          1,
+          1,
+          1
+        ],
+        "dust_door_46x106_05_color_psd_73f554b": [
+          1.53,
+          1.37,
+          1.19
+        ],
+        "dust_door_46x106_06_colorb_color_psd_df303f3f": [
+          1,
+          1,
+          1
+        ],
+        "dust_door_80x128_02_color_psd_4cd320db": [
+          1,
+          1,
+          1
+        ],
+        "dust_door_80x128_03_color_psd_628c05bb": [
+          3.34,
+          2.15,
+          2.42
+        ],
+        "dust_doorframes_01_color_psd_c72ae82b": [
+          2.11,
+          1.99,
+          1.99
+        ],
+        "dust_doorframes_02_color_psd_1899ebdd": [
+          1,
+          1,
+          1
+        ],
+        "dust_doorframes_03_color_psd_9a98f63": [
+          1.73,
+          1.42,
+          1.2
+        ],
+        "dust_electric_panel_color_psd_9bd01950": [
+          1.21,
+          1.04,
+          0.89
+        ],
+        "dust_metal_panels_01_color_psd_9eebf38": [
+          1.53,
+          1.28,
+          1.01
+        ],
+        "dust_patio_umbrella_color_psd_6e45e3a": [
+          1,
+          1,
+          1
+        ],
+        "dust_rollupdoor_frame_01_color_psd_508c65af": [
+          1.87,
+          1.64,
+          1.49
+        ],
+        "dust_satellite_dish_color_psd_4821290f": [
+          1,
+          1,
+          1
+        ],
+        "dust_shelf_01_color_psd_8a092135": [
+          1,
+          1,
+          1
+        ],
+        "dust_shipping_crate_02_painted_color_psd_5ad3b955": [
+          1,
+          1,
+          1
+        ],
+        "dust_shipping_crate_02_wood_color_psd_8022293a": [
+          2.4,
+          1.92,
+          1.46
+        ],
+        "dust_shipping_crate_tarp_02_color_psd_3bee22c6": [
+          1,
+          1,
+          1
+        ],
+        "dust_trap_door_color_psd_14c2210b": [
+          1,
+          1,
+          1
+        ],
+        "dust_wall_vents_01_color_psd_6ef61358": [
+          1,
+          1,
+          1
+        ],
+        "dust_window_frame_stone_01_color_tga_576f2bb7": [
+          1,
+          1,
+          1
+        ],
+        "dust_window_frame_stone_01_color_psd_a6b43a54": [
+          1,
+          1,
+          1
+        ],
+        "dust_window_frame_wood_01_color_psd_a9d8a195": [
+          1,
+          1,
+          1
+        ],
+        "dust_windows_01_color_psd_7cbc43f": [
+          1,
+          1,
+          1
+        ],
+        "dust_wire_attachments_01_color_psd_33718711": [
+          1,
+          1,
+          1
+        ],
+        "dust_wires_01_color_psd_50357cbe": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_asphalt_06_color_psd_153a7cd9": [
+          4.62,
+          2.5,
+          1.59
+        ],
+        "hr_dust_plaster_05_color_psd_c25bc3a3": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_rollupdoor_metal_03_color_psd_b6c4d9f7": [
+          0.75,
+          0.67,
+          0.6
+        ],
+        "hr_dust_bracket001_color_psd_1fd3edc1": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_brick_ground_02_color_psd_ad854784": [
+          4.1,
+          2.71,
+          1.95
+        ],
+        "hr_dust_plaster_11b_color_psd_633afb89": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_plaster_15_color_psd_d9a670cc": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_plaster_15b2_color_psd_289bd7b1": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_plaster_15b_color_psd_c196e944": [
+          1.68,
+          1.41,
+          1.27
+        ],
+        "hr_dust_plaster_15c_color_psd_d44a5db8": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_plaster_17b_color_psd_5828bfdc": [
+          1.35,
+          1.16,
+          0.98
+        ],
+        "hr_dust_plaster_17c_color_psd_fa95076f": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_plaster_20b_color_psd_8e8dbb87": [
+          1.92,
+          1.74,
+          1.58
+        ],
+        "hr_dust_roof_trim001_color_psd_2c339568": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_sidewalk01b_color_psd_f35591a1": [
+          1,
+          1,
+          1
+        ],
+        "hr_dust_tile_02_color_psd_3f539f25": [
+          2.43,
+          1.49,
+          0.9
+        ],
+        "hr_dust_wall_trim001_color_psd_47637529": [
+          1,
+          1,
+          1
+        ],
+        "power_pole_02_color_psd_b9c2c3c7": [
+          1,
+          1,
+          1
+        ],
+        "sagebrush_01_color_psd_d5b0e1d7": [
+          4.02,
+          2.92,
+          2.42
+        ],
+        "sign_bracket001_color_psd_6d2ffdf3": [
+          1,
+          1,
+          1
+        ],
+        "street_lamp_01_color_psd_20829c4f": [
+          1,
+          1,
+          1
+        ],
+        "street_lantern_03_color_psd_cf9c90d0": [
+          1,
+          1,
+          1
+        ],
+        "dust_window_bars_metal_01_colorb_color_tga_9e2db58e": [
+          1,
+          1,
+          1
+        ],
+        "palm_bark_01_color_psd_69667e": [
+          1,
+          1,
+          1
+        ],
+        "palm_frond_01_color_psd_84620c87": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "inferno": {
+      "input": "maps/de_inferno_vanity.vpk",
+      "inputSha256": "dda47ead7a854ef4bd76a5fda1baed732b449008e67666f9eccf22ac47721586",
+      "sha256": "10a11eb8f2c5256a5a59e881fc725bae4a4c7ff65e0a21c44ecef6d93acc3dd2",
+      "materials": {
+        "overlay_ground_border_dirt_01_color_tga_6aa08692": [
+          1.5,
+          1.77,
+          2.16
+        ],
+        "italy_trim_decal_leakage_01_color_tga_bd3f74fe": [
+          1,
+          1,
+          1
+        ],
+        "inferno_trim_decal_01_color_tga_ae46fea4": [
+          1,
+          1,
+          1
+        ],
+        "plaster_facade_01_color_tga_8dd9ce15": [
+          1.23,
+          1.18,
+          0.99
+        ],
+        "concrete_trim_02_color_tga_256f6ee8": [
+          0.99,
+          1.03,
+          0.98
+        ],
+        "bird_spike_01_a_color_tga_b4835d51": [
+          1,
+          1,
+          1
+        ],
+        "wood_trim_01_painted_color_tga_99ebcf1d": [
+          1,
+          1,
+          1
+        ],
+        "cable_kit_01_color_tga_e039dfed": [
+          1,
+          1,
+          1
+        ],
+        "cress_plant_kit_01_color_psd_eab6293d": [
+          1.3,
+          4.41,
+          7.8
+        ],
+        "door_details_01_color_png_ed930c96": [
+          0.34,
+          0.33,
+          0.3
+        ],
+        "door_double_01_color_png_8d636bf4": [
+          2.51,
+          1.89,
+          4.51
+        ],
+        "door_double_02_color_tga_28ce08cc": [
+          1,
+          1,
+          1
+        ],
+        "doorbell_kit_01_color_psd_94be8c92": [
+          1,
+          1,
+          1
+        ],
+        "downey_willow_albedo_tga_44ca6b59": [
+          1.93,
+          1.77,
+          2.79
+        ],
+        "fountain_01_color_tga_45b570cb": [
+          0.99,
+          1.01,
+          0.96
+        ],
+        "gardening_tools_01_color_psd_f9c801d4": [
+          1,
+          1,
+          1
+        ],
+        "inferno_metalgates_01a_color_tga_bf89355f": [
+          1,
+          1,
+          1
+        ],
+        "rollup_door_02_color_tga_a1d3c2f8": [
+          1,
+          1,
+          1
+        ],
+        "inferno_rollup_door_details_01_color_psd_6611efa5": [
+          1,
+          1,
+          1
+        ],
+        "inferno_shop_front_01_color_tga_29d92259": [
+          1,
+          1,
+          1
+        ],
+        "inferno_signs_shop_letters_01_color_png_2177dffa": [
+          1,
+          1,
+          1
+        ],
+        "inferno_soil_04_color_tga_238a8598": [
+          1.41,
+          1.49,
+          1.42
+        ],
+        "inferno_stone_floor_08_color_tga_35ef6c2f": [
+          1.81,
+          1.82,
+          1.57
+        ],
+        "inferno_stone_trim_01_color_tga_17db3e10": [
+          1.27,
+          1.25,
+          1.09
+        ],
+        "inferno_stone_trim_block_01_color_tga_15b568fc": [
+          1.38,
+          1.61,
+          1.85
+        ],
+        "inferno_plaster_house_02_color_tga_176ce9da": [
+          1,
+          1,
+          1
+        ],
+        "stone_wall_debris_01_color_tga_aeec96a": [
+          1.16,
+          1.25,
+          1.2
+        ],
+        "inferno_stone_wall_09_trim_color_tga_ecff38a3": [
+          0.86,
+          0.97,
+          0.99
+        ],
+        "inferno_stone_floor_07_color_tga_fff8f3b7": [
+          1,
+          1,
+          1
+        ],
+        "italy_curbs_01_color_tga_2e25c5e2": [
+          4.85,
+          5.0,
+          4.42
+        ],
+        "mailbox_kit_01_color_tga_90c0c620": [
+          1,
+          1,
+          1
+        ],
+        "planter_kit_01_color_tga_f9674cc4": [
+          0.48,
+          0.56,
+          0.58
+        ],
+        "planter_kit_05_color_tga_16ace6bb": [
+          0.65,
+          0.89,
+          0.95
+        ],
+        "plastic_crate_kit_01_color_tga_23077241": [
+          1,
+          1,
+          1
+        ],
+        "restaurant_sign_01_color_psd_a29ad852": [
+          1,
+          1,
+          1
+        ],
+        "spindle_albedo_psd_6eb74f7e": [
+          1.57,
+          5.52,
+          7.8
+        ],
+        "street_drain_1_color_tga_2b6c5a2a": [
+          0.82,
+          0.76,
+          0.72
+        ],
+        "streetnamekit_01_color_tga_6f101b42": [
+          1,
+          1,
+          1
+        ],
+        "wateringcan_01_color_tga_d3e57b8": [
+          0.59,
+          0.6,
+          0.58
+        ],
+        "bicycle_kit_01_color_psd_481c20bf": [
+          1,
+          1,
+          1
+        ],
+        "bicycle_kit_01_details_color_tga_cbbf2155": [
+          1,
+          1,
+          1
+        ],
+        "mailbox_letter_01_color_tga_6ec69d68": [
+          1,
+          1,
+          1
+        ],
+        "postcard_kit_01_color_psd_ed2fd102": [
+          1,
+          1,
+          1
+        ],
+        "postcard_kit_01_frame_color_tga_e5714852": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "mirage": {
+      "input": "maps/de_mirage_vanity.vpk",
+      "inputSha256": "63b4104a62b5f20b71a4c8a0d98b7bea5126a9a4e3fb11d9d9f1477e39d2be98",
+      "sha256": "42ce6fafa338b6790d0ee1b0dd8497629600595aa4abe0358f00af8206fe07f7",
+      "materials": {
+        "win_square_color_psd_208f8f3e": [
+          1,
+          1,
+          1
+        ],
+        "sanddecal01_color_psd_c2cc8b92": [
+          1.41,
+          1.52,
+          1.56
+        ],
+        "trashdecal04a_color_psd_726454ae": [
+          2.7,
+          2.38,
+          1.91
+        ],
+        "sanddecal02_color_tga_3ffc6242": [
+          1.51,
+          1.65,
+          1.79
+        ],
+        "metaldoor034a_color_psd_b9671fa1": [
+          2.29,
+          2.74,
+          3.36
+        ],
+        "metalfan001a_color_tga_a0ffb96": [
+          1,
+          1,
+          1
+        ],
+        "wood_ext_05_color_psd_aa3a9581": [
+          1,
+          1,
+          1
+        ],
+        "woodsiding_ext_05_color_psd_a2c79e23": [
+          0.74,
+          0.76,
+          0.8
+        ],
+        "woodtrim_ext_01_color_tga_bce82dd9": [
+          0.98,
+          1.11,
+          1.19
+        ],
+        "ground_tilef_diffuse_color_psd_51e48dfa": [
+          1,
+          1,
+          1
+        ],
+        "bench_a_color_psd_9ae52e4c": [
+          0.72,
+          0.78,
+          0.82
+        ],
+        "base_trim_ver1_diffuse_color_psd_42449588": [
+          1,
+          1,
+          1
+        ],
+        "brick_ver1_diffuse_color_psd_54ca765c": [
+          0.86,
+          0.89,
+          0.84
+        ],
+        "tile_ver4_diffuse_color_psd_f7aedb89": [
+          1.33,
+          1.22,
+          1.07
+        ],
+        "large_door_b_color_psd_fa04e40e": [
+          0.94,
+          1.05,
+          1.18
+        ],
+        "large_door_c_color_psd_91a06ee": [
+          1.32,
+          1.36,
+          1.28
+        ],
+        "mall_trees_branches03_color_psd_c41e09a": [
+          2.06,
+          1.45,
+          2.89
+        ],
+        "de_mirage_marble_01_color_psd_7342b537": [
+          2.19,
+          1.98,
+          1.69
+        ],
+        "mirage_plaster_1_color_psd_44f88407": [
+          1,
+          1,
+          1
+        ],
+        "sitebwall13a_color_psd_9e881076": [
+          0.81,
+          0.87,
+          0.88
+        ],
+        "trashcans_color_psd_db386544": [
+          1.03,
+          1.02,
+          1.0
+        ],
+        "urban_palm_trunkdust_color_psd_b0de74cf": [
+          1,
+          1,
+          1
+        ],
+        "urban_trees_barks01_color_psd_f32f371c": [
+          1,
+          1,
+          1
+        ],
+        "urban_trees_branches03_color_psd_edc612b9": [
+          1,
+          1,
+          1
+        ],
+        "bomb_tanks_color_psd_ad59663c": [
+          0.99,
+          0.82,
+          0.66
+        ],
+        "lamp_diffuse_color_psd_8ca5c572": [
+          1,
+          1,
+          1
+        ],
+        "physics_trash_hospital_color_psd_325b8520": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "nuke": {
+      "input": "maps/de_nuke_vanity.vpk",
+      "inputSha256": "d922847a817c219dd5c33996b2a039890e7fd4c4cbb65b6fd59f0a867ecde076",
+      "sha256": "a6eda17d2be84f1a1bd0bac7b5530ebbe49e28e95a71c930579b714806487618",
+      "materials": {
+        "hr_scuffs_001_color_psd_13ead9f4": [
+          2.61,
+          2.49,
+          2.4
+        ],
+        "nuke_floor_arrow_straight_trans_psd_477d8723": [
+          1.81,
+          1.66,
+          1.53
+        ],
+        "nuke_drain_covers_color_psd_164eac05": [
+          0.99,
+          1.02,
+          1.1
+        ],
+        "hr_bombsite_sign_decal_001_color_psd_aa1805a4": [
+          0.77,
+          1.63,
+          2.43
+        ],
+        "hr_bombsite_sign_decal_002_color_psd_6c713dff": [
+          1,
+          1,
+          1
+        ],
+        "hazard_stripe_001_color_psd_a8089844": [
+          1,
+          1,
+          1
+        ],
+        "security_barrier_base_color_psd_d30f8223": [
+          1,
+          1,
+          1
+        ],
+        "floor_tape_color_psd_98207283": [
+          0.84,
+          1.06,
+          2.28
+        ],
+        "hr_ceiling_tile_001_color_psd_8b032701": [
+          1,
+          1,
+          1
+        ],
+        "hr_concrete_polished_001_color_psd_5b21624d": [
+          2.8,
+          2.81,
+          2.89
+        ],
+        "hr_concrete_trim_001_color_psd_b2ed2a35": [
+          1.16,
+          1.22,
+          1.15
+        ],
+        "hr_concrete_wall_006_color_psd_9cef2782": [
+          0.55,
+          0.59,
+          0.73
+        ],
+        "hr_concrete_wall_painted_002_color_psd_d01b928a": [
+          1,
+          1,
+          1
+        ],
+        "hr_metal_floor_002_color_psd_51b158fa": [
+          0.31,
+          0.3,
+          0.25
+        ],
+        "hr_metal_trim_002_vmat_g_tcolor_99858856": [
+          0.75,
+          0.91,
+          1.27
+        ],
+        "hr_metal_wall_001_color_psd_c238265d": [
+          1,
+          1,
+          1
+        ],
+        "hr_metal_wall_003_color_psd_92bacab3": [
+          2.01,
+          1.89,
+          2.33
+        ],
+        "metal_crate_002_color_psd_9ad5c40d": [
+          1.38,
+          2.85,
+          3.82
+        ],
+        "metal_crate_003_color_psd_8086043d": [
+          2.35,
+          7.26,
+          7.8
+        ],
+        "metal_crate_004_color_psd_b3fd9c73": [
+          1,
+          1,
+          1
+        ],
+        "metal_door_001_color_psd_a036bbc4": [
+          7.8,
+          7.8,
+          7.8
+        ],
+        "metal_railing_001b_color_psd_f22328dd": [
+          0.47,
+          0.55,
+          2.16
+        ],
+        "nuke_ac_inset_color_vmat_g_tcolor_b81f5c28": [
+          1,
+          1,
+          1
+        ],
+        "nuke_fire_extinguisher_color_psd_a5f14fa4": [
+          1,
+          1,
+          1
+        ],
+        "nuke_fluorescent_light_on_color_psd_26060e10": [
+          1,
+          1,
+          1
+        ],
+        "nuke_industrial_props_001_color_psd_68a59c4d": [
+          0.48,
+          0.49,
+          0.51
+        ],
+        "nuke_twin_spot_02_color_psd_d32de47a": [
+          1,
+          1,
+          1
+        ],
+        "recessed_lighting_fixture_color_psd_e25409a1": [
+          1,
+          1,
+          1
+        ],
+        "hr_rollup_door_001_color_psd_1214c453": [
+          1.12,
+          1.17,
+          1.19
+        ],
+        "signs_001_color_psd_a7bba317": [
+          1,
+          1,
+          1
+        ],
+        "web_joist_001_color_psd_b9cbc0e": [
+          0.67,
+          0.93,
+          4.79
+        ],
+        "web_joist_001_base_color_psd_425b085c": [
+          0.69,
+          1.24,
+          7.8
+        ],
+        "wires_001_color_psd_6351354d": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "overpass": {
+      "input": "maps/de_overpass_vanity.vpk",
+      "inputSha256": "629bd646e2601d80029e16831ef1c82b06a4d383517c9c8ae6fb63d60cac36d2",
+      "sha256": "dacd793c8074909b9dc8e5bc3734e7063f2933ba26de0c1aff67307358560502",
+      "materials": {
+        "overpass_graffiti_01_psd_f0606e8": [
+          1.98,
+          1.7,
+          1.4
+        ],
+        "overpass_graffiti_animals_01_psd_3d1b3d2e": [
+          3.51,
+          2.72,
+          2.15
+        ],
+        "overpass_graffiti_sheet_04_psd_a1bd0ec1": [
+          1.17,
+          1.14,
+          0.97
+        ],
+        "decalgraffiti017a_cs_color_tga_ebed4162": [
+          1,
+          1,
+          1
+        ],
+        "floor_drain_1_color_psd_73ab4e8d": [
+          1,
+          1,
+          1
+        ],
+        "top_grime_3_color_psd_f1a7aa63": [
+          1,
+          1,
+          1
+        ],
+        "decalgraffiti001d_color_psd_479fc24a": [
+          2.15,
+          2.0,
+          1.86
+        ],
+        "graffiti_germany_the_rabbit_color_psd_20f3cad4": [
+          0.37,
+          0.47,
+          0.61
+        ],
+        "steel_ground_plate_1_color_psd_bac5bb77": [
+          1,
+          1,
+          1
+        ],
+        "concrete_2_trim_color_tga_39c7d303": [
+          1.61,
+          1.66,
+          1.51
+        ],
+        "concrete_4_color_psd_46859a88": [
+          2.47,
+          2.32,
+          2.07
+        ],
+        "sidewalk_pavement_1_color_psd_e9de6129": [
+          1,
+          1,
+          1
+        ],
+        "metal_trim_01_weathered_color_tga_6db9d5fc": [
+          0.81,
+          0.74,
+          0.65
+        ],
+        "wood_trim_plywood_01_color_tga_d30bbd51": [
+          1.2,
+          1.24,
+          1.39
+        ],
+        "cinderblock_dirty_1_color_psd_bac8ac9f": [
+          1.0,
+          0.95,
+          0.88
+        ],
+        "concrete_12_trim_2_color_psd_5b747ac": [
+          3.06,
+          2.34,
+          1.65
+        ],
+        "concrete_15_trim_color_psd_4a2380e8": [
+          1.86,
+          1.4,
+          0.96
+        ],
+        "trash_color_psd_d3cef6af": [
+          1.31,
+          1.24,
+          1.16
+        ],
+        "dizzy_cardboard_trash_color_psd_53e3f5d1": [
+          0.2,
+          0.22,
+          0.35
+        ],
+        "asphalt_road_worn_01_color_tga_5ec865c7": [
+          7.8,
+          6.84,
+          4.09
+        ],
+        "brick_painted_blend_trim_1_color_psd_f7301656": [
+          3.78,
+          2.81,
+          1.9
+        ],
+        "chainlink_fence_001_color_psd_b131cd4f": [
+          1,
+          1,
+          1
+        ],
+        "door_metal_industrial_1_psd_e7e58bd8": [
+          5.48,
+          5.44,
+          5.03
+        ],
+        "dust_bicycle_color_psd_bfc90d7a": [
+          6.58,
+          7.8,
+          7.8
+        ],
+        "dust_wall_vents_01_color_psd_6ef61358": [
+          1,
+          1,
+          1
+        ],
+        "girder_trim_1_color_tga_57923f9c": [
+          1,
+          1,
+          1
+        ],
+        "ladder_stand_1_color_psd_682f0429": [
+          4.47,
+          4.39,
+          3.96
+        ],
+        "metal_corrugated_blend_1_color_tga_ff40299": [
+          1,
+          1,
+          1
+        ],
+        "nuke_paint_bucket_color_psd_8cc46190": [
+          1,
+          1,
+          1
+        ],
+        "overpass_bin_03_color_psd_a27646bb": [
+          1.78,
+          1.46,
+          1.13
+        ],
+        "paint_roller_color_tga_ec3a0aeb": [
+          1,
+          1,
+          1
+        ],
+        "metal_trim_01_painted_color_tga_c75c9d4b": [
+          1,
+          1,
+          1
+        ],
+        "plastic_trim_01_color_tga_ae3d533e": [
+          7.8,
+          7.8,
+          4.88
+        ],
+        "spray_paint_can_1_psd_fd3f267e": [
+          4.14,
+          3.19,
+          2.7
+        ],
+        "tarp_01_color_psd_d2c99da9": [
+          7.8,
+          7.8,
+          7.8
+        ],
+        "traffic_cone_1_a_color_png_e0226e8d": [
+          1,
+          1,
+          1
+        ],
+        "vertigo_paint_bucket_color_psd_9ee5addd": [
+          1.37,
+          1.19,
+          1.06
+        ],
+        "wood_crate_covered_1_color_tga_3ccc0281": [
+          3.37,
+          2.49,
+          2.44
+        ],
+        "patio_chair_color_psd_cd06b366": [
+          0.2,
+          0.2,
+          0.21
+        ]
+      }
+    },
+    "train": {
+      "input": "maps/de_train_vanity.vpk",
+      "inputSha256": "e49db6c9833c259add8e9d4f3f195132d54d2210a84c096b74cfb5d2dbb99b30",
+      "sha256": "89fc55a7e277a55d08ad0ae6dfd6398220694964bf48d4529ab379d6eca7241d",
+      "materials": {
+        "train_logo_station_routeboard_color_psd_63bab37e": [
+          1.23,
+          1.08,
+          0.92
+        ],
+        "hrts2_asphalt_decals_01_color_psd_7b6201a8": [
+          0.77,
+          0.86,
+          7.8
+        ],
+        "sumac_tree_leaves_01_color_tga_1340b891": [
+          1,
+          1,
+          1
+        ],
+        "sumac_tree_bark_01_color_tga_d4242532": [
+          1,
+          1,
+          1
+        ],
+        "hrts2_asphalt_01_color_psd_d3e9b957": [
+          0.73,
+          0.67,
+          0.63
+        ],
+        "train_tracks_crossing_signal_01_lit_color_psd_af106a6f": [
+          1,
+          1,
+          1
+        ],
+        "train_logo_metal_signboard_rust_color_psd_33d66556": [
+          2.02,
+          1.83,
+          1.62
+        ],
+        "train_locomotive_passenger_01_decal_01_color_tga_98964c3a": [
+          1,
+          1,
+          1
+        ],
+        "hrts2_brick_01_color_psd_34cd48c7": [
+          1.66,
+          1.58,
+          1.36
+        ],
+        "hrts2_concrete_floor_04_color_psd_67321309": [
+          0.54,
+          0.48,
+          0.44
+        ],
+        "hrts2_ground_dirt_01_color_psd_b0cd282b": [
+          1.0,
+          0.87,
+          0.74
+        ],
+        "hrts2_rock_ballast_01_color_psd_672a9bd1": [
+          0.74,
+          0.67,
+          0.59
+        ],
+        "wood_trim_plywood_01_color_tga_d30bbd51": [
+          1.96,
+          2.52,
+          3.89
+        ],
+        "train_locomotive_passenger_01_detailbits_color_tga_adbc2ec5": [
+          7.57,
+          4.14,
+          7.21
+        ],
+        "train_locomotive_passenger_01_mainbody_color_tga_eb605c2e": [
+          6.6,
+          4.63,
+          2.38
+        ],
+        "train_railcar_base_details_color_psd_6c664ea8": [
+          1.16,
+          1.26,
+          1.39
+        ],
+        "train_floor_concrete_01_color_psd_434e032a": [
+          0.69,
+          0.62,
+          0.59
+        ],
+        "train_tracks_01_color_psd_28ff6127": [
+          0.7,
+          0.67,
+          0.64
+        ],
+        "train_tracks_catenary_supports_01_color_psd_9e302caf": [
+          1,
+          1,
+          1
+        ],
+        "train_tracks_catenary_supports_01_paint_color_psd_855e4999": [
+          0.99,
+          0.93,
+          0.82
+        ],
+        "train_tracks_crossing_signal_01_color_psd_543afbfc": [
+          0.78,
+          0.76,
+          0.73
+        ],
+        "train_wall_brick_01_includes_color_psd_514083fd": [
+          1.05,
+          0.93,
+          0.82
+        ],
+        "large_truck_01_wheel_color_tga_4b368ba9": [
+          1,
+          1,
+          1
+        ],
+        "spray_paint_can_1_psd_fd3f267e": [
+          7.8,
+          0.97,
+          0.63
+        ],
+        "weeds_01a_color_tga_10c1ea0d": [
+          0.56,
+          0.54,
+          0.94
+        ],
+        "train_railcar_base_tiles_color_psd_bce7bf7c": [
+          1.78,
+          1.85,
+          2.34
+        ],
+        "metal_tank_trims_01a_color_tga_cd63388a": [
+          5.33,
+          3.89,
+          3.8
+        ],
+        "train_railcar_tarp_car_tintable_01b_color_tga_df90207d": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "vertigo": {
+      "input": "maps/de_vertigo_vanity.vpk",
+      "inputSha256": "6f7b31d3d0a050680eb74e325b320bf7d7913361b7c21f63e376dac497a53e55",
+      "sha256": "993029a8ec76686d30451b2972be06d06e5d301c625446ed2638bd7e1104656b",
+      "materials": {
+        "constructionmarkup_spray_color_psd_89293ade": [
+          2.79,
+          1.51,
+          0.72
+        ],
+        "bombsite_line_spray_trans_tga_30f70c50": [
+          1.82,
+          1.34,
+          0.86
+        ],
+        "vertigo_sign_hat_overlay_color_psd_7cc25ff5": [
+          1,
+          1,
+          1
+        ],
+        "vertigo_concretewallb_color_psd_f20f93de": [
+          0.93,
+          0.84,
+          0.64
+        ],
+        "hr_concrete_floor_05_color_psd_9c3571fe": [
+          1,
+          1,
+          1
+        ],
+        "dizzy_drywall_patched_color_psd_a00f29e9": [
+          0.52,
+          0.63,
+          0.69
+        ],
+        "vertigo_concretefloorc_color_psd_a7b4db66": [
+          2.63,
+          1.46,
+          0.73
+        ],
+        "concrete_framework_clamp_color_psd_e0cb71b2": [
+          1,
+          1,
+          1
+        ],
+        "concrete_framework_color_psd_4b98d531": [
+          1,
+          1,
+          1
+        ],
+        "concreteedgewear_01_trans_psd_be58bbd5": [
+          1,
+          1,
+          1
+        ],
+        "construction_stack_plywood_01_color_psd_490a4cec": [
+          0.83,
+          0.78,
+          0.65
+        ],
+        "corrugated_metal_plate_color_psd_d526ad7f": [
+          0.42,
+          0.44,
+          0.41
+        ],
+        "crane_base_color_psd_edb481a1": [
+          0.48,
+          0.49,
+          0.52
+        ],
+        "crane_color_psd_6b2dacad": [
+          1,
+          1,
+          1
+        ],
+        "crane_concrete_slabs_color_psd_945b05e1": [
+          0.44,
+          0.46,
+          0.49
+        ],
+        "dizzy_cinderblock_color_psd_ec433507": [
+          1,
+          1,
+          1
+        ],
+        "dizzy_drywall_color_psd_8022b803": [
+          1.06,
+          1.13,
+          1.12
+        ],
+        "dizzy_drywall_stack_02_color_psd_2ad7016a": [
+          0.37,
+          0.46,
+          0.5
+        ],
+        "dizzy_insulation_01_color_psd_7c3fca83": [
+          1,
+          1,
+          1
+        ],
+        "hr_metal_trim_003_color_psd_614baad4": [
+          1,
+          1,
+          1
+        ],
+        "ibc_1_metal_color_psd_23c42a8a": [
+          0.4,
+          0.43,
+          0.42
+        ],
+        "ibc_1_plastic_color_psd_2c466b30": [
+          0.83,
+          1.15,
+          1.39
+        ],
+        "ibeams_clean_color_psd_b497b511": [
+          1,
+          1,
+          1
+        ],
+        "metal2x4_color_psd_2c4f7f5f": [
+          1,
+          1,
+          1
+        ],
+        "support_jack_color_psd_e888446c": [
+          0.57,
+          0.64,
+          0.61
+        ],
+        "vertigo_drywall_edges_color_psd_a0ea89a0": [
+          1,
+          1,
+          1
+        ],
+        "vertigo_ibeam_color_psd_f92de7c8": [
+          1,
+          1,
+          1
+        ],
+        "hr_metal_corrugated_002b_color_psd_8bd7b9c8": [
+          1,
+          1,
+          1
+        ],
+        "vertigo_plastic_pipes_color_psd_89ffea4": [
+          1,
+          1,
+          1
+        ],
+        "wood_pallet_color_psd_6bee1706": [
+          1,
+          1,
+          1
+        ],
+        "wireconduits_color_psd_50a24b2c": [
+          1,
+          1,
+          1
+        ],
+        "nuke_hard_hat_color_psd_4ea4a196": [
+          0.37,
+          0.45,
+          0.89
+        ]
+      }
+    },
+    "warehouse": {
+      "input": "maps/warehouse_vanity.vpk",
+      "inputSha256": "098102b661e31e9b1779ebd66b79a763e7428771f7ef807abf559034ecc5944d",
+      "sha256": "5ee84d931ca74c133dd7af725f80103bac58b8db419ca6acd89cf26419b3d8ee",
+      "materials": {
+        "hr_trash_001_color_psd_7dffb66": [
+          0.92,
+          1.29,
+          1.94
+        ],
+        "metal_trim_01_weathered_color_tga_6db9d5fc": [
+          1.37,
+          0.91,
+          0.76
+        ],
+        "csgo_drop_crate_generic_color_psd_3bee4aed": [
+          7.8,
+          7.8,
+          7.8
+        ],
+        "wood_trim_plywood_01_color_tga_d30bbd51": [
+          2.32,
+          2.86,
+          4.32
+        ],
+        "interior_industrial_sink_001_color_psd_3d74befd": [
+          1,
+          1,
+          1
+        ],
+        "interior_shelving_001_color_psd_da22e30d": [
+          0.43,
+          0.55,
+          0.62
+        ],
+        "overpass_ammo_crate_02_tintable_color_psd_4d93e745": [
+          0.59,
+          0.68,
+          0.76
+        ],
+        "warehouse_floor_001_color_psd_277cb814": [
+          1.44,
+          1.89,
+          2.47
+        ],
+        "forklift_small_color_tga_32ed3e40": [
+          0.61,
+          0.64,
+          0.68
+        ],
+        "forklift_small_clean_color_psd_745bb956": [
+          0.64,
+          0.88,
+          2.51
+        ],
+        "nuke_office_desk_deco_color_psd_5ff511cb": [
+          1,
+          1,
+          1
+        ],
+        "overpass_cardboard_box_01_color_psd_2bae75c4": [
+          0.2,
+          0.2,
+          0.32
+        ],
+        "plastic_trim_01_color_tga_ae3d533e": [
+          0.78,
+          0.69,
+          0.65
+        ],
+        "wood_crate_covered_1_color_tga_3ccc0281": [
+          0.2,
+          0.29,
+          0.47
+        ]
+      }
+    }
+  }
+}

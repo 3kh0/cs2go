@@ -118,6 +118,7 @@ def stills(native):
     items = entities(native)
     out |= {f"weapon-{n}": lens(named(items, f"cam_{n}")[-1]) for n in WEAPON_CAMERAS}
     out |= {f"{k}-look": out[k] | {"fov": LOOK_FOV, "focus": None} for k in ("weapon", "melee")}
+    del out["case"]
     del out["weapon"]
     out["character"] = lens(named(items, "cam_char_inspect_wide_intro")[0])
     return out

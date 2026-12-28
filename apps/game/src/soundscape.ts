@@ -22,6 +22,7 @@ export type Cue =
   | `ui-${UiInteraction}`
   | `endmatch-${string}`
   | `case-${string}`
+  | `new-item-${"open" | "scroll" | "accept"}`
   | "dry-fire"
   | "revolver-prepare"
   | "knife-deploy"

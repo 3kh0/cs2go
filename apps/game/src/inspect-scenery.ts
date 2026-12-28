@@ -120,10 +120,30 @@ export class InspectPlate {
   }
 }
 
+/** Draws in the lower left corner, `width` by `height` canvas pixels, over its own backdrop. */
+export type Inset = { width: number; height: number; backdrop: (aspect: number) => void };
+let inset: Inset | undefined;
+const fullViewport = new T.Vector4();
+export function drawInset(renderer: T.WebGLRenderer, next: Inset, draw: () => void) {
+  const { autoClear } = renderer;
+  const ratio = renderer.getPixelRatio();
+  renderer.getViewport(fullViewport);
+  inset = next;
+  try {
+    renderer.autoClear = false;
+    renderer.setViewport(0, 0, next.width / ratio, next.height / ratio);
+    draw();
+  } finally {
+    inset = undefined;
+    renderer.autoClear = autoClear;
+    renderer.setViewport(fullViewport);
+  }
+}
+
 /** Runs a draw over a plate with the inspect scenes' tone curve, leaving the renderer as it was. */
 export function drawInspection(
   renderer: T.WebGLRenderer,
-  plate: InspectPlate,
+  plate: Pick<InspectPlate, "render">,
   camera: T.PerspectiveCamera,
   scene?: T.Scene,
   zoom = 1,
@@ -131,7 +151,7 @@ export function drawInspection(
 ) {
   // the canvas can be stretched, so its shape on the page decides the lens
   const { clientWidth, clientHeight } = renderer.domElement;
-  const aspect = clientWidth / Math.max(1, clientHeight);
+  const aspect = inset ? inset.width / inset.height : clientWidth / Math.max(1, clientHeight);
   if (Math.abs(camera.aspect - aspect) > 0.0001) {
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
@@ -141,7 +161,8 @@ export function drawInspection(
   try {
     renderer.setScissorTest(false);
     renderer.autoClear = false;
-    plate.render(renderer, aspect, zoom, rise);
+    if (inset) inset.backdrop(aspect);
+    else plate.render(renderer, aspect, zoom, rise);
     if (!scene) return;
     renderer.toneMapping = T.CustomToneMapping;
     renderer.clearDepth();

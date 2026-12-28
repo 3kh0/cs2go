@@ -34,7 +34,7 @@ test("online lobby metadata is a scoreboard footer and team selection changes th
   await expect(page.locator("#match-invite")).toHaveCount(0);
   await page.screenshot({ path: "artifacts/scoreboard-lobby-footer.png" });
   const buttons = page.locator(".pause-toolbar > button");
-  await expect(buttons.nth(2)).toHaveText("⇄SWAP TEAMS");
+  await expect(buttons.nth(3)).toHaveText("⇄SWAP TEAMS");
   const id = await page.evaluate(() => window.__game.network!.connection.id);
   await page.locator("#pause-teams").click();
   await expect(page.locator("#team-select")).toBeVisible({ timeout: 100000 });

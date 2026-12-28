@@ -121,8 +121,7 @@ body:has(#news-menu:not(.hidden))
   border-bottom: 2px solid #a6a9b2;
   position: relative;
 }
-.loadout-cosmetics img,
-.loadout-cosmetics svg {
+.loadout-cosmetics img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -395,24 +394,11 @@ body:has(#loadout-editor) #inventory-button {
   background: transparent;
   color: #fff;
 }
-#loadout-editor .inventory-choices button[aria-pressed="true"] img {
-  outline: 1px solid #d1ceb9;
-  outline-offset: -1px;
-}
 #loadout-editor .loadout-cosmetics button {
   border: 0;
-  border-bottom: 2px solid #a6a9b2;
+  border-bottom: 2px solid var(--item-rarity, #a6a9b2);
   background: #142b3b3b;
 }
-#loadout-editor .default-item-image {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 1.35;
-  background: #ffffff20;
-  border-bottom: 5px solid #bbc0c4;
-}
-
 /* Shipped Panorama logical dimensions, scaled together from the 1080-high menu. */
 #loadout-editor .loadout-team {
   grid-template-columns: calc(64 * var(--menu-unit)) calc(332 * var(--menu-unit)) minmax(0, 1fr);
@@ -559,6 +545,10 @@ body:has(#loadout-editor) #inventory-button {
 }
 #loadout-editor .inventory-choices button {
   height: calc(190 * var(--menu-unit));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
 }
 #loadout-editor .loadout-slot:last-child {
   margin-bottom: 0;
@@ -645,7 +635,7 @@ body:has(#loadout-editor) #inventory-button {
 }
 #loadout-editor .loadout-slot {
   background: rgb(0 0 0 / 25%);
-  border-bottom-color: #b9bdc0;
+  border-bottom-color: var(--item-rarity, #b9bdc0);
 }
 #loadout-editor[data-active-team="t"] .loadout-team .loadout-slot {
   background: rgb(0 0 0 / 25%);
@@ -703,10 +693,11 @@ body:has(#loadout-editor) #inventory-button {
 }
 #loadout-editor .inventory-item-art {
   position: relative;
+  flex: none;
   height: calc(121 * var(--menu-unit));
   background: linear-gradient(rgb(75 75 75 / 75%), rgb(175 175 175 / 75%));
   border: 1px solid rgb(0 0 0 / 25%);
-  border-bottom: calc(5 * var(--menu-unit)) solid #bbc0c4;
+  border-bottom: calc(5 * var(--menu-unit)) solid var(--item-rarity, #bbc0c4);
   box-shadow: 0 1px 4px 2px rgb(0 0 0 / 10%);
   transition: box-shadow 0.25s ease-in-out;
 }
@@ -734,6 +725,21 @@ body:has(#loadout-editor) #inventory-button {
   font-family: "Stratum2", sans-serif;
   font-weight: 400;
   letter-spacing: normal;
+  text-shadow: 1px 1px 4px #000;
+}
+#loadout-editor .inventory-choices button:has(span:not(:empty)) b {
+  font-weight: 700;
+}
+#loadout-editor .inventory-choices :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#loadout-editor .inventory-choices span {
+  display: block;
+  font-family: "Stratum2", sans-serif;
+  letter-spacing: normal;
+  font-size: calc(14 * var(--menu-unit));
   text-shadow: 1px 1px 4px #000;
 }
 #loadout-editor .inventory-choices button[data-equipped="true"] .inventory-item-art::before {

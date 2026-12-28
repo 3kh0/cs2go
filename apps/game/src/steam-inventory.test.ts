@@ -87,9 +87,9 @@ test("Steam items become the game's own cases, keys, finishes, gloves, agents an
   expect(translate("★ Karambit", { weaponName: "Karambit" })).toMatchObject({ choice: { id: "" } });
   expect(translate("AK-47", { weaponName: "AK-47" })).toEqual({ kind: "stock" });
   expect(translate("★ Moto Gloves | Polygon (Field-Tested)")).toMatchObject({
-    cosmetic: { kind: "gloves", choice: { id: "5033_10052", wear: item.wear, seed: item.seed } },
+    cosmetic: { kind: "gloves", id: "5033_10052", wear: item.wear, seed: item.seed },
   });
-  expect(translate("Second | FBI")).toMatchObject({ cosmetic: { kind: "agent", id: "first" } });
+  expect(translate("Second | FBI")).toMatchObject({ cosmetic: { kind: "agents", id: "first" } });
   expect(translate("StatTrak™ Music Kit | Artist, Song")).toMatchObject({
     cosmetic: { kind: "music", id: "kit_01" },
   });

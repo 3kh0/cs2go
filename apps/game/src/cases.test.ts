@@ -117,6 +117,9 @@ test("opening spends that case's key and records the pull before it is shown", (
   const [first, second] = csgo;
   expect(store.open(first)).toBeUndefined();
   store.addKeys(first.key, 2);
+  // a key is no use without its case
+  expect(store.open(first)).toBeUndefined();
+  for (const entry of [first, first, second, kilowatt]) store.addCase(entry);
   expect(store.open(kilowatt)).toBeUndefined();
   const result = store.open(first, seeded(1))!;
   const reloaded = new CaseStore(storage);
@@ -138,11 +141,12 @@ test("an added case is kept until it is opened", () => {
   store.addCase(kilowatt);
   store.addKeys(kilowatt.key, 3);
   expect(new CaseStore(storage).cases(kilowatt)).toBe(2);
-  for (const left of [1, 0, 0]) {
+  for (const left of [1, 0]) {
     expect(store.open(kilowatt)).toBeDefined();
     expect(store.cases(kilowatt)).toBe(left);
   }
-  expect(store.keys(kilowatt.key)).toBe(0);
+  expect(store.open(kilowatt)).toBeUndefined();
+  expect(store.keys(kilowatt.key)).toBe(1);
 });
 
 test("keys and pulls of the first version carry over", () => {
@@ -179,6 +183,7 @@ test("damaged or blocked storage falls back safely", () => {
   };
   const store = new CaseStore(blocked);
   store.addKeys(kilowatt.key, 1);
+  store.addCase(kilowatt);
   expect(caseItem(store.open(kilowatt)!.item.id)).toBeDefined();
   expect(store.keys(kilowatt.key)).toBe(0);
 });

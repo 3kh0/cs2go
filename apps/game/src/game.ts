@@ -415,6 +415,7 @@ export class Game {
   weaponInspectPreview?: WeaponInspectPreview;
   casePreview?: CasePreview;
   cosmeticPreview?: CosmeticPreview;
+  newItemPopup?: { render(renderer: T.WebGLRenderer, seconds: number): void };
   homeScene = new HomeScene();
   canvas = el("game") as HTMLCanvasElement;
   renderer!: T.WebGLRenderer;
@@ -7894,6 +7895,7 @@ export class Game {
       this.teamPreview(renderDt);
       return;
     }
+    this.newItemPopup?.render(this.renderer, renderDt);
     if (this.cosmeticPreview?.render(this.renderer, renderDt)) return;
     if (!this.active && !el("menu").classList.contains("hidden")) {
       this.renderer.toneMapping = T.ACESFilmicToneMapping;

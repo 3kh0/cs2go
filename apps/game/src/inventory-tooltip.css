@@ -54,6 +54,12 @@
   min-width: 0;
   margin: 0;
 }
+.inventory-item-tooltip dd img {
+  width: calc(20 * var(--menu-unit));
+  height: calc(20 * var(--menu-unit));
+  margin-right: calc(5 * var(--menu-unit));
+  vertical-align: middle;
+}
 .inventory-item-tooltip > img + h3 {
   padding-top: calc(8 * var(--menu-unit));
 }

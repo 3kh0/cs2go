@@ -10,6 +10,7 @@ function control(target: EventTarget | null) {
     : null;
 }
 export function uiActivation(node: HTMLElement): UiInteraction | undefined {
+  if (node.matches('.home-header button[aria-current="page"]')) return undefined;
   const navigation: Record<string, UiInteraction> = {
     "home-button": "home",
     "quit-button": "quit",
@@ -23,6 +24,7 @@ export function uiActivation(node: HTMLElement): UiInteraction | undefined {
     "home-loadout": "loadout",
     "home-play": "play",
     "store-button": "store",
+    "pause-store": "store",
     "news-button": "news",
     "watch-button": "watch",
     play: "go",
@@ -30,8 +32,6 @@ export function uiActivation(node: HTMLElement): UiInteraction | undefined {
     "close-cosmetic": "inspect-close",
     "close-music-kit-inspect": "inspect-close",
     "close-case": "inspect-close",
-    "inspect-music-kit": "inspect-item",
-    "inspect-cosmetic": "inspect-item",
   };
   if (node.id === "home-play" && document.getElementById("menu")?.dataset.page === "play")
     return undefined;
@@ -42,7 +42,8 @@ export function uiActivation(node: HTMLElement): UiInteraction | undefined {
     return node.closest("[data-inspects=knife]") ? "inspect-knife" : "inspect-weapon";
   if (node.matches("[data-inspect-view], .inspect-options [data-equip-team]"))
     return "inspect-view";
-  if (node.matches(".item-menu [role^=menuitem], .item-menu [data-add-item]")) return "item-menu";
+  if (node.matches(".item-menu [role^=menuitem]")) return "item-menu";
+  if (node.matches(".inspect-get")) return "confirm";
   if (
     node.matches(
       '[role="tab"][aria-selected="true"], [data-mode][aria-pressed="true"], [data-home-team][aria-pressed="true"]',

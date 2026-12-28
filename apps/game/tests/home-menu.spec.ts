@@ -33,6 +33,27 @@ declare global {
   }
 }
 
+test("repeated Inventory clicks keep the current page open", async ({ page }) => {
+  await page.goto("/");
+  const inventory = page.locator("#skins-button");
+  await inventory.click();
+  await expect(inventory).toHaveAttribute("aria-current", "page");
+  const reopened = await inventory.evaluate((button: HTMLButtonElement) => {
+    const menu = document.getElementById("skin-menu")!;
+    const observer = new MutationObserver(() => {});
+    observer.observe(menu, { attributeFilter: ["class"], attributeOldValue: true });
+    button.click();
+    button.click();
+    const changes = observer.takeRecords();
+    observer.disconnect();
+    return changes.some((change) => change.oldValue?.split(" ").includes("hidden"));
+  });
+  expect(reopened).toBe(false);
+  await expect(page.locator("#skin-menu")).toBeVisible();
+  await page.locator("#store-button").click();
+  await expect(page.locator("#skin-menu")).toHaveAttribute("data-store");
+});
+
 test("home weapon menu shows equipped finishes and rarity", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("cs2go-skins-v1", JSON.stringify([{ id: "7_1466", wear: 0.01, seed: 1 }]));
@@ -130,12 +151,12 @@ test("native homepage presents both agents, local navigation and a working match
   await expect(page.locator("#skin-menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator("#store-button").click();
-  await expect(page.locator("#home-panel-title")).toHaveText("Store unavailable");
-  await expect(page.locator("#home-panel-content p")).toHaveText(
-    "The Store is not available in this version.",
-  );
-  await page.screenshot({ path: "artifacts/home-store-unavailable.png" });
-  await page.locator("#home-panel-close").click();
+  await expect(page.locator("#skin-menu")).toHaveAttribute("data-store");
+  await expect(page.locator("#store-button")).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#skins-button")).not.toHaveAttribute("aria-current");
+  await page.screenshot({ path: "artifacts/home-store.png" });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#skin-menu")).toBeHidden();
   await expect(page.locator("#store-button")).toBeFocused();
   await page.locator("#news-button").click();
   await expect(page.locator("#news-menu")).toBeVisible();

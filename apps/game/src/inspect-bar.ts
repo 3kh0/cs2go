@@ -5,6 +5,19 @@ import type { Game } from "./game";
 import { inspectSceneChoice, inspectSceneOptions, setInspectScene } from "./inspect-scenery";
 
 /** An IconButton from popup_inspect_action-bar.xml; its label doubles as the tooltip. */
+/** GET stays put and says that it worked; `restore` brings its usual label back. */
+export function markAdded(button: HTMLButtonElement, restore: () => void) {
+  button.dataset.added = "";
+  button.textContent = "ADDED";
+  setTimeout(() => {
+    if (button.dataset.added !== undefined) restore();
+  }, 1200);
+}
+export function resetGet(button: HTMLButtonElement, have = false) {
+  delete button.dataset.added;
+  button.disabled = have;
+  button.textContent = have ? "IN INVENTORY" : "GET";
+}
 export const inspectButton = (id: string, icon: string, label: string, attributes = "") =>
   `<button id="${id}" class="inspect-icon" type="button" aria-label="${label}" data-tip="${label}" ${attributes}><i style="--icon:url('${assetUrl(icon)}')"></i></button>`;
 

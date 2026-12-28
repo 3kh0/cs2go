@@ -40,7 +40,7 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
   /** What this game has no counterpart for, only shown. */
   let others: SteamItem[] = [];
   let reportedTotal = 0;
-  let adding = false;
+  let store = false;
   let filter = "all";
   let applied = 0;
   let retryUntil = 0;
@@ -171,7 +171,7 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
     const query = el<HTMLInputElement>("skin-search").value;
     const sort = el<HTMLSelectElement>("inventory-sort").value;
     const visible =
-      adding || filter !== "all"
+      store || filter !== "all"
         ? []
         : others.filter((item) => matchesSearch(`${item.name} ${item.type ?? ""}`, query));
     if (sort !== "newest") {
@@ -218,8 +218,8 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
     if (visible.length && empty?.nodeType === Node.TEXT_NODE) empty.remove();
   }
   document.addEventListener("cs2go-inventory-render", (event) => {
-    const state = (event as CustomEvent<{ adding: boolean; filter: string }>).detail;
-    adding = state.adding;
+    const state = (event as CustomEvent<{ store: boolean; filter: string }>).detail;
+    store = state.store;
     filter = state.filter;
     el("skin-grid").append(steamGrid);
     renderItems();

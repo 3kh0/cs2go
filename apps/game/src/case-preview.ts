@@ -2,7 +2,8 @@ import * as T from "three";
 import { assetUrl } from "./asset-url";
 import type { WeaponCase } from "./cases";
 import { loadModel } from "./gltf";
-import { InspectPlate, drawInspection } from "./inspect-scenery";
+import { CaseWorld } from "./case-world";
+import { drawInspection } from "./inspect-scenery";
 import {
   InspectionLighting,
   drawInspectionLoading,
@@ -13,7 +14,6 @@ import { yieldLoadingWork } from "./loading";
 const INCH = 0.0254;
 // item6 stands 60 degrees off its camera
 const FRONT = T.MathUtils.degToRad(-120);
-const HALF_LENS = T.MathUtils.degToRad(15);
 type Shot = { back: number; up: number; pitch: number };
 // cam_case_intro, cam_case and cam_case_open around item6, the same in all 15 vanity maps
 const shots = {
@@ -29,7 +29,7 @@ const OPEN_SECONDS = 1.5;
 const OPEN_DELAY = 0.75;
 const BACK_SECONDS = 0.5;
 // the ground each model covers, for its shadow
-const footprints = { classic: [1.85, 1.65], modern: [2.1, 1.65] };
+const footprints = { classic: [1.65, 1.42], modern: [1.86, 1.42] };
 
 async function loadTexture(path: string, color: boolean) {
   const texture = await new T.TextureLoader().loadAsync(assetUrl(path));
@@ -89,10 +89,6 @@ async function loadCrate({ id, crate }: WeaponCase) {
   return gltf;
 }
 
-/** Where a level horizon falls in a 30 degree view, from its bottom edge. */
-const horizon = (pitch: number) =>
-  0.5 + Math.tan(T.MathUtils.degToRad(pitch)) / (2 * Math.tan(HALF_LENS));
-
 function contactShadow() {
   const mesh = new T.Mesh(
     new T.PlaneGeometry(1, 1),
@@ -104,7 +100,7 @@ function contactShadow() {
         void main(){
           vec2 edge = max(abs(vUv) - vec2(.6, .46), 0.) / vec2(.4, .54);
           float fade = 1. - smoothstep(0., 1., length(edge));
-          gl_FragColor = vec4(0., 0., 0., fade * fade * .75 * strength);
+          gl_FragColor = vec4(0., 0., 0., fade * fade * .42 * strength);
         }`,
       transparent: true,
       depthWrite: false,
@@ -113,7 +109,6 @@ function contactShadow() {
   );
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = 0.002;
-  mesh.scale.set(2.1, 1.65, 1);
   mesh.renderOrder = -1;
   return mesh;
 }
@@ -122,8 +117,8 @@ function contactShadow() {
 export class CasePreview {
   private scene = new T.Scene();
   private lighting = new InspectionLighting(this.scene);
-  private camera = new T.PerspectiveCamera(30, 1, 0.05, 50);
-  private plate = new InspectPlate();
+  private camera = new T.PerspectiveCamera(30, 1, 0.05, 80);
+  private world = new CaseWorld(this.camera);
   private item = new T.Group();
   private shadow = contactShadow();
   private stage: HTMLElement;
@@ -144,7 +139,6 @@ export class CasePreview {
   private generation = 0;
   private active = false;
   private reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  private plateHorizon = 0.5;
 
   constructor(stage: HTMLElement) {
     this.stage = stage;
@@ -180,13 +174,9 @@ export class CasePreview {
     this.stage.dataset.yaw = String(this.yaw);
   }
 
-  private light() {
-    this.lighting.setProfile("case");
-    this.plateHorizon = horizon(this.lighting.pitch("agent"));
-  }
   async changeScenery(renderer: T.WebGLRenderer) {
-    await Promise.all([prepareInspectionLighting(renderer), this.plate.load("agent")]);
-    this.light();
+    await Promise.all([prepareInspectionLighting(renderer), this.world.load()]);
+    this.lighting.setProfile("case");
   }
   private play(name: string) {
     this.mixer!.stopAllAction();
@@ -267,6 +257,7 @@ export class CasePreview {
   }
   hide() {
     ++this.generation;
+    this.world.hide();
     this.active = this.opening = false;
     this.yaw = 0;
     this.dragging = undefined;
@@ -330,9 +321,7 @@ export class CasePreview {
       this.shadow.position.x = x;
       this.shadow.position.z = z;
     }
-    // The agent still is level, so its horizon is moved to where this camera's would be.
-    const zoom = T.MathUtils.clamp(horizon(pitch) / this.plateHorizon, 1, 2.2);
-    drawInspection(renderer, this.plate, this.camera, this.scene, zoom, -1);
+    drawInspection(renderer, this.world, this.camera, this.scene);
     return true;
   }
 }

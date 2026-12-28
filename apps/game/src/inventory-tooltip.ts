@@ -1,3 +1,4 @@
+import { caseKeys, weaponCases } from "./cases";
 import { appendInspectText, loadInspectText, type InspectText } from "./native-inspect-text";
 import collectionIcons from "./data/collection-icons.json";
 import { assetUrl } from "./asset-url";
@@ -10,8 +11,9 @@ export type TooltipItem = {
   name: string;
   rarity: string;
   collection?: string;
-  logo?: string;
   rows: [label: string, value: string, color?: string][];
+  /** Who can use it; both teams read as "Any". */
+  teams?: ("ct" | "t")[];
   descriptions: string[];
 };
 type TooltipSource = {
@@ -58,29 +60,41 @@ async function describeWeapon(card: HTMLElement): Promise<TooltipItem | undefine
   // Gameplay shares knife rules across teams; the two native default
   // inventory definitions retain their own CT/T availability labels.
   const team = weapon === 37 ? "ct" : weapon === 38 ? "t" : definition.team;
-  rows.push([
-    "Team",
-    team === "ct" ? "Counter-Terrorists" : team === "t" ? "Terrorists" : "Both Teams",
-  ]);
   const collectionKey = text?.finishCollections[card.dataset.skin ?? ""];
   const collection = collectionKey === undefined ? undefined : text?.collections[collectionKey];
-  const logo = collectionIcons[collection as keyof typeof collectionIcons];
   return {
     name: card.dataset.skin ? `${definition.name} | ${finish}` : definition.name,
     rarity,
     collection,
-    logo: logo && `/ui/collections/${logo}`,
     rows,
+    teams: team === "ct" || team === "t" ? [team] : ["ct", "t"],
     descriptions: [
       text?.weapons[weapon] ?? "",
       (skin && text?.paints[String(skin.paint)]) ?? "",
     ].filter(Boolean),
   };
 }
-const weaponSource: TooltipSource = {
+const inventorySource: TooltipSource = {
   id: "inventory-item-tooltip",
-  selector: "#skin-grid [data-item-weapon][data-skin]",
-  describe: describeWeapon,
+  selector: '#skin-grid [data-item-weapon][data-skin], #skin-grid [data-case-tile^="key-"]',
+  async describe(card) {
+    const tile = card.dataset.caseTile;
+    if (!tile) return describeWeapon(card);
+    const key = caseKeys.find(({ id }) => tile === `key-${id}`);
+    if (!key) return;
+    const names = weaponCases.filter((entry) => entry.key === key).map((entry) => entry.name);
+    const cases =
+      names.length === 1
+        ? names[0].replace(/ Case$/, " cases")
+        : new Intl.ListFormat("en", { type: "disjunction" }).format(names);
+    const rarity = "#b0c3d9";
+    return {
+      name: key.name,
+      rarity,
+      rows: [["Quality", "Base Grade Key", rarity]],
+      descriptions: [`This key only opens ${cases}`],
+    };
+  },
 };
 
 /** Native inventory hover details, independent of the 3D inspection renderer.
@@ -89,7 +103,7 @@ const weaponSource: TooltipSource = {
  */
 export function setupInventoryTooltip(
   overlay: HTMLElement,
-  source: TooltipSource = weaponSource,
+  source: TooltipSource = inventorySource,
 ): () => void {
   const tooltip = document.createElement("section");
   tooltip.className = "inventory-item-tooltip";
@@ -160,10 +174,11 @@ export function setupInventoryTooltip(
       label.textContent = item.collection;
       tooltip.append(label);
     }
-    if (item.logo) {
+    const icon = collectionIcons[item.collection as keyof typeof collectionIcons];
+    if (icon) {
       const logo = document.createElement("img");
       logo.alt = "";
-      logo.src = assetUrl(item.logo);
+      logo.src = assetUrl(`/ui/collections/${icon}`);
       tooltip.prepend(logo);
     }
     const facts = document.createElement("dl");
@@ -173,6 +188,20 @@ export function setupInventoryTooltip(
       dt.textContent = `${label}:`;
       dd.textContent = value;
       if (color) dd.style.color = color;
+      facts.append(dt, dd);
+    }
+    if (item.teams) {
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = "Team:";
+      for (const team of item.teams) {
+        const emblem = document.createElement("img");
+        emblem.alt = "";
+        emblem.src = assetUrl(`/icons/team-${team}.png`);
+        dd.append(emblem);
+      }
+      const [team] = item.teams;
+      dd.append(item.teams.length > 1 ? "Any" : team === "ct" ? "Counter-Terrorist" : "Terrorist");
       facts.append(dt, dd);
     }
     tooltip.append(facts);
