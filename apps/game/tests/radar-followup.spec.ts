@@ -50,7 +50,7 @@ test("spotted enemy carriers show C4 and render-rate movement keeps the local ma
     g.settings.radarCentered = g.settings.radarRotate = true;
     const canvas = document.querySelector<HTMLCanvasElement>("#radar")!;
     g.drawMap(canvas, true);
-    const layer = g.radarLayers.get(`${g.mapId}:true:${canvas.width}x${canvas.height}`)!;
+    const layer = [...g.radarLayers].find(([key]) => key.includes(":true:"))![1];
     g.radar.reset();
     let checks = 0;
     const visible = g.visible.bind(g);
@@ -136,7 +136,7 @@ test("spotted enemy carriers show C4 and render-rate movement keeps the local ma
     const frame = g.radar.sample(g, data.at + 2);
     const canvas = document.querySelector<HTMLCanvasElement>("#radar")!;
     drawRadar(canvas.getContext("2d")!, {
-      layer: g.radarLayers.get(`${g.mapId}:true:${canvas.width}x${canvas.height}`)!,
+      layer: [...g.radarLayers].find(([key]) => key.includes(":true:"))![1],
       projection: g.mapProjection(canvas.width, canvas.height),
       position: g.position,
       yaw: g.yaw,

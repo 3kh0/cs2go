@@ -194,3 +194,64 @@ test("the player's knife has the finish of the team it is played on", async () =
   delete skins.teamSkins["ct:6"];
   delete skins.teamSkins["t:6"];
 });
+
+test("the dead drop their grenades and a bot takes what it can use", () => {
+  const { value, game } = inventory();
+  const empty = { he: 0, flash: 0, smoke: 0, molotov: 0, incendiary: 0, decoy: 0 };
+  const mine = { ...empty, flash: 1, decoy: 1 };
+  const own = { ...empty, smoke: 1 };
+  const taker = { ...empty };
+  const bot = (health: number) => ({
+    health,
+    target: null,
+    reloadTime: 0,
+    ammo: 30,
+    reserve: 90,
+    facing: 0,
+    group: Object.assign(new T.Group(), { visible: true }),
+    rig: { weaponIndex: 0, suppressed: true },
+  });
+  const bots = [bot(100), bot(100)];
+  const cancelThrow = vi.fn();
+  Object.assign(game, {
+    scene: new T.Scene(),
+    yaw: 0,
+    bots,
+    teamMode: true,
+    competitive: true,
+    inventory: () => [],
+    utility: {
+      inventory: mine,
+      selected: "flash",
+      receipts: { ...empty, flash: 1 },
+      cancelThrow,
+      botInventories: new Map([
+        [0, own],
+        [1, taker],
+      ]),
+    },
+  });
+  Object.assign(value, { alive: new WeakMap(), dropEye: new T.Vector3(), botEye: new T.Vector3() });
+  vi.spyOn(value, "spawn").mockReturnValue(undefined);
+  bots[1].group.position.set(50, 0, 0);
+  value.update(0);
+  game.dead = 1;
+  game.health = 0;
+  bots[0].health = 0;
+  value.update(0);
+  expect(value.grenadeDrops.map(({ kind, owner }) => [kind, owner])).toEqual([
+    ["flash", "player"],
+    ["decoy", "player"],
+    ["smoke", 0],
+  ]);
+  expect([mine, own]).toEqual([empty, empty]);
+  expect(cancelThrow).toHaveBeenCalled();
+  expect(game).toMatchObject({ utility: { selected: null, receipts: empty } });
+  for (const drop of value.grenadeDrops) {
+    Object.assign(drop, { sleeping: true, age: 1 });
+    drop.mesh.position.set(50, 0.06, 0);
+  }
+  for (let i = 0; i < 4; i++) value.update(0.2);
+  expect(taker).toEqual({ ...empty, flash: 1, smoke: 1 });
+  expect(value.grenadeDrops.map(({ kind }) => kind)).toEqual(["decoy"]);
+});

@@ -1,7 +1,7 @@
 import * as T from "three";
 import type { MatchEvent, PlayerState } from "@cs2go/protocol";
 import type { Match } from "./match";
-import { dropWeapon, releaseBomb } from "./match";
+import { dropAllGrenades, dropWeapon, releaseBomb } from "./match";
 import { weapons, movement, isKnife, ZEUS } from "./physics";
 import { applyArmorDamage, friendlyFireScale, hitRegionMultiplier, type HitRegion } from "./damage";
 import { addMoney, killReward } from "./economy";
@@ -112,6 +112,7 @@ export function damagePlayer(
   if (match.state.mode !== "deathmatch") {
     if (victim.magazines[ZEUS]) dropWeapon(match, victim, false, ZEUS);
     for (let i = 0; i < 2 && !isKnife(victim.weapon); i++) dropWeapon(match, victim);
+    dropAllGrenades(match, victim);
   }
   victim.deaths++;
   if (enemy) match.stats.kill(shooter.id, victim.id, weapon, headshot);

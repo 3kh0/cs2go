@@ -22,7 +22,7 @@ import { damagePlayer } from "./combat";
 import { rulesFor } from "./economy";
 import { testMap } from "./test-map";
 import { dust2BombSites, dust2BuyZones } from "./buy-zones";
-function fixture(mode: "casual" | "competitive" = "casual") {
+function fixture(mode: "casual" | "competitive" | "deathmatch" = "casual") {
   const match = createMatch(mode, testMap());
   const ct = createPlayer("ct", "CT", "ct"),
     t = createPlayer("t", "T", "t");
@@ -698,5 +698,35 @@ test("dropped grenades clear with the round, and one that is not carried cannot 
   stepMatch(match, press(ct.id, { dropGrenade: "he" }));
   expect([ct.grenades.he, match.state.grenadeDrops.length]).toEqual([0, 1]);
   startRound(match);
+  expect(match.state.grenadeDrops).toHaveLength(0);
+});
+test("a dead player's grenades fall together and an enemy can take one", () => {
+  const { match, ct, t } = fixture("competitive");
+  live(match);
+  Object.assign(ct.grenades, { flash: 2, smoke: 1 });
+  match.utility.get(ct.id)!.receipts.flash = 2;
+  damagePlayer(match, t, ct, 500, false, 0);
+  expect(ct.health).toBe(0);
+  expect(Object.values(ct.grenades).every((count) => !count)).toBe(true);
+  expect(match.utility.get(ct.id)!.receipts.flash).toBe(0);
+  expect(match.state.grenadeDrops.map((drop) => drop.kind).sort()).toEqual([
+    "flash",
+    "flash",
+    "smoke",
+  ]);
+  advance(match, 1);
+  const smoke = match.state.grenadeDrops.find((drop) => drop.kind === "smoke")!;
+  expect(smoke.sleeping).toBe(true);
+  Object.assign(t, { x: smoke.x, y: smoke.y, z: smoke.z });
+  advance(match, 0.1);
+  expect(t.grenades.smoke).toBe(1);
+});
+test("grenades do not fall in deathmatch", () => {
+  const { match, ct } = fixture("deathmatch");
+  live(match);
+  ct.grenades.he = 1;
+  ct.protection = 0;
+  damagePlayer(match, undefined, ct, 500, false, 0);
+  expect(ct.health).toBe(0);
   expect(match.state.grenadeDrops).toHaveLength(0);
 });

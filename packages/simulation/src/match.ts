@@ -41,8 +41,13 @@ import {
   type UtilityMemory,
 } from "./match-utility";
 import { createReceipts, equipmentState, publishReceipts, refund, type Receipts } from "./receipts";
-import { canCarryGrenade, emptyGrenades } from "./utility";
-import { advanceDroppedWeapon, canPickupDroppedWeapon, dropToss } from "./dropped-weapon";
+import { canCarryGrenade, carriedGrenades, emptyGrenades } from "./utility";
+import {
+  advanceDroppedWeapon,
+  canPickupDroppedWeapon,
+  deathScatter,
+  dropToss,
+} from "./dropped-weapon";
 import { applyLandingInaccuracy } from "./accuracy";
 import { readLoadouts } from "./loadouts";
 import { WorldBallPhysics } from "./world-ball";
@@ -817,15 +822,14 @@ function tossFrom(match: Match, player: PlayerState) {
     collision,
   );
 }
-function dropGrenade(match: Match, player: PlayerState, kind: GrenadeKind) {
-  const memory = match.utility.get(player.id)!;
-  if (!player.grenades[kind] || memory.cooldown > 0 || match.state.mode === "deathmatch") return;
-  const { position, velocity } = tossFrom(match, player);
-  player.grenades[kind]--;
-  memory.receipts[kind] = Math.max(0, memory.receipts[kind] - 1);
-  memory.held = 0;
-  memory.cooldown = 0.7;
-  player.cooldown = Math.max(player.cooldown, memory.cooldown);
+function spawnGrenadeDrop(
+  match: Match,
+  player: PlayerState,
+  kind: GrenadeKind,
+  position: T.Vector3,
+  velocity: T.Vector3,
+  tossed: boolean,
+) {
   match.state.grenadeDrops.push({
     id: match.nextDrop++,
     kind,
@@ -839,11 +843,37 @@ function dropGrenade(match: Match, player: PlayerState, kind: GrenadeKind) {
     rx: 0,
     rz: 0,
     sleeping: false,
-    tossed: true,
+    tossed,
     yaw: player.yaw,
     age: 0,
   });
   if (match.state.grenadeDrops.length > 64) match.state.grenadeDrops.shift();
+}
+/** mp_death_drop_grenade 3: everything carried falls with the player. */
+export function dropAllGrenades(match: Match, player: PlayerState) {
+  carriedGrenades(player.grenades).forEach((kind, index) =>
+    spawnGrenadeDrop(
+      match,
+      player,
+      kind,
+      new T.Vector3(player.x, player.y + 0.7, player.z),
+      deathScatter(player.yaw, index),
+      false,
+    ),
+  );
+  player.grenades = emptyGrenades();
+  Object.assign(match.utility.get(player.id)!, { receipts: emptyGrenades(), held: 0 });
+}
+function dropGrenade(match: Match, player: PlayerState, kind: GrenadeKind) {
+  const memory = match.utility.get(player.id)!;
+  if (!player.grenades[kind] || memory.cooldown > 0 || match.state.mode === "deathmatch") return;
+  const { position, velocity } = tossFrom(match, player);
+  player.grenades[kind]--;
+  memory.receipts[kind] = Math.max(0, memory.receipts[kind] - 1);
+  memory.held = 0;
+  memory.cooldown = 0.7;
+  player.cooldown = Math.max(player.cooldown, memory.cooldown);
+  spawnGrenadeDrop(match, player, kind, position, velocity, true);
 }
 function pickupGrenade(match: Match, player: PlayerState) {
   const { grenadeDrops } = match.state;

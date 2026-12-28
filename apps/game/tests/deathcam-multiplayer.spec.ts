@@ -85,6 +85,15 @@ test("network death card receives authoritative damage given and taken through r
       // Aim at chest height so one return shot cannot kill through the helmet.
       g.pitch = -0.14;
     }, ct.yaw);
+    // shots rewind to what the shooter sees, so wait until the duel is on screen
+    await a.waitForFunction(
+      ({ x, z }) =>
+        window.__game.bots.some(
+          ({ group }) =>
+            group.visible && Math.hypot(group.position.x - x, group.position.z - z) < 0.05,
+        ),
+      t,
+    );
     await a.waitForFunction(() => window.__game.network!.connection.local!.cooldown === 0);
     await a.mouse.down();
     await a.mouse.up();

@@ -26,7 +26,10 @@ test("round winner banner follows winning team and resets for the next round", a
   await expect(banner).toBeVisible();
   await expect(banner).toHaveAttribute("data-winner", "ct");
   await expect(page.locator("#round-banner-title")).toHaveText("ROUND WON");
-  await expect(page.locator("#round-banner-reason")).toContainText("Bomb defused");
+  await expect(banner).toHaveAttribute("title", "Counter-Terrorists win - Bomb defused");
+  await expect(page.locator("#round-banner-reason")).toHaveText(
+    /^That round took only \d+ seconds?!$/,
+  );
   await page.waitForTimeout(300);
   await page.screenshot({ path: "artifacts/round-won-ct.png" });
   await page.evaluate(() => window.__game.startRound());

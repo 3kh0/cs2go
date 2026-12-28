@@ -73,6 +73,11 @@ export type GrenadeInventory = Record<GrenadeKind, number>;
 export function emptyGrenades(): GrenadeInventory {
   return { he: 0, flash: 0, smoke: 0, molotov: 0, incendiary: 0, decoy: 0 };
 }
+export function carriedGrenades(inventory: GrenadeInventory) {
+  return (Object.keys(inventory) as GrenadeKind[]).flatMap((kind) =>
+    Array.from({ length: inventory[kind] }, () => kind),
+  );
+}
 export function canCarryGrenade(
   inventory: GrenadeInventory,
   kind: GrenadeKind,

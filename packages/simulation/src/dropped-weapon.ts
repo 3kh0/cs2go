@@ -70,6 +70,12 @@ export function dropToss(
   return { position: dropRelease(feet, eyeHeight, yaw, forward, visible, collision), velocity };
 }
 
+/** Spreads a dead player's grenades around the body. */
+export function deathScatter(yaw: number, index: number) {
+  const angle = yaw + index * 2.4;
+  return new T.Vector3(-Math.sin(angle) * 1.5, 1, -Math.cos(angle) * 1.5);
+}
+
 const pickupFrom = new T.Vector3(),
   pickupTo = new T.Vector3();
 export function canPickupDroppedWeapon(

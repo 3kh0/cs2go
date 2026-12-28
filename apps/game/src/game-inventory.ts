@@ -3,11 +3,18 @@ import * as T from "three";
 import {
   advanceDroppedWeapon,
   canPickupDroppedWeapon,
+  deathScatter,
   dropToss,
 } from "@cs2go/simulation/dropped-weapon";
 import type { Game } from "./game";
 import { weapons, isKnife, weaponSlot, ZEUS } from "./physics";
-import { canCarryGrenade, type GrenadeKind } from "./utility";
+import {
+  canCarryGrenade,
+  carriedGrenades,
+  emptyGrenades,
+  type GrenadeInventory,
+  type GrenadeKind,
+} from "./utility";
 import { createDroppedGrenade, disposeGrenadeModel } from "./grenade-models";
 import { createWeaponInstance, type WeaponInstance } from "./weapon-instance";
 import { disposeWorldGun, createWorldGun } from "./weapons";
@@ -53,7 +60,7 @@ type Drop = {
   /** Charge time a Zeus had left when it was dropped. */
   recharge?: number;
 };
-type GrenadeDrop = Pick<Drop, "mesh" | "velocity" | "tossed" | "age" | "sleeping"> & {
+type GrenadeDrop = Pick<Drop, "mesh" | "velocity" | "tossed" | "age" | "sleeping" | "owner"> & {
   kind: GrenadeKind;
 };
 function savedLoadouts() {
@@ -844,30 +851,56 @@ export class GameInventory {
     );
   }
   dropGrenade(kind: GrenadeKind) {
-    if (this.grenadeDrops.length >= 64) disposeGrenadeModel(this.grenadeDrops.shift()!.mesh);
     const { position, velocity } = this.toss();
+    this.spawnGrenade(kind, position, this.game.yaw, velocity, "player", true);
+  }
+  private spawnGrenade(
+    kind: GrenadeKind,
+    position: T.Vector3,
+    yaw: number,
+    velocity: T.Vector3,
+    owner: Drop["owner"],
+    tossed = false,
+  ) {
+    if (this.grenadeDrops.length >= 64) disposeGrenadeModel(this.grenadeDrops.shift()!.mesh);
     const mesh = createDroppedGrenade(kind);
     mesh.position.copy(position);
-    mesh.rotation.y = this.game.yaw;
+    mesh.rotation.y = yaw;
     this.game.scene.add(mesh);
-    this.grenadeDrops.push({ kind, mesh, velocity, tossed: true, age: 0, sleeping: false });
+    this.grenadeDrops.push({ kind, mesh, velocity, owner, tossed, age: 0, sleeping: false });
   }
-  private pickupGrenade() {
-    const g = this.game,
-      { inventory } = g.utility;
-    if (g.dead) return;
+  private dropAllGrenades(
+    inventory: GrenadeInventory,
+    feet: T.Vector3,
+    yaw: number,
+    owner: Drop["owner"],
+  ) {
+    const from = feet.clone().setY(feet.y + 0.7);
+    carriedGrenades(inventory).forEach((kind, index) =>
+      this.spawnGrenade(kind, from, yaw, deathScatter(yaw, index), owner),
+    );
+    Object.assign(inventory, emptyGrenades());
+  }
+  private pickupGrenade(inventory: GrenadeInventory, feet: T.Vector3, owner: Drop["owner"]) {
+    const g = this.game;
     const index = this.grenadeDrops.findIndex(
       (drop) =>
+        // bots never throw decoys
+        (owner === "player" || drop.kind !== "decoy") &&
         canCarryGrenade(inventory, drop.kind, !g.teamMode || g.competitive) &&
-        canPickupDroppedWeapon(drop.mesh.position, drop.age, true, g.position, (from, to) =>
-          g.visible(from, to),
+        canPickupDroppedWeapon(
+          drop.mesh.position,
+          drop.age,
+          drop.owner === owner,
+          feet,
+          (from, to) => g.visible(from, to),
         ),
     );
-    if (index < 0) return;
+    if (index < 0) return false;
     const [drop] = this.grenadeDrops.splice(index, 1);
     disposeGrenadeModel(drop.mesh);
     inventory[drop.kind]++;
-    g.updateUI();
+    return true;
   }
   /** Empties a weapon's slot and holds the best of what is left. */
   private release(id: number) {
@@ -959,11 +992,15 @@ export class GameInventory {
         if (drop && id === ZEUS) drop.recharge = g.zeusRecharge;
       }
       this.receipts.clear();
+      this.dropAllGrenades(g.utility.inventory, g.position, g.yaw, "player");
+      g.utility.receipts = emptyGrenades();
+      g.utility.selected = null;
+      g.utility.cancelThrow();
     }
     this.playerAlive = living;
     g.bots.forEach((bot, index) => {
       const living = bot.health > 0;
-      if (this.alive.get(bot) === true && !living && bot.group.visible && g.mode !== "deathmatch")
+      if (this.alive.get(bot) === true && !living && bot.group.visible && g.mode !== "deathmatch") {
         this.spawn(
           bot.rig.weaponIndex,
           bot.ammo,
@@ -973,6 +1010,9 @@ export class GameInventory {
           index,
           bot.rig.suppressed,
         );
+        const grenades = g.utility.botInventories.get(index);
+        if (grenades) this.dropAllGrenades(grenades, bot.group.position, bot.facing, index);
+      }
       this.alive.set(bot, living);
     });
     if (g.mode === "deathmatch") {
@@ -986,12 +1026,15 @@ export class GameInventory {
     if (this.clock < 0.15) return;
     this.clock = 0;
     this.pickup();
-    this.pickupGrenade();
+    if (living && this.pickupGrenade(g.utility.inventory, g.position, "player")) g.updateUI();
     // Bots recover nearby better guns, enabling gifts and scavenging without
     // omniscient routing to unseen weapons across the map.
     for (let index = 0; index < g.bots.length; index++) {
       const bot = g.bots[index];
-      if (bot.health <= 0 || bot.target !== null || bot.reloadTime > 0) continue;
+      if (bot.health <= 0) continue;
+      const grenades = g.utility.botInventories.get(index);
+      if (grenades) this.pickupGrenade(grenades, bot.group.position, index);
+      if (bot.target !== null || bot.reloadTime > 0) continue;
       this.botEye.copy(bot.group.position).y += 0.6;
       const drop = this.drops.find(
         (d) =>

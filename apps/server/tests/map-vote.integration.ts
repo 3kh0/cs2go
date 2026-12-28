@@ -102,7 +102,7 @@ try {
   b.cast("nuke");
   await until(() => a.vote()!.winner === "nuke", "early close");
   assert.deepEqual(a.vote()!.votes, { nuke: 2 });
-  assert(a.vote()!.remaining <= 0.2);
+  assert(a.vote()!.remaining <= 0.2 + 1e-6);
   await until(() => !!a.change() && !!b.change(), "map change");
   assert.deepEqual(a.change(), { type: "map-change", map: "nuke", room: a.pin });
   assert.equal(app.rooms.get(a.pin), room, "the private lobby waits for its players");

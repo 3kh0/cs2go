@@ -644,7 +644,7 @@ test("supplied weapon audio decodes, plays, and follows reload and AWP timing", 
     };
   });
   expect(result.decoded).toBe(true);
-  expect(result.clips).toBe(211); // Current native firearm/action bank, including suppressor and zoom cues.
+  expect(result.clips).toBe(217); // Current native firearm/action bank, including suppressor, zoom and Zeus cues.
   expect(result.shots).toEqual(["ak47-1", "m4a1-1-single", "usp1", "awp1"]);
   expect(result.voices).toBeGreaterThanOrEqual(4);
   expect(result.scope).toBe("zoom");
