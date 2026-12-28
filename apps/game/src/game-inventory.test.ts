@@ -27,6 +27,7 @@ function inventory() {
   const value = Object.assign(Object.create(GameInventory.prototype), {
     game,
     drops: [],
+    grenadeDrops: [],
     instances: new Map(),
     receipts: new Map(),
     equipmentReceipts: [],
@@ -145,6 +146,51 @@ test("the last knife clicked in the loadout is equipped", async () => {
   const items = (value as any).candidates() as { id: string; wear: () => Promise<void> }[];
   await Promise.all(["6", "5"].map((id) => items.find((item) => item.id === id)!.wear()));
   expect(equippedKnives.ct).toBe(5);
+  expect(setSkin.mock.calls.map(([, , , teams]) => teams)).toEqual([["ct"], ["ct"]]);
   setSkin.mockRestore();
   vi.unstubAllGlobals();
+});
+
+test("a dropped grenade is tossed away and comes back only when it fits", () => {
+  const { value, game } = inventory();
+  const smoke = { he: 0, flash: 0, smoke: 0, molotov: 0, incendiary: 0, decoy: 0 };
+  Object.assign(game, {
+    scene: new T.Scene(),
+    yaw: 0,
+    pitch: 0,
+    eye: 1.6,
+    velocity: { x: 0, z: 0 },
+    utility: { inventory: smoke },
+  });
+  value.dropGrenade("smoke");
+  const [drop] = value.grenadeDrops;
+  expect(drop).toMatchObject({ kind: "smoke", tossed: true });
+  expect(drop.velocity.z).toBeLessThan(-4);
+  expect(game).toHaveProperty("scene.children.length", 1);
+  Object.assign(drop, { sleeping: true, age: 1 });
+  drop.mesh.position.set(0, 0.06, 0);
+  value.update(0.2);
+  expect(smoke.smoke).toBe(0);
+  drop.age = 2;
+  smoke.smoke = 1;
+  value.update(0.2);
+  expect(value.grenadeDrops).toHaveLength(1);
+  smoke.smoke = 0;
+  value.update(0.2);
+  expect([smoke.smoke, value.grenadeDrops.length]).toEqual([1, 0]);
+  expect(game).toHaveProperty("scene.children.length", 0);
+});
+
+test("the player's knife has the finish of the team it is played on", async () => {
+  const skins = await import("./skins");
+  const { value, game } = inventory();
+  skins.teamSkins["ct:6"] = { id: "doppler", wear: 0.1, seed: 1 };
+  skins.teamSkins["t:6"] = { id: "fade", wear: 0.1, seed: 1 };
+  Object.assign(game, { team: "ct" });
+  expect(value.playerWeapon(6).skin.id).toBe("doppler");
+  Object.assign(game, { team: "t" });
+  value.reset();
+  expect(value.playerWeapon(6).skin.id).toBe("fade");
+  delete skins.teamSkins["ct:6"];
+  delete skins.teamSkins["t:6"];
 });

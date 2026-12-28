@@ -13,6 +13,7 @@ import {
   type Team,
   type Vec3,
   type PlayerConfiguration,
+  type GrenadeKind,
 } from "@cs2go/protocol";
 import { roundFact } from "./round-facts";
 import nativeStrings from "./data/round-strings.json";
@@ -40,8 +41,8 @@ import {
   type UtilityMemory,
 } from "./match-utility";
 import { createReceipts, equipmentState, publishReceipts, refund, type Receipts } from "./receipts";
-import { emptyGrenades } from "./utility";
-import { advanceDroppedWeapon, canPickupDroppedWeapon, dropRelease } from "./dropped-weapon";
+import { canCarryGrenade, emptyGrenades } from "./utility";
+import { advanceDroppedWeapon, canPickupDroppedWeapon, dropToss } from "./dropped-weapon";
 import { applyLandingInaccuracy } from "./accuracy";
 import { readLoadouts } from "./loadouts";
 import { WorldBallPhysics } from "./world-ball";
@@ -169,6 +170,7 @@ export function createMatch(mode: MatchMode, map: DustMap): Match {
       projectiles: [],
       effects: [],
       drops: [],
+      grenadeDrops: [],
       mode,
       phase: "waiting",
       round: 1,
@@ -255,7 +257,7 @@ export function createPlayer(id: string, name: string, team: Team): PlayerState 
   };
 }
 function freshAppearance(match: Match, player: PlayerState, weapon: number) {
-  const skin = match.configurations.get(player.id)?.skins[weapon] ?? {
+  const skin = match.configurations.get(player.id)?.skins[player.team][weapon] ?? {
     id: "",
     wear: 0.01,
     seed: 1,
@@ -571,6 +573,7 @@ export function startRound(match: Match) {
   match.firstKill = undefined;
   match.stats.startRound();
   match.state.drops = [];
+  match.state.grenadeDrops = [];
   match.state.projectiles = [];
   match.state.effects = [];
   const state = match.state,
@@ -798,6 +801,61 @@ export function rayBox(origin: Vec3, direction: Vec3, min: Vec3, max: Vec3): num
   }
   return near;
 }
+function tossFrom(match: Match, player: PlayerState) {
+  const { collision } = match.map;
+  return dropToss(
+    player,
+    player.eye,
+    player.yaw,
+    new T.Vector3(
+      -Math.sin(player.yaw) * Math.cos(player.pitch),
+      -Math.sin(player.pitch),
+      -Math.cos(player.yaw) * Math.cos(player.pitch),
+    ),
+    { x: player.vx, z: player.vz },
+    (from, to) => collision.visible(from, to),
+    collision,
+  );
+}
+function dropGrenade(match: Match, player: PlayerState, kind: GrenadeKind) {
+  const memory = match.utility.get(player.id)!;
+  if (!player.grenades[kind] || memory.cooldown > 0 || match.state.mode === "deathmatch") return;
+  const { position, velocity } = tossFrom(match, player);
+  player.grenades[kind]--;
+  memory.receipts[kind] = Math.max(0, memory.receipts[kind] - 1);
+  memory.held = 0;
+  memory.cooldown = 0.7;
+  player.cooldown = Math.max(player.cooldown, memory.cooldown);
+  match.state.grenadeDrops.push({
+    id: match.nextDrop++,
+    kind,
+    owner: player.id,
+    x: position.x,
+    y: position.y,
+    z: position.z,
+    vx: velocity.x,
+    vy: velocity.y,
+    vz: velocity.z,
+    rx: 0,
+    rz: 0,
+    sleeping: false,
+    tossed: true,
+    yaw: player.yaw,
+    age: 0,
+  });
+  if (match.state.grenadeDrops.length > 64) match.state.grenadeDrops.shift();
+}
+function pickupGrenade(match: Match, player: PlayerState) {
+  const { grenadeDrops } = match.state;
+  const index = grenadeDrops.findIndex(
+    (drop) =>
+      canCarryGrenade(player.grenades, drop.kind, match.state.mode === "competitive") &&
+      canPickupDroppedWeapon(drop, drop.age, drop.owner === player.id, player, (from, to) =>
+        match.map.collision.visible(from, to),
+      ),
+  );
+  if (index >= 0) player.grenades[grenadeDrops.splice(index, 1)[0].kind]++;
+}
 function spawnWeaponDrop(
   match: Match,
   player: PlayerState,
@@ -808,30 +866,12 @@ function spawnWeaponDrop(
   toss = false,
   buyDrop = false,
 ) {
-  const position = new T.Vector3(player.x, player.y + 0.7, player.z);
-  const velocity = new T.Vector3(-Math.sin(player.yaw) * 2.5, 1, -Math.cos(player.yaw) * 2.5);
-  if (toss) {
-    const forward = new T.Vector3(
-      -Math.sin(player.yaw) * Math.cos(player.pitch),
-      -Math.sin(player.pitch),
-      -Math.cos(player.yaw) * Math.cos(player.pitch),
-    );
-    const { collision } = match.map;
-    position.copy(
-      dropRelease(
-        player,
-        player.eye,
-        player.yaw,
-        forward,
-        (from, to) => collision.visible(from, to),
-        collision,
-      ),
-    );
-    velocity.copy(forward).multiplyScalar(5);
-    velocity.x += player.vx * 0.5;
-    velocity.z += player.vz * 0.5;
-    velocity.y += 1.4;
-  }
+  const { position, velocity } = toss
+    ? tossFrom(match, player)
+    : {
+        position: new T.Vector3(player.x, player.y + 0.7, player.z),
+        velocity: new T.Vector3(-Math.sin(player.yaw) * 2.5, 1, -Math.cos(player.yaw) * 2.5),
+      };
   const id = match.nextDrop++;
   match.state.drops.push({
     id,
@@ -1090,7 +1130,7 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     if (state.phase !== "waiting") return events;
   }
   if (state.phase === "finished") return events;
-  for (const drop of state.drops) {
+  for (const drop of [...state.drops, ...state.grenadeDrops]) {
     if (drop.sleeping || drop.age > 5) {
       drop.age += STEP;
       continue;
@@ -1166,6 +1206,8 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     rechargeZeus(player, STEP);
     if (input.drop && !input.utility && !match.utility.get(player.id)!.cooldown)
       dropWeapon(match, player, true);
+    if (input.dropGrenade) dropGrenade(match, player, input.dropGrenade);
+    pickupGrenade(match, player);
     const objectiveUse =
       (state.bomb.carrier === player.id &&
         mapTriggers(match.map).bombSites.contains(player, {

@@ -153,7 +153,7 @@ test("inventory shows full-color defaults and knife finishes paint held and prev
         });
         return expected.every((name) => names.has(name));
       }
-      const instance = instances.createWeaponInstance(id, "player", true);
+      const instance = instances.createWeaponInstance(id, "player", "ct");
       const world = weapons.createWorldGun(id, true, instance);
       const result = { id, item, skin: skin.id, held: painted(g.gun), world: painted(world) };
       weapons.disposeWorldGun(world);

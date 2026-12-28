@@ -83,9 +83,9 @@ test("skin catalog customizes wear and seed, persists, and restores default", as
   ).toBe(true);
   await getAndEquip(page, 0, "7_44");
   await expect(page.locator("#weapon-inspect-options [data-equip-team]:visible")).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0])).toEqual(
-    { id: "7_44", wear: 0.012345, seed: 661 },
-  );
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-team-skins-v1")!)["t:0"]),
+  ).toEqual({ id: "7_44", wear: 0.012345, seed: 661 });
   await page.screenshot({ path: "artifacts/skin-catalog.png" });
   await page.reload();
   await page.waitForFunction(() => window.__game?.assetsReady);
@@ -122,9 +122,9 @@ test("skin catalog customizes wear and seed, persists, and restores default", as
   await page.locator("#skins-button").click();
   await chooseFinish(page, 0, "");
   await equipItem(page);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0].id)).toBe(
-    "",
-  );
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-team-skins-v1")!)["t:0"].id),
+  ).toBe("");
   await closeInventory(page);
   await page.locator("#resume").click();
   await page.waitForFunction(() => window.__game.locked);
@@ -311,11 +311,11 @@ test("knife finishes persist independently, animate, and restore their defaults"
     await expect(page.locator("#skin-float")).toHaveValue("0.123456");
     await expect(page.locator("#skin-seed")).toHaveValue(String(400 + index));
     expect(
-      await page.evaluate(
-        (index) => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[index].id,
-        index,
-      ),
-    ).toBe(`${item}_44`);
+      await page.evaluate((index) => {
+        const saved = JSON.parse(localStorage.getItem("cs2go-team-skins-v1")!);
+        return ["ct", "t"].map((team) => saved[`${team}:${index}`].id);
+      }, index),
+    ).toEqual([`${item}_44`, `${item}_44`]);
     await chooseFinish(page, index, "");
     await equipItem(page);
     await acquireCurrentFinish(page, index);
@@ -367,7 +367,7 @@ test("skin edits reuse inputs and failed loads remain retryable", async ({ page 
   await apply(0.2);
   expect(requests).toEqual([]);
   expect(
-    await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0].wear),
+    await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-team-skins-v1")!)["t:0"].wear),
   ).toBe(0.2);
 });
 
@@ -431,10 +431,10 @@ test("new gun finishes persist independently and paint both model variants", asy
       await expect(page.locator("#skin-float")).toHaveValue(String(skin.weapon / 100));
       await expect(page.locator("#skin-seed")).toHaveValue(String(610 + skin.weapon));
       expect(
-        await page.evaluate(
-          (weapon) => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[weapon],
-          skin.weapon,
-        ),
+        await page.evaluate((weapon) => {
+          const saved = JSON.parse(localStorage.getItem("cs2go-team-skins-v1")!);
+          return saved[`ct:${weapon}`] ?? saved[`t:${weapon}`];
+        }, skin.weapon),
       ).toEqual({ id: skin.id, wear: skin.weapon / 100, seed: 610 + skin.weapon });
     } else {
       await chooseFinish(page, skin.weapon, skin.id, true);
@@ -500,10 +500,10 @@ test("new gun finishes persist independently and paint both model variants", asy
         }),
       ).toEqual({ painted: false, legacy: false, hd: true });
       expect(
-        await page.evaluate(
-          (weapon) => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[weapon].id,
-          skin.weapon,
-        ),
+        await page.evaluate((weapon) => {
+          const saved = JSON.parse(localStorage.getItem("cs2go-team-skins-v1")!);
+          return (saved[`ct:${weapon}`] ?? saved[`t:${weapon}`]).id;
+        }, skin.weapon),
       ).toBe("");
       await closeInventory(page);
       await page.locator("#resume").click();

@@ -41,6 +41,11 @@ function body(name: string) {
   root.add(new T.Mesh(new T.BoxGeometry(), material));
   return { root, material };
 }
+async function show(root: T.Group) {
+  const { bindWeaponInstance } = await import("./skins");
+  const { createWeaponInstance } = await import("./weapon-instance");
+  bindWeaponInstance(root, createWeaponInstance(0, "player", "ct"));
+}
 function delayedBody() {
   let resolve!: (root: T.Group) => void;
   const promise = new Promise<T.Group>((done) => (resolve = done));
@@ -60,14 +65,15 @@ test("rebinding identical effective skin maps avoids material invalidation while
   expect(hd.material.version).toBe(initialVersion);
 
   await skins.setSkin(0, choice);
+  await show(root);
   const paintedMap = hd.material.map,
     paintedVersion = hd.material.version;
   expect(paintedMap).not.toBe(nativeMap);
   expect(hd.material.normalMap).toBe(nativeNormal);
   expect(paintedVersion).toBe(initialVersion + 1);
   const visualVersion = root.userData.skinVisualVersion;
-  skins.bindWeaponInstance(root, createWeaponInstance(0, "player:1", true));
-  skins.bindWeaponInstance(root, createWeaponInstance(0, "player:2", true));
+  skins.bindWeaponInstance(root, createWeaponInstance(0, "player:1", "ct"));
+  skins.bindWeaponInstance(root, createWeaponInstance(0, "player:2", "ct"));
   expect(hd.material.map).toBe(paintedMap);
   expect(hd.material.normalMap).toBe(nativeNormal);
   expect(hd.material.version).toBe(paintedVersion);
@@ -106,6 +112,7 @@ test("restores a saved HD finish lazily, retains imported UVs, and restores nati
   const native = hd.material.map!;
   root.add(legacy.root);
   skins.registerSkinModel(root, 0, () => load.promise);
+  await show(root);
   expect(legacy.root.visible).toBe(true);
   expect(root.getObjectByName("skin-hd")).toBeUndefined();
   load.resolve(hd.root);
@@ -120,6 +127,7 @@ test("restores a saved HD finish lazily, retains imported UVs, and restores nati
   let disposed = 0;
   hd.material.map!.addEventListener("dispose", () => disposed++);
   await skins.setSkin(0, { ...choice, id: "" });
+  await show(root);
   expect(legacy.root.visible).toBe(true);
   expect(hd.root.visible).toBe(false);
   expect(hd.material.map).toBe(native);
@@ -137,15 +145,18 @@ test("a default selection supersedes a delayed HD selection without a late visib
     started = true;
     return load.promise;
   });
+  await show(root);
   const pending = skins.setSkin(0, choice);
   await vi.waitFor(() => expect(started).toBe(true));
   await skins.setSkin(0, { ...choice, id: "" });
   load.resolve(hd.root);
   await pending;
+  await show(root);
   expect(legacy.root.visible).toBe(true);
   expect(hd.root.visible).toBe(false);
-  expect(skins.skinChoices[0].id).toBe("");
+  expect(skins.skinChoice(0, "ct").id).toBe("");
   await skins.setSkin(0, choice);
+  await show(root);
   expect(hd.root.visible).toBe(true);
 });
 test("HD load failure preserves the previous body and selection, then retries", async () => {
@@ -162,12 +173,14 @@ test("HD load failure preserves the previous body and selection, then retries", 
     }
     return hd.root;
   });
+  await show(root);
   await expect(skins.setSkin(0, choice)).rejects.toThrow("offline");
   expect(legacy.root.visible).toBe(true);
-  expect(skins.skinChoices[0].id).toBe("");
+  expect(skins.skinChoice(0, "ct").id).toBe("");
   await skins.setSkin(0, choice);
+  await show(root);
   expect(hd.root.visible).toBe(true);
-  expect(skins.skinChoices[0]).toEqual(choice);
+  expect(skins.skinChoice(0, "ct")).toEqual(choice);
 });
 test.each([false, true])(
   "unregistering an HD load respects shared geometry (%s)",
@@ -189,6 +202,7 @@ test.each([false, true])(
       started = true;
       return load.promise;
     });
+    await show(root);
     const pending = skins.setSkin(0, choice);
     await vi.waitFor(() => expect(started).toBe(true));
     skins.unregisterSkinModel(root);
@@ -207,8 +221,9 @@ test("a created weapon keeps its finish when the owner's loadout changes and rel
     hd = body("skin-hd");
   root.add(legacy.root);
   skins.registerSkinModel(root, 0, async () => hd.root);
+  await show(root);
   await skins.setSkin(0, choice);
-  const instance = createWeaponInstance(0, "player", true);
+  const instance = createWeaponInstance(0, "player", "ct");
   skins.bindWeaponInstance(root, instance);
   const paint = hd.material.map!;
   let disposed = 0;
@@ -252,13 +267,13 @@ test("a captured HD weapon survives a loadout change while its body is still loa
     load = delayedBody();
   root.add(legacy.root);
   skins.registerSkinModel(root, 0, () => load.promise);
-  const instance = createWeaponInstance(0, "player", true);
+  const instance = createWeaponInstance(0, "player", "ct");
   skins.bindWeaponInstance(root, instance);
   await skins.setSkin(0, { id: "", wear: 0.01, seed: 1 });
   load.resolve(hd.root);
   await vi.waitFor(() => expect((hd.material.map as T.DataTexture)?.isDataTexture).toBe(true));
   expect(hd.root.visible).toBe(true);
-  expect(skins.skinChoices[0].id).toBe("");
+  expect(skins.skinChoice(0, "ct").id).toBe("");
   expect(instance.skin).toEqual(choice);
 });
 
@@ -273,9 +288,124 @@ test("native firearms restore the finished HD default after clearing a paint", a
   expect(hd.root.visible).toBe(true);
   expect(legacy.root.visible).toBe(false);
   await skins.setSkin(0, choice);
+  await show(root);
   expect(hd.material.map).not.toBe(native);
   await skins.setSkin(0, { ...choice, id: "" });
+  await show(root);
   expect(hd.material.map).toBe(native);
   expect(hd.root.visible).toBe(true);
   expect(legacy.root.visible).toBe(false);
+});
+
+const karambit = 6;
+const [doppler, fade] = ["doppler", "fade"].map((id) => ({ id, wear: 0.1, seed: 1 }));
+function knifeAssets() {
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url === "/skins/catalog.json")
+      return Response.json([doppler, fade].map(({ id }) => ({ id, weapon: karambit, body: "hd" })));
+    return Response.json({});
+  });
+}
+const saved = () => JSON.parse(storage.get("cs2go-team-skins-v1") ?? "{}") as unknown;
+
+test("two finishes of one knife are on screen at once, and a replaced one is disposed", async () => {
+  knifeAssets();
+  const skins = await import("./skins");
+  const { createWeaponInstance } = await import("./weapon-instance");
+  const [ct, t] = ["ct", "t"].map(() => {
+    const root = new T.Group();
+    const hd = body("skin-hd");
+    root.add(hd.root);
+    skins.registerSkinModel(root, karambit, undefined, true);
+    return { root, hd };
+  });
+  const native = ct.hd.material.map;
+  await skins.setSkin(karambit, doppler, true, ["ct"]);
+  await skins.setSkin(karambit, fade, true, ["t"]);
+  expect(saved()).toEqual({ "ct:6": doppler, "t:6": fade });
+  expect(ct.hd.material.map).toBe(native);
+  skins.bindWeaponInstance(ct.root, createWeaponInstance(karambit, "player", "ct"));
+  skins.bindWeaponInstance(t.root, createWeaponInstance(karambit, "player", "t"));
+  const [first, second] = [ct.hd.material.map!, t.hd.material.map!];
+  expect(first).not.toBe(native);
+  expect(second).not.toBe(first);
+  const disposed: string[] = [];
+  first.addEventListener("dispose", () => disposed.push("ct"));
+  second.addEventListener("dispose", () => disposed.push("t"));
+
+  // put away and drawn again without a new bake
+  skins.bindWeaponInstance(ct.root, null);
+  skins.bindWeaponInstance(ct.root, createWeaponInstance(karambit, "player", "ct"));
+  expect(ct.hd.material.map).toBe(first);
+  await skins.setSkin(karambit, { ...doppler, id: "" }, true, ["ct"]);
+  expect(disposed).toEqual([]);
+  skins.bindWeaponInstance(ct.root, createWeaponInstance(karambit, "player", "ct"));
+  expect(ct.hd.material.map).toBe(native);
+  expect(disposed).toEqual(["ct"]);
+  expect(t.hd.material.map).toBe(second);
+  skins.unregisterSkinModel(t.root);
+  expect(disposed).toEqual(["ct"]);
+  await skins.setSkin(karambit, { ...fade, id: "" }, true, ["t"]);
+  expect(disposed).toEqual(["ct", "t"]);
+});
+
+test("both teams keep the knife finish they shared until one of them changes it", async () => {
+  knifeAssets();
+  storage.set("cs2go-skins-v1", JSON.stringify({ [karambit]: doppler }));
+  let skins = await import("./skins");
+  expect(skins.skinChoice(karambit, "ct")).toEqual(doppler);
+  expect(skins.skinChoice(karambit, "t")).toEqual(doppler);
+  await skins.setSkin(karambit, fade, true, ["t"]);
+  vi.resetModules();
+  skins = await import("./skins");
+  expect(skins.skinChoice(karambit, "ct")).toEqual(doppler);
+  expect(skins.skinChoice(karambit, "t")).toEqual(fade);
+  for (const broken of [
+    "{",
+    "null",
+    "[]",
+    '{"ct:6":5,"t:6":{"id":7,"wear":"x"},"ct:99":{"id":"a"}}',
+  ]) {
+    storage.set("cs2go-team-skins-v1", broken);
+    for (const choice of Object.values(skins.savedTeamSkins()))
+      expect(choice).toEqual({ id: "", wear: 0.01, seed: 1 });
+  }
+  vi.stubGlobal("localStorage", {
+    getItem() {
+      throw new Error("blocked");
+    },
+  });
+  expect(skins.savedTeamSkins()).toEqual({});
+});
+
+test("a pick for one team does not cancel the other team's that is still loading", async () => {
+  knifeAssets();
+  const skins = await import("./skins");
+  await Promise.all([skins.setSkin(karambit, doppler), skins.setSkin(karambit, fade, true, ["t"])]);
+  expect(saved()).toEqual({ "ct:6": doppler, "t:6": fade });
+});
+
+test("a gun has its own finish on each team and starts from the one both shared", async () => {
+  const [deagle, lightRail, tilted] = [8, "light-rail", "tilted"];
+  storage.set("cs2go-skins-v1", JSON.stringify({ [deagle]: { ...choice, id: lightRail } }));
+  vi.stubGlobal("fetch", async (url: string) =>
+    Response.json(
+      url === "/skins/catalog.json"
+        ? [lightRail, tilted].map((id) => ({ id, weapon: deagle, body: "hd" }))
+        : {},
+    ),
+  );
+  const skins = await import("./skins");
+  const worn = ({ skinChoice }: typeof skins) =>
+    (["ct", "t"] as const).map((team) => skinChoice(deagle, team).id);
+  expect(worn(skins)).toEqual([lightRail, lightRail]);
+  await skins.setSkin(deagle, { ...choice, id: tilted }, true, ["t"]);
+  vi.resetModules();
+  expect(worn(await import("./skins"))).toEqual([lightRail, tilted]);
+});
+
+test("a gun only one team can equip keeps its finish in the other team's hands", async () => {
+  const skins = await import("./skins");
+  await skins.setSkin(0, choice, true, ["t"]);
+  expect(skins.skinChoice(0, "ct")).toEqual(choice);
 });

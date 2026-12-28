@@ -6,6 +6,7 @@ import { hideDeathcam } from "./deathcam";
 import { equippedKnives } from "./equipped-knives";
 import { weaponPrice } from "./economy";
 import * as T from "three";
+import { createDroppedGrenade, disposeGrenadeModel } from "./grenade-models";
 import {
   neutralInput,
   wireName,
@@ -22,7 +23,7 @@ import type { Game } from "./game";
 import { weapons, movement, isKnife, ZEUS } from "./physics";
 import { showScopeOverlay } from "./scope-overlay";
 import { createWeaponInstance } from "./weapon-instance";
-import { bindWeaponInstance, skinChoices } from "./skins";
+import { bindWeaponInstance, skinChoice } from "./skins";
 import { gloveChoices } from "./gloves";
 import { advanceAimPunch, RECOIL_VIEW_SCALE } from "./recoil";
 import { advanceWeaponAccuracy } from "./accuracy";
@@ -58,6 +59,7 @@ export class MultiplayerMatch {
   private buyQueue: { index: number; drop: boolean }[] = [];
   applying = false;
   private drops = new Map<number, T.Group>();
+  private grenadeDrops = new Map<number, T.Group>();
   private peers = new Map<string, Bot>();
   private peerAgents = new Map<string, string>();
   private peerSpawns = new Map<string, number>();
@@ -199,10 +201,20 @@ export class MultiplayerMatch {
       avatar: playerProfile()?.publicAvatar ?? null,
     };
   }
+  private skinConfiguration(team: "ct" | "t") {
+    return Object.fromEntries(
+      weapons.flatMap((_, index) => {
+        const skin = skinChoice(index, team);
+        return skin.id && (!isKnife(index) || equippedKnives[team] === index)
+          ? [[index, { ...skin }]]
+          : [];
+      }),
+    );
+  }
   private configuration() {
     return {
       profile: this.profileConfiguration(),
-      skins: Object.fromEntries(skinChoices.map((skin, index) => [index, { ...skin }])),
+      skins: { ct: this.skinConfiguration("ct"), t: this.skinConfiguration("t") },
       agents: { ct: selectedAgentId("ct"), t: selectedAgentId("t") },
       gloves: { ct: { ...gloveChoices.ct }, t: { ...gloveChoices.t } },
       loadouts: this.game.groundInventory.loadouts,
@@ -234,6 +246,8 @@ export class MultiplayerMatch {
     this.reloadSounds.clear();
     for (const mesh of this.drops.values()) disposeWorldGun(mesh);
     this.drops.clear();
+    for (const mesh of this.grenadeDrops.values()) disposeGrenadeModel(mesh);
+    this.grenadeDrops.clear();
   }
   buy(index: number, drop = false) {
     if (
@@ -806,6 +820,22 @@ export class MultiplayerMatch {
       }
       mesh.position.set(drop.x, drop.y, drop.z);
       mesh.rotation.set(drop.rx, drop.yaw, drop.rz + Math.PI / 2);
+    }
+    const grenadeIds = new Set(state.grenadeDrops.map((drop) => drop.id));
+    for (const [id, mesh] of this.grenadeDrops)
+      if (!grenadeIds.has(id)) {
+        disposeGrenadeModel(mesh);
+        this.grenadeDrops.delete(id);
+      }
+    for (const drop of state.grenadeDrops) {
+      let mesh = this.grenadeDrops.get(drop.id);
+      if (!mesh) {
+        mesh = createDroppedGrenade(drop.kind);
+        this.grenadeDrops.set(drop.id, mesh);
+        g.scene.add(mesh);
+      }
+      mesh.position.set(drop.x, drop.y, drop.z);
+      mesh.rotation.set(drop.rx, drop.yaw, drop.rz);
     }
     g.groundInventory.drops = state.drops.flatMap((drop) => {
       const mesh = this.drops.get(drop.id);

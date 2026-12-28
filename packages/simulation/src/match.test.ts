@@ -13,6 +13,7 @@ import {
   STEP,
   stepMatch,
   switchTeam,
+  newAppearance,
   startRound,
 } from "./match";
 import { movePlayer } from "./movement";
@@ -372,7 +373,7 @@ test("equipped knives stay independent across multiplayer team switches", () => 
   const player = createPlayer("p", "Player", "ct");
   joinMatch(match, player);
   configurePlayer(match, player, {
-    skins: {},
+    skins: { ct: {}, t: {} },
     agents: { ct: "default-ct", t: "default-t" },
     loadouts: { ct: [], t: [] },
     knives: { ct: 4, t: 38 },
@@ -382,6 +383,39 @@ test("equipped knives stay independent across multiplayer team switches", () => 
   expect(player.knife).toBe(38);
   expect(switchTeam(match, player, "ct")).toBeNull();
   expect(player.knife).toBe(4);
+});
+
+test("each team's finish of the same weapon follows joining, buying, switching and halftime", () => {
+  const match = createMatch("competitive", testMap());
+  const player = createPlayer("p", "Player", "ct");
+  joinMatch(match, player);
+  const finish = (id: string) => ({ id, wear: 0.1, seed: 1 });
+  const configure = (ct: string, t: string) =>
+    configurePlayer(match, player, {
+      skins: {
+        ct: { 3: finish("asiimov"), 6: finish(ct) },
+        t: { 3: finish("fade"), 6: finish(t) },
+      },
+      agents: { ct: "default-ct", t: "default-t" },
+      loadouts: { ct: [], t: [] },
+      knives: { ct: 6, t: 6 },
+    });
+  const worn = () => player.appearances[player.knife]!.skin.id;
+  configure("doppler", "");
+  expect([player.knife, worn()]).toEqual([6, "doppler"]);
+  configure("fade", "");
+  expect(worn()).toBe("doppler");
+  stepMatch(match, new Map([["p", { ...neutralInput(), buy: 6 }]]));
+  expect(worn()).toBe("fade");
+  expect(switchTeam(match, player, "t")).toBeNull();
+  expect([player.knife, worn()]).toEqual([6, ""]);
+  joinMatch(match, createPlayer("q", "Other", "ct"));
+  match.state.round = 13;
+  startRound(match);
+  expect([player.team, worn()]).toEqual(["ct", "fade"]);
+  expect(newAppearance(match, player, 3).skin.id).toBe("asiimov");
+  expect(switchTeam(match, player, "t")).toBeNull();
+  expect(newAppearance(match, player, 3).skin.id).toBe("fade");
 });
 
 const press = (id: string, input: Partial<Input>) =>
@@ -629,4 +663,40 @@ test("a gun bought for a teammate only carries a silencer it has", () => {
     [3, false],
     [1, true],
   ]);
+});
+
+test("a dropped grenade lands, can be picked up within the carry limits and cannot be refunded", () => {
+  const { match, ct, t } = fixture("competitive");
+  live(match);
+  ct.grenades.flash = 2;
+  match.utility.get(ct.id)!.receipts.flash = 2;
+  const drop = press(ct.id, { dropGrenade: "flash" });
+  stepMatch(match, drop);
+  stepMatch(match, drop);
+  expect(ct.grenades.flash).toBe(1);
+  expect(match.utility.get(ct.id)!.receipts.flash).toBe(1);
+  expect(match.state.grenadeDrops).toMatchObject([{ kind: "flash", owner: ct.id }]);
+  advance(match, 1.6);
+  const [landed] = match.state.grenadeDrops;
+  expect([landed.sleeping, landed.y]).toEqual([true, expect.closeTo(0.06, 2)]);
+  const { x, y, z } = landed;
+  Object.assign(t, { x, y, z });
+  t.grenades.flash = 2;
+  advance(match, 0.1);
+  expect(match.state.grenadeDrops).toHaveLength(1);
+  t.grenades.flash = 1;
+  advance(match, 0.1);
+  expect([t.grenades.flash, match.state.grenadeDrops.length]).toEqual([2, 0]);
+  expect(match.utility.get(t.id)!.receipts.flash).toBe(0);
+});
+test("dropped grenades clear with the round, and one that is not carried cannot be dropped", () => {
+  const { match, ct } = fixture();
+  live(match);
+  stepMatch(match, press(ct.id, { dropGrenade: "he" }));
+  expect(match.state.grenadeDrops).toHaveLength(0);
+  ct.grenades.he = 1;
+  stepMatch(match, press(ct.id, { dropGrenade: "he" }));
+  expect([ct.grenades.he, match.state.grenadeDrops.length]).toEqual([0, 1]);
+  startRound(match);
+  expect(match.state.grenadeDrops).toHaveLength(0);
 });

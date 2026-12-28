@@ -107,7 +107,7 @@ document.addEventListener(
       event.stopPropagation();
       return;
     }
-    lookup?.abort();
+    cancelLookup();
     game.groundInventory.closeLoadout();
     for (const id of ["skin-menu", "news-menu", "settings", "home-panel"])
       document.getElementById(id)?.classList.add("hidden");
@@ -145,6 +145,30 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(".match-maps [
   };
 let session: "single" | "multi" = "single";
 let lookup: AbortController | undefined;
+let waiting: (() => void) | undefined;
+function cancelLookup() {
+  lookup?.abort();
+  if (!waiting) return;
+  waiting = undefined;
+  el("match-status").textContent = "";
+}
+/** Online actions chosen while the game still loads start once it is ready; the last one wins. */
+async function whenReady(start: () => void) {
+  if (!game.assetsReady) {
+    waiting = start;
+    el("match-status").textContent = "Preparing the game. This will continue when it is ready.";
+    let status = "";
+    try {
+      await game.waitForAssets();
+    } catch {
+      status = "The game could not load. Refresh the page to retry.";
+    }
+    if (waiting !== start) return;
+    waiting = undefined;
+    el("match-status").textContent = status;
+  }
+  if (!game.matchLoading && !el("play").hasAttribute("disabled")) start();
+}
 async function askServer(endpoint: string, path: string, message: string) {
   const buttons = ["play", "match-create"].map((id) => el(id) as HTMLButtonElement);
   const { signal } = (lookup = new AbortController());
@@ -190,21 +214,22 @@ room.value = validRoom(invitation.get("room")) ? invitation.get("room")! : "";
 let creating = false;
 const visibility = el("match-visibility") as HTMLSelectElement;
 const lobbyBrowser = setupPublicLobbies(servers, (pin) => {
-  if (game.matchLoading || el("play").hasAttribute("disabled")) return;
-  room.value = pin;
-  el("play").click();
+  void whenReady(() => {
+    room.value = pin;
+    el("play").click();
+  });
 });
 server.addEventListener("change", () => {
-  lookup?.abort();
+  cancelLookup();
   if (session === "multi" && server.value !== "custom") void lobbyBrowser.refresh();
 });
 room.oninput = () => {
-  lookup?.abort();
+  cancelLookup();
   el("match-status").textContent = "";
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-session]"))
   button.onclick = () => {
-    lookup?.abort();
+    cancelLookup();
     session = button.dataset.session as typeof session;
     el("menu").dataset.session = session;
     el("multiplayer-options").hidden = session !== "multi";
@@ -231,13 +256,14 @@ el("match-join").onclick = () => {
   room.select();
 };
 room.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && session === "multi") el("play").click();
+  if (event.key === "Enter" && session === "multi") void whenReady(() => el("play").click());
 });
 el("match-create").onclick = () => {
-  if (el("play").hasAttribute("disabled") || game.matchLoading) return;
-  creating = true;
-  el("match-status").textContent = "";
-  void prepareMatchSelection();
+  void whenReady(() => {
+    creating = true;
+    el("match-status").textContent = "";
+    void prepareMatchSelection();
+  });
 };
 el("play").onclick = async () => {
   if (game.matchLoading) return;

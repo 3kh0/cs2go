@@ -75,7 +75,7 @@ test("all 57 inventory weapons zoom past screen edges without internal clipping 
   await page.goto("/");
   await expect(page.locator("#play")).toBeEnabled({ timeout: 120_000 });
   await page.locator("#skins-button").click();
-  const storedBefore = await page.evaluate(() => localStorage.getItem("cs2go-skins-v1"));
+  const storedBefore = await page.evaluate(() => localStorage.getItem("cs2go-team-skins-v1"));
   for (let weapon = 0; weapon < 57; weapon++) {
     await page.locator("#inventory-weapon").selectOption(String(weapon));
     await page.locator(`[data-item-weapon="${weapon}"][data-skin=""]`).click();
@@ -269,7 +269,7 @@ test("all 57 inventory weapons zoom past screen edges without internal clipping 
   await page.locator("#weapon-inspect-stage").hover();
   await expect(page.locator("#weapon-inspect-certificate")).toBeHidden();
   await page.locator("#close-item-details").click();
-  expect(await page.evaluate(() => localStorage.getItem("cs2go-skins-v1"))).toBe(storedBefore);
+  expect(await page.evaluate(() => localStorage.getItem("cs2go-team-skins-v1"))).toBe(storedBefore);
   const memory = () => page.evaluate(() => window.__game.renderer.info.memory.geometries);
   const baseline = await memory();
   for (let i = 0; i < 4; i++) {

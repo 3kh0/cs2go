@@ -16,7 +16,7 @@ import { GrenadeHandling } from "./grenade-handling";
 import { grenadeLaunch, grenadePhysics, advanceGrenade } from "./grenade-physics";
 import { GrenadeView } from "./grenade-view";
 import { botCanDefuse } from "./bot-tactics";
-import { createGrenadeModel, grenadeMotionDuration } from "./grenade-models";
+import { createGrenadeModel, disposeGrenadeModel, grenadeMotionDuration } from "./grenade-models";
 import { applyArmorDamage } from "./damage";
 import { setBuyProperty } from "./buy-menu";
 import {
@@ -383,6 +383,31 @@ export class GameUtility {
     this.game.setScope(0);
     this.game.updateUI();
   }
+  dropSelected() {
+    const g = this.game,
+      kind = this.selected;
+    if (
+      !kind ||
+      !this.inventory[kind] ||
+      this.cooldown > 0 ||
+      this.handling.phase !== "idle" ||
+      g.dead ||
+      g.planting ||
+      g.mode === "deathmatch"
+    )
+      return;
+    if (g.network) g.network.request.dropGrenade = kind;
+    else {
+      this.inventory[kind]--;
+      this.receipts[kind] = Math.max(0, this.receipts[kind] - 1);
+      g.groundInventory.dropGrenade(kind);
+    }
+    this.cancelThrow();
+    this.selected = null;
+    this.cooldown = 0.7;
+    g.firing = false;
+    g.updateUI();
+  }
   throwSelected(weak: boolean | number = false) {
     const g = this.game,
       kind = this.selected;
@@ -516,11 +541,8 @@ export class GameUtility {
     this.blind.delete("player");
   }
   removeProjectile(p: Projectile) {
-    this.game.scene.remove(p.mesh);
     if (p.mesh instanceof T.Mesh) (p.mesh.material as T.Material).dispose();
-    p.mesh.traverse((node) => {
-      if (node instanceof T.SkinnedMesh) node.skeleton.dispose();
-    });
+    disposeGrenadeModel(p.mesh);
   }
   removeEffect(e: Effect) {
     this.game.scene.remove(e.mesh);

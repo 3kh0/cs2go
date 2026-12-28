@@ -48,3 +48,60 @@ test("private matchmaking keeps native-style actions, map selection and accessib
   await expect(page.locator('[data-mode="practice"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("online actions chosen while the game loads continue when it is ready", async ({ page }) => {
+  test.setTimeout(120000);
+  const asked: string[] = [];
+  await page.route(/\/(lobbies|healthz)(\/\d+)?$/, (route) => {
+    asked.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto("/");
+  await expect(page.locator("#play")).toBeEnabled({ timeout: 100000 });
+  await expect(page.locator("#startup")).toHaveCount(0);
+  let finish = async () => {};
+  const load = async () => {
+    await page.evaluate(() => {
+      const game = window.__game;
+      const play = document.querySelector<HTMLButtonElement>("#play")!;
+      game.assetsReady = false;
+      play.disabled = true;
+      const ready = new Promise<void>((resolve) =>
+        document.addEventListener("test-assets-ready", () => resolve(), { once: true }),
+      );
+      game.waitForAssets = async () => {
+        await ready;
+        game.assetsReady = true;
+        play.disabled = false;
+      };
+    });
+    finish = () => page.evaluate(() => void document.dispatchEvent(new Event("test-assets-ready")));
+    asked.length = 0;
+  };
+  const status = page.locator("#match-status");
+  await page.locator("#home-play").click();
+  await page.locator('[data-session="multi"]').click();
+  await load();
+  await page.locator("#match-create").click();
+  await expect(status).toContainText("Preparing the game");
+  await finish();
+  await expect(status).toContainText("Server unavailable");
+  expect(asked).toEqual(["/healthz"]);
+
+  await load();
+  await page.locator("#match-create").click();
+  await page.locator("#match-room").fill("123456");
+  await expect(status).toHaveText("");
+  await page.keyboard.press("Enter");
+  await expect(status).toContainText("Preparing the game");
+  await finish();
+  await expect(status).toContainText("Lobby not found");
+  expect(asked).toEqual(["/lobbies/123456"]);
+
+  await load();
+  await page.locator("#match-create").click();
+  await page.locator("#news-button").click();
+  await finish();
+  await page.waitForTimeout(500);
+  expect(asked).toEqual([]);
+});

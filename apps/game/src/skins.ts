@@ -3,8 +3,10 @@ import { assetFetch } from "./asset-url";
 import * as T from "three";
 import type { Paint } from "./skin-paint";
 import { bakeSkin, skinTextureBytes } from "./skin-baker";
+import { weaponAvailable } from "./economy";
 import { weapons } from "./physics";
 import { saveEntry } from "./shared-storage";
+import type { AgentTeam } from "./soldier";
 import { textureCoordinateKey, withTextureCoordinates } from "./skin-texture";
 
 export type Skin = {
@@ -18,6 +20,8 @@ export type Skin = {
 };
 export type SkinChoice = { id: string; wear: number; seed: number };
 const KEY = "cs2go-skins-v1";
+const TEAM_KEY = "cs2go-team-skins-v1";
+const bothTeams = ["ct", "t"] as const;
 const defaults = (): SkinChoice => ({ id: "", wear: 0.01, seed: 1 });
 export function sanitizeChoice(raw: Partial<SkinChoice> | null | undefined): SkinChoice {
   return {
@@ -34,7 +38,33 @@ export function savedSkins(): SkinChoice[] {
     return Array.from({ length: weapons.length }, defaults);
   }
 }
+/** Finishes by team and weapon, such as `ct:6`. */
+export function savedTeamSkins() {
+  const choices: Record<string, SkinChoice> = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(TEAM_KEY) ?? "{}");
+    for (const team of bothTeams)
+      for (const index of weapons.keys()) {
+        const choice = raw?.[`${team}:${index}`];
+        if (choice) choices[`${team}:${index}`] = sanitizeChoice(choice);
+      }
+  } catch {
+    /* Weapons keep the finish both teams used to share. */
+  }
+  return choices;
+}
+/** Practice and deathmatch let a team hold the other side's guns, which keep that side's finish. */
+const slotOf = (index: number, team: AgentTeam) =>
+  `${weaponAvailable(index, team) ? team : team === "ct" ? "t" : "ct"}:${index}`;
+/** The finish both teams used to share; a weapon keeps it until a team picks its own. */
 export const skinChoices = savedSkins();
+export const teamSkins = savedTeamSkins();
+export const skinChoice = (
+  index: number,
+  team: AgentTeam,
+  shared = skinChoices,
+  own = teamSkins,
+): SkinChoice => own[slotOf(index, team)] ?? shared[index];
 let catalog: Promise<Skin[]> | undefined;
 let catalogItems: Skin[] = [];
 export const skinName = (id: string) => catalogItems.find((skin) => skin.id === id)?.name ?? "";
@@ -98,9 +128,12 @@ type Finish = {
   views: Map<string, Maps>;
   textures: T.Texture[];
 };
-const finishes = new Map<number, Finish>();
-const versions = weapons.map(() => 0);
-const pending = new Map<number, Promise<void>>();
+const slotsOf = (index: number, teams: readonly AgentTeam[]) => [
+  ...new Set(teams.map((team) => slotOf(index, team))),
+];
+const finishes = new Map<string, Finish>();
+const versions = new Map<string, number>();
+const pending = new Map<string, Promise<void>>();
 const instanceFinishes = new Map<string, Finish>();
 const instanceLoads = new Map<string, Promise<Finish | undefined>>();
 const finishKey = (index: number, choice: Readonly<SkinChoice>) =>
@@ -116,9 +149,6 @@ function collectFinish(finish?: Finish) {
   if (instanceFinishes.get(finish.key) === finish) instanceFinishes.delete(finish.key);
   finish.disposed = true;
   for (const texture of finish.textures) texture.dispose();
-}
-function modelFinish(model: Model) {
-  return model.instance === undefined ? finishes.get(model.index) : model.finish;
 }
 
 function materialName(path: string) {
@@ -138,7 +168,7 @@ function apply(model: Model, finish?: Finish) {
   ) {
     void ensureBody(model, missingBody)
       .then(() => {
-        if (models.includes(model)) apply(model, modelFinish(model));
+        if (models.includes(model)) apply(model, model.finish);
       })
       .catch(() => {
         /* Keep the native fallback visible; selecting again retries the load. */
@@ -254,11 +284,17 @@ export function registerSkinModel(
   rememberMaterials(root, original);
   const model: Model = { root, index, original, loadHD, loadLegacy, defaultHD, bindingVersion: 0 };
   models.push(model);
-  apply(model, modelFinish(model));
-  if (skinChoices[index].id && !finishes.has(index) && !pending.has(index))
-    void setSkin(index, skinChoices[index], false).catch(() => {
+  apply(model, model.finish);
+  for (const team of bothTeams) {
+    const choice = skinChoice(index, team);
+    const [slot] = slotsOf(index, [team]);
+    if (!choice.id || finishes.has(slot) || pending.has(slot)) continue;
+    const key = finishKey(index, choice);
+    const teams = bothTeams.filter((other) => finishKey(index, skinChoice(index, other)) === key);
+    void setSkin(index, choice, false, teams).catch(() => {
       /* Customizer displays retryable errors. Default stays playable. */
     });
+  }
 }
 export function unregisterSkinModel(root: T.Group) {
   const index = models.findIndex((model) => model.root === root);
@@ -418,7 +454,9 @@ async function instanceFinish(instance: WeaponInstance) {
   let loading = instanceLoads.get(key);
   if (!loading) {
     loading = (async () => {
-      await pending.get(instance.weapon)?.catch(() => {});
+      await Promise.allSettled(
+        slotsOf(instance.weapon, bothTeams).flatMap((slot) => pending.get(slot) ?? []),
+      );
       const existing = instanceFinishes.get(key);
       if (existing) return existing;
       const finish = await buildFinish(instance.weapon, instance.skin, () => true);
@@ -483,69 +521,72 @@ export function bindWeaponInstance(root: T.Group, instance: WeaponInstance | nul
         });
   }
 }
-export async function setSkin(index: number, raw: SkinChoice, save = true) {
+export async function setSkin(
+  index: number,
+  raw: SkinChoice,
+  save = true,
+  teams: readonly AgentTeam[] = bothTeams,
+) {
   if (!Number.isInteger(index) || index < 0 || index >= weapons.length)
     throw new Error("Unsupported skin weapon");
   const choice = sanitizeChoice(raw);
-  const current = skinChoices[index];
+  const key = finishKey(index, choice);
+  const slots = slotsOf(index, teams);
+  const saveSlot = (slot: string) => {
+    saveEntry(TEAM_KEY, savedTeamSkins, slot, choice);
+  };
   if (
-    !pending.has(index) &&
-    (!choice.id || finishes.has(index)) &&
-    current.id === choice.id &&
-    current.seed === choice.seed &&
-    current.wear === choice.wear
+    slots.every((slot) => !pending.has(slot) && (!choice.id || finishes.has(slot))) &&
+    teams.every((team) => finishKey(index, skinChoice(index, team)) === key)
   ) {
-    if (save) saveEntry(KEY, savedSkins, index, choice);
-    if (finishes.has(index))
-      for (const model of models)
-        if (model.index === index && model.instance === undefined) {
-          await ensureBody(model, finishes.get(index)!.body);
-          if (models.includes(model)) apply(model, modelFinish(model));
-        }
+    if (save) slots.forEach(saveSlot);
     return;
   }
-  const version = ++versions[index];
+  const started = slots.map((slot) => {
+    const version = (versions.get(slot) ?? 0) + 1;
+    versions.set(slot, version);
+    return { slot, version };
+  });
+  const current = () => started.filter(({ slot, version }) => versions.get(slot) === version);
   const work = (async () => {
     let finish: Finish | undefined;
     if (choice.id) {
       const skin = (await skinCatalog()).find((s) => s.id === choice.id && s.weapon === index);
       if (!skin) throw new Error("This skin does not belong to this weapon");
-      if (versions[index] !== version) return;
-      {
-        try {
-          await Promise.all(
-            models
-              .filter((m) => m.index === index && m.instance === undefined)
-              .map((model) => ensureBody(model, skin.body)),
-          );
-        } catch (error) {
-          if (versions[index] !== version) return;
-          throw error;
-        }
-        if (versions[index] !== version) return;
+      if (!current().length) return;
+      try {
+        await Promise.all(
+          models
+            .filter((model) => model.index === index && model.instance?.creator === "player")
+            .map((model) => ensureBody(model, skin.body)),
+        );
+      } catch (error) {
+        if (!current().length) return;
+        throw error;
       }
-      finish = await buildFinish(index, choice, () => versions[index] === version);
+      if (!current().length) return;
+      finish = await buildFinish(index, choice, () => current().length > 0);
     }
-    if (versions[index] !== version) {
+    const chosen = current();
+    if (!chosen.length) {
       collectFinish(finish);
       return;
     }
-    const old = finishes.get(index);
-    if (finish) {
-      finishes.set(index, finish);
-      instanceFinishes.set(finish.key, finish);
-    } else finishes.delete(index);
-    for (const model of models)
-      if (model.index === index && model.instance === undefined) apply(model, finish);
-    collectFinish(old);
-    skinChoices[index] = choice;
+    const old = chosen.map(({ slot }) => finishes.get(slot));
+    if (finish) instanceFinishes.set(finish.key, finish);
+    for (const { slot } of chosen) {
+      if (finish) finishes.set(slot, finish);
+      else finishes.delete(slot);
+      teamSkins[slot] = choice;
+    }
+    old.forEach(collectFinish);
     if (typeof window !== "undefined") window.dispatchEvent(new Event("cs2go-skins-change"));
-    if (save) saveEntry(KEY, savedSkins, index, choice);
+    if (save) for (const { slot } of chosen) saveSlot(slot);
   })();
-  pending.set(index, work);
+  for (const slot of slots) pending.set(slot, work);
   try {
     await work;
   } finally {
-    if (pending.get(index) === work) pending.delete(index);
+    for (const slot of slots) if (pending.get(slot) === work) pending.delete(slot);
   }
 }

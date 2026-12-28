@@ -518,7 +518,7 @@ test("a reconnect sends the current configuration, not the one from joining", ()
     () => {},
     () => {},
     () => ({
-      skins: {},
+      skins: { ct: {}, t: {} },
       agents: { ct: "default-ct", t: "default-t" },
       loadouts: { ct: [], t: [] },
       knives: { ct: knife, t: knife },

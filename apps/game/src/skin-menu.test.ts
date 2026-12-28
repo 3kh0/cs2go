@@ -2,13 +2,12 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { classList, stub, stubDom } from "./fixtures/stub-dom";
 
 const skin = { id: "7_1", weapon: 0, paint: 1, name: "One", rarity: "Covert", image: "" };
-const knife = { ...skin, id: "507_1", weapon: 6 };
 let catalogReady: Promise<unknown>;
 vi.mock("./asset-url", () => ({
   assetUrl: (path: string) => path,
   assetFetch: async () => {
     await catalogReady;
-    return Response.json([skin, knife]);
+    return Response.json([skin]);
   },
 }));
 vi.mock("./inspection-lighting", () => ({ prepareInspectionLighting: async () => {} }));
@@ -22,7 +21,7 @@ beforeEach(() => {
 const key = "cs2go-local-inventory";
 const saved = () => JSON.parse(dom.data.get(key)!);
 let made: any[];
-async function tab() {
+async function tab(prepare = () => {}) {
   vi.resetModules();
   made = [];
   const { setupSkinMenu } = await import("./skin-menu");
@@ -34,6 +33,7 @@ async function tab() {
     };
     return overlay;
   };
+  prepare();
   return setupSkinMenu(
     () => {},
     () => stub(),
@@ -132,32 +132,82 @@ test("leaving for the store or closing the inventory drops a pending inspection"
   await settle();
 });
 
-test("a knife the other team wears is only offered to both", async () => {
+async function knives() {
   dom.data.set(
     key,
     JSON.stringify([
       { weapon: 6, id: "", wear: 0.1, seed: 1, at: 1 },
-      { weapon: 6, id: knife.id, wear: 0.2, seed: 2, at: 2 },
+      { weapon: 6, id: "", wear: 0.2, seed: 2 },
     ]),
   );
+  let click: (event: unknown) => void = () => {};
   const buttons = ["both", "ct", "t"].map((equipTeam) => stub({ dataset: { equipTeam } }));
-  await tab();
-  const { equipKnife } = await import("./equipped-knives");
-  const { setSkin } = await import("./skins");
+  const menu = await tab(() => {
+    overlay.querySelector = () =>
+      stub({ addEventListener: (_: string, run: typeof click) => (click = run) });
+    overlay.querySelectorAll = () => buttons;
+  });
+  const { equipKnife, equippedKnives } = await import("./equipped-knives");
+  const { setSkin, skinChoice } = await import("./skins");
+  for (const team of ["ct", "t"] as const) equipKnife(team, 6);
   await setSkin(6, { id: "", wear: 0.1, seed: 1 });
-  equipKnife("ct", 6);
-  overlay.querySelectorAll = () => buttons;
+  const grid = dom.element("skin-grid");
+  const tiles: any[] = [];
+  grid.replaceChildren = () => (tiles.length = 0);
+  grid.append = (tile: unknown) => tiles.push(tile);
+  grid.querySelectorAll = () => tiles;
   dom.element("skins-button").onclick();
   await settle();
-  const offered = (wear: number) => {
-    made
-      .filter(({ dataset }) => dataset.wear === String(wear))
-      .at(-1)
-      .onclick({ detail: 0 });
-    return buttons.filter(({ hidden }) => !hidden).map(({ dataset }) => dataset.equipTeam);
+  const tile = (wear: number) => tiles.find(({ dataset }) => dataset.wear === String(wear));
+  return {
+    menu,
+    tile,
+    equippedKnives,
+    choice: (team: "ct" | "t") => skinChoice(6, team).wear,
+    choose: (wear: number) => tile(wear).onclick({ detail: 0 }),
+    offered: () => buttons.filter(({ hidden }) => !hidden).map(({ dataset }) => dataset.equipTeam),
+    equip: async (equipTeam: string) => {
+      click({ target: { closest: () => ({ dataset: { equipTeam } }) } });
+      await settle();
+    },
   };
-  expect(offered(0.1)).toEqual(["t"]);
-  expect(offered(0.2)).toEqual(["both", "ct"]);
+}
+
+test("replacing a knife on one team leaves the other team's finish alone", async () => {
+  const { tile, choice, choose, equip } = await knives();
+  expect(tile(0.1).dataset.equipped).toBe("ct t");
+  choose(0.2);
+  await equip("t");
+  expect([choice("ct"), choice("t")]).toEqual([0.1, 0.2]);
+  expect(tile(0.1).dataset.equipped).toBe("ct");
+  expect(tile(0.2).dataset.equipped).toBe("t");
+  expect(dom.element("skin-status").textContent).toContain("equipped on T.");
+  await equip("both");
+  expect([choice("ct"), choice("t")]).toEqual([0.2, 0.2]);
+  expect(tile(0.1).dataset.equipped).toBe("");
+});
+
+test("editing a knife for one team keeps the copy the other team wears", async () => {
+  const { choice, choose, equip } = await knives();
+  choose(0.2);
+  await equip("both");
+  dom.element("skin-wear").value = "0.5";
+  dom.element("skin-wear").oninput();
+  await equip("t");
+  expect([choice("ct"), choice("t")]).toEqual([0.2, 0.5]);
+  expect(saved().map(({ wear }: { wear: number }) => wear)).toEqual([0.1, 0.2, 0.5]);
+});
+
+test("signing out keeps the Steam knife of either team", async () => {
+  const { menu, equippedKnives } = await knives();
+  const { setSkin } = await import("./skins");
+  const steamKnife = (wear: number) => ({ weapon: 6, id: "", wear, seed: 3, steam: String(wear) });
+  await menu.setSteam([steamKnife(0.6), steamKnife(0.7), steamKnife(0.8)]);
+  await setSkin(6, { id: "", wear: 0.6, seed: 3 }, true, ["ct"]);
+  await setSkin(6, { id: "", wear: 0.7, seed: 3 }, true, ["t"]);
+  expect(equippedKnives).toEqual({ ct: 6, t: 6 });
+  await menu.setSteam([]);
+  expect(saved().map(({ wear }: { wear: number }) => wear)).toEqual([0.1, 0.2, 0.6, 0.7]);
 });
 
 test("a finished equip leaves focus where the player has moved it", async () => {

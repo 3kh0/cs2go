@@ -63,14 +63,14 @@ test("superseded selections skip paint downloads and queued GPU work", async ({
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const path = "/src/skins.ts";
-    const { setSkin, skinChoices } = (await import(path)) as typeof import("../src/skins");
+    const { setSkin, skinChoice } = (await import(path)) as typeof import("../src/skins");
     await Promise.all(
       ["7_1466", "7_1449", "7_44"].map((id) => setSkin(0, { id, wear: 0.01, seed: 1 })),
     );
     const bakerPath = "/src/skin-baker.ts";
     const { bakeSkin } = (await import(bakerPath)) as typeof import("../src/skin-baker");
     const skipped = await bakeSkin({ targets: [] } as never, 1, 0.01, () => false);
-    return { id: skinChoices[0].id, skipped };
+    return { id: skinChoice(0, "ct").id, skipped };
   });
   expect(result).toEqual({ id: "7_44", skipped: [] });
   expect(paints).toEqual(["/skins/paints/7_44.json"]);

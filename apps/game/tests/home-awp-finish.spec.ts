@@ -41,6 +41,8 @@ test("home AWP applies paints to its visible material and restores factory green
     const paintedMap = material!.map!;
     const painted = !!(paintedMap as T.DataTexture).isDataTexture;
     await setSkin(3, { id: "", wear: 0.01, seed: 1 });
+    // the scene picks the new finish up on its next frame
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const restored = material!.map !== paintedMap;
     const canvas = document.createElement("canvas");
     const image = material!.map!.image as CanvasImageSource & { width: number; height: number };

@@ -3,10 +3,12 @@ import * as T from "three";
 import {
   advanceDroppedWeapon,
   canPickupDroppedWeapon,
-  dropRelease,
+  dropToss,
 } from "@cs2go/simulation/dropped-weapon";
 import type { Game } from "./game";
 import { weapons, isKnife, weaponSlot, ZEUS } from "./physics";
+import { canCarryGrenade, type GrenadeKind } from "./utility";
+import { createDroppedGrenade, disposeGrenadeModel } from "./grenade-models";
 import { createWeaponInstance, type WeaponInstance } from "./weapon-instance";
 import { disposeWorldGun, createWorldGun } from "./weapons";
 import { setSoldierWeapon } from "./soldier";
@@ -23,7 +25,7 @@ import { assetUrl } from "./asset-url";
 import { setBuyProperty } from "./buy-menu";
 import {
   setSkin,
-  skinChoices,
+  skinChoice,
   skinCatalog,
   skinRarityColor,
   type Skin,
@@ -51,6 +53,9 @@ type Drop = {
   /** Charge time a Zeus had left when it was dropped. */
   recharge?: number;
 };
+type GrenadeDrop = Pick<Drop, "mesh" | "velocity" | "tossed" | "age" | "sleeping"> & {
+  kind: GrenadeKind;
+};
 function savedLoadouts() {
   try {
     return readLoadouts(JSON.parse(localStorage.getItem("cs2go-loadouts") || "null"));
@@ -62,7 +67,7 @@ type OwnedWeapon = SkinChoice & { weapon: number };
 /** What the inventory holds, oldest weapon first and newest cosmetic first. */
 type OwnedItems = {
   weapons: () => readonly OwnedWeapon[];
-  wornWeapon: (weapon: number) => OwnedWeapon | undefined;
+  wornWeapon: (weapon: number, team: "ct" | "t") => OwnedWeapon | undefined;
   cosmetics: () => Cosmetic[];
   cosmeticInfo: () => Promise<Map<string, CosmeticInfo>>;
 };
@@ -94,17 +99,18 @@ type Receipt = { price: number; ammo: number; reserve: number };
 /** Dropped weapons retain their identity and release any owned painted models. */
 export class GameInventory {
   drops: Drop[] = [];
+  grenadeDrops: GrenadeDrop[] = [];
   instances = new Map<number, WeaponInstance>();
   playerWeapon(id: number) {
     let instance = this.instances.get(id);
     if (!instance) {
-      instance = createWeaponInstance(id, "player", true);
+      instance = createWeaponInstance(id, "player", this.game.team);
       this.instances.set(id, instance);
     }
     return instance;
   }
   newPlayerWeapon(id: number) {
-    const instance = createWeaponInstance(id, "player", true);
+    const instance = createWeaponInstance(id, "player", this.game.team);
     this.instances.set(id, instance);
     return instance;
   }
@@ -229,7 +235,7 @@ export class GameInventory {
       const skin = this.skinCatalog.find((skin) => skin.weapon === id && skin.id === copy?.id);
       if (copy?.id && !skin) return [];
       const knife = isKnife(id);
-      const worn = copy ? copy === this.owned?.wornWeapon(id) : !skinChoices[id].id;
+      const worn = copy ? copy === this.owned?.wornWeapon(id, team) : !skinChoice(id, team).id;
       const { wear, seed } = copy ?? defaultFinish();
       return [
         {
@@ -244,7 +250,7 @@ export class GameInventory {
           equipped:
             worn && (knife ? equippedKnives[team] === id : this.loadouts[team].includes(id)),
           wear: async () => {
-            const ready = setSkin(id, { id: copy?.id ?? "", wear, seed });
+            const ready = setSkin(id, { id: copy?.id ?? "", wear, seed }, true, [team]);
             if (!knife) return ready;
             if (await equipKnifeWhen(team, id, ready)) this.game.updateUI();
           },
@@ -316,7 +322,7 @@ export class GameInventory {
         wear: () => setGloves(team, defaultGloveChoice()),
       },
       ...weaponItem(ownKnife),
-      ...(knife !== ownKnife && !this.owned?.wornWeapon(knife) ? weaponItem(knife) : []),
+      ...(knife !== ownKnife && !this.owned?.wornWeapon(knife, team) ? weaponItem(knife) : []),
     ].filter((item) => all || item.weapon !== undefined || item.category === filter);
   }
   allowed(id: number) {
@@ -454,12 +460,12 @@ export class GameInventory {
         : `Default ${team.toUpperCase()} Gloves`;
       const knife = equippedKnives[team];
       const finish = this.skinCatalog.find(
-        (item) => item.weapon === knife && item.id === skinChoices[knife].id,
+        (item) => item.weapon === knife && item.id === skinChoice(knife, team).id,
       );
       return `<aside class="loadout-cosmetics" aria-label="${team.toUpperCase()} cosmetics">
         <button data-loadout-cosmetic="agents" data-cosmetic-team="${team}" title="Agent" aria-label="Choose ${team.toUpperCase()} agent" ${rarity(this.cosmeticInfo?.get(`agents:${agent.id}`)?.color)}><img src="${assetUrl(agent.image ?? `/models/agents/inspects/thumbs/${team === "ct" ? 5600 : 5105}.webp`)}" alt="${agent.name}"></button>
         <button data-loadout-cosmetic="gloves" data-cosmetic-team="${team}" title="Gloves" aria-label="Choose ${team.toUpperCase()} gloves" ${rarity(glove?.color)}><img src="${assetUrl(glove?.image ?? defaultGloves[team])}" alt="${gloveName}"></button>
-        <button data-loadout-cosmetic="knives" data-cosmetic-team="${team}" title="Knife" aria-label="Choose ${team.toUpperCase()} knife" ${rarity(skinRarityColor(skinChoices[knife].id))}><img src="${assetUrl(finish?.image ?? `/skins/defaults/${knife}.webp`)}" alt="${weapons[knife].name}"></button>
+        <button data-loadout-cosmetic="knives" data-cosmetic-team="${team}" title="Knife" aria-label="Choose ${team.toUpperCase()} knife" ${rarity(skinRarityColor(skinChoice(knife, team).id))}><img src="${assetUrl(finish?.image ?? `/skins/defaults/${knife}.webp`)}" alt="${weapons[knife].name}"></button>
       </aside>`;
     };
     const candidates = this.candidates();
@@ -495,9 +501,9 @@ export class GameInventory {
                     id === undefined
                       ? undefined
                       : this.skinCatalog.find(
-                          (s) => s.weapon === id && s.id === skinChoices[id].id,
+                          (s) => s.weapon === id && s.id === skinChoice(id, team).id,
                         );
-                  return `${category === "Pistols" && slot === 1 ? `<h3 class="loadout-other-pistols"><button data-filter-category="Pistols" data-filter-slot="1" aria-pressed="${this.editorFilter === "Pistols" && this.editorSlot > 0}">OTHER PISTOLS</button></h3>` : ""}<button class="loadout-slot" data-loadout-slot data-inventory-slot="${slot}" data-preview-team="${team}" data-category="${category}" ${id === undefined ? "" : `data-weapon="${id}" ${rarity(skinRarityColor(skinChoices[id].id))}`} aria-pressed="${this.editorFilter !== "All Items" && this.editorTeam === team && this.editorCategory === category && this.editorSlot === slot}">${id === undefined ? "<span>Empty slot</span>" : `<img src="${assetUrl(skin?.image ?? `/skins/defaults/${id}.webp`)}" alt=""><small>$${weaponPrice(id).toLocaleString()}</small><b>${weapons[id].name}</b>`}</button>`;
+                  return `${category === "Pistols" && slot === 1 ? `<h3 class="loadout-other-pistols"><button data-filter-category="Pistols" data-filter-slot="1" aria-pressed="${this.editorFilter === "Pistols" && this.editorSlot > 0}">OTHER PISTOLS</button></h3>` : ""}<button class="loadout-slot" data-loadout-slot data-inventory-slot="${slot}" data-preview-team="${team}" data-category="${category}" ${id === undefined ? "" : `data-weapon="${id}" ${rarity(skinRarityColor(skinChoice(id, team).id))}`} aria-pressed="${this.editorFilter !== "All Items" && this.editorTeam === team && this.editorCategory === category && this.editorSlot === slot}">${id === undefined ? "<span>Empty slot</span>" : `<img src="${assetUrl(skin?.image ?? `/skins/defaults/${id}.webp`)}" alt=""><small>$${weaponPrice(id).toLocaleString()}</small><b>${weapons[id].name}</b>`}</button>`;
                 },
               ).join("")}</section>`;
             })
@@ -610,7 +616,8 @@ export class GameInventory {
         Object.values(gloveChoices).some((choice) => choice.id));
     const needsSkins =
       !this.skinCatalog.length &&
-      (skinChoices.some((choice) => choice.id) || !!owned?.weapons().some(({ id }) => id));
+      (weapons.some((_, id) => skinChoice(id, "ct").id || skinChoice(id, "t").id) ||
+        !!owned?.weapons().some(({ id }) => id));
     if (!this.catalogLoading && (needsCosmetics || needsSkins)) {
       this.catalogLoading = true;
       void Promise.allSettled([
@@ -711,6 +718,8 @@ export class GameInventory {
   clearDrops() {
     for (const drop of this.drops) disposeWorldGun(drop.mesh);
     this.drops.length = 0;
+    for (const drop of this.grenadeDrops) disposeGrenadeModel(drop.mesh);
+    this.grenadeDrops.length = 0;
   }
   purchased(id: number, price: number) {
     if (weaponSlot(id) === 2) this.sidearmDropped = false;
@@ -806,25 +815,9 @@ export class GameInventory {
       g.isSuppressed(id),
     );
     if (toss && drop) {
-      const forward = new T.Vector3(
-        -Math.sin(g.yaw) * Math.cos(g.pitch),
-        Math.sin(g.pitch),
-        -Math.cos(g.yaw) * Math.cos(g.pitch),
-      );
-      drop.mesh.position.copy(
-        dropRelease(
-          g.position,
-          g.eye,
-          g.yaw,
-          forward,
-          (from, to) => g.visible(from, to),
-          g.world.collision,
-        ),
-      );
-      drop.velocity.copy(forward).multiplyScalar(5);
-      drop.velocity.x += g.velocity.x * 0.5;
-      drop.velocity.z += g.velocity.z * 0.5;
-      drop.velocity.y += 1.4;
+      const { position, velocity } = this.toss();
+      drop.mesh.position.copy(position);
+      drop.velocity.copy(velocity);
       drop.tossed = true;
     }
     if (id === ZEUS && drop) drop.recharge = g.zeusRecharge;
@@ -833,6 +826,48 @@ export class GameInventory {
     this.release(id);
     g.updateUI();
     return true;
+  }
+  private toss() {
+    const g = this.game;
+    return dropToss(
+      g.position,
+      g.eye,
+      g.yaw,
+      new T.Vector3(
+        -Math.sin(g.yaw) * Math.cos(g.pitch),
+        Math.sin(g.pitch),
+        -Math.cos(g.yaw) * Math.cos(g.pitch),
+      ),
+      g.velocity,
+      (from, to) => g.visible(from, to),
+      g.world.collision,
+    );
+  }
+  dropGrenade(kind: GrenadeKind) {
+    if (this.grenadeDrops.length >= 64) disposeGrenadeModel(this.grenadeDrops.shift()!.mesh);
+    const { position, velocity } = this.toss();
+    const mesh = createDroppedGrenade(kind);
+    mesh.position.copy(position);
+    mesh.rotation.y = this.game.yaw;
+    this.game.scene.add(mesh);
+    this.grenadeDrops.push({ kind, mesh, velocity, tossed: true, age: 0, sleeping: false });
+  }
+  private pickupGrenade() {
+    const g = this.game,
+      { inventory } = g.utility;
+    if (g.dead) return;
+    const index = this.grenadeDrops.findIndex(
+      (drop) =>
+        canCarryGrenade(inventory, drop.kind, !g.teamMode || g.competitive) &&
+        canPickupDroppedWeapon(drop.mesh.position, drop.age, true, g.position, (from, to) =>
+          g.visible(from, to),
+        ),
+    );
+    if (index < 0) return;
+    const [drop] = this.grenadeDrops.splice(index, 1);
+    disposeGrenadeModel(drop.mesh);
+    inventory[drop.kind]++;
+    g.updateUI();
   }
   /** Empties a weapon's slot and holds the best of what is left. */
   private release(id: number) {
@@ -941,16 +976,17 @@ export class GameInventory {
       this.alive.set(bot, living);
     });
     if (g.mode === "deathmatch") {
-      if (this.drops.length) this.clearDrops();
+      if (this.drops.length || this.grenadeDrops.length) this.clearDrops();
       return;
     }
-    for (const d of this.drops) {
+    for (const d of [...this.drops, ...this.grenadeDrops]) {
       advanceDroppedWeapon(d.mesh.position, d.velocity, d.mesh.rotation, d, dt, g.world.collision);
     }
     this.clock += dt;
     if (this.clock < 0.15) return;
     this.clock = 0;
     this.pickup();
+    this.pickupGrenade();
     // Bots recover nearby better guns, enabling gifts and scavenging without
     // omniscient routing to unseen weapons across the map.
     for (let index = 0; index < g.bots.length; index++) {

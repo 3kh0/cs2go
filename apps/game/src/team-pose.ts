@@ -39,7 +39,11 @@ export async function prepareTeamAgent(soldier: Soldier, knife: number, signal: 
     action.play();
     soldier.mixer.update(0);
     disposeWorldGun(soldier.weapon);
-    soldier.weapon = createWorldGun(knife, true, createWeaponInstance(knife, "player", true));
+    soldier.weapon = createWorldGun(
+      knife,
+      true,
+      createWeaponInstance(knife, "player", soldier.team),
+    );
     soldier.weaponIndex = knife;
     soldier.group.add(soldier.weapon);
     if (knife === 4) soldier.weapon.userData.buyGrip = bayonetWorldGrip(soldier.weapon).toArray();

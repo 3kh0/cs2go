@@ -272,7 +272,7 @@ test("a bot only starts a defuse it can finish", () => {
   expect(early.game.bomb.progress).toBeGreaterThan(6);
 });
 
-test("dropping with a grenade in hand keeps the gun behind it", () => {
+test("the drop key drops the grenade in hand instead of the gun behind it", () => {
   let press: (event: object) => void = () => {};
   vi.stubGlobal("document", {
     addEventListener: (type: string, listener: typeof press) => {
@@ -282,6 +282,7 @@ test("dropping with a grenade in hand keeps the gun behind it", () => {
   });
   vi.stubGlobal("window", { addEventListener: vi.fn() });
   const drop = vi.fn();
+  const dropSelected = vi.fn();
   const game = setup({
     locked: true,
     settings: { bindings: { KeyG: "KeyG" } },
@@ -289,7 +290,7 @@ test("dropping with a grenade in hand keeps the gun behind it", () => {
     selected: 0,
     healthshotAction: { selected: false },
     groundInventory: { drop },
-    utility: { selected: "smoke", throwingKind: null },
+    utility: { selected: "smoke", throwingKind: null, dropSelected },
   });
   game.events();
   const key = { code: "KeyG", preventDefault: vi.fn() };
@@ -299,6 +300,7 @@ test("dropping with a grenade in hand keeps the gun behind it", () => {
   game.utility = { selected: null, throwingKind: "smoke" };
   press(key);
   expect([drop.mock.calls.length, game.network.request.drop]).toEqual([0, undefined]);
+  expect(dropSelected).toHaveBeenCalledTimes(2);
   game.utility.throwingKind = null;
   press(key);
   expect(game.network.request.drop).toBe(true);

@@ -108,7 +108,7 @@ test("all knife variants survive authoritative configure, combat, switching and 
   for (const { id } of knifeDefinitions) {
     const { match, ct } = fixture();
     configurePlayer(match, ct, {
-      skins: {},
+      skins: { ct: {}, t: {} },
       agents: { ct: "default-ct", t: "default-t" },
       loadouts: defaultLoadouts(),
       knife: id,
@@ -139,7 +139,7 @@ test("glove appearance follows team configuration through respawn and halftime t
     t: { id: "5031_10016", wear: 0.3, seed: 12 },
   };
   configurePlayer(match, ct, {
-    skins: {},
+    skins: { ct: {}, t: {} },
     agents: { ct: "default-ct", t: "default-t" },
     loadouts: defaultLoadouts(),
     gloves,
@@ -226,7 +226,7 @@ test("purchases and refunds belong to the server; using a weapon invalidates its
 test("captured paint and original creator survive drops, pickup and death", () => {
   const { match, ct, t } = fixture();
   configurePlayer(match, ct, {
-    skins: { 2: { id: "test-skin", wear: 0.2, seed: 7 } },
+    skins: { ct: { 2: { id: "test-skin", wear: 0.2, seed: 7 } }, t: {} },
     agents: { ct: "default-ct", t: "default-t" },
     loadouts: defaultLoadouts(),
   });
@@ -442,7 +442,7 @@ test("the selected CT starting pistol and knife initialize from the configured l
   const loadouts = defaultLoadouts();
   loadouts.ct[0] = 12;
   configurePlayer(match, ct, {
-    skins: {},
+    skins: { ct: {}, t: {} },
     agents: { ct: "default-ct", t: "default-t" },
     loadouts,
     knife: 5,

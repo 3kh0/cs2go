@@ -1,4 +1,5 @@
 import * as T from "three";
+import { DROPPED_REST_HEIGHT } from "@cs2go/simulation/dropped-weapon";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { armoryReflections } from "./reflections";
 import { loadModel } from "./gltf";
@@ -63,6 +64,27 @@ export function createGrenadeModel(kind: GrenadeKind, thrown = false) {
     for (const name of ["pin", "ring", "handle"]) model.getObjectByName(name)?.scale.setScalar(0);
   }
   return model;
+}
+
+export function createDroppedGrenade(kind: GrenadeKind) {
+  const group = new T.Group();
+  // the held molotov carries a separate lighter
+  const model = createGrenadeModel(kind, kind === "molotov");
+  if (model) {
+    model.rotation.z = Math.PI / 2;
+    model.updateMatrixWorld(true);
+    const box = new T.Box3().setFromObject(model, true);
+    const center = box.getCenter(new T.Vector3());
+    model.position.set(-center.x, -DROPPED_REST_HEIGHT - box.min.y, -center.z);
+    group.add(model);
+  }
+  return group;
+}
+export function disposeGrenadeModel(model: T.Object3D) {
+  model.removeFromParent();
+  model.traverse((node) => {
+    if (node instanceof T.SkinnedMesh) node.skeleton.dispose();
+  });
 }
 
 export function createGrenadeMotion(kind: GrenadeKind) {

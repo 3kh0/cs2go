@@ -12,7 +12,7 @@ import * as T from "three";
 import { fetchGzipped } from "./gltf";
 import { createSoldier, disposeSoldier, type Soldier, type AgentTeam } from "./soldier";
 import { applyBuyPose, buyPoseToken, poseBuyProp } from "./buy-poses";
-import { unregisterSkinModel } from "./skins";
+import { bindWeaponInstance, skinChoice, unregisterSkinModel, type SkinChoice } from "./skins";
 import { createNativeWorldGun } from "./weapon-motion";
 import { bayonetWorldGrip } from "./knife-motion";
 import { registerActorLighting, updateActorLighting, setActorReflection } from "./actor-lighting";
@@ -166,13 +166,16 @@ export class HomeScene {
   private animationRotation = new T.Quaternion();
   private animationScale = new T.Vector3();
   private arrivedAgents = new Set<string>();
-  private createWeapon(index: number, bones: Pose["weaponBones"]) {
+  private createWeapon(index: number, bones: Pose["weaponBones"], team: AgentTeam) {
     if (!isKnife(index)) {
       const weapon = createNativeWorldGun(index, true, bones, true, true);
       shareSkeletons(weapon);
+      bindWeaponInstance(weapon, createWeaponInstance(index, "player", team));
+      weapon.userData.finish = { index, skin: skinChoice(index, team) };
       return weapon;
     }
-    const model = createWorldGun(index, true, createWeaponInstance(index, "player", true));
+    const model = createWorldGun(index, true, createWeaponInstance(index, "player", team));
+    model.userData.finish = { index, skin: skinChoice(index, team) };
     if (index === 4) model.userData.buyGrip = bayonetWorldGrip(model).toArray();
     else if (buyPoseToken(index) === "push")
       model.userData.buyGrip = poseBuyProp(model, bones).toArray();
@@ -381,7 +384,7 @@ export class HomeScene {
       preview.weapon.userData.buyGrip = (
         equipment === "c4" ? new T.Matrix4() : poseBuyProp(model, buy.weaponBones)
       ).toArray();
-    } else preview.weapon = this.createWeapon(index, buy.weaponBones);
+    } else preview.weapon = this.createWeapon(index, buy.weaponBones, team);
     preview.soldier.group.add(preview.weapon);
     registerActorLighting(preview.soldier.group);
     preview.mixer.stopAllAction();
@@ -691,7 +694,7 @@ export class HomeScene {
     soldier.group.visible = true;
     soldier.group.position.copy(agentSpot);
     soldier.group.rotation.y = agentTurn;
-    const weapon = this.createWeapon(index, pose.weaponBones);
+    const weapon = this.createWeapon(index, pose.weaponBones, team);
     weapon.name = "home-showcase-weapon";
     const grip = new T.Group();
     grip.name = "home_weapon_attachment";
@@ -818,6 +821,13 @@ export class HomeScene {
     const wanted = selectedAgentId(team);
     let previous = this.previews.get(team);
     const index = this.weapons[team];
+    const finish = previous?.weapon.userData.finish as
+      | { index: number; skin: SkinChoice }
+      | undefined;
+    if (finish && finish.skin !== skinChoice(finish.index, team)) {
+      finish.skin = skinChoice(finish.index, team);
+      bindWeaponInstance(previous!.weapon, createWeaponInstance(finish.index, "player", team));
+    }
     if (!weaponModelReady(index)) {
       if (!this.pendingWeapons.has(index) && !this.failedWeapons.has(index)) {
         this.pendingWeapons.add(index);

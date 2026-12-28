@@ -110,7 +110,7 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
   await expect(page.locator("#steam-status")).toContainText("Steam lists 4 in total");
   await expect(page.locator("#steam-logout")).toBeVisible();
   await page.screenshot({ path: "artifacts/steam-account-inventory.png" });
-  const beforeInspection = await page.evaluate(() => localStorage.getItem("cs2go-skins-v1"));
+  const beforeInspection = await page.evaluate(() => localStorage.getItem("cs2go-team-skins-v1"));
   await imported.click({ button: "right" });
   await expect(page.locator("#weapon-inspect-context")).toBeVisible();
   await expect(page.locator("#weapon-action-customize")).toBeHidden();
@@ -138,7 +138,9 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
     )
     .toBe(true);
   await page.screenshot({ path: "artifacts/steam-item-inspection.png" });
-  expect(await page.evaluate(() => localStorage.getItem("cs2go-skins-v1"))).toBe(beforeInspection);
+  expect(await page.evaluate(() => localStorage.getItem("cs2go-team-skins-v1"))).toBe(
+    beforeInspection,
+  );
   await page.locator("#close-item-details").click();
   await expect(page.locator("#weapon-inspect")).toBeHidden();
   await expect(imported).toBeFocused();
@@ -149,7 +151,9 @@ test("Steam profile and owned skin UI preserve exact wear and seed and handle si
     timeout: 30_000,
   });
 
-  const choice = await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0]);
+  const choice = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("cs2go-team-skins-v1")!)["t:0"],
+  );
   expect(choice).toEqual({ id: "7_44", wear: 0.231234565, seed: 661 });
   failSync = true;
   await page.locator("#steam-sync").click();

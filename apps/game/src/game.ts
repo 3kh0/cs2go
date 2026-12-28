@@ -1279,7 +1279,11 @@ export class Game {
           this.claimDeathmatchBonus();
           return;
         }
-        if (this.healthshotAction.selected || this.utility.selected || this.utility.throwingKind)
+        if (this.utility.selected) {
+          this.utility.dropSelected();
+          return;
+        }
+        if (this.healthshotAction.selected || this.utility.throwingKind || this.utility.cooldown)
           return;
         if (this.bombSelected) {
           if (this.network) this.network.request.dropBomb = true;
@@ -1561,6 +1565,7 @@ export class Game {
     this.setScope(0);
     this.reload = this.revolverCharge = this.burstRemaining = 0;
     this.utility.cancelThrow();
+    this.groundInventory.instances.delete(this.knife);
     this.groundInventory.roundLoadout = null;
     if (this.teamMode) {
       this.health = 0;
@@ -2433,7 +2438,7 @@ export class Game {
         this.yaw,
         "player",
         weapons[index].suppressed,
-        createWeaponInstance(index, "player", true),
+        createWeaponInstance(index, "player", this.team),
       );
       if (!dropped) return false;
       dropped.buyDrop = true;

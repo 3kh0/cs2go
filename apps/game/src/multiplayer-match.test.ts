@@ -146,6 +146,7 @@ function agentMatch(instance: object = Object.create(MultiplayerMatch.prototype)
     game,
     connection: { local },
     drops: new Map(),
+    grenadeDrops: new Map(),
     peers: new Map(),
     peerAgents: new Map(),
     peerSpawns: new Map(),
@@ -301,4 +302,25 @@ test("a kick opens the play page with its reason and a normal leave does not", (
   expect(element("match-status").textContent).toBe("You were kicked by a vote.");
   expect(kicked.game.network).toBeUndefined();
   vi.useRealTimers();
+});
+
+test("each team's gun and equipped knife finishes are sent, without the rest", async () => {
+  const { teamSkins } = await import("./skins");
+  const chosen = { ...equippedKnives };
+  Object.assign(equippedKnives, { ct: 6, t: 6 });
+  teamSkins["ct:6"] = { id: "doppler", wear: 0.1, seed: 1 };
+  teamSkins["t:6"] = { id: "fade", wear: 0.2, seed: 2 };
+  teamSkins["t:0"] = teamSkins["t:5"] = { id: "ruby", wear: 0.2, seed: 2 };
+  const match = Object.assign(Object.create(MultiplayerMatch.prototype), {
+    game: { groundInventory: { loadouts: { ct: [], t: [] } } },
+    profileConfiguration: () => ({ name: "Player", avatar: null }),
+  });
+  const configuration = match.configuration();
+  expect(configuration.skins).toEqual({
+    ct: { 0: teamSkins["t:0"], 6: teamSkins["ct:6"] },
+    t: { 0: teamSkins["t:0"], 6: teamSkins["t:6"] },
+  });
+  Object.assign(equippedKnives, chosen);
+  delete teamSkins["ct:6"];
+  for (const slot of ["t:0", "t:5", "t:6"]) delete teamSkins[slot];
 });

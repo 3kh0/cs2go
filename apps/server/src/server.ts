@@ -835,6 +835,7 @@ export function startServer(options: ServerOptions) {
                   grenadeBuy: input?.grenadeBuy ?? "",
                   grenadeRefund: input?.grenadeRefund ?? "",
                   throwKind: input?.throwKind ?? "",
+                  dropGrenade: input?.dropGrenade ?? "",
                 }
               : { ...neutralInput(), yaw: connection.last.yaw, pitch: connection.last.pitch };
           inputs.set(connection.id, held);

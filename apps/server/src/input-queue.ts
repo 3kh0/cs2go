@@ -26,6 +26,7 @@ const ACTIONS = [
   "grenadeBuy",
   "grenadeRefund",
   "throwKind",
+  "dropGrenade",
   "fire",
   "alternate",
   "utility",

@@ -75,11 +75,15 @@ test("two tabs change different choices without undoing each other", async () =>
   const finish = (seed: number) => ({ id: "", wear: 0.5, seed });
   await skins[0].setSkin(0, finish(7));
   await skins[1].setSkin(3, finish(8));
-  expect([saved("cs2go-skins-v1")[0], saved("cs2go-skins-v1")[3]]).toEqual([finish(7), finish(8)]);
-  await skins[1].setSkin(0, skins[1].skinChoices[0], false);
-  expect(saved("cs2go-skins-v1")[0]).toEqual(finish(7));
-  await skins[1].setSkin(0, skins[1].skinChoices[0]);
-  expect(saved("cs2go-skins-v1")[0]).toEqual({ id: "", wear: 0.01, seed: 1 });
+  const slot = (key: string) => saved("cs2go-team-skins-v1")[key];
+  expect([slot("t:0"), slot("t:3")]).toEqual([finish(7), finish(8)]);
+  await skins[1].setSkin(0, skins[1].skinChoice(0, "t"), false);
+  expect(slot("t:0")).toEqual(finish(7));
+  await skins[1].setSkin(0, skins[1].skinChoice(0, "t"));
+  expect(slot("t:0")).toEqual({ id: "", wear: 0.01, seed: 1 });
+  await skins[0].setSkin(6, finish(1), true, ["ct"]);
+  await skins[1].setSkin(6, finish(2), true, ["t"]);
+  expect([slot("ct:6"), slot("t:6")]).toEqual([finish(1), finish(2)]);
 });
 
 test("the last pick wins however long an earlier one takes to load", async () => {

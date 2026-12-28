@@ -1,5 +1,6 @@
 import { weapons } from "./physics";
-import { skinChoices, skinName, type SkinChoice } from "./skins";
+import { skinChoice, skinName, type SkinChoice } from "./skins";
+import type { AgentTeam } from "./soldier";
 let serial = 0;
 export type WeaponInstance = Readonly<{
   serial: number;
@@ -7,18 +8,19 @@ export type WeaponInstance = Readonly<{
   creator: string;
   skin: Readonly<SkinChoice>;
 }>;
-/** Appearance is captured on creation, never inferred from the current holder. */
+/** Appearance is captured on creation, never inferred from the current holder; `loadout` is the
+ * team whose own finish it gets. */
 export function createWeaponInstance(
   weapon: number,
   creator: string,
-  playerLoadout = false,
+  loadout?: AgentTeam,
 ): WeaponInstance {
   return Object.freeze({
     serial: ++serial,
     weapon,
     creator,
     skin: Object.freeze(
-      playerLoadout ? { ...skinChoices[weapon] } : { id: "", wear: 0.01, seed: 1 },
+      loadout ? { ...skinChoice(weapon, loadout) } : { id: "", wear: 0.01, seed: 1 },
     ),
   });
 }

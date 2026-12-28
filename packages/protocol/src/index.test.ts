@@ -122,10 +122,11 @@ test("generic use stays separate from held C4 use", () => {
 });
 
 test("every knife can be configured and selected without accepting invalid weapon IDs", () => {
+  const skins = Object.fromEntries(
+    Array.from({ length: WEAPON_COUNT }, (_, id) => [id, { id: "", wear: 0.01, seed: 1 }]),
+  );
   const configuration = {
-    skins: Object.fromEntries(
-      Array.from({ length: WEAPON_COUNT }, (_, id) => [id, { id: "", wear: 0.01, seed: 1 }]),
-    ),
+    skins: { ct: skins, t: skins },
     agents: { ct: "default-ct", t: "default-t" },
     loadouts: { ct: [], t: [] },
   };
@@ -201,7 +202,7 @@ test("rejects incompatible versions, malformed payloads and impossible inputs", 
 
 test("shared profile pictures accept only public Steam avatar resources", () => {
   const configuration = {
-    skins: {},
+    skins: { ct: {}, t: {} },
     agents: { ct: "default-ct", t: "default-t" },
     loadouts: { ct: [], t: [] },
     profile: {
@@ -231,7 +232,7 @@ test("shared profile pictures accept only public Steam avatar resources", () => 
 test("glove selections retain per-team wear and seed while rejecting malformed cosmetic inputs", () => {
   const choice = { id: "5030_10018", wear: 0.123456, seed: 749 };
   const configuration = {
-    skins: {},
+    skins: { ct: {}, t: {} },
     agents: { ct: "default-ct", t: "default-t" },
     loadouts: { ct: [], t: [] },
   };
@@ -268,7 +269,7 @@ test("team selection accepts only real teams without accepting a supplied player
 
 test("per-team knives reject firearms and malformed selections", () => {
   const configuration = {
-    skins: {},
+    skins: { ct: {}, t: {} },
     agents: { ct: "default-ct", t: "default-t" },
     loadouts: { ct: [], t: [] },
   };
@@ -287,6 +288,33 @@ test("per-team knives reject firearms and malformed selections", () => {
         JSON.stringify({ type: "configure", configuration: { ...configuration, knives } }),
       ),
     ).toBeNull();
+});
+
+test("finishes are checked per team", () => {
+  const finish = { id: "507_38", wear: 0.1, seed: 1 };
+  const configure = (skins: unknown) =>
+    parseClientMessage(
+      JSON.stringify({
+        type: "configure",
+        configuration: {
+          skins,
+          agents: { ct: "default-ct", t: "default-t" },
+          loadouts: { ct: [], t: [] },
+        },
+      }),
+    );
+  expect(configure({ ct: { 0: finish, 6: finish }, t: {} })).not.toBeNull();
+  for (const skins of [
+    null,
+    {},
+    { 0: finish },
+    { ct: { 0: finish } },
+    { ct: {}, t: { 0: { ...finish, wear: 2 } } },
+    { ct: {}, t: { 0: { ...finish, id: "<b>" } } },
+    { ct: { 99: finish }, t: {} },
+    { ct: {}, t: {}, x: {} },
+  ])
+    expect(configure(skins)).toBeNull();
 });
 
 test("only lobby creation can choose an explicit public or private visibility", () => {

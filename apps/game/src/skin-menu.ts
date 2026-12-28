@@ -36,8 +36,9 @@ import "./inventory-page.css";
 import { assetUrl } from "./asset-url";
 import {
   skinCatalog,
+  savedTeamSkins,
   savedSkins,
-  skinChoices,
+  skinChoice,
   setSkin,
   type Skin,
   type SkinChoice,
@@ -182,7 +183,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   const views = [...overlay.querySelectorAll<HTMLButtonElement>("[data-inspect-view]")];
   let catalog: (Skin & { phase?: string })[] = [],
     weapon = 0,
-    draft: SkinChoice = { ...skinChoices[0] },
+    draft: SkinChoice = { ...skinChoice(0, "ct") },
     busy = false,
     store = false,
     filter = "all",
@@ -212,18 +213,20 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   const inspecting = () => !!overlay.dataset.inspect && !overlay.classList.contains("hidden");
   const currentSkin = () =>
     catalog.find((entry) => entry.id === draft.id && entry.weapon === weapon);
+  const bothTeams = ["ct", "t"] as const;
   /** The copy in use, when there are several with the same finish. */
-  const wornItem = (id: number) => {
-    const { id: skin, wear, seed } = skinChoices[id];
+  const wornItem = (id: number, team: AgentTeam) => {
+    const { id: skin, wear, seed } = skinChoice(id, team);
     const copies = items.filter((item) => item.weapon === id && item.id === skin);
     return copies.find((item) => item.wear === wear && item.seed === seed) ?? copies[0];
   };
   const equippedTeams = (id: number, skin: string, item?: InventoryItem) =>
-    skinChoices[id].id !== skin || (item && item !== wornItem(id))
-      ? []
-      : isKnife(id)
-        ? weaponTeams(id).filter((team) => equippedKnives[team] === id)
-        : weaponTeams(id);
+    weaponTeams(id).filter(
+      (team) =>
+        skinChoice(id, team).id === skin &&
+        (!isKnife(id) || equippedKnives[team] === id) &&
+        (!item || item === wornItem(id, team)),
+    );
   function prewarmInspection() {
     return import("./inspection-lighting").then(({ prepareInspectionLighting }) =>
       prepareInspectionLighting(getGame().renderer),
@@ -412,8 +415,9 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   function viewTeam() {
     const teams = weaponTeams(weapon);
     const { team } = getGame();
-    const owners = isKnife(weapon) ? equippedTeams(weapon, draft.id) : teams;
-    return owners.includes(team) ? team : (owners[0] ?? teams[0]);
+    const worn = equippedTeams(weapon, draft.id, owned);
+    const owners = worn.length ? worn : teams;
+    return owners.includes(team) ? team : owners[0];
   }
   async function showCharacter(next: CosmeticItem) {
     const version = ++previewGeneration;
@@ -637,10 +641,12 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   const readItems = () => (items = saved.read());
   const tileItems = new WeakMap<HTMLElement, InventoryItem>();
   // Keep previously equipped finishes available when migrating from the catalog UI.
-  skinChoices.forEach((choice, weapon) => {
-    if (choice.id && !items.some((item) => item.weapon === weapon && item.id === choice.id))
-      items.push({ weapon, ...choice });
-  });
+  for (const team of bothTeams)
+    definitions.forEach((_, weapon) => {
+      const choice = skinChoice(weapon, team);
+      if (choice.id && !items.some((item) => item.weapon === weapon && item.id === choice.id))
+        items.push({ weapon, ...choice });
+    });
   /** The store is the same page with everything there is instead of what is owned. */
   function setStore(next: boolean) {
     store = next;
@@ -650,17 +656,13 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     showPage();
     setFilter("all");
   }
-  /** Finishes belong to a weapon on both sides; only knives are chosen per team. */
   function refreshActions() {
-    const saved = skinChoices[weapon];
-    const same =
-      saved.id === draft.id &&
-      (!draft.id || (saved.wear === draft.wear && saved.seed === draft.seed));
     const teams = weaponTeams(weapon);
-    const can = (team: AgentTeam) =>
-      teams.includes(team) && !(same && equippedTeams(weapon, draft.id).includes(team));
-    const changesOther = (team: AgentTeam) =>
-      !same && equippedKnives[team === "ct" ? "t" : "ct"] === weapon;
+    const can = (team: AgentTeam) => {
+      const { wear, seed } = skinChoice(weapon, team);
+      const same = !draft.id || (wear === draft.wear && seed === draft.seed);
+      return teams.includes(team) && !(same && equippedTeams(weapon, draft.id).includes(team));
+    };
     for (const button of overlay.querySelectorAll<HTMLButtonElement>(
       "#weapon-inspect [data-equip-team], #weapon-inspect-context [data-equip-team]",
     )) {
@@ -668,9 +670,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       button.hidden =
         (store && !shownItem) ||
         (!!shownItem && !owned) ||
-        (team === "both"
-          ? !(can("ct") && can("t"))
-          : !can(team) || (teams.length > 1 && (!isKnife(weapon) || changesOther(team))));
+        (team === "both" ? !(can("ct") && can("t")) : !can(team));
       button.disabled = busy;
     }
     get("get-item").hidden = !store || !!shownItem;
@@ -692,7 +692,8 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         String(
           button.dataset.skin === draft.id &&
             id === weapon &&
-            (!item || item === (owned ?? wornItem(id))),
+            (!item ||
+              (owned ? item === owned : bothTeams.some((team) => item === wornItem(id, team)))),
         ),
       );
     });
@@ -819,7 +820,9 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       if (item.owned) tileItems.set(button, item.owned);
       const tooltipChoice =
         item.owned ??
-        (skinChoices[item.weapon].id === item.id ? skinChoices[item.weapon] : undefined);
+        bothTeams
+          .map((team) => skinChoice(item.weapon, team))
+          .find((choice) => choice.id === item.id);
       if (tooltipChoice) button.dataset.wear = String(tooltipChoice.wear);
       button.style.setProperty("--item-rarity", skinRarityColor(item.id) || defaultColor);
       button.setAttribute(
@@ -838,7 +841,10 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         ({ owned } = item);
         draft = owned
           ? { id: owned.id, wear: owned.wear, seed: owned.seed }
-          : { ...(store ? { wear: 0.01, seed: 1 } : skinChoices[weapon]), id: item.id };
+          : {
+              ...(store ? { wear: 0.01, seed: 1 } : skinChoice(weapon, getGame().team)),
+              id: item.id,
+            };
         setStatus("");
         shownItem = undefined;
         selectionAnchor = button;
@@ -927,14 +933,38 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     setStatus("Preparing your finish...");
     refreshActions();
     try {
-      const ready = setSkin(index, choice);
+      const ready = setSkin(index, choice, true, teams);
       if (isKnife(index)) {
         const worn = await Promise.all(teams.map((team) => equipKnifeWhen(team, index, ready)));
         if (teams.some((team, at) => worn[at] && team === getGame().team)) selectKnife(index);
       } else await ready;
       if (selected) {
         readItems();
-        Object.assign(selected, choice);
+        const { id, wear, seed } = selected;
+        const kept = weaponTeams(index).some((team) => {
+          const other = skinChoice(index, team);
+          return (
+            !teams.includes(team) &&
+            (!isKnife(index) || equippedKnives[team] === index) &&
+            other.id === id &&
+            other.wear === wear &&
+            other.seed === seed
+          );
+        });
+        const edited = choice.wear !== wear || choice.seed !== seed;
+        if (!kept) Object.assign(selected, choice);
+        else if (edited && !plainCopy({ weapon: index, ...choice })) {
+          const copy = { weapon: index, ...choice };
+          items.push(copy);
+          saveItems();
+          list();
+          if (owned === selected) {
+            owned = copy;
+            selectionAnchor = [...grid.querySelectorAll<HTMLElement>("[data-skin]")].find(
+              (button) => tileItems.get(button) === copy,
+            );
+          }
+        }
         saveItems();
       }
       const team = teams.length > 1 ? "both teams" : teams[0].toUpperCase();
@@ -958,7 +988,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     const button = (event.target as Element).closest<HTMLElement>("[data-equip-team]");
     if (!button) return;
     const team = button.dataset.equipTeam as AgentTeam | "both";
-    void equip(team === "both" ? ["ct", "t"] : isKnife(weapon) ? [team] : weaponTeams(weapon));
+    void equip(team === "both" ? ["ct", "t"] : [team]);
   });
   for (const menu of [context, agentMenu])
     menu.addEventListener("keydown", (event) => stepMenu(menu, event));
@@ -991,7 +1021,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     try {
       if (store || readItems().some((item) => item.id)) await loadCatalog();
       if (store !== next || overlay.classList.contains("hidden")) return;
-      draft = { ...skinChoices[weapon] };
+      draft = { ...skinChoice(weapon, getGame().team) };
       setStatus("");
       setSearch(false);
       refresh();
@@ -1057,16 +1087,17 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     async setSteam(next: (InventoryItem & { steam: string })[]) {
       const kept = new Set(next.map(({ steam }) => steam));
       readItems();
-      const chosen = savedSkins();
-      const knives = [...Object.values(equippedKnives), ...Object.values(savedKnives())];
-      const worn = items.filter((item) => {
-        const { id, wear, seed } = chosen[item.weapon];
-        return (
-          (item === wornItem(item.weapon) ||
-            (item.id === id && item.wear === wear && item.seed === seed)) &&
-          (item.id || knives.includes(item.weapon))
-        );
-      });
+      const [guns, finishes, knives] = [savedSkins(), savedTeamSkins(), savedKnives()];
+      const worn = items.filter((item) =>
+        bothTeams.some((team) => {
+          const { id, wear, seed } = skinChoice(item.weapon, team, guns, finishes);
+          return (
+            (item === wornItem(item.weapon, team) ||
+              (item.id === id && item.wear === wear && item.seed === seed)) &&
+            (item.id || [equippedKnives[team], knives[team]].includes(item.weapon))
+          );
+        }),
+      );
       items = items.filter((item) => !item.steam || kept.has(item.steam) || worn.includes(item));
       for (const item of items) if (item.steam && !kept.has(item.steam)) delete item.steam;
       const known = new Set(items.map(({ steam }) => steam));

@@ -5,7 +5,7 @@ import { equippedKnives } from "./equipped-knives";
 import type { Game } from "./game";
 import { assetUrl } from "./asset-url";
 import { readHomeWeapons } from "./home-weapons";
-import { skinCatalog, skinChoices, skinName, skinRarityColor } from "./skins";
+import { skinCatalog, skinChoice, skinName, skinRarityColor } from "./skins";
 import { publicLobbiesMarkup } from "./public-lobbies";
 
 const icon = (name: string) => `<img src="${assetUrl(`/ui/home/${name}.svg`)}" alt="">`;
@@ -324,7 +324,7 @@ export function setupHomeMenu(game: Game) {
       ...[equippedKnives[game.team], ...game.groundInventory.loadouts[game.team]].map((index) => {
         const weapon = weapons[index];
         const button = document.createElement("button");
-        const id = skinChoices[index].id;
+        const { id } = skinChoice(index, game.team);
         const finish = skinName(id);
         button.textContent = finish ? `${weapon.name} | ${finish}` : weapon.name;
         button.style.setProperty("--weapon-rarity", skinRarityColor(id) || "#b9bdc0");

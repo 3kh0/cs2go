@@ -10,7 +10,14 @@ import { bayonetWorldGrip } from "./knife-motion";
 import { createGrenadeModel } from "./grenade-models";
 import { type GrenadeKind } from "./utility";
 import { movePreviewHands } from "./preview-arm";
-import { unregisterSkinModel, skinChoices, skinName, skinRarityColor } from "./skins";
+import {
+  bindWeaponInstance,
+  skinChoice,
+  skinName,
+  skinRarityColor,
+  unregisterSkinModel,
+} from "./skins";
+import { createWeaponInstance } from "./weapon-instance";
 import { previewBounds, framePreview } from "./preview-framing";
 
 /** Uses the game's context and loaded templates; no extra model requests or render loop. */
@@ -204,8 +211,9 @@ export class BuyPreview {
     const kind = card?.dataset.grenade as GrenadeKind | undefined;
     const equipment = card?.dataset.equipment;
     const index = card?.dataset.weapon === undefined ? selected : Number(card.dataset.weapon);
+    const skin = skinChoice(index, team);
     const identity =
-      kind ?? equipment ?? `${index}:${skinChoices[index].id}:${skinName(skinChoices[index].id)}`;
+      kind ?? equipment ?? `${index}:${skin.id}:${skinName(skin.id)}:${skin.wear}:${skin.seed}`;
     if (identity !== this.current) {
       this.current = identity;
       this.boundsDirty = true;
@@ -253,6 +261,7 @@ export class BuyPreview {
           }
         }
         this.item = model;
+        if (model && !kind) bindWeaponInstance(model, createWeaponInstance(index, "player", team));
       }
       if (this.item && this.attachment) {
         metricBuyGrip(this.attachment.hand, this.attachment.matrix, this.placement).multiply(
@@ -265,11 +274,11 @@ export class BuyPreview {
         document.getElementById("buy-preview-team")!.textContent =
           team === "ct" ? "COUNTER-TERRORISTS" : "TERRORISTS";
         const name = document.getElementById("buy-preview-name")!;
-        const finish = !kind && !equipment ? skinName(skinChoices[index].id) : "";
+        const finish = !kind && !equipment ? skinName(skin.id) : "";
         name.textContent =
           (card?.querySelector("b")?.textContent ?? weapons[index].name) +
           (finish ? ` | ${finish}` : "");
-        const rarity = finish ? skinRarityColor(skinChoices[index].id) : "";
+        const rarity = finish ? skinRarityColor(skin.id) : "";
         name.style.color = /^#[0-9a-f]{6}$/i.test(rarity) ? rarity : "";
         document.getElementById("buy-preview-detail")!.textContent =
           card?.querySelector("small")?.textContent ?? "Hover an item to inspect it.";
