@@ -42,7 +42,7 @@ A failure requesting one server deployment does not cancel the other. A successf
 
 - Every online room, persistent or player-made, takes votes for the next map for 28 seconds after a match finishes. Clients send `vote`, one per player, and the server answers with `map-vote`: the counts, the time left and, once decided, the winner.
 - The vote closes early when every person has voted. The most votes win, a tie is broken at random, and with no votes the room moves to a different random map.
-- The winner shows for 2 seconds. The room then switches map, keeps its PIN, and sends `map-change`. Clients reload that map and rejoin on the same side. A player-made room is deleted if nobody returns within 2 minutes.
+- The winner shows for 2 seconds. The room then switches map, keeps its PIN, and sends `map-change`. Clients reload that map and rejoin on the same side; anyone reconnecting or still loading the old map gets `map-change` when they arrive. A player-made room is deleted if nobody returns within 2 minutes.
 
 ## Votes during a match
 

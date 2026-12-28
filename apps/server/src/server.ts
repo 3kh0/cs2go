@@ -600,13 +600,14 @@ export function startServer(options: ServerOptions) {
               message.visibility ?? "private",
               `${message.name.trim()}'s lobby`,
             );
-          if ((room.map.id ?? "dust2") !== requestedMap) {
-            if (!room.persistent || message.resume)
-              return reject(socket, "Lobby uses a different map. Return to Play and rejoin.");
-            // The rotation raced this client's map load; send it to the new map.
+          const redirect = () => {
             send(socket, { type: "map-change", map: room.map.id ?? defaultMap, room: code });
             socket.close(4001, "Map changing");
-            return;
+          };
+          if ((room.map.id ?? "dust2") !== requestedMap) {
+            if (!room.persistent && room.sinceRotation === Infinity)
+              return reject(socket, "Lobby uses a different map. Return to Play and rejoin.");
+            return redirect();
           }
           if (message.resume && room.state.mode !== message.mode)
             return reject(socket, "Room uses a different game mode");
@@ -628,6 +629,8 @@ export function startServer(options: ServerOptions) {
                 ? { connection: previousSocket.data, expires: now + 20000 }
                 : undefined))
             : undefined;
+          // a rotation back to the same map still ends every old session
+          if (message.resume && !saved && room.sinceRotation < REJOIN_SECONDS) return redirect();
           if (message.resume && (!saved || saved.expires <= now || saved.connection.room !== room))
             return reject(socket, "Session expired; rejoin from Play");
           const player = saved
@@ -713,6 +716,7 @@ export function startServer(options: ServerOptions) {
             message.configuration,
           );
         else if (message.type === "chat") {
+          if (!message.text) return;
           if (connection.chatAt !== undefined && now - connection.chatAt < CHAT_INTERVAL_MS) {
             send(socket, {
               type: "chat-status",

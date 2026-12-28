@@ -424,6 +424,14 @@ export function wireName(name: string) {
       .trim() || "PLAYER"
   );
 }
+export function chatText(text: string) {
+  return Array.from(text, (character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || (code >= 127 && code <= 159) ? " " : character;
+  })
+    .join("")
+    .trim();
+}
 const validName = (value: unknown): value is string =>
   typeof value === "string" &&
   value.trim().length > 0 &&
@@ -541,15 +549,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     if (
       (value.channel !== "team" && value.channel !== "all") ||
       typeof value.text !== "string" ||
-      !value.text.trim() ||
-      value.text.length > MAX_CHAT_LENGTH ||
-      Array.from(value.text).some((character) => {
-        const code = character.charCodeAt(0);
-        return code < 32 || (code >= 127 && code <= 159);
-      })
+      value.text.length > MAX_CHAT_LENGTH
     )
       return null;
-    return { type: "chat", channel: value.channel, text: value.text.trim() };
+    return { type: "chat", channel: value.channel, text: chatText(value.text) };
   }
   if (value.type === "stop") return { type: "stop" };
   if (value.type === "configure" && record(value.configuration)) {

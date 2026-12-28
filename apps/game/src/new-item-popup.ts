@@ -99,7 +99,7 @@ export function setupNewItemPopup(game: Game, skins: SkinMenu) {
     const info = (await loadCosmeticInfo()).get(`${item.kind}:${item.id}`);
     const icon = collectionIcons[info?.collection as keyof typeof collectionIcons];
     return {
-      name: info ? `${info.name} | ${info.detail}` : "",
+      name: info ? [info.name, info.detail].filter(Boolean).join(" | ") : "",
       color: info?.color ?? "#b0c3d9",
       collection: info?.collection,
       icon: icon && assetUrl(`/ui/collections/${icon}`),

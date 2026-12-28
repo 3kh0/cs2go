@@ -1,4 +1,10 @@
-import { MAX_CHAT_LENGTH, neutralInput, type ChatChannel, type ChatMessage } from "@cs2go/protocol";
+import {
+  chatText,
+  MAX_CHAT_LENGTH,
+  neutralInput,
+  type ChatChannel,
+  type ChatMessage,
+} from "@cs2go/protocol";
 import type { Game } from "./game";
 import { playerName } from "./player-profile";
 import "./chat.css";
@@ -40,7 +46,7 @@ export class MatchChat {
     });
     this.form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const text = this.input.value.trim();
+      const text = chatText(this.input.value);
       if (!text) {
         this.close();
         return;

@@ -133,10 +133,11 @@ export function prepareTeamSelector(onSelect: (team: AgentTeam) => void, size: n
     if (shown) {
       menu.inert = false;
       menu.style.visibility = menuVisibility;
-      if (activeMatch && game.active)
-        surfaces.forEach((surface, index) =>
-          surface.classList.toggle("hidden", visibility[index]!),
-        );
+      if (activeMatch && (game.active || game.endMatch)) {
+        const [hud, pause] = surfaces as [HTMLElement, HTMLElement];
+        hud.classList.toggle("hidden", visibility[0]!);
+        pause.classList.toggle("hidden", visibility[1]! || !game.active);
+      }
     }
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, game.renderSize.x, game.renderSize.y);

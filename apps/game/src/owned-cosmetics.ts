@@ -12,6 +12,8 @@ export type Cosmetic = { kind: CosmeticKind; id: string; wear: number; seed: num
 export type OwnedCosmetic = Cosmetic & { at: number; adopted?: boolean };
 export type SteamCosmetic = Cosmetic & { asset: string };
 export type CosmeticInfo = {
+  /** What wearing it selects; empty for default gloves. */
+  id: string;
   name: string;
   detail: string;
   image: string;
@@ -133,17 +135,20 @@ export async function loadCosmeticInfo() {
     ["gloves", gloves],
   ] as const)
     for (const item of list)
-      info.set(`${kind}:${item.id || item.key}`, {
-        name: item.type,
-        detail: item.variant,
-        image: item.image,
-        color: rarities[item.rarity].color,
-        teams: item.teams,
-        isDefault: item.isDefault,
-        collection: item.collection,
-      });
+      for (const id of item.agentIds ?? [item.id || item.key])
+        info.set(`${kind}:${id}`, {
+          id: item.id,
+          name: item.type,
+          detail: item.variant,
+          image: item.image,
+          color: rarities[item.rarity].color,
+          teams: item.teams,
+          isDefault: item.isDefault && id === (item.id || item.key),
+          collection: item.collection,
+        });
   for (const kit of kits)
     info.set(`music:${kit.id}`, {
+      id: kit.id,
       name: "Music Kit",
       detail: kit.name,
       image: kit.image,

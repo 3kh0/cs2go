@@ -39,7 +39,8 @@ type Board = {
   seconds: number;
   roundPause: boolean;
   scores: { ct: number; t: number };
-  history: { winner: "ct" | "t"; reason: string }[];
+  /** Rounds missed before joining or while disconnected are left empty. */
+  history: ({ winner: "ct" | "t"; reason: string } | undefined)[];
   planted: boolean;
   carrier?: number | "player";
 };
@@ -67,20 +68,32 @@ function timeline(board: Board) {
   const secondHalf = board.round > HALF;
   // sides swap at halftime, so the team on top now won first-half rounds as the other side
   const top = (index: number) =>
-    (board.history[index].winner === "ct") === (secondHalf === index >= HALF);
+    (board.history[index]!.winner === "ct") === (secondHalf === index >= HALF);
   const played = board.scores.ct + board.scores.t;
-  const wins = (from: number, to: number, upper: boolean) =>
-    board.history.slice(from, to).filter((_, i) => top(from + i) === upper).length;
+  const wins = (from: number, upper: boolean) => {
+    let count = 0;
+    for (let i = from; i < Math.min(from + HALF, played); i++) {
+      if (!board.history[i]) return undefined;
+      if (top(i) === upper) count++;
+    }
+    return count;
+  };
+  const halfScore = (from: number, upper: boolean) => {
+    const known = wins(from, upper);
+    if (known !== undefined) return String(known);
+    const other = wins(HALF - from, upper);
+    return other === undefined ? "-" : String((upper ? board.scores.ct : board.scores.t) - other);
+  };
   const halves = make("div", "half-scores");
-  for (const [label, from, to] of [
-    ["1st", 0, HALF],
-    ["2nd", HALF, HALF * 2],
+  for (const [label, from] of [
+    ["1st", 0],
+    ["2nd", HALF],
   ] as const) {
     const half = make("div", "half-score");
     half.append(
-      make("span", "ct", String(wins(from, to, true))),
+      make("span", "ct", halfScore(from, true)),
       make("span", "", label),
-      make("span", "t", String(wins(from, to, false))),
+      make("span", "t", halfScore(from, false)),
     );
     halves.append(half);
   }
@@ -98,7 +111,7 @@ function timeline(board: Board) {
       `round-slot ${outcome?.winner ?? ""} ${i <= played ? "reached" : ""} ${i >= first ? "past-clinch" : ""}`,
     );
     if (i === HALF) slot.classList.add("halftime");
-    slot.title = `Round ${i + 1}: ${outcome ? `${outcome.winner.toUpperCase()} won - ${outcome.reason}` : i === board.round - 1 ? "In progress" : "Unplayed"}`;
+    slot.title = `Round ${i + 1}: ${outcome ? `${outcome.winner.toUpperCase()} won - ${outcome.reason}` : i < played ? "Result unknown" : i === board.round - 1 ? "In progress" : "Unplayed"}`;
     slot.setAttribute("aria-label", slot.title);
     const upper = make("span", "slot-result");
     const lower = make("span", "slot-result");

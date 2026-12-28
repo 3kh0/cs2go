@@ -81,7 +81,19 @@ test("chat accepts bounded text and channels without trusting supplied identity"
       }),
     ),
   ).toEqual({ type: "chat", channel: "team", text: "Hello" });
-  for (const text of ["", "   ", "x".repeat(241), "hello\nworld", "\u0000", "\u007f", 123, null])
+  for (const [text, clean] of [
+    ["rate\t3-1", "rate 3-1"],
+    ["hello\nworld", "hello world"],
+    ["\u0000a\u0085b\u007f", "a b"],
+    ["   ", ""],
+    ["\u0085", ""],
+  ])
+    expect(parseClientMessage(JSON.stringify({ type: "chat", channel: "all", text }))).toEqual({
+      type: "chat",
+      channel: "all",
+      text: clean,
+    });
+  for (const text of ["x".repeat(241), 123, null])
     expect(parseClientMessage(JSON.stringify({ type: "chat", channel: "all", text }))).toBeNull();
   expect(
     parseClientMessage(JSON.stringify({ type: "chat", channel: "private", text: "Hello" })),

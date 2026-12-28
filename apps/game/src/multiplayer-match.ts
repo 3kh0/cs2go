@@ -66,7 +66,8 @@ export class MultiplayerMatch {
   private musicMvps?: number;
   private resultRound = 0;
   private closed = false;
-  private health = 100;
+  private health?: number;
+  knife?: number;
   private beep = 0;
   private finished = false;
   mapVote?: MapVote;
@@ -173,8 +174,11 @@ export class MultiplayerMatch {
         this.disconnect();
         this.game.network = undefined;
         this.game.menu();
-        document.getElementById("match-status")!.textContent = reason;
+        document.getElementById("menu")!.dataset.page = "play";
         document.getElementById("multiplayer-options")!.hidden = false;
+        const status = document.getElementById("match-status")!;
+        status.textContent = reason;
+        status.scrollIntoView({ block: "nearest" });
       },
       () => this.configuration(),
       visibility,
@@ -443,7 +447,7 @@ export class MultiplayerMatch {
     g.primary = local.primary;
     g.secondary = local.secondary;
     g.groundInventory.sidearmDropped = !local.magazines[local.secondary];
-    g.knife = local.knife;
+    this.knife = local.knife;
     g.zeus = !!local.magazines[ZEUS];
     g.chargeZeus(local.recharge ?? 0);
     g.health = local.health;
@@ -569,6 +573,7 @@ export class MultiplayerMatch {
     g.bombMesh.visible =
       !deathmatch && state.phase !== "waiting" && (bomb.planted || !bomb.carrier);
     g.bombMesh.position.set(bomb.x, bomb.y + 0.005, bomb.z);
+    this.health ??= local.health;
     if (local.health < this.health) g.damage = 0.3;
     if (this.health > 0 && local.health <= 0) {
       g.soundscape.play("death");
@@ -770,7 +775,10 @@ export class MultiplayerMatch {
         state.result.mvp,
         state.result.fact,
       );
-      g.roundHistory.push({ winner: state.result.winner, reason: state.result.reason });
+      g.roundHistory[state.round - 1] = {
+        winner: state.result.winner,
+        reason: state.result.reason,
+      };
       g.soundscape.playRoundMusic(
         state.result.winner === g.team,
         state.result.mvp ? (localMvp ? "local" : "other") : null,

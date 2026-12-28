@@ -63,11 +63,11 @@ export async function auditAgents(
       }
       results.push({
         id: agent.id,
-        model: agent.model || "default-t",
+        model: agent.model,
         capsules: boxes.length,
         poses,
       });
-      progress?.(agent.model || "default-t");
+      progress?.(agent.model);
     } finally {
       disposeSoldier(soldier);
     }

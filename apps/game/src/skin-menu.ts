@@ -16,6 +16,7 @@ import {
   sortMarkup,
 } from "./inventory-search";
 import { equipKnifeWhen, equippedKnives, savedKnives } from "./equipped-knives";
+import { beginInspect, cancelInspect, endInspect, focusIdle } from "./pending-inspect";
 import { SharedList } from "./shared-storage";
 import { wearCondition } from "./cosmetic-wear";
 import {
@@ -156,8 +157,13 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   document.getElementById("app")!.append(overlay);
   setupInventoryTooltip(overlay);
   const get = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
-  const showPage = (page?: CosmeticKind) =>
+  const dropInspect = () => {
+    if (cancelInspect()) setStatus("");
+  };
+  const showPage = (page?: CosmeticKind) => {
+    dropInspect();
     document.dispatchEvent(new CustomEvent("cs2go-store-page", { detail: page }));
+  };
   const grid = get("skin-grid"),
     search = get<HTMLInputElement>("skin-search"),
     sort = get<HTMLSelectElement>("inventory-sort"),
@@ -196,8 +202,12 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   );
   /** `quiet` is only read out, for what the page already shows. */
   const setStatus = (text: string, quiet = false) => {
-    get("skin-status").classList.toggle("visually-hidden", quiet);
-    get("skin-status").textContent = get("weapon-inspect-status").textContent = text;
+    for (const id of ["skin-status", "case-status"]) {
+      const status = document.getElementById(id);
+      status?.classList.toggle("visually-hidden", quiet);
+      if (status) status.textContent = text;
+    }
+    get("weapon-inspect-status").textContent = text;
   };
   const inspecting = () => !!overlay.dataset.inspect && !overlay.classList.contains("hidden");
   const currentSkin = () =>
@@ -229,6 +239,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   get("inventory-search").onclick = () => setSearch(!finder.isOpen());
   const isSection = (name: string) => name in sections;
   function setFilter(next: string) {
+    dropInspect();
     filter = next;
     overlay.toggleAttribute("data-section", isSection(next));
     for (const [name, id] of [["everything", "inventory-everything"], ...Object.entries(sections)])
@@ -533,7 +544,12 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
           "This item could not load. Close and inspect again to retry.";
     }
   }
+  function cancelShow() {
+    ++inspectionIntent;
+    shownItem = undefined;
+  }
   async function inspectSelected(edit = false) {
+    beginInspect(cancelShow);
     const intent = ++inspectionIntent;
     const selectedWeapon = weapon;
     const selectedChoice = { ...draft };
@@ -548,6 +564,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       );
     } catch {
       if (intent !== inspectionIntent) return;
+      endInspect(cancelShow);
       setStatus("Inspection could not load. Please try again.");
       if (shownItem) {
         shownItem.closed();
@@ -562,6 +579,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       draft.id !== selectedChoice.id
     )
       return;
+    endInspect(cancelShow);
     context.hidden = true;
     overlay.dataset.inspect = "true";
     shownItem?.ready();
@@ -597,7 +615,10 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     if (inspecting() && !overlay.dataset.musicKits) return;
     ++inspectionIntent;
     ++previewGeneration;
-    if (overlay.classList.contains("hidden")) shownItem = undefined;
+    if (overlay.classList.contains("hidden")) {
+      shownItem = undefined;
+      cancelInspect();
+    }
     cancelInspectionTransition();
     getGame().weaponInspectPreview?.hide();
     delete overlay.dataset.view;
@@ -638,6 +659,8 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     const teams = weaponTeams(weapon);
     const can = (team: AgentTeam) =>
       teams.includes(team) && !(same && equippedTeams(weapon, draft.id).includes(team));
+    const changesOther = (team: AgentTeam) =>
+      !same && equippedKnives[team === "ct" ? "t" : "ct"] === weapon;
     for (const button of overlay.querySelectorAll<HTMLButtonElement>(
       "#weapon-inspect [data-equip-team], #weapon-inspect-context [data-equip-team]",
     )) {
@@ -647,7 +670,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         (!!shownItem && !owned) ||
         (team === "both"
           ? !(can("ct") && can("t"))
-          : !can(team) || (teams.length > 1 && !isKnife(weapon)));
+          : !can(team) || (teams.length > 1 && (!isKnife(weapon) || changesOther(team))));
       button.disabled = busy;
     }
     get("get-item").hidden = !store || !!shownItem;
@@ -707,6 +730,8 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     type Entry = Pick<Skin, "id" | "name" | "weapon" | "image" | "rarity"> & {
       paint?: number;
       owned?: InventoryItem;
+      /** A default agent; its tile is made by the case menu. */
+      agent?: HTMLElement;
     };
     const entries: Entry[] = [
       ...definitions.flatMap((_, id) =>
@@ -739,7 +764,8 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         ),
     ].filter((item) => matchesSearch(`${weaponNames[item.weapon]} ${item.name}`, search.value));
     const byName = new Intl.Collator().compare;
-    const label = (item: Entry) => `${definitions[item.weapon].name} ${item.name}`;
+    const label = (item: Entry) =>
+      item.agent ? item.name : `${definitions[item.weapon].name} ${item.name}`;
     // knives share the top quality with gloves, above every gun
     const quality = (item: Entry) =>
       item.id ? rarityOrder.indexOf(item.rarity) + (isKnife(item.weapon) ? 10 : 1) : 0;
@@ -754,21 +780,34 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     const order: Record<string, (item: Entry) => number> = {
       newest: (item) => -(item.owned?.at ?? 0),
       quality: (item) => -quality(item),
-      equipped: (item) => -equippedTeams(item.weapon, item.id, item.owned).length,
+      equipped: (item) =>
+        -(
+          item.agent
+            ? item.agent.dataset.equipped!.split(" ").filter(Boolean)
+            : equippedTeams(item.weapon, item.id, item.owned)
+        ).length,
     };
     const key = order[sort.value] ?? (() => 0);
     const text: Record<string, (item: Entry) => string> = {
-      type: (item) => definitions[item.weapon].label,
+      type: (item) => (item.agent ? "Agent" : definitions[item.weapon].label),
       collection,
     };
     const group = text[sort.value] ?? (() => "");
-    entries.sort(
-      (a, b) =>
-        key(a) - key(b) ||
-        (sort.value === "newest" ? age(b) - age(a) : 0) ||
-        byName(group(a), group(b)) ||
-        byName(label(a), label(b)),
-    );
+    const compare = (a: Entry, b: Entry) =>
+      key(a) - key(b) ||
+      (sort.value === "newest" ? age(b) - age(a) : 0) ||
+      byName(group(a), group(b)) ||
+      byName(label(a), label(b));
+    entries.sort(compare);
+    const buttons: HTMLElement[] = [];
+    const placeAgent = (agent: HTMLElement, name: string) => {
+      const entry: Entry = { id: "", name, weapon: -1, image: "", rarity: "", agent };
+      const found = entries.findIndex((other) => compare(entry, other) < 0);
+      const at = found < 0 ? entries.length : found;
+      grid.insertBefore(agent, buttons[at] ?? buttons.at(-1)?.nextSibling ?? null);
+      entries.splice(at, 0, entry);
+      buttons.splice(at, 0, agent);
+    };
     get("inventory-count").textContent = `${entries.length} items`;
     for (const item of entries) {
       const button = document.createElement("button");
@@ -793,6 +832,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       button.querySelector("b")!.textContent = weaponNames[item.weapon];
       button.querySelector("span")!.textContent = item.name;
       const choose = (event?: MouseEvent) => {
+        cancelInspect();
         inspectionIntent++;
         weapon = item.weapon;
         ({ owned } = item);
@@ -811,12 +851,13 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         choose(event);
       };
       grid.append(button);
+      buttons.push(button);
     }
     if (!entries.length)
       grid.textContent = store ? "No matching items." : "No matching items. Get more in the store.";
     refreshActions();
     document.dispatchEvent(
-      new CustomEvent("cs2go-inventory-render", { detail: { store, filter } }),
+      new CustomEvent("cs2go-inventory-render", { detail: { store, filter, placeAgent } }),
     );
   }
   function refresh() {
@@ -881,6 +922,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     const selected = owned;
     const index = weapon;
     const choice = { ...draft };
+    const name = title.textContent;
     busy = true;
     setStatus("Preparing your finish...");
     refreshActions();
@@ -896,17 +938,19 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         saveItems();
       }
       const team = teams.length > 1 ? "both teams" : teams[0].toUpperCase();
-      setStatus(`${title.textContent} equipped on ${team}.`, true);
+      setStatus(`${name} equipped on ${team}.`, true);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "The finish could not load. Try again.");
     } finally {
       busy = false;
       refreshActions();
-      if (!inspecting()) selectionAnchor?.focus();
-      else if (shownItem) {
+      if (!inspecting()) {
+        if (context.hidden && focusIdle(context)) selectionAnchor?.focus();
+      } else if (shownItem) {
         // the menu that held focus has nothing left to offer
+        const idle = focusIdle(options);
         closeOptions();
-        get("weapon-inspect-stage").focus();
+        if (idle) get("weapon-inspect-stage").focus();
       }
     }
   }
@@ -945,7 +989,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     void prewarmInspection().catch(() => {});
     setStatus("Loading finishes...");
     try {
-      if (store || items.some((item) => item.id)) await loadCatalog();
+      if (store || readItems().some((item) => item.id)) await loadCatalog();
       if (store !== next || overlay.classList.contains("hidden")) return;
       draft = { ...skinChoices[weapon] };
       setStatus("");
@@ -987,6 +1031,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
       await getGame().weaponInspectPreview!.prepare(getGame().renderer, weapon, choice);
     },
     async show(item: ShownItem) {
+      beginInspect(cancelShow);
       const intent = ++inspectionIntent;
       delete overlay.dataset.inspect;
       shownItem = item;
@@ -1032,14 +1077,9 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         else items.push(item);
       }
       const written = saveItems();
-      await loadCatalog();
+      await loadCatalog().catch(() => {});
       list();
       return written;
-    },
-    /** Drops a pending show(). */
-    cancelShow() {
-      ++inspectionIntent;
-      shownItem = undefined;
     },
   };
 }

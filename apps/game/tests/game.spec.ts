@@ -1060,7 +1060,7 @@ test("agent side selection, independent rigs, and live menu animation", async ({
     window.__game.freezeTime = 0;
   });
   expect(await page.evaluate(() => window.__game.bots.map((b) => b.group.name))).toEqual(
-    Array(5).fill("Ground Rebel | Elite Crew"),
+    Array(5).fill("Phoenix | Terrorists"),
   );
   expect(errors).toEqual([]);
   expect(external).toEqual([]);

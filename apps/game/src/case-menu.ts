@@ -27,6 +27,7 @@ import { markAdded, resetGet } from "./inspect-bar";
 import { defaultMusicKitId } from "./music-kits";
 import { closeItemMenu, setItemMenu, type ItemAction } from "./item-menu";
 import { addNewItem } from "./new-items";
+import { cancelInspect, focusIdle } from "./pending-inspect";
 import {
   adoptWorn,
   loadCosmeticInfo,
@@ -133,6 +134,7 @@ export function setupCaseMenu(
   page.setAttribute("aria-labelledby", "case-title");
   page.innerHTML = `<div id="case-stage" tabindex="0" role="img"><img id="case-flat" alt="" hidden><span id="case-loading" role="status"></span></div>
     <div id="case-heading"><h3 id="case-title">Unlock Container</h3><p>Unlock <b id="case-name"></b></p><p class="case-warning"><i style="--icon:url('${assetUrl("/ui/inspect/info.svg")}')"></i>This Container can only be opened once</p></div>
+    <p id="case-status" role="status"></p>
     <div id="case-scroll" aria-hidden="true"><div><div class="case-row case-row-outer"><div></div></div><div class="case-row case-row-lens"><div></div></div><i></i></div></div>
     <div id="case-result" role="status"></div>
     <div id="case-footer">
@@ -289,7 +291,7 @@ export function setupCaseMenu(
   function focusTile(id: string) {
     // the last key is gone once it is used, and weapon drops are not among these tiles
     const card =
-      tiles.querySelector<HTMLElement>(`[data-case-tile="${id}"]`) ??
+      grid.querySelector<HTMLElement>(`[data-case-tile="${id}"]`) ??
       tiles.querySelector<HTMLElement>(`[data-case-tile="case-${current.id}"]`) ??
       tiles.querySelector<HTMLElement>("[data-case-tile]") ??
       document.getElementById("inventory-search");
@@ -335,8 +337,10 @@ export function setupCaseMenu(
     );
   }
   let picks = 0;
+  let updates: (() => void)[] = [];
   async function wear(name: string, on: string, apply: () => Promise<unknown>) {
     const pick = ++picks;
+    focusTile(anchor);
     skins.setStatus("Preparing your selection...");
     try {
       await apply();
@@ -344,113 +348,137 @@ export function setupCaseMenu(
     } catch {
       skins.setStatus(`${name} could not load. Please try again.`);
     }
-    skins.refresh();
-    if (pick === picks && !stage()) focusTile(anchor);
+    for (const update of updates) update();
   }
   /** Gloves, agents and music kits, whichever way they came. */
   function cosmeticTile(id: string, item: Cosmetic, info: CosmeticInfo) {
     const { kind, wear: rating, seed } = item;
     const { name: type, detail } = info;
-    const choice = { id: info.isDefault && kind === "gloves" ? "" : item.id, wear: rating, seed };
+    const choice = { id: info.id, wear: rating, seed };
     const card = tile("button", assetUrl(info.image), type, detail, info.color);
     const name = detail ? `${type} | ${detail}` : type;
-    const closed = () => {
-      skins.setStatus("");
-      skins.refresh();
+    const closed = (failed = false) => {
+      skins.setStatus(failed ? `${name} could not load. Please try again.` : "");
+      if (!failed) skins.refresh();
+      if (!failed || focusIdle(page)) focusTile(anchor);
+    };
+    const prepare = () => {
+      skins.setStatus("Preparing inspection...");
       focusTile(anchor);
     };
-    const actions: [string, () => void][] = [];
-    let worn: string[];
-    if (kind === "music") {
-      const kits = game.soundscape.musicKits;
-      const equipped =
-        kits.kitId === item.id || (info.isDefault && kits.kitId === defaultMusicKitId);
-      worn = equipped ? ["any"] : [];
-      actions.push([
-        "Inspect",
-        () => {
-          skins.setStatus("Preparing inspection...");
-          music.inspect(item.id, closed).catch(() => {
-            skins.setStatus("This music kit could not load. Please try again.");
-          });
-        },
-      ]);
-      if (!equipped)
-        actions.push(["Equip Music Kit", () => void wear(name, "", () => kits.setKit(item.id))]);
-    } else {
-      const chosen = info.teams.filter((team) => {
-        if (kind === "agents") return selectedAgentId(team) === item.id;
-        const now = gloveChoices[team];
-        return now.id === choice.id && (!now.id || (now.wear === rating && now.seed === seed));
-      });
-      worn = chosen;
-      const [team] = info.teams;
-      const view = { category: kind, choice, team, owned: true, reveal: false, closed };
-      actions.push(["Inspect", () => void cosmetics.show({ ...view, ready() {} })]);
-      const replace = (on: AgentTeam[]) => () =>
-        void wear(name, ` on ${on.length > 1 ? "both teams" : on[0].toUpperCase()}`, () =>
-          Promise.all(
-            on.map((team) =>
-              kind === "agents" ? cosmetics.wearAgent(team, item.id) : setGloves(team, choice),
-            ),
-          ),
-        );
-      if (info.teams.length > 1 && !chosen.length)
-        actions.push(["Replace on Both Teams", replace(info.teams)]);
-      for (const team of info.teams)
-        if (!chosen.includes(team))
-          actions.push([`Replace on ${team.toUpperCase()}`, replace([team])]);
-      if (kind === "gloves" && choice.id) card.title = `${name} (${wearCondition(rating)})`;
-    }
-    card.dataset.equipped = worn.join(" ");
+    if (kind === "gloves" && choice.id) card.title = `${name} (${wearCondition(rating)})`;
     card
       .querySelector("img")!
       .insertAdjacentHTML(
         "afterend",
         `<div class="item-dots"><i data-dot="ct"></i><i data-dot="t"></i><i data-dot="any"></i></div>`,
       );
-    return gridTile(id, card, name, actions);
+    const update = () => {
+      const actions: [string, () => void][] = [];
+      let worn: string[];
+      if (kind === "music") {
+        const kits = game.soundscape.musicKits;
+        const equipped =
+          kits.kitId === item.id || (info.isDefault && kits.kitId === defaultMusicKitId);
+        worn = equipped ? ["any"] : [];
+        actions.push([
+          "Inspect",
+          () => {
+            prepare();
+            void music.inspect(item.id, closed);
+          },
+        ]);
+        if (!equipped)
+          actions.push(["Equip Music Kit", () => void wear(name, "", () => kits.setKit(item.id))]);
+      } else {
+        const chosen = info.teams.filter((team) => {
+          if (kind === "agents") return selectedAgentId(team) === choice.id;
+          const now = gloveChoices[team];
+          return now.id === choice.id && (!now.id || (now.wear === rating && now.seed === seed));
+        });
+        worn = chosen;
+        const [team] = info.teams;
+        const view = { category: kind, choice, team, owned: true, reveal: false, closed };
+        actions.push([
+          "Inspect",
+          () => {
+            prepare();
+            void cosmetics.show({ ...view, ready: () => skins.setStatus("") });
+          },
+        ]);
+        const replace = (on: AgentTeam[]) => () =>
+          void wear(name, ` on ${on.length > 1 ? "both teams" : on[0].toUpperCase()}`, () =>
+            Promise.all(
+              on.map((team) =>
+                kind === "agents" ? cosmetics.wearAgent(team, choice.id) : setGloves(team, choice),
+              ),
+            ),
+          );
+        if (info.teams.length > 1 && !chosen.length)
+          actions.push(["Replace on Both Teams", replace(info.teams)]);
+        for (const team of info.teams)
+          if (!chosen.includes(team))
+            actions.push([`Replace on ${team.toUpperCase()}`, replace([team])]);
+      }
+      card.dataset.equipped = worn.join(" ");
+      gridTile(id, card, name, actions);
+    };
+    update();
+    updates.push(update);
+    return card;
   }
-  function listCosmetics(filter: string, matches: (name: string) => boolean) {
+  type PlaceAgent = (tile: HTMLElement, name: string) => void;
+  let listing = 0;
+  function listCosmetics(
+    filter: string,
+    matches: (name: string) => boolean,
+    placeAgent: PlaceAgent,
+  ) {
     const every = filter === "all";
     const owned: [string, Cosmetic][] = [
       ...ownedCosmetics().map((item): [string, Cosmetic] => [`own-${item.at}`, item]),
       ...pulledGloves().map((item): [string, Cosmetic] => [`pull-${item.at}`, item]),
       ...steamCosmetics().map((item): [string, Cosmetic] => [`steam-${item.asset}`, item]),
     ].filter(([, { kind }]) => every || kind === filter);
-    if (every && !owned.length) return;
     if (!cosmeticInfo) {
+      const current = listing;
       void loadCosmeticInfo().then(
         (info) => {
           cosmeticInfo = info;
-          if (!skins.inStore() && !overlay.dataset.inspect && !stage()) skins.refresh();
+          if (current !== listing) return;
+          listCosmetics(filter, matches, placeAgent);
+          showTiles();
         },
         () => skins.setStatus("Some items could not load. Close and reopen to retry."),
       );
       return;
     }
-    // everything leaves the defaults to their own sections
-    const defaults = every
-      ? []
-      : [...cosmeticInfo]
-          .filter(([key, { isDefault }]) => isDefault && key.startsWith(`${filter}:`))
-          .map(([key]): [string, Cosmetic] => [
-            `default-${key}`,
-            {
-              kind: filter as Cosmetic["kind"],
-              id: key.slice(filter.length + 1),
-              wear: 0.01,
-              seed: 1,
-            },
-          ]);
+    // everything leaves the default gloves and music kit to their own sections
+    const kind = every ? "agents" : (filter as Cosmetic["kind"]);
+    const defaults = [...cosmeticInfo]
+      .filter(([key, { isDefault }]) => isDefault && key.startsWith(`${kind}:`))
+      .map(([key]): [string, Cosmetic] => [
+        `default-${key}`,
+        { kind, id: key.slice(kind.length + 1), wear: 0.01, seed: 1 },
+      ]);
     for (const [id, item] of [...defaults, ...owned]) {
       const info = cosmeticInfo.get(`${item.kind}:${item.id}`);
-      if (info && matches(`${info.name} ${info.detail}`))
-        tiles.append(cosmeticTile(id, item, info));
+      if (!info || !matches(`${info.name} ${info.detail}`)) continue;
+      const card = cosmeticTile(id, item, info);
+      if (every && info.isDefault) placeAgent(card, info.name);
+      else tiles.append(card);
     }
   }
-  function list(inStore: boolean, filter: string) {
+  function showTiles() {
+    const shown = grid.querySelectorAll(".inventory-tile").length;
+    if (shown && grid.firstChild?.nodeType === Node.TEXT_NODE) grid.firstChild.remove();
+    if (tiles.childElementCount && grid.firstChild !== tiles) grid.prepend(tiles);
+    document.getElementById("inventory-count")!.textContent = `${shown} items`;
+  }
+  function list(inStore: boolean, filter: string, placeAgent: PlaceAgent) {
+    listing++;
     closeItemMenu();
+    updates = [];
     tiles.replaceChildren();
     grid.append(tiles);
     if (!["all", "agents", "gloves", "music", "containers"].includes(filter)) return;
@@ -490,14 +518,8 @@ export function setupCaseMenu(
           ),
         );
     }
-    if (!inStore && filter !== "containers") listCosmetics(filter, matches);
-    const shown = tiles.querySelectorAll("button").length;
-    if (shown) {
-      if (grid.firstChild?.nodeType === Node.TEXT_NODE) grid.firstChild.remove();
-      grid.prepend(tiles);
-    }
-    document.getElementById("inventory-count")!.textContent =
-      `${grid.querySelectorAll(":scope > button").length + shown} items`;
+    if (!inStore && filter !== "containers") listCosmetics(filter, matches, placeAgent);
+    showTiles();
   }
 
   function fillPage(inStore: boolean) {
@@ -561,11 +583,6 @@ export function setupCaseMenu(
       });
     return previewLoad;
   }
-  function cancelInspect() {
-    skins.cancelShow();
-    cosmetics.cancelShow();
-    music.cancelShow();
-  }
   async function open(next: WeaponCase, offer = skins.inStore()) {
     left();
     cancelInspect();
@@ -626,6 +643,7 @@ export function setupCaseMenu(
     stopOpening();
     silence();
     cancelInspect();
+    skins.setStatus("");
     game.casePreview?.hide();
     result.replaceChildren();
     setStage();
@@ -642,7 +660,8 @@ export function setupCaseMenu(
     if (!rolled) return showKeys();
     cancelInspect();
     skins.setStatus("");
-    receive([store.pulls[0]]);
+    const [pull] = store.pulls;
+    receive([pull]);
     const button = get<HTMLButtonElement>("case-unlock");
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
@@ -660,7 +679,7 @@ export function setupCaseMenu(
     };
     if (reducedMotion.matches) {
       warm();
-      later(REDUCED_REVEAL, () => void reveal(rolled));
+      later(REDUCED_REVEAL, () => void reveal(rolled, pull.at));
       return;
     }
     play("ticker");
@@ -671,7 +690,7 @@ export function setupCaseMenu(
       setStage("scroll");
       warm();
     });
-    later(at + SCROLL_DELAY, scroll);
+    later(at + SCROLL_DELAY, () => scroll(rolled, pull.at));
   }
   function fillRows(item: CaseItem) {
     const strip = scrollTiles(item, current.items).toReversed();
@@ -689,7 +708,7 @@ export function setupCaseMenu(
         }),
       );
   }
-  function scroll() {
+  function scroll(rolled: Result, pulledAt: number) {
     const slack = (Math.floor(Math.random() * 81) + 10) / 100;
     const at = SCROLL_TILES - 1 - SCROLL_RESULT;
     for (const [selector, pitch, width] of [
@@ -711,16 +730,15 @@ export function setupCaseMenu(
       );
     }
     for (const tick of TICKS) later(tick, () => play("ticker"));
-    const rolled = pending!;
-    later(SCROLL_SECONDS, () => void reveal(rolled));
+    later(SCROLL_SECONDS, () => void reveal(rolled, pulledAt));
   }
-  async function reveal(rolled: Result) {
+  async function reveal(rolled: Result, at: number) {
     const token = generation;
     play(rarityOf(rolled.item).sound as Sound);
-    const shown = await inspect(rolled, store.pulls[0].at, () => {
+    const shown = await inspect(rolled, at, () => {
       pending = undefined;
       // closing it lands on the new item
-      anchor = `pull-${store.pulls[0].at}`;
+      anchor = `pull-${at}`;
       leave();
     });
     if (shown || token !== generation) return;
@@ -778,8 +796,10 @@ export function setupCaseMenu(
   get("case-get").onclick = getCase;
   get("close-case").onclick = () => close();
   document.addEventListener("cs2go-inventory-render", (event) => {
-    const { store, filter } = (event as CustomEvent<{ store: boolean; filter: string }>).detail;
-    list(store, filter);
+    const { store, filter, placeAgent } = (
+      event as CustomEvent<{ store: boolean; filter: string; placeAgent: PlaceAgent }>
+    ).detail;
+    list(store, filter, placeAgent);
   });
   new MutationObserver(() => {
     if (!overlay.classList.contains("hidden")) return;

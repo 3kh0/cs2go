@@ -10,7 +10,7 @@ function aliases(from: number, to: number, team: Team, portrait: Portrait = team
 }
 const knownAgents: Record<string, Portrait> = Object.fromEntries([
   ["default-ct", "ct"],
-  ["default-t", "t"],
+  ["default-t", "phoenix"],
   ...aliases(5036, 5036, "t", "phoenix"),
   ...aliases(5037, 5037, "ct"),
   ...aliases(5038, 5057, "t", "phoenix"),
@@ -23,7 +23,7 @@ const knownAgents: Record<string, Portrait> = Object.fromEntries([
 ]);
 
 export function botPortrait(team: Team, agentId?: string) {
-  const portrait = agentId ? (knownAgents[agentId] ?? team) : team;
+  const portrait = knownAgents[agentId ?? `default-${team}`] ?? team;
   return assetUrl(`/icons/avatars/bot-${portrait}.png`);
 }
 

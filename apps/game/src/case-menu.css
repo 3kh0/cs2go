@@ -76,6 +76,18 @@ body:has(#skin-menu:not(.hidden)[data-case-view]) #menu > :is(.home-header, .hom
   width: 100%;
   text-align: center;
 }
+#case-status {
+  position: absolute;
+  z-index: 1;
+  top: calc(170 * var(--menu-unit));
+  width: 100%;
+  margin: 0;
+  color: #fff;
+  font-size: calc(20 * var(--menu-unit));
+  line-height: calc(30 * var(--menu-unit));
+  text-align: center;
+  pointer-events: none;
+}
 #case-heading {
   position: absolute;
   z-index: 1;

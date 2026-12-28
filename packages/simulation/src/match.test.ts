@@ -8,6 +8,7 @@ import {
   createPlayer,
   createMatch,
   joinMatch,
+  leaveMatch,
   endRound,
   STEP,
   stepMatch,
@@ -15,7 +16,8 @@ import {
   startRound,
 } from "./match";
 import { movePlayer } from "./movement";
-import { ZEUS, ZEUS_RECHARGE } from "./physics";
+import { weapons, ZEUS, ZEUS_RECHARGE } from "./physics";
+import { damagePlayer } from "./combat";
 import { rulesFor } from "./economy";
 import { testMap } from "./test-map";
 import { dust2BombSites, dust2BuyZones } from "./buy-zones";
@@ -501,4 +503,130 @@ test("use at a planted bomb leaves a gun lying beside it alone", () => {
   match.state.bomb.planted = false;
   stepMatch(match, use);
   expect(ct.primary).toBe(0);
+});
+
+function carry(player: ReturnType<typeof createPlayer>, weapon: number) {
+  player.primary = player.weapon = weapon;
+  player.magazines[weapon] = { ammo: weapons[weapon].mag, reserve: weapons[weapon].reserve };
+  Object.assign(player, player.magazines[weapon]);
+}
+test("holding a grenade does not skip the rest of a reload", () => {
+  const { match, ct } = fixture();
+  live(match);
+  carry(ct, 0);
+  ct.ammo = 5;
+  ct.grenades.smoke = 1;
+  const step = (input: Partial<Input>) =>
+    stepMatch(match, new Map([[ct.id, { ...neutralInput(), ...input }]]));
+  step({ reload: true });
+  while (ct.ammo === 5) step({});
+  const remaining = ct.reloadTime;
+  expect(remaining).toBeGreaterThan(1);
+  step({ utility: "smoke" });
+  step({ select: 0 });
+  let waited = 2 * STEP;
+  while (ct.ammo === weapons[0].mag && waited < 3) {
+    step({ fire: true });
+    waited += STEP;
+  }
+  expect(waited).toBeGreaterThanOrEqual(remaining);
+  expect(waited).toBeLessThan(remaining + 0.1);
+});
+test("a shot does not block a grenade throw, and the throw does not shorten the gun's cooldown", () => {
+  const { match, ct } = fixture();
+  live(match);
+  carry(ct, 3);
+  ct.grenades.smoke = ct.grenades.he = 1;
+  const step = (input: Partial<Input>) =>
+    stepMatch(match, new Map([[ct.id, { ...neutralInput(), ...input }]]));
+  step({ fire: true });
+  for (let i = 0; i < 0.6 / STEP; i++) step({ utility: "smoke" });
+  const cooldown = ct.cooldown;
+  expect(cooldown).toBeGreaterThan(0.8);
+  step({ throwKind: "smoke", throwStrength: 1 });
+  expect(match.state.projectiles).toHaveLength(1);
+  expect(ct.cooldown).toBeCloseTo(cooldown - STEP);
+  for (let i = 0; i < 0.6 / STEP; i++) step({ utility: "he" });
+  step({ throwKind: "he", throwStrength: 1 });
+  expect(match.state.projectiles).toHaveLength(1);
+});
+test("dropping or swapping a gun ends its silencer change", () => {
+  for (const swap of [false, true]) {
+    const { match, ct } = fixture();
+    live(match);
+    carry(ct, 1);
+    if (swap) {
+      match.state.drops.push({
+        id: 99,
+        weapon: 0,
+        ammo: 30,
+        reserve: 90,
+        suppressed: false,
+        owner: "t",
+        x: ct.x,
+        y: ct.y + 0.06,
+        z: ct.z,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        rx: 0,
+        rz: 0,
+        sleeping: true,
+        tossed: false,
+        yaw: 0,
+        age: 2,
+        appearance: { ...ct.appearances[2], weapon: 0 },
+      });
+    }
+    stepMatch(match, new Map([[ct.id, { ...neutralInput(), toggleSuppressor: true }]]));
+    expect(ct.suppressorAction).toBe("silencer_detach");
+    const input = { ...neutralInput(), drop: !swap, pickup: swap };
+    stepMatch(match, new Map([[ct.id, input]]));
+    expect([ct.weapon, ct.suppressorAction]).toEqual([swap ? 0 : 2, ""]);
+    advance(match, 4);
+    expect(match.actions.get(ct.id)!.attached[ct.weapon]).toBe(weapons[ct.weapon].suppressed);
+  }
+});
+test("the drop key leaves the gun alone while a grenade is held or being thrown", () => {
+  const { match, ct } = fixture();
+  live(match);
+  carry(ct, 0);
+  ct.grenades.he = 1;
+  const press = (input: Partial<Input>) =>
+    stepMatch(match, new Map([[ct.id, { ...neutralInput(), ...input }]]));
+  for (let i = 0; i < 0.6 / STEP; i++) press({ utility: "he", drop: true });
+  press({ throwKind: "he", throwStrength: 1 });
+  press({ drop: true });
+  expect([ct.weapon, match.state.drops.length, ct.grenades.he]).toEqual([0, 0, 0]);
+  advance(match, 0.8);
+  press({ drop: true });
+  expect(match.state.drops.map((drop) => drop.weapon)).toEqual([0]);
+});
+test("C4 released in the air lands below, while grounded releases stay put", () => {
+  for (const release of [
+    (match: ReturnType<typeof createMatch>, t: ReturnType<typeof createPlayer>) =>
+      damagePlayer(match, undefined, t, 500, false, -1, 1, true),
+    (match: ReturnType<typeof createMatch>) => leaveMatch(match, "t"),
+    (match: ReturnType<typeof createMatch>, t: ReturnType<typeof createPlayer>) =>
+      switchTeam(match, t, "ct"),
+  ])
+    for (const [y, expected] of [
+      [3, 0],
+      [0.03, 0.03],
+    ]) {
+      const { match, t } = fixture();
+      live(match);
+      Object.assign(t, { x: 1, y, z: 2, grounded: y < 1 });
+      release(match, t);
+      expect(match.state.bomb).toMatchObject({ carrier: null, x: 1, z: 2 });
+      expect(match.state.bomb.y).toBeCloseTo(expected);
+    }
+});
+test("a gun bought for a teammate only carries a silencer it has", () => {
+  const { match, buy } = zeusFixture();
+  for (const weapon of [3, 1]) buy({ buy: weapon, buyDrop: true });
+  expect(match.state.drops.map(({ weapon, suppressed }) => [weapon, suppressed])).toEqual([
+    [3, false],
+    [1, true],
+  ]);
 });

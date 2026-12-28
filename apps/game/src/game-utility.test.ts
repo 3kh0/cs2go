@@ -256,3 +256,38 @@ test.each(["molotov", "incendiary"] as const)(
     (wall.material as T.Material).dispose();
   },
 );
+
+test("a molotov landing in a standing smoke never ignites", () => {
+  const game = {
+    scene: new T.Scene(),
+    bots: [],
+    dead: 1,
+    world: {},
+    soundscape: { play: vi.fn() },
+    visible: () => true,
+  };
+  const utility = new GameUtility(game as unknown as Game);
+  const land = (kind: "smoke" | "molotov", x: number) =>
+    utility.detonate({
+      kind,
+      owner: "player",
+      team: "t",
+      position: new T.Vector3(x, 0.1, 0),
+      velocity: new T.Vector3(),
+      age: 2,
+      resting: true,
+      mesh: new T.Group(),
+      weapon: 0,
+      lastBounce: 0,
+    });
+  const kinds = () => utility.effects.map((effect) => effect.kind);
+  land("smoke", 0);
+  land("molotov", 2);
+  expect(kinds()).toEqual(["smoke"]);
+  land("molotov", 8);
+  expect(kinds()).toEqual(["smoke", "molotov"]);
+  utility.effects[0].cleared = 1;
+  land("molotov", 2);
+  expect(kinds()).toEqual(["smoke", "molotov", "molotov"]);
+  utility.reset();
+});

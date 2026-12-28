@@ -11,6 +11,7 @@ import { loadMusicKits, musicEventLabels, type MusicKit } from "./music-kits";
 import { addCosmetic, ownsCosmetic } from "./owned-cosmetics";
 import { setItemMenu } from "./item-menu";
 import { addNewItem } from "./new-items";
+import { beginInspect, endInspect } from "./pending-inspect";
 import {
   inspectButton,
   markAdded,
@@ -76,7 +77,7 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   let selected: MusicKit | undefined;
   let loading: Promise<void> | undefined;
   /** Set while a kit from the inventory is inspected, and runs when that ends. */
-  let shown: (() => void) | undefined;
+  let shown: ((failed?: boolean) => void) | undefined;
   let previewLoad: Promise<void> | undefined;
   let generation = 0;
   const isOpen = () =>
@@ -117,6 +118,10 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
     generation++;
     setStatus("");
   }
+  function cancelShow() {
+    cancelPreparation();
+    shown = undefined;
+  }
   function prepare(kit: MusicKit) {
     previewLoad ??= import("./music-kit-preview")
       .then(({ MusicKitPreview }) => {
@@ -128,8 +133,9 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
       });
     return previewLoad.then(() => game.musicKitPreview!.prepare(game.renderer, kit.id));
   }
-  function closeInspect(focus = true) {
+  function closeInspect(focus = true, failed = false) {
     cancelPreparation();
+    endInspect(cancelShow);
     inspect.hidden = true;
     delete overlay.dataset.musicInspect;
     closeTracks();
@@ -141,11 +147,12 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
       const closed = shown;
       shown = undefined;
       delete overlay.dataset.musicKits;
-      closed();
+      closed(failed);
     } else if (focus && selected)
       items.querySelector<HTMLButtonElement>(`[data-music-kit="${selected.id}"]`)?.focus();
   }
-  async function inspectKit(kit: MusicKit, closed?: () => void) {
+  async function inspectKit(kit: MusicKit, closed?: (failed?: boolean) => void) {
+    beginInspect(cancelShow);
     cancelPreparation();
     shown = closed;
     selected = kit;
@@ -156,17 +163,17 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
       if (token !== generation || overlay.classList.contains("hidden")) return;
       if (shown) overlay.dataset.musicKits = "true";
       if (!isOpen()) return;
+      endInspect(cancelShow);
       inspect.hidden = false;
       overlay.dataset.musicInspect = "true";
       state();
       await game.musicKitPreview!.show(game.renderer, kit.id);
       if (token !== generation || !isOpen()) return;
-    } catch (error) {
+    } catch {
       if (token !== generation) return;
       const fromInventory = !!shown;
-      closeInspect();
-      if (fromInventory) throw error;
-      setStatus("The 3D music kit could not load. Inspect again to retry.");
+      closeInspect(true, true);
+      if (!fromInventory) setStatus("The 3D music kit could not load. Inspect again to retry.");
       return;
     }
     setStatus("");
@@ -329,15 +336,15 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   });
   return {
     /** Shows a kit from the inventory. */
-    async inspect(id: string, closed: () => void) {
-      const token = generation;
-      const kit = (await loadMusicKits()).kits.find((entry) => entry.id === id);
-      if (kit && token === generation) await inspectKit(kit, closed);
-    },
-    cancelShow() {
-      if (!inspect.hidden) return;
-      cancelPreparation();
-      shown = undefined;
+    async inspect(id: string, closed: (failed?: boolean) => void) {
+      beginInspect(cancelShow);
+      const token = ++generation;
+      const catalog = await loadMusicKits().catch(() => undefined);
+      if (token !== generation) return;
+      const kit = catalog?.kits.find((entry) => entry.id === id);
+      if (kit) return inspectKit(kit, closed);
+      endInspect(cancelShow);
+      closed(true);
     },
   };
 }

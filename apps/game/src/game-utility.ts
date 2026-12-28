@@ -15,6 +15,7 @@ import { FlashBlindness } from "./flash-blindness";
 import { GrenadeHandling } from "./grenade-handling";
 import { grenadeLaunch, grenadePhysics, advanceGrenade } from "./grenade-physics";
 import { GrenadeView } from "./grenade-view";
+import { botCanDefuse } from "./bot-tactics";
 import { createGrenadeModel, grenadeMotionDuration } from "./grenade-models";
 import { applyArmorDamage } from "./damage";
 import { setBuyProperty } from "./buy-menu";
@@ -691,7 +692,19 @@ export class GameUtility {
       this.botTactics();
     }
   }
+  private smothered(p: Projectile) {
+    return this.effects.some(
+      (e) =>
+        e.kind === "smoke" &&
+        e.cleared <= 0 &&
+        e.age < grenadeData.smoke.duration &&
+        e.position.distanceTo(p.position) < 5 &&
+        this.game.visible(e.position, p.position),
+    );
+  }
   detonate(p: Projectile) {
+    const fire = p.kind === "molotov" || p.kind === "incendiary";
+    if (fire && !this.game.network && this.smothered(p)) return;
     this.game.soundscape.play(`utility-${p.kind}-explode`, false, "sand", p.position);
     const g = this.game,
       data = grenadeData[p.kind];
@@ -750,7 +763,6 @@ export class GameUtility {
           );
       });
     }
-    const fire = p.kind === "molotov" || p.kind === "incendiary";
     if (fire) effect.pulse = fireParameters.interval;
     if (p.kind === "smoke") {
       for (const e of this.effects)
@@ -1007,10 +1019,12 @@ export class GameUtility {
     if (
       bomb?.planted &&
       b.team === "ct" &&
-      bomb.timer <
-        b.group.position.distanceTo(bomb.position) / 4 +
-          (b.defuseKit ? 5 : 10) -
-          (bomb.defuser === index ? bomb.progress : 0)
+      !botCanDefuse(
+        bomb.timer,
+        b.group.position.distanceTo(bomb.position),
+        b.defuseKit,
+        bomb.defuser === index ? bomb.progress : 0,
+      )
     ) {
       // A known planted bomb supplies a public deadline, not hidden opponent information.
       if (bomb.defuser === index) {

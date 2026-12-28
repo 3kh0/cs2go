@@ -147,7 +147,11 @@ test("store gloves and agents go to the inventory, are worn per team, and defaul
       .locator("#cosmetic-items img")
       .evaluateAll((images) => images.filter((image) => !image.getAttribute("src")).length),
   ).toBe(0);
-  await openInventory("agents");
+  await openInventory("everything");
+  await expect(tile("default-agents:default-ct")).toHaveAttribute("data-equipped", "ct");
+  await expect(tile("default-agents:default-t")).toHaveAttribute("data-equipped", "t");
+  await expect(page.locator('[data-case-tile^="default-"]')).toHaveCount(2);
+  await page.locator("#inventory-agents").click();
   await expect(tile("default-agents:default-t")).toHaveAttribute("data-equipped", "t");
   await act(tile("default-agents:default-ct"), "Inspect");
   await ready("default-ct");

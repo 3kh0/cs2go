@@ -542,3 +542,32 @@ test("an exhausted gun cannot auto-reload without reserve ammunition", () => {
   expect(ct.reserve).toBe(0);
   expect(ct.reloadTime).toBe(0);
 });
+
+test("fire landing in a standing smoke is extinguished", () => {
+  const { match, ct } = fixture();
+  live(match);
+  const land = (id: number, kind: "smoke" | "molotov", x: number) => {
+    match.state.projectiles.push({
+      id,
+      kind,
+      owner: ct.id,
+      team: ct.team,
+      weapon: ct.weapon,
+      x,
+      y: 0.1,
+      z: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      age: 2,
+      resting: true,
+      lastBounce: 0,
+    });
+    command(match, ct.id, {});
+  };
+  land(1, "smoke", 0);
+  land(2, "molotov", 2);
+  expect(match.state.effects.map(({ kind }) => kind)).toEqual(["smoke"]);
+  land(3, "molotov", 8);
+  expect(match.state.effects.map(({ kind }) => kind)).toEqual(["smoke", "molotov"]);
+});

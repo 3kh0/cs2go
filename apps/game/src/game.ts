@@ -172,6 +172,7 @@ import {
 } from "./source-lighting";
 import {
   botBodyHit,
+  botCanDefuse,
   botRegroupGoal,
   botSearchGoal,
   botShouldMove,
@@ -238,6 +239,7 @@ import { MatchNotices } from "./match-notices";
 import { coreSettingsDefaults } from "./settings-defaults";
 import { MatchStatsTracker } from "@cs2go/simulation/match-stats";
 import { openEndMatch, type EndMatchResult } from "./end-match";
+import { dismissPopups } from "./popups";
 import { roundMvp } from "./round-mvp";
 import { roundFact, type RoundActor } from "./round-facts";
 import { renderScoreboard, updateScoreboardClock } from "./scoreboard";
@@ -807,7 +809,7 @@ export class Game {
   shellInserted = false;
   magazineInserted = false;
   get knife() {
-    return equippedKnives[this.team];
+    return this.network?.knife ?? equippedKnives[this.team];
   }
   set knife(id: number) {
     if (equippedKnives[this.team] !== id) equipKnife(this.team, id);
@@ -1222,7 +1224,7 @@ export class Game {
       );
     });
     document.addEventListener("keydown", (e) => {
-      if (this.matchLoading || this.chat.open) return;
+      if (this.matchLoading || this.chat.open || e.metaKey) return;
       if (
         !el("settings").classList.contains("hidden") ||
         document.getElementById("skin-menu")?.classList.contains("hidden") === false ||
@@ -1277,7 +1279,8 @@ export class Game {
           this.claimDeathmatchBonus();
           return;
         }
-        if (this.healthshotAction.selected) return;
+        if (this.healthshotAction.selected || this.utility.selected || this.utility.throwingKind)
+          return;
         if (this.bombSelected) {
           if (this.network) this.network.request.dropBomb = true;
           else this.dropBomb("player", true);
@@ -1351,13 +1354,18 @@ export class Game {
     });
     document.addEventListener("keyup", (e) => {
       const code = canonicalKey(e.code, this.settings.bindings);
-      this.keys.delete(code);
-      if (code === "KeyE") {
+      // macos sends no keyup for keys released while cmd is held
+      const all = e.key === "Meta";
+      if (all) this.keys.clear();
+      else this.keys.delete(code);
+      if (all || code === "KeyE") {
         this.takeoverUseHeld = false;
         this.doorUseConsumed = false;
       }
-      if (code === "KeyM") document.querySelector(".radar-wrap")!.classList.remove("expanded");
-      if (code === "Tab" && el("pause").classList.contains("hidden")) toggle("scoreboard", false);
+      if (all || code === "KeyM")
+        document.querySelector(".radar-wrap")!.classList.remove("expanded");
+      if ((all || code === "Tab") && this.active && el("pause").classList.contains("hidden"))
+        toggle("scoreboard", false);
     });
     document.addEventListener(
       "wheel",
@@ -1513,13 +1521,7 @@ export class Game {
     this.scene.remove(bot.group);
     disposeSoldier(bot.rig);
     bot.team = team;
-    bot.rig = createSoldier(
-      this.bots.indexOf(bot),
-      team,
-      undefined,
-      !this.network,
-      defaultGloveChoice(),
-    );
+    bot.rig = createSoldier(this.bots.indexOf(bot), team, undefined, false, defaultGloveChoice());
     bot.group = bot.rig.group;
     this.scene.add(bot.group);
   }
@@ -2245,8 +2247,11 @@ export class Game {
         ? 7
         : (this.groundInventory.loadouts.ct.find((id) => id === 2 || id === 12) ?? 2);
     if (deathmatchLoadout) {
-      this.primary = deathmatchLoadout.primary ?? (this.team === "t" ? 0 : 1);
-      this.secondary = deathmatchLoadout.secondary;
+      const { primary, secondary } = deathmatchLoadout;
+      const loadout = this.groundInventory.loadouts.ct;
+      const rifle = this.team === "t" ? 0 : loadout.includes(9) && !loadout.includes(1) ? 9 : 1;
+      this.primary = primary !== null && weaponAvailable(primary, this.team) ? primary : rifle;
+      if (primary !== null && weaponAvailable(secondary, this.team)) this.secondary = secondary;
       if (this.deathmatchRandomWeapons) {
         this.primary = this.randomDeathmatchWeapon(1) ?? this.primary;
         this.secondary = this.randomDeathmatchWeapon(2) ?? this.secondary;
@@ -2427,7 +2432,7 @@ export class Game {
         this.position,
         this.yaw,
         "player",
-        true,
+        weapons[index].suppressed,
         createWeaponInstance(index, "player", true),
       );
       if (!dropped) return false;
@@ -2648,6 +2653,7 @@ export class Game {
     else if (attacker === "player" && victim !== "player")
       this.deathDamage.record(`bot:${this.bots.indexOf(victim)}`, "given", damage);
   }
+  private lastCouldBuy = 0;
   updateBuyMenu() {
     this.groundInventory.updateEquipmentRefunds();
     this.utility.updateBuyMenu();
@@ -2655,6 +2661,15 @@ export class Game {
     setBuyProperty(el("loadout").dataset, "team", this.team);
     setBuyProperty(el("loadout").dataset, "practice", String(!this.teamMode));
     const allowed = this.canBuy();
+    if (allowed) this.lastCouldBuy = performance.now();
+    else if (
+      !el("loadout").classList.contains("hidden") &&
+      (this.dead || performance.now() - this.lastCouldBuy > 250)
+    ) {
+      toggle("loadout", false);
+      void this.lock();
+      return;
+    }
     const indices = this.inventory();
     setText(
       "buy-money",
@@ -3238,7 +3253,7 @@ export class Game {
           : this.team === "ct"
             ? "t"
             : "ct");
-    const rig = createSoldier(index, team, appearance, !this.network, defaultGloveChoice());
+    const rig = createSoldier(index, team, appearance, false, defaultGloveChoice());
     this.scene.add(rig.group);
     const profile = pickBotProfile(
       botDifficulty(this.mode === "practice" ? "casual" : this.mode),
@@ -4080,6 +4095,8 @@ export class Game {
     this.healthshotAction.cancel();
     hideRoundBanner();
     this.notices.reset();
+    dismissPopups();
+    this.matchVote?.close();
     document.body.classList.remove("match-menu-open");
     document.getElementById("loadout-editor")?.remove();
     for (const id of [
@@ -5358,6 +5375,7 @@ export class Game {
         ? tossedBombPosition(this.world.collision, position, this.yaw)
         : position,
     );
+    if (this.world.collision) this.bombReset.land(this.bomb.position, this.world.collision);
     this.bomb.pickupDelay = toss ? 1.5 : 0;
     this.bomb.carrier = -1;
     this.bomb.plantProgress = 0;
@@ -5461,7 +5479,13 @@ export class Game {
         b.team === "ct" &&
         b.health > 0 &&
         (!b.tracking || b.group.position.distanceTo(b.memory) > 8) &&
-        b.group.position.distanceTo(bomb.position) < 1.6
+        b.group.position.distanceTo(bomb.position) < 1.6 &&
+        botCanDefuse(
+          bomb.timer,
+          b.group.position.distanceTo(bomb.position),
+          b.defuseKit,
+          bomb.defuser === index ? bomb.progress : 0,
+        )
       )
         eligible.push(index);
     });

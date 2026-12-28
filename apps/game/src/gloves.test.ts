@@ -138,15 +138,11 @@ test("switching gloves reuses skin influences while preserving helper bones and 
   >);
   vi.stubGlobal(
     "fetch",
-    vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify([
-          {
-            id: "4725_10085",
-            paint: 0,
-            model: "/models/gloves/test.glb",
-          },
-        ]),
+    vi.fn(async (url: string) =>
+      Response.json(
+        url.includes("/agents/")
+          ? []
+          : [{ id: "4725_10085", paint: 0, model: "/models/gloves/test.glb" }],
       ),
     ),
   );
@@ -158,7 +154,7 @@ test("switching gloves reuses skin influences while preserving helper bones and 
   root.add(hand, finger);
   const choice = { id: "4725_10085", wear: 0, seed: 1 };
   const attach = async () => {
-    updateGloveModel(root, "t", choice, false, "default-t");
+    updateGloveModel(root, "t", choice, false, "no-arms");
     await vi.waitFor(() => expect(root.getObjectByName("glove-test.viewmodel")).toBeDefined());
     return root.getObjectByName("glove-test.viewmodel") as T.SkinnedMesh;
   };

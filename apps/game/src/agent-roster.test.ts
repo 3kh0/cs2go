@@ -39,9 +39,18 @@ test("existing default CT selections resolve to native SAS with the shared Sourc
   expect(roster.selectedAgentId("ct")).toBe("default-ct");
   expect(roster.defaultAgent("ct").itemId).toBe(5600);
   expect(mocks.model).toHaveBeenCalledWith("/models/agents/roster/ctm-sas.glb", 1);
-  expect(appearance?.animationTeam).toBe("t");
-  expect(appearance?.agentId).toBe("default-ct");
-  appearance!.release();
+  expect(appearance.animationTeam).toBe("t");
+  expect(appearance.agentId).toBe("default-ct");
+  appearance.release();
+});
+
+test("the default T agent is CS2's stock Phoenix", async () => {
+  const roster = await import("./agent-roster");
+  const appearance = await roster.acquireAgentAppearance("default-t");
+  expect(roster.defaultAgent("t").itemId).toBe(5200);
+  expect(mocks.model).toHaveBeenCalledWith("/models/agents/roster/tm-phoenix.glb", 1);
+  expect(appearance.agentId).toBe("default-t");
+  appearance.release();
 });
 
 test("catalog and agent geometry stay lazy, and team selection is validated", async () => {

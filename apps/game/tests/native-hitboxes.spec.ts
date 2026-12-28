@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-test("native Ground Rebel capsules follow standing and crouched head bones", async ({ page }) => {
+test("native default T capsules follow standing and crouched head bones", async ({ page }) => {
   test.setTimeout(120000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

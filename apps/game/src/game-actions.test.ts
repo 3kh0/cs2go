@@ -2,12 +2,18 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as T from "three";
 import { MatchStatsTracker } from "@cs2go/simulation/match-stats";
 import { rulesFor } from "@cs2go/simulation/economy";
+import { BombReset } from "@cs2go/simulation/map-hazards";
 import { MapCollision } from "./map-collision";
+import { GameUtility } from "./game-utility";
 import { Game } from "./game";
 
 vi.mock("./soldier", async (original) => ({
   ...(await original<typeof import("./soldier")>()),
-  createSoldier: (_index: number, team: string) => ({ group: new T.Group(), team }),
+  createSoldier: (_index: number, team: string, _appearance: unknown, selected = true) => ({
+    group: new T.Group(),
+    team,
+    selected,
+  }),
   disposeSoldier: vi.fn(),
 }));
 
@@ -60,6 +66,7 @@ function setup(state: object): any {
     setScope: vi.fn(),
     updateBombSelection: vi.fn(),
     restoreMapBomb: vi.fn(),
+    bombReset: new BombReset(),
     ...state,
   });
 }
@@ -219,4 +226,132 @@ test("taking over a bot inherits its tagging and stamina", () => {
   game.takeOverBot();
   expect(game.dead).toBe(0);
   expect([game.stamina, game.flinchStack, game.velocityModifier]).toEqual([12, 0.5, 0.24]);
+});
+
+test("a carrier killed in the air leaves the bomb on the floor below", () => {
+  const floor = new T.Mesh(new T.PlaneGeometry(40, 40).rotateX(-Math.PI / 2));
+  floor.updateMatrixWorld(true);
+  const game = setup({
+    world: { collision: new MapCollision([floor]) },
+    bomb: { position: new T.Vector3(), planted: false, carrier: "player", plantProgress: 0 },
+  });
+  game.position.set(1, 2.5, 3);
+  game.dropBomb("player");
+  expect(game.bomb.position.y).toBeCloseTo(0);
+  game.bomb.carrier = "player";
+  game.position.set(1, 0.03, 3);
+  game.dropBomb("player");
+  expect(game.bomb.position.toArray()).toEqual([1, 0.03, 3]);
+});
+
+test("a bot only starts a defuse it can finish", () => {
+  const defend = (timer: number) => {
+    const game = setup({
+      team: "t",
+      bots: [bot("t", 50), Object.assign(bot("ct", 1), { cover: new T.Vector3() })],
+      bomb: { position: new T.Vector3(), planted: true, timer, progress: 0, defuser: null },
+      endRound: vi.fn(),
+    });
+    const utility = Object.assign(Object.create(GameUtility.prototype), {
+      game,
+      entries: new Map(),
+      clock: 0,
+    });
+    const play = vi.fn();
+    game.soundscape = { play, playMusic: vi.fn() };
+    for (let tick = 0; tick < 6.5 * 128 && !game.endRound.mock.calls.length; tick++) {
+      game.updateRound(1 / 128);
+      if (tick % 8 === 0) utility.botGoal(1, new T.Vector3());
+    }
+    return { game, starts: play.mock.calls.filter(([cue]) => cue === "bomb-defuse-start").length };
+  };
+  const late = defend(8);
+  expect([late.starts, late.game.bomb.defuser]).toEqual([0, null]);
+  const early = defend(11);
+  expect([early.starts, early.game.bomb.defuser]).toEqual([1, 1]);
+  expect(early.game.bomb.progress).toBeGreaterThan(6);
+});
+
+test("dropping with a grenade in hand keeps the gun behind it", () => {
+  let press: (event: object) => void = () => {};
+  vi.stubGlobal("document", {
+    addEventListener: (type: string, listener: typeof press) => {
+      if (type === "keydown") press = listener;
+    },
+    getElementById: () => ({ classList: { contains: () => true } }),
+  });
+  vi.stubGlobal("window", { addEventListener: vi.fn() });
+  const drop = vi.fn();
+  const game = setup({
+    locked: true,
+    settings: { bindings: { KeyG: "KeyG" } },
+    chat: {},
+    selected: 0,
+    healthshotAction: { selected: false },
+    groundInventory: { drop },
+    utility: { selected: "smoke", throwingKind: null },
+  });
+  game.events();
+  const key = { code: "KeyG", preventDefault: vi.fn() };
+  press(key);
+  game.network = { request: {} };
+  press(key);
+  game.utility = { selected: null, throwingKind: "smoke" };
+  press(key);
+  expect([drop.mock.calls.length, game.network.request.drop]).toEqual([0, undefined]);
+  game.utility.throwingKind = null;
+  press(key);
+  expect(game.network.request.drop).toBe(true);
+  game.network = undefined;
+  press(key);
+  expect(drop).toHaveBeenCalledWith(0, true);
+});
+
+test("deathmatch without random weapons spawns with guns the team can use", () => {
+  const spawn = (team: "t" | "ct", primary: number | null, secondary: number) => {
+    const game = setup({
+      mode: "deathmatch",
+      team,
+      primary,
+      secondary,
+      selected: secondary,
+      deathmatchRandomWeapons: false,
+      deathmatchSpawn: () => undefined,
+      reloadLockouts: [],
+      equip: vi.fn(),
+    });
+    for (const key of ["healthshotHealing", "healthshotAction", "deathmatchCombat"])
+      game[key] = inert();
+    for (const key of ["deathDamage", "camera", "footstepStride"]) game[key] = inert();
+    game.groundInventory.loadouts = { t: [], ct: [9, 12] };
+    game.spawnPlayer();
+    return [game.primary, game.secondary];
+  };
+  expect(spawn("t", null, 2)).toEqual([0, 7]);
+  expect(spawn("t", 1, 2)).toEqual([0, 7]);
+  expect(spawn("ct", 0, 7)).toEqual([9, 12]);
+  expect(spawn("t", 3, 7)).toEqual([3, 7]);
+});
+
+test("a gun bought for a teammate is only suppressed when it has a suppressor", () => {
+  const spawn = vi.fn<(...args: unknown[]) => object>(() => ({}));
+  const game = setup({
+    money: 16000,
+    canBuy: () => true,
+    groundInventory: { allowed: () => true, spawn },
+  });
+  game.buy(3, true);
+  game.team = "ct";
+  game.buy(1, true);
+  expect(spawn.mock.calls.map((call) => call[6])).toEqual([false, true]);
+});
+
+test("offline bots keep the default agents instead of the player's", () => {
+  const game = setup({ team: "t", botNames: new Set() });
+  const made = game.makeBot(12);
+  expect(made.team).toBe("t");
+  expect(made.rig.selected).toBe(false);
+  game.bots = [made];
+  game.changeBotTeam(made, "ct");
+  expect(made.rig).toMatchObject({ team: "ct", selected: false });
 });

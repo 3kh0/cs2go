@@ -522,8 +522,7 @@ export function switchTeam(match: Match, player: PlayerState, team: Team): strin
   )
     return "That team is full.";
   const bomb = match.state.bomb;
-  if (bomb.carrier === player.id && !bomb.planted)
-    Object.assign(bomb, { x: player.x, y: player.y, z: player.z, carrier: null, plantProgress: 0 });
+  if (bomb.carrier === player.id && !bomb.planted) releaseBomb(match, player);
   if (bomb.defuser === player.id) Object.assign(bomb, { defuser: null, progress: 0 });
   match.shotsHeld.delete(player.id);
   player.team = team;
@@ -537,18 +536,15 @@ export function switchTeam(match: Match, player: PlayerState, team: Team): strin
   }
   return null;
 }
+export function releaseBomb(match: Match, player: PlayerState) {
+  const { bomb } = match.state;
+  Object.assign(bomb, { x: player.x, y: player.y, z: player.z, carrier: null, plantProgress: 0 });
+  match.bombReset.land(bomb, match.map.collision);
+}
 export function leaveMatch(match: Match, id: string) {
   match.doors.release(id);
   const player = match.players.get(id);
-  if (player && match.state.bomb.carrier === id) {
-    Object.assign(match.state.bomb, {
-      x: player.x,
-      y: player.y,
-      z: player.z,
-      carrier: null,
-      plantProgress: 0,
-    });
-  }
+  if (player && match.state.bomb.carrier === id) releaseBomb(match, player);
   if (match.state.bomb.defuser === id) {
     match.state.bomb.defuser = null;
     match.state.bomb.progress = 0;
@@ -857,6 +853,14 @@ function spawnWeaponDrop(
   });
   if (match.state.drops.length > 64) match.state.drops.shift();
 }
+function interruptWeapon(match: Match, player: PlayerState) {
+  const action = match.actions.get(player.id)!,
+    locks = match.weaponCooldowns.get(player.id)!;
+  if (action.inserted && weapons[player.weapon].reloadStyle !== "shell")
+    player.cooldown = Math.max(player.cooldown, player.reloadTime);
+  locks[player.weapon] = Math.max(locks[player.weapon] ?? 0, player.cooldown);
+  cancelWeaponActions(player, action);
+}
 export function dropWeapon(
   match: Match,
   player: PlayerState,
@@ -884,11 +888,14 @@ export function dropWeapon(
   delete player.magazines[weapon];
   delete player.appearances[weapon];
   if (weapon !== player.weapon) return;
+  cancelWeaponActions(player, match.actions.get(player.id)!);
   player.weapon =
     player.primary ?? (player.magazines[player.secondary] ? player.secondary : player.knife);
   Object.assign(player, player.magazines[player.weapon]);
-  player.reloadTime = 0;
-  player.cooldown = weapons[player.weapon].deploy;
+  player.cooldown = Math.max(
+    weapons[player.weapon].deploy,
+    match.weaponCooldowns.get(player.id)![player.weapon] ?? 0,
+  );
 }
 function pickupWeapon(match: Match, player: PlayerState, manual: boolean) {
   const index = match.state.drops.findIndex((drop) => {
@@ -913,6 +920,7 @@ function pickupWeapon(match: Match, player: PlayerState, manual: boolean) {
     player.magazines[ZEUS] = { ammo: recharge ? 0 : 1, reserve: 0 };
     return true;
   }
+  interruptWeapon(match, player);
   const previous =
     slot === 1 ? player.primary : player.magazines[player.secondary] ? player.secondary : null;
   if (previous !== null) {
@@ -938,11 +946,7 @@ function buy(match: Match, player: PlayerState, input: Input) {
   if (input.buyDrop && isKnife(index)) return;
   if (isKnife(index) && player.health > 0 && match.state.phase !== "finished") {
     const locks = match.weaponCooldowns.get(player.id)!;
-    locks[player.weapon] = Math.max(
-      locks[player.weapon] ?? 0,
-      player.cooldown,
-      match.actions.get(player.id)!.inserted ? player.reloadTime : 0,
-    );
+    interruptWeapon(match, player);
     player.magazines[player.weapon] = { ammo: player.ammo, reserve: player.reserve };
     delete player.magazines[player.knife];
     delete player.appearances[player.knife];
@@ -952,7 +956,6 @@ function buy(match: Match, player: PlayerState, input: Input) {
     player.ammo = 1;
     player.reserve = 0;
     newAppearance(match, player, index);
-    cancelWeaponActions(player, match.actions.get(player.id)!);
     player.cooldown = Math.max(
       weapons[index].deploy,
       ...knifeDefinitions.map(({ id }) => locks[id] ?? 0),
@@ -999,7 +1002,7 @@ function buy(match: Match, player: PlayerState, input: Input) {
           ammo: weapons[index].mag,
           reserve: weapons[index].reserve,
           appearance: freshAppearance(match, player, index),
-          suppressed: true,
+          suppressed: weapons[index].suppressed,
         },
         false,
         true,
@@ -1008,6 +1011,7 @@ function buy(match: Match, player: PlayerState, input: Input) {
       return;
     }
     if (index !== ZEUS) {
+      interruptWeapon(match, player);
       const previous = weaponSlot(index) === 1 ? player.primary : player.secondary;
       if (previous !== null && player.magazines[previous]) {
         player.magazines[player.weapon] = { ammo: player.ammo, reserve: player.reserve };
@@ -1015,7 +1019,7 @@ function buy(match: Match, player: PlayerState, input: Input) {
         Object.assign(player, player.magazines[previous]);
         dropWeapon(match, player);
       }
-      cancelWeaponActions(player, match.actions.get(player.id)!);
+      match.actions.get(player.id)!.attached[index] = weapons[index].suppressed;
       if (weaponSlot(index) === 1) player.primary = index;
       else player.secondary = index;
     }
@@ -1160,7 +1164,8 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     for (const id of Object.keys(locks)) locks[Number(id)] = Math.max(0, locks[Number(id)] - STEP);
     match.weaponCooldowns.set(player.id, locks);
     rechargeZeus(player, STEP);
-    if (input.drop) dropWeapon(match, player, true);
+    if (input.drop && !input.utility && !match.utility.get(player.id)!.cooldown)
+      dropWeapon(match, player, true);
     const objectiveUse =
       (state.bomb.carrier === player.id &&
         mapTriggers(match.map).bombSites.contains(player, {
@@ -1201,18 +1206,12 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
         player.protection = 0;
     }
     playerUtility(match, player, input, STEP);
-    if (input.utility) cancelWeaponActions(player, action);
+    if (input.utility) interruptWeapon(match, player);
     if (input.select >= 0 && player.magazines[input.select] && input.select !== player.weapon) {
       player.magazines[player.weapon] = { ammo: player.ammo, reserve: player.reserve };
-      locks[player.weapon] = Math.max(
-        locks[player.weapon] ?? 0,
-        player.cooldown,
-        action.inserted ? player.reloadTime : 0,
-      );
-      cancelWeaponActions(player, action);
+      interruptWeapon(match, player);
       player.weapon = input.select;
       Object.assign(player, player.magazines[player.weapon]);
-      player.reloadTime = 0;
       player.cooldown = Math.max(weapons[player.weapon].deploy, locks[player.weapon] ?? 0);
     }
     const wasGrounded = player.grounded,
@@ -1437,6 +1436,7 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
         bomb.z = carrier.z + direction.z * distance;
         const floor = match.map.collision.floor(bomb.x, bomb.z, carrier.y + 0.5);
         bomb.y = Number.isFinite(floor) ? floor : carrier.y;
+        match.bombReset.land(bomb, match.map.collision);
         match.bombReset.advance(bomb, 0, match.map.collision, false);
         return events;
       }

@@ -136,6 +136,10 @@ export function chooseDefuser(
   return current !== null && eligible.includes(current) ? current : (eligible[0] ?? null);
 }
 
+export function botCanDefuse(timer: number, distance: number, kit: boolean, progress = 0) {
+  return timer >= distance / 4 + (kit ? 5 : 10) - progress;
+}
+
 export function nearestDefuser(
   candidates: { index: number; distance: number; busy: boolean }[],
   current: number | "player" | null,

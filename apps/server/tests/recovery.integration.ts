@@ -143,7 +143,10 @@ async function join(
     map,
     team,
   });
-  await until(() => messages.some(({ type }) => type === "welcome" || type === "error"), "answer");
+  await until(
+    () => messages.some(({ type }) => ["welcome", "error", "map-change"].includes(type)),
+    "answer",
+  );
   const welcome = messages.find((message) => message.type === "welcome");
   return {
     socket,
@@ -153,6 +156,7 @@ async function join(
     pin: welcome?.room ?? "",
     resume: welcome?.resume,
     error: () => messages.find((message) => message.type === "error")?.message,
+    change: () => messages.find((message) => message.type === "map-change"),
     vote: () =>
       messages.findLast((m): m is { type: "match-vote" } & MatchVote => m.type === "match-vote"),
   };
@@ -222,6 +226,39 @@ try {
     room.sinceRotation = 1000;
     second.socket.close();
     await until(() => !app.rooms.has(a.pin), "cleanup once the return window is over");
+  }
+  {
+    const a = await join("", "ct");
+    const b = await join(a.pin, "t");
+    const room = app.rooms.get(a.pin)!;
+    a.send({ type: "chat", channel: "all", text: "\u0085" });
+    b.send({ type: "chat", channel: "all", text: "rate\t3-1" });
+    await until(() => a.messages.some(({ type }) => type === "chat"), "chat with a tab");
+    assert.equal(a.messages.find((message) => message.type === "chat")!.text, "rate 3-1");
+    assert.equal(a.error() ?? b.error(), undefined, "control characters do not disconnect");
+
+    const wrong = await join(a.pin, "ct", { map: "mirage" });
+    assert(wrong.error()?.includes("different map"), "the lobby never left its map");
+
+    a.socket.close(4000, "Snapshot timeout");
+    await until(() => a.socket.readyState === WebSocket.CLOSED, "interruption");
+    room.ballot = {
+      issue: { kind: "map", map: "mirage" },
+      caller: "t",
+      target: "Mirage",
+      choices: new Map(),
+      remaining: 0,
+      result: "passed",
+    };
+    await until(() => !!b.change(), "map change");
+    const expected = { type: "map-change", map: "mirage", room: a.pin };
+    const resumed = await join(a.pin, "ct", { resume: a.resume });
+    assert.deepEqual(resumed.change(), expected, "a reconnecting player follows the lobby");
+    const loading = await join(a.pin, "ct");
+    assert.deepEqual(loading.change(), expected, "so does one still loading the old map");
+    const sameMap = await join(a.pin, "ct", { map: "mirage", resume: a.resume });
+    assert.deepEqual(sameMap.change(), expected, "an old session reloads after a rotation");
+    assert.equal((await join(a.pin, "ct", { map: "mirage" })).error(), undefined);
   }
   console.log("Backlog, resume, halftime ballot, refused join and map return recovery passed");
 } finally {

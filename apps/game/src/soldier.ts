@@ -69,12 +69,8 @@ export async function loadSoldierModels() {
     }),
     ...(["t", "ct"] as const).map(async (team) => {
       const [model, sourceAnimations] = await Promise.all([
-        team === "ct"
-          ? // Startup owns this lease for the lifetime of its shared body template.
-            acquireAgentAppearance("default-ct").then((appearance) => ({
-              scene: appearance!.scene,
-            }))
-          : loadModel("/models/agents/ground-rebel-native.glb"),
+        // Startup owns this lease for the lifetime of its shared body template.
+        acquireAgentAppearance(defaultAgent(team).id),
         nativeLoad,
       ]);
       const binding = await acquireAgentAnimationPack("world/rifle/_default_rifle");

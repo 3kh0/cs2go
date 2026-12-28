@@ -183,6 +183,14 @@ export class BombReset {
     return true;
   }
 
+  land(position: Position, collision: MapCollision) {
+    if (this.triggers?.length) return;
+    const { x, y, z } = position;
+    if (Number.isFinite(collision.support(x, z, y + 0.1, y - 0.1, movement.hullRadius))) return;
+    const floor = collision.support(x, z, y, y - 1000, 0.05);
+    if (Number.isFinite(floor)) position.y = floor;
+  }
+
   private crossedReset(from: Position, to: Position) {
     return this.triggers?.some(
       (trigger) =>

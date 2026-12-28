@@ -36,11 +36,13 @@ const defaults: Record<AgentTeam, AgentDefinition> = {
   },
   t: {
     id: "default-t",
-    name: "Ground Rebel | Elite Crew",
+    name: "Phoenix | Terrorists",
     team: "t",
-    model: "",
-    image: "/models/agents/inspects/thumbs/5105.webp",
-    sourcePose: "cu_t_pose03",
+    model: "/models/agents/roster/tm-phoenix.glb",
+    nativeModel: "agents/models/tm_phoenix/tm_phoenix.vmdl_c",
+    itemId: 5200,
+    image: "/models/agents/inspects/thumbs/5200.webp",
+    sourcePose: "cu_ct_pose01",
   },
 };
 export function savedAgentIds() {
@@ -172,8 +174,7 @@ function lease(entry: Cached, reserved = false, agentId?: string): AgentAppearan
   };
 }
 /** Every returned scene is a shared template; release only after its clones are removed. */
-export async function acquireAgentAppearance(id: string): Promise<AgentAppearance | undefined> {
-  if (id === "default-t") return undefined;
+export async function acquireAgentAppearance(id: string): Promise<AgentAppearance> {
   const agent = (await loadAgentCatalog()).find((item) => item.id === id);
   if (!agent?.model) throw new Error("Agent not found in the installed roster");
   let entry = models.get(agent.model);
@@ -232,7 +233,7 @@ export async function selectAgentWhenReady(team: AgentTeam, id: string, wanted =
     setSelectedAgent(team, id);
     return true;
   } finally {
-    appearance?.release();
+    appearance.release();
   }
 }
 /** Newly spawned soldiers can use a ready selected template without blocking simulation. */

@@ -25,7 +25,7 @@ import {
 import { advanceGrenade, grenadeLaunch, grenadePhysics } from "./grenade-physics";
 import { weaponFlinch } from "./tagging";
 export function createUtilityMemory() {
-  return { receipts: emptyGrenades(), held: 0 };
+  return { receipts: emptyGrenades(), held: 0, cooldown: 0 };
 }
 export type UtilityMemory = ReturnType<typeof createUtilityMemory>;
 function sight(match: Match, from: T.Vector3, to: T.Vector3) {
@@ -56,6 +56,7 @@ function sweep(match: Match, from: T.Vector3, delta: T.Vector3, normal: T.Vector
 export function playerUtility(match: Match, player: PlayerState, input: Input, dt: number) {
   const memory = match.utility.get(player.id)!;
   memory.held = input.utility && player.grenades[input.utility] ? memory.held + dt : memory.held;
+  memory.cooldown = Math.max(0, memory.cooldown - dt);
   player.blind = Math.max(0, player.blind - dt);
   const canBuy =
     match.state.mode !== "deathmatch" &&
@@ -90,7 +91,7 @@ export function playerUtility(match: Match, player: PlayerState, input: Input, d
   if (
     !kind ||
     !player.grenades[kind] ||
-    player.cooldown > 0 ||
+    memory.cooldown > 0 ||
     memory.held < 0.5 ||
     ["freeze", "halftime", "finished"].includes(match.state.phase) ||
     match.state.projectiles.length >= 32
@@ -133,7 +134,8 @@ export function playerUtility(match: Match, player: PlayerState, input: Input, d
   player.grenades[kind]--;
   memory.receipts[kind] = Math.max(0, memory.receipts[kind] - 1);
   memory.held = 0;
-  player.cooldown = 0.7;
+  memory.cooldown = 0.7;
+  player.cooldown = Math.max(player.cooldown, memory.cooldown);
 }
 function areaDamage(
   match: Match,
@@ -188,7 +190,22 @@ function areaDamage(
     events.push(...deaths);
   }
 }
+function smothered(match: Match, projectile: UtilityProjectile) {
+  const origin = new T.Vector3(projectile.x, projectile.y, projectile.z);
+  return match.state.effects.some((effect) => {
+    const center = new T.Vector3(effect.x, effect.y, effect.z);
+    return (
+      effect.kind === "smoke" &&
+      effect.cleared <= 0 &&
+      effect.age < grenadeData.smoke.duration &&
+      center.distanceTo(origin) < 5 &&
+      sight(match, center, origin)
+    );
+  });
+}
 function detonate(match: Match, projectile: UtilityProjectile, events: MatchEvent[]) {
+  const fire = projectile.kind === "molotov" || projectile.kind === "incendiary";
+  if (fire && smothered(match, projectile)) return;
   const effect: UtilityEffect = {
     id: projectile.id,
     kind: projectile.kind,
@@ -235,7 +252,6 @@ function detonate(match: Match, projectile: UtilityProjectile, events: MatchEven
       );
     }
   }
-  const fire = effect.kind === "molotov" || effect.kind === "incendiary";
   if (effect.kind === "smoke")
     for (const other of match.state.effects)
       if (

@@ -1,7 +1,7 @@
 import * as T from "three";
 import type { MatchEvent, PlayerState } from "@cs2go/protocol";
 import type { Match } from "./match";
-import { dropWeapon } from "./match";
+import { dropWeapon, releaseBomb } from "./match";
 import { weapons, movement, isKnife, ZEUS } from "./physics";
 import { applyArmorDamage, friendlyFireScale, hitRegionMultiplier, type HitRegion } from "./damage";
 import { addMoney, killReward } from "./economy";
@@ -136,14 +136,7 @@ export function damagePlayer(
       match.state.mode,
     );
   }
-  if (match.state.bomb.carrier === victim.id)
-    Object.assign(match.state.bomb, {
-      x: victim.x,
-      y: victim.y,
-      z: victim.z,
-      carrier: null,
-      plantProgress: 0,
-    });
+  if (match.state.bomb.carrier === victim.id) releaseBomb(match, victim);
   return [
     ...hurt,
     {

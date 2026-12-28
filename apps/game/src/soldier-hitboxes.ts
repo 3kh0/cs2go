@@ -1,5 +1,6 @@
 import * as T from "three";
 import data from "./data/agent-hitboxes.json";
+import { defaultAgent } from "./agent-roster";
 import type { Soldier } from "./soldier";
 
 export const agentBounds = new T.Sphere(new T.Vector3(0, 0.9, 0), 1.5);
@@ -46,11 +47,7 @@ function reachesSoldier(soldier: HitboxSoldier, ray: T.Ray, maxDistance: number)
  */
 export function prepareSoldierHitboxes(soldier: HitboxSoldier) {
   if (cache.has(soldier.model)) return;
-  const path: string =
-    soldier.model.userData.agentModel ??
-    (soldier.team === "ct"
-      ? "/models/agents/roster/ctm-sas.glb"
-      : "/models/agents/ground-rebel-native.glb");
+  const path: string = soldier.model.userData.agentModel ?? defaultAgent(soldier.team).model;
   const source = (data.models as Record<string, { set: number }>)[path];
   if (!source) throw new Error(`Native hitboxes missing for agent model: ${path}`);
   const boxes = sets[source.set].map(({ name, ...shape }) => {

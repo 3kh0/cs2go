@@ -2,12 +2,13 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { classList, stub, stubDom } from "./fixtures/stub-dom";
 
 const skin = { id: "7_1", weapon: 0, paint: 1, name: "One", rarity: "Covert", image: "" };
+const knife = { ...skin, id: "507_1", weapon: 6 };
 let catalogReady: Promise<unknown>;
 vi.mock("./asset-url", () => ({
   assetUrl: (path: string) => path,
   assetFetch: async () => {
     await catalogReady;
-    return Response.json([skin]);
+    return Response.json([skin, knife]);
   },
 }));
 vi.mock("./inspection-lighting", () => ({ prepareInspectionLighting: async () => {} }));
@@ -20,12 +21,17 @@ beforeEach(() => {
 });
 const key = "cs2go-local-inventory";
 const saved = () => JSON.parse(dom.data.get(key)!);
+let made: any[];
 async function tab() {
   vi.resetModules();
+  made = [];
   const { setupSkinMenu } = await import("./skin-menu");
   overlay = stub({ dataset: {}, classList: classList("hidden") });
   dom.document.createElement = () => {
-    dom.document.createElement = () => stub({ dataset: {} });
+    dom.document.createElement = () => {
+      made.push(stub({ dataset: {} }));
+      return made.at(-1);
+    };
     return overlay;
   };
   return setupSkinMenu(
@@ -75,4 +81,161 @@ test("an inventory closed while it loads presents nothing", async () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(dom.events.includes("cs2go-inventory-open")).toBe(!closed);
   }
+});
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+test("the first look at the inventory has what another tab added", async () => {
+  await tab();
+  dom.data.set(key, JSON.stringify([drop(1)]));
+  dom.element("skins-button").onclick();
+  await settle();
+  expect(made.some(({ dataset }) => dataset.skin === skin.id)).toBe(true);
+});
+
+test("the inventory takes Steam items away without a catalog", async () => {
+  const menu = await tab();
+  await menu.setSteam([steam("1")]);
+  const again = await tab();
+  catalogReady = Promise.reject(new Error("offline"));
+  await expect(again.setSteam([])).resolves.toBe(true);
+  expect(saved()).toEqual([]);
+});
+
+test("leaving for the store or closing the inventory drops a pending inspection", async () => {
+  const observers: (() => void)[] = [];
+  vi.stubGlobal(
+    "MutationObserver",
+    class {
+      constructor(run: () => void) {
+        observers.push(run);
+      }
+      observe() {}
+    },
+  );
+  await tab();
+  const { beginInspect } = await import("./pending-inspect");
+  const cancel = vi.fn();
+  for (const leave of [
+    () => dom.element("store-button").onclick(),
+    () => dom.element("inventory-gloves").onclick(),
+    () => {
+      overlay.classList.add("hidden");
+      for (const run of observers) run();
+    },
+  ]) {
+    cancel.mockClear();
+    beginInspect(cancel);
+    leave();
+    expect(cancel).toHaveBeenCalledOnce();
+  }
+  await settle();
+});
+
+test("a knife the other team wears is only offered to both", async () => {
+  dom.data.set(
+    key,
+    JSON.stringify([
+      { weapon: 6, id: "", wear: 0.1, seed: 1, at: 1 },
+      { weapon: 6, id: knife.id, wear: 0.2, seed: 2, at: 2 },
+    ]),
+  );
+  const buttons = ["both", "ct", "t"].map((equipTeam) => stub({ dataset: { equipTeam } }));
+  await tab();
+  const { equipKnife } = await import("./equipped-knives");
+  const { setSkin } = await import("./skins");
+  await setSkin(6, { id: "", wear: 0.1, seed: 1 });
+  equipKnife("ct", 6);
+  overlay.querySelectorAll = () => buttons;
+  dom.element("skins-button").onclick();
+  await settle();
+  const offered = (wear: number) => {
+    made
+      .filter(({ dataset }) => dataset.wear === String(wear))
+      .at(-1)
+      .onclick({ detail: 0 });
+    return buttons.filter(({ hidden }) => !hidden).map(({ dataset }) => dataset.equipTeam);
+  };
+  expect(offered(0.1)).toEqual(["t"]);
+  expect(offered(0.2)).toEqual(["both", "ct"]);
+});
+
+test("a finished equip leaves focus where the player has moved it", async () => {
+  dom.data.set(key, JSON.stringify([drop(1)]));
+  await tab();
+  let click: (event: unknown) => void = () => {};
+  overlay.querySelector = () =>
+    stub({ addEventListener: (_: string, run: typeof click) => (click = run) });
+  vi.resetModules();
+  const { setupSkinMenu } = await import("./skin-menu");
+  dom.document.createElement = () => {
+    dom.document.createElement = () => {
+      made.push(stub({ dataset: {} }));
+      return made.at(-1);
+    };
+    return overlay;
+  };
+  setupSkinMenu(
+    () => {},
+    () => stub(),
+  );
+  dom.element("skins-button").onclick();
+  await settle();
+  const tile = made.filter(({ dataset }) => dataset.skin === "").at(-1);
+  tile.focus = vi.fn();
+  const context = dom.element("weapon-inspect-context");
+  context.contains = () => false;
+  const equip = async (activeElement: unknown) => {
+    tile.focus.mockClear();
+    tile.onclick({ detail: 0 });
+    dom.document.activeElement = activeElement;
+    click({ target: { closest: () => ({ dataset: { equipTeam: "both" } }) } });
+    await settle();
+    return tile.focus.mock.calls.length;
+  };
+  expect(await equip(dom.document.body)).toBe(1);
+  expect(await equip(dom.element("skin-search"))).toBe(0);
+  // a menu opened over another tile while the finish loaded
+  tile.onclick({ detail: 0 });
+  dom.document.activeElement = dom.document.body;
+  tile.focus.mockClear();
+  click({ target: { closest: () => ({ dataset: { equipTeam: "both" } }) } });
+  context.hidden = false;
+  await settle();
+  expect(tile.focus).not.toHaveBeenCalled();
+});
+
+test("a default agent is placed among the stock weapons", async () => {
+  dom.data.set(key, JSON.stringify([drop(1)]));
+  let detail: any;
+  dom.document.dispatchEvent = (event: CustomEvent) => {
+    if (event.type === "cs2go-inventory-render") ({ detail } = event);
+  };
+  await tab();
+  const tiles: any[] = [];
+  const grid = dom.element("skin-grid");
+  grid.replaceChildren = () => (tiles.length = 0);
+  grid.append = (tile: unknown) => tiles.push(tile);
+  grid.insertBefore = (tile: unknown, next: unknown) => tiles.splice(tiles.indexOf(next), 0, tile);
+  const { weapons } = await import("./physics");
+  const agent = stub({ dataset: { equipped: "t" } });
+  for (const sort of ["newest", "name", "equipped", "quality"]) {
+    dom.element("inventory-sort").value = sort;
+    dom.element("skins-button").onclick();
+    await settle();
+    detail.placeAgent(agent, "Default T Agent");
+    const at = tiles.indexOf(agent);
+    const name = (tile: any) => weapons[Number(tile.dataset.itemWeapon)].name;
+    const before = tiles[at - 1];
+    const after = tiles[at + 1];
+    expect(name(before).localeCompare("Default T Agent")).toBeLessThan(0);
+    expect(name(after).localeCompare("Default T Agent")).toBeGreaterThan(0);
+    if (sort !== "name") expect(tiles[0].dataset.skin === skin.id).toBe(sort !== "equipped");
+  }
+});
+
+test("messages also reach the case page, which covers the toolbar", async () => {
+  const menu = await tab();
+  menu.setStatus("You already have 999 x Kilowatt Case.");
+  expect(dom.element("case-status").textContent).toBe("You already have 999 x Kilowatt Case.");
 });

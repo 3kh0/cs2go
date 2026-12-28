@@ -135,12 +135,9 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
   /** Turns the Steam items into the game's own; returns how many have a counterpart. */
   async function apply(next: SteamItem[]) {
     const version = ++applied;
-    const [skinList, gloves, agents, { kits }] = await Promise.all([
-      skinCatalog(),
-      loadGloveCatalog(),
-      loadAgentCatalog(),
-      loadMusicKits(),
-    ]);
+    const [skinList, gloves, agents, { kits }] = next.length
+      ? await Promise.all([skinCatalog(), loadGloveCatalog(), loadAgentCatalog(), loadMusicKits()])
+      : [[], [], [], { kits: [] }];
     if (version !== applied) return 0;
     const catalogs = { skins: skinList, gloves, agents, kits };
     const found = next.map((item) => ({ item, match: translateSteamItem(item, catalogs) }));
@@ -162,7 +159,8 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
           match?.kind === "skin" ? [{ weapon: match.weapon, ...match.choice, steam }] : [],
         ),
     );
-    if (!saved) throw new Error("Browser storage is full, so these items last until you leave.");
+    if (!saved && next.length)
+      throw new Error("Browser storage is full, so these items last until you leave.");
     return items.length - others.length;
   }
   const summary = (ready: number) =>
@@ -213,7 +211,7 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
       }),
     );
     el("inventory-count").textContent =
-      `${el("skin-grid").querySelectorAll(":scope > button, #case-items > button").length + visible.length} items`;
+      `${el("skin-grid").querySelectorAll(".inventory-tile").length} items`;
     const empty = el("skin-grid").firstChild;
     if (visible.length && empty?.nodeType === Node.TEXT_NODE) empty.remove();
   }

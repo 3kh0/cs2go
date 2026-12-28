@@ -21,6 +21,7 @@ import {
 import collectionIcons from "./data/collection-icons.json";
 import { setItemMenu } from "./item-menu";
 import { addNewItem } from "./new-items";
+import { beginInspect, endInspect, focusIdle } from "./pending-inspect";
 import { addCosmetic, ownsCosmetic, type Cosmetic } from "./owned-cosmetics";
 import { POPUP_MS, POPUP_SCALE } from "./skin-menu";
 import { setupInventoryTooltip, type TooltipItem } from "./inventory-tooltip";
@@ -67,6 +68,8 @@ export type CosmeticItem = {
   group: string;
   paint?: number;
   agent?: AgentDefinition;
+  /** Every catalog entry with this agent's model, which is listed once. */
+  agentIds?: string[];
   taunt?: string;
   isDefault: boolean;
 };
@@ -83,7 +86,7 @@ export type ShownCosmetic = {
   /** Runs once it is on screen. */
   ready: () => void;
   /** Runs when it closes, or could not open. */
-  closed: () => void;
+  closed: (failed?: boolean) => void;
 };
 const teamName = (team: AgentTeam) => (team === "ct" ? "Counter-Terrorists" : "Terrorists");
 export const rarities = {
@@ -114,12 +117,17 @@ export const cosmeticName = (item: CosmeticItem) =>
 export async function loadCosmetics(category: Category): Promise<CosmeticItem[]> {
   const text: ItemText = (await import("./data/cosmetic-inspect-text.json")).default;
   if (category === "agents") {
-    const seen = new Set<string>();
+    const models = new Map<string, string[]>();
     return (await loadAgentCatalog()).flatMap((agent) => {
-      if (seen.has(agent.model)) return [];
-      seen.add(agent.model);
+      const same = models.get(agent.model);
+      if (same) {
+        same.push(agent.id);
+        return [];
+      }
+      const agentIds = [agent.id];
+      models.set(agent.model, agentIds);
       const isDefault = agent.id === defaultAgent(agent.team).id;
-      const native = text.agents[isDefault ? (agent.team === "ct" ? 5600 : 5100) : agentKey(agent)];
+      const native = text.agents[agentKey(agent)];
       const rarity = (native?.rarity ?? "common") as CosmeticItem["rarity"];
       const [type, ...variant] = agent.name.split("|").map((part) => part.trim());
       return {
@@ -137,6 +145,7 @@ export async function loadCosmetics(category: Category): Promise<CosmeticItem[]>
         taunt: native?.taunt,
         group: agent.team,
         agent,
+        agentIds,
       };
     });
   }
@@ -468,6 +477,7 @@ export function setupCosmeticMenu(game: Game) {
 
   /** Inspects an agent or a pair of gloves from outside this page. */
   async function show(next: ShownCosmetic) {
+    beginInspect(cancelShow);
     close();
     const current = ++generation;
     shown = next;
@@ -486,11 +496,13 @@ export function setupCosmeticMenu(game: Game) {
       if (!(await loadPreview()) || current !== generation) return;
     } catch {
       if (current !== generation) return;
+      endInspect(cancelShow);
       shown = undefined;
       preview.hide();
-      next.closed();
+      next.closed(true);
       return;
     }
+    endInspect(cancelShow);
     grid.replaceChildren();
     setStatus("");
     dialog.classList.remove("hidden");
@@ -506,7 +518,6 @@ export function setupCosmeticMenu(game: Game) {
   }
   /** Drops a pending show(). */
   function cancelShow() {
-    if (!shown || visible()) return;
     generation++;
     previewVersion++;
     shown = undefined;
@@ -710,8 +721,9 @@ export function setupCosmeticMenu(game: Game) {
       busy = false;
       refreshActions();
       if (shown) {
+        const idle = focusIdle(options);
         setOptions(false);
-        get("close-cosmetic").focus();
+        if (idle) get("close-cosmetic").focus();
       } else if (!inspecting()) cardFor(item)?.focus();
     }
   }
@@ -832,6 +844,6 @@ export function setupCosmeticMenu(game: Game) {
     if (next === "agents" || next === "gloves") void open(next);
     else close();
   });
-  return { open, close, show, cancelShow, wearAgent };
+  return { open, close, show, wearAgent };
 }
 export type CosmeticMenu = ReturnType<typeof setupCosmeticMenu>;

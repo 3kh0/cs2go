@@ -4,6 +4,9 @@ import { neutralInput, type PlayerState } from "@cs2go/protocol";
 import { createMatch, createPlayer } from "@cs2go/simulation/match";
 import { testMap } from "@cs2go/simulation/test-map";
 import { FootstepStride } from "@cs2go/simulation/footsteps";
+import { equippedKnives } from "./equipped-knives";
+import { stubDom } from "./fixtures/stub-dom";
+import { Game } from "./game";
 import { MultiplayerMatch } from "./multiplayer-match";
 import { INTERPOLATION_DELAY_MS, type MatchConnection } from "./multiplayer-connection";
 
@@ -102,7 +105,7 @@ test.each([true, false])(
   },
 );
 
-function agentMatch() {
+function agentMatch(instance: object = Object.create(MultiplayerMatch.prototype)) {
   const local = createPlayer("local", "Local", "ct");
   const peer = { ...createPlayer("peer", "Peer", "t"), agent: "custom", spawn: 1 };
   const worn: string[] = [];
@@ -139,7 +142,7 @@ function agentMatch() {
     },
   };
   const game = new Proxy(known, { get: (target, key) => (key in target ? target[key] : stub()) });
-  const match = Object.assign(Object.create(MultiplayerMatch.prototype), {
+  const match = Object.assign(instance, {
     game,
     connection: { local },
     drops: new Map(),
@@ -148,13 +151,13 @@ function agentMatch() {
     peerSpawns: new Map(),
     reloadSounds: new Map(),
     footstepStride: new FootstepStride(),
-  }) as { receive(message: unknown): void };
+  }) as unknown as { receive(message: unknown): void };
   const round = { ...createMatch("casual", testMap()).state, phase: "live" };
   const snapshot = async () => {
     match.receive({ type: "snapshot", tick: 1, players: [local, peer], events: [], round });
     await new Promise((resolve) => setTimeout(resolve));
   };
-  return { peer, worn, snapshot };
+  return { local, peer, worn, snapshot, round, known, match };
 }
 
 test("a peer first seen dead wears their agent once they spawn", async () => {
@@ -190,4 +193,112 @@ test("a peer who dies while their agent loads gets it on the next spawn", async 
   Object.assign(peer, { health: 100, spawn: 2 });
   await snapshot();
   expect(worn).toEqual(["custom"]);
+});
+
+class Socket {
+  static OPEN = 1;
+  static CLOSING = 2;
+  readyState = 1;
+  onclose?: (event: { code: number; reason: string }) => void;
+  send() {}
+  close(code: number, reason: string) {
+    this.onclose?.({ code, reason });
+  }
+}
+const joining = (menu = () => {}) =>
+  ({
+    dust: { navigation: { data: {} } },
+    groundInventory: { drops: [] },
+    menu,
+  }) as unknown as Game;
+
+test("a snapshot changes the held knife but never the saved choice", async () => {
+  acquire.mockResolvedValue(undefined);
+  const setItem = vi.fn();
+  vi.stubGlobal("localStorage", { getItem: () => null, setItem });
+  const { local, known, match, snapshot } = agentMatch();
+  Object.defineProperty(known, "knife", Object.getOwnPropertyDescriptor(Game.prototype, "knife")!);
+  Object.assign(known, { team: "ct", network: match });
+  const { ct } = equippedKnives;
+  expect(known.knife).toBe(ct);
+  local.knife = 6;
+  expect(ct).not.toBe(6);
+  await snapshot();
+  expect(known.knife).toBe(6);
+  expect(equippedKnives.ct).toBe(ct);
+  expect(setItem).not.toHaveBeenCalled();
+  known.network = undefined;
+  expect(known.knife).toBe(ct);
+});
+
+test("joining while a round runs does not play the player's death, dying later does", async () => {
+  acquire.mockResolvedValue(undefined);
+  stubDom();
+  vi.stubGlobal("WebSocket", Socket);
+  const joined = new MultiplayerMatch(joining(), "ws://host/ws", "123456", false, "casual");
+  const { connection } = joined;
+  const { local, known, snapshot } = agentMatch(joined);
+  const play = vi.fn();
+  Object.assign(known, {
+    damage: 0,
+    soundscape: { play, playMusic() {}, playBombPlant() {} },
+  });
+  local.health = 0;
+  await snapshot();
+  expect(play).not.toHaveBeenCalledWith("death");
+  expect(known.damage).toBe(0);
+  local.health = 100;
+  await snapshot();
+  local.health = 0;
+  await snapshot();
+  expect(play).toHaveBeenCalledWith("death");
+  joined.connection = connection;
+  joined.disconnect();
+});
+
+test("round results land in their own round after joining late or missing some", async () => {
+  acquire.mockResolvedValue(undefined);
+  const { known, round, snapshot } = agentMatch();
+  const history: unknown[] = (known.roundHistory = []);
+  const finish = async (number: number) => {
+    Object.assign(round, {
+      phase: "post",
+      round: number,
+      result: { winner: "ct", reason: "Time expired" },
+    });
+    await snapshot();
+  };
+  await finish(4);
+  await finish(7);
+  const won = { winner: "ct", reason: "Time expired" };
+  expect(Array.from(history)).toEqual([
+    ...Array(3).fill(undefined),
+    won,
+    undefined,
+    undefined,
+    won,
+  ]);
+});
+
+test("a kick opens the play page with its reason and a normal leave does not", () => {
+  const { element } = stubDom();
+  vi.useFakeTimers();
+  vi.stubGlobal("WebSocket", Socket);
+  const start = () => {
+    const page = element("menu").dataset;
+    const game = joining(() => (page.page = "home"));
+    const match = new MultiplayerMatch(game, "ws://host/ws", "123456", false, "casual");
+    game.network = match;
+    return { game, match, page };
+  };
+  const left = start();
+  left.match.disconnect();
+  left.game.menu();
+  expect(left.page.page).toBe("home");
+  const kicked = start();
+  kicked.match.connection.socket.close(1008, "You were kicked by a vote.");
+  expect(kicked.page.page).toBe("play");
+  expect(element("match-status").textContent).toBe("You were kicked by a vote.");
+  expect(kicked.game.network).toBeUndefined();
+  vi.useRealTimers();
 });
