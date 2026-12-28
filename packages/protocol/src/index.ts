@@ -29,6 +29,7 @@ export type PublicLobby = {
   /** Server bots currently filling the room; not included in `players`. */
   bots?: number;
 };
+export const MAX_NAME_LENGTH = 24;
 export const MAX_CHAT_LENGTH = 240;
 export const CHAT_INTERVAL_MS = 750;
 export type ChatChannel = "team" | "all";
@@ -411,10 +412,22 @@ const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 const finite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
+export function wireName(name: string) {
+  const printable = Array.from(name)
+    .filter((c) => c.charCodeAt(0) >= 32 && c.charCodeAt(0) !== 127)
+    .join("")
+    .trim();
+  return (
+    printable
+      .slice(0, MAX_NAME_LENGTH)
+      .replace(/[\ud800-\udbff]$/, "")
+      .trim() || "PLAYER"
+  );
+}
 const validName = (value: unknown): value is string =>
   typeof value === "string" &&
   value.trim().length > 0 &&
-  value.length <= 24 &&
+  value.length <= MAX_NAME_LENGTH &&
   !Array.from(value).some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
 function validCosmeticChoice(value: unknown): value is SkinChoice {
   return (

@@ -78,7 +78,7 @@ export class MatchConnection {
     create: boolean,
     onMessage: (message: ServerMessage) => void,
     onClose: (reason: string) => void,
-    configuration?: PlayerConfiguration,
+    configuration?: () => PlayerConfiguration,
     visibility: LobbyVisibility = "private",
   ) {
     this.map = map;
@@ -111,7 +111,8 @@ export class MatchConnection {
             team,
           }),
         );
-        if (configuration) this.socket.send(JSON.stringify({ type: "configure", configuration }));
+        if (configuration)
+          this.socket.send(JSON.stringify({ type: "configure", configuration: configuration() }));
       };
       this.socket.onmessage = (event) => {
         if (socket !== this.socket || this.disposed) return;

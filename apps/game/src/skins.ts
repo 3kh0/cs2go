@@ -4,6 +4,7 @@ import * as T from "three";
 import type { Paint } from "./skin-paint";
 import { bakeSkin, skinTextureBytes } from "./skin-baker";
 import { weapons } from "./physics";
+import { saveEntry } from "./shared-storage";
 import { textureCoordinateKey, withTextureCoordinates } from "./skin-texture";
 
 export type Skin = {
@@ -25,7 +26,7 @@ export function sanitizeChoice(raw: Partial<SkinChoice> | null | undefined): Ski
     seed: Number.isFinite(raw?.seed) ? T.MathUtils.clamp(Math.round(raw!.seed!), 0, 1000) : 1,
   };
 }
-function read(): SkinChoice[] {
+export function savedSkins(): SkinChoice[] {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     return Array.from({ length: weapons.length }, (_, i) => sanitizeChoice(raw?.[i]));
@@ -33,7 +34,7 @@ function read(): SkinChoice[] {
     return Array.from({ length: weapons.length }, defaults);
   }
 }
-export const skinChoices = read();
+export const skinChoices = savedSkins();
 let catalog: Promise<Skin[]> | undefined;
 let catalogItems: Skin[] = [];
 export const skinName = (id: string) => catalogItems.find((skin) => skin.id === id)?.name ?? "";
@@ -255,7 +256,7 @@ export function registerSkinModel(
   models.push(model);
   apply(model, modelFinish(model));
   if (skinChoices[index].id && !finishes.has(index) && !pending.has(index))
-    void setSkin(index, skinChoices[index]).catch(() => {
+    void setSkin(index, skinChoices[index], false).catch(() => {
       /* Customizer displays retryable errors. Default stays playable. */
     });
 }
@@ -482,7 +483,7 @@ export function bindWeaponInstance(root: T.Group, instance: WeaponInstance | nul
         });
   }
 }
-export async function setSkin(index: number, raw: SkinChoice) {
+export async function setSkin(index: number, raw: SkinChoice, save = true) {
   if (!Number.isInteger(index) || index < 0 || index >= weapons.length)
     throw new Error("Unsupported skin weapon");
   const choice = sanitizeChoice(raw);
@@ -494,6 +495,7 @@ export async function setSkin(index: number, raw: SkinChoice) {
     current.seed === choice.seed &&
     current.wear === choice.wear
   ) {
+    if (save) saveEntry(KEY, savedSkins, index, choice);
     if (finishes.has(index))
       for (const model of models)
         if (model.index === index && model.instance === undefined) {
@@ -538,11 +540,7 @@ export async function setSkin(index: number, raw: SkinChoice) {
     collectFinish(old);
     skinChoices[index] = choice;
     if (typeof window !== "undefined") window.dispatchEvent(new Event("cs2go-skins-change"));
-    try {
-      localStorage.setItem(KEY, JSON.stringify(skinChoices));
-    } catch {
-      /* Session customization still works if storage is full. */
-    }
+    if (save) saveEntry(KEY, savedSkins, index, choice);
   })();
   pending.set(index, work);
   try {

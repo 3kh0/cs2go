@@ -1,7 +1,8 @@
-import { defaultAgent, selectedAgentId } from "./agent-roster";
+import { defaultAgent, savedAgentIds, selectedAgentId } from "./agent-roster";
 import { loadCosmetics, rarities } from "./cosmetic-menu";
-import { gloveChoices } from "./gloves";
+import { gloveChoices, savedGloves } from "./gloves";
 import { defaultMusicKitId, loadMusicKits, musicKitStorageKey } from "./music-kits";
+import { SharedList } from "./shared-storage";
 import type { AgentTeam } from "./soldier";
 
 export type CosmeticKind = "agents" | "gloves" | "music";
@@ -58,15 +59,18 @@ const read = (key: string) => {
   }
 };
 /** The gloves, agents and music kit in use, without the defaults. */
-function worn(): Cosmetic[] {
+function worn(
+  agents = { ct: selectedAgentId("ct"), t: selectedAgentId("t") },
+  gloves = gloveChoices,
+): Cosmetic[] {
   const kit = read(musicKitStorageKey);
   return [
     ...teams
-      .filter((team) => selectedAgentId(team) !== defaultAgent(team).id)
-      .map((team) => ({ kind: "agents" as const, id: selectedAgentId(team), wear: 0, seed: 0 })),
+      .filter((team) => agents[team] !== defaultAgent(team).id)
+      .map((team) => ({ kind: "agents" as const, id: agents[team], wear: 0, seed: 0 })),
     ...teams
-      .filter((team) => gloveChoices[team].id)
-      .map((team) => ({ kind: "gloves" as const, ...gloveChoices[team] })),
+      .filter((team) => gloves[team].id)
+      .map((team) => ({ kind: "gloves" as const, ...gloves[team] })),
     ...(kit && kit !== defaultMusicKitId
       ? [{ kind: "music" as const, id: kit, wear: 0, seed: 0 }]
       : []),
@@ -74,52 +78,46 @@ function worn(): Cosmetic[] {
 }
 
 const saved = read(storageKey);
-let items = parseCosmetics(saved);
+const list = new SharedList(storageKey, parseCosmetics, true);
 let steam: SteamCosmetic[] = [];
-const save = () => {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(items));
-  } catch {
-    /* They last until the page closes. */
-  }
-};
 function adopt(cosmetics: Cosmetic[]) {
   for (const { kind, id, wear, seed } of cosmetics) {
     const item = { kind, id, wear, seed };
-    if (items.some((other) => sameCosmetic(other, item))) continue;
+    if (list.read().some((other) => sameCosmetic(other, item))) continue;
     addCosmetic(item, true);
   }
 }
 export function addCosmetic(item: Cosmetic, adopted = false) {
+  const items = list.read();
   const at = Math.max(Date.now(), ...items.map((other) => other.at + 1));
-  items = [{ ...item, at, ...(adopted && { adopted }) }, ...items];
-  save();
+  list.write([{ ...item, at, ...(adopted && { adopted }) }, ...items]);
 }
-export const ownedCosmetics = (): readonly OwnedCosmetic[] => items;
+export const ownedCosmetics = (): readonly OwnedCosmetic[] => list.read();
 export const steamCosmetics = (): readonly SteamCosmetic[] => steam;
 export const ownsCosmetic = (kind: CosmeticKind, id: string) =>
-  [...items, ...steam].some((item) => item.kind === kind && item.id === id);
+  [...list.read(), ...steam].some((item) => item.kind === kind && item.id === id);
 
 /** What was equipped before there was a store; `owned` is what is kept elsewhere. */
 export function adoptWorn(owned: Cosmetic[]) {
   if (saved !== null) return;
   adopt(worn().filter((item) => !owned.some((other) => sameCosmetic(other, item))));
-  save();
+  list.write(list.read());
 }
 /** Replaces what came from Steam; anything of it that is worn stays. */
 export function setSteamCosmetics(next: SteamCosmetic[]) {
-  const inUse = worn();
+  const inUse = [...worn(), ...worn(savedAgentIds(), savedGloves())];
   const lost = steam.filter(
     (item) =>
       !next.some((other) => sameCosmetic(other, item)) &&
       inUse.some((other) => sameCosmetic(other, item)),
   );
   steam = next;
-  items = items.filter(
-    (item) => !item.adopted || !steam.some((other) => sameCosmetic(other, item)),
+  list.write(
+    list
+      .read()
+      .filter((item) => !item.adopted || !steam.some((other) => sameCosmetic(other, item))),
   );
   adopt(lost);
-  save();
 }
 
 /** Names and pictures by kind and id. The default gloves share an id, so theirs end in the team. */

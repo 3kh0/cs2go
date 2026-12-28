@@ -473,3 +473,32 @@ test("a surviving player carries a charged Zeus into the next round", () => {
   expect(ct.magazines[ZEUS]).toEqual({ ammo: 1, reserve: 0 });
   expect(ct.recharge).toBe(0);
 });
+test("use at a planted bomb leaves a gun lying beside it alone", () => {
+  const { match, ct, t } = fixture();
+  live(match);
+  ct.primary = 0;
+  ct.weapon = 0;
+  ct.magazines[0] = { ammo: 5, reserve: 10 };
+  stepMatch(match, new Map([[ct.id, { ...neutralInput(), drop: true }]]));
+  advance(match, 2);
+  const [drop] = match.state.drops;
+  const use = new Map([[ct.id, { ...neutralInput(), use: true, pickup: true }]]);
+  Object.assign(ct, { x: drop.x, y: drop.y, z: drop.z, primary: 1, weapon: 1 });
+  ct.magazines[1] = { ammo: 5, reserve: 10 };
+  t.x += 20;
+  Object.assign(match.state.bomb, {
+    planted: true,
+    carrier: null,
+    timer: 40,
+    x: ct.x,
+    y: ct.y,
+    z: ct.z,
+  });
+  drop.age = 5;
+  stepMatch(match, use);
+  expect(ct.primary).toBe(1);
+  expect(match.state.bomb.defuser).toBe(ct.id);
+  match.state.bomb.planted = false;
+  stepMatch(match, use);
+  expect(ct.primary).toBe(0);
+});

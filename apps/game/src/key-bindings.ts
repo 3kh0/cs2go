@@ -71,6 +71,9 @@ export function canonicalKey(code: string, bindings: KeyBindings) {
   if (code === "ShiftRight" && bindings.ShiftLeft === "ShiftLeft") return "ShiftLeft";
   return "";
 }
+export function capturesKey(event: Pick<KeyboardEvent, "code" | "metaKey">, bindings: KeyBindings) {
+  return !event.metaKey && (event.code === "Tab" || canonicalKey(event.code, bindings) !== "");
+}
 export function keyLabel(code: string) {
   return code
     .replace(/^Key|^Digit/, "")

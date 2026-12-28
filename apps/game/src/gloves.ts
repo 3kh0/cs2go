@@ -5,6 +5,7 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { bakeSkin } from "./skin-baker";
 import type { Paint } from "./skin-paint";
 import { loadAgentCatalog, selectedAgentId } from "./agent-roster";
+import { saveEntry } from "./shared-storage";
 import { registerActorLighting, releaseActorLightingMaterials } from "./actor-lighting";
 
 type Team = "ct" | "t";
@@ -25,16 +26,18 @@ export function sanitizeGloveChoice(raw?: Partial<GloveChoice> | null): GloveCho
   };
 }
 export const defaultGloveChoice = (): GloveChoice => ({ id: "", wear: 0.01, seed: 1 });
-export const gloveChoices: Record<Team, GloveChoice> = {
-  ct: defaultGloveChoice(),
-  t: defaultGloveChoice(),
-};
-try {
-  const saved = JSON.parse(localStorage.getItem("cs2go-gloves") ?? "{}");
-  for (const team of ["ct", "t"] as const) gloveChoices[team] = sanitizeGloveChoice(saved[team]);
-} catch {
-  /* Guest/default play works without storage. */
+export function savedGloves() {
+  const choices: Record<Team, GloveChoice> = { ct: defaultGloveChoice(), t: defaultGloveChoice() };
+  try {
+    const saved = JSON.parse(localStorage.getItem("cs2go-gloves") ?? "{}");
+    for (const team of ["ct", "t"] as const) choices[team] = sanitizeGloveChoice(saved[team]);
+  } catch {
+    /* Guest/default play works without storage. */
+  }
+  return choices;
 }
+export const gloveChoices = savedGloves();
+const picks = { ct: 0, t: 0 };
 let catalog: Promise<GloveDefinition[]> | undefined;
 export function loadGloveCatalog() {
   catalog ??= assetFetch("/skins/gloves/catalog.json")
@@ -612,14 +615,12 @@ export function updateGloveModel(
 }
 export async function setGloves(team: Team, raw: GloveChoice) {
   const choice = sanitizeGloveChoice(raw);
+  const pick = ++picks[team];
   await prepare(choice);
   trimTemplates();
+  if (pick !== picks[team]) return;
   gloveChoices[team] = choice;
-  try {
-    localStorage.setItem("cs2go-gloves", JSON.stringify(gloveChoices));
-  } catch {
-    /* Session selection remains available. */
-  }
+  saveEntry("cs2go-gloves", savedGloves, team, choice);
   for (const binding of bindings.values())
     if (binding.team === team && binding.override === undefined)
       updateGloveModel(binding.root, team, undefined, binding.world, binding.agent);

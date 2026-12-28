@@ -8,6 +8,7 @@ import { weaponPrice } from "./economy";
 import * as T from "three";
 import {
   neutralInput,
+  wireName,
   type Input,
   type DoorState,
   type MatchMode,
@@ -140,7 +141,7 @@ export class MultiplayerMatch {
     this.connection = new MatchConnection(
       url,
       room,
-      playerName() === "YOU" ? "PLAYER" : playerName(),
+      this.profileConfiguration().name,
       mode,
       privateGame.team,
       {
@@ -175,15 +176,7 @@ export class MultiplayerMatch {
         document.getElementById("match-status")!.textContent = reason;
         document.getElementById("multiplayer-options")!.hidden = false;
       },
-      {
-        profile: this.profileConfiguration(),
-        skins: Object.fromEntries(skinChoices.map((skin, index) => [index, { ...skin }])),
-        agents: { ct: selectedAgentId("ct"), t: selectedAgentId("t") },
-        gloves: { ct: { ...gloveChoices.ct }, t: { ...gloveChoices.t } },
-        loadouts: privateGame.groundInventory.loadouts,
-        knife: privateGame.knife,
-        knives: { ...equippedKnives },
-      },
+      () => this.configuration(),
       visibility,
     );
     for (const event of [
@@ -198,24 +191,24 @@ export class MultiplayerMatch {
   }
   private profileConfiguration() {
     return {
-      name: (playerName() === "YOU" ? "PLAYER" : playerName()).slice(0, 24),
+      name: wireName(playerName() === "YOU" ? "PLAYER" : playerName()),
       avatar: playerProfile()?.publicAvatar ?? null,
+    };
+  }
+  private configuration() {
+    return {
+      profile: this.profileConfiguration(),
+      skins: Object.fromEntries(skinChoices.map((skin, index) => [index, { ...skin }])),
+      agents: { ct: selectedAgentId("ct"), t: selectedAgentId("t") },
+      gloves: { ct: { ...gloveChoices.ct }, t: { ...gloveChoices.t } },
+      loadouts: this.game.groundInventory.loadouts,
+      knives: { ...equippedKnives },
     };
   }
   private configurationChanged = () => {
     if (this.connection.socket.readyState === WebSocket.OPEN)
       this.connection.socket.send(
-        JSON.stringify({
-          type: "configure",
-          configuration: {
-            profile: this.profileConfiguration(),
-            skins: Object.fromEntries(skinChoices.map((skin, index) => [index, { ...skin }])),
-            agents: { ct: selectedAgentId("ct"), t: selectedAgentId("t") },
-            gloves: { ct: { ...gloveChoices.ct }, t: { ...gloveChoices.t } },
-            loadouts: this.game.groundInventory.loadouts,
-            knives: { ...equippedKnives },
-          },
-        }),
+        JSON.stringify({ type: "configure", configuration: this.configuration() }),
       );
   };
   private game: Game;
@@ -375,7 +368,7 @@ export class MultiplayerMatch {
           bot.group.rotation.y = player.yaw + Math.PI;
           bot.group.visible = true;
         }
-        if (this.peerAgents.get(player.id) !== player.agent) {
+        if (player.health > 0 && this.peerAgents.get(player.id) !== player.agent) {
           this.peerAgents.set(player.id, player.agent);
           void (
             player.agent.startsWith("default-")
@@ -390,6 +383,8 @@ export class MultiplayerMatch {
                 this.peerAgents.get(player.id) !== player.agent ||
                 current.health <= 0
               ) {
+                if (current && this.peerAgents.get(player.id) === player.agent)
+                  this.peerAgents.delete(player.id);
                 appearance?.release();
                 return;
               }

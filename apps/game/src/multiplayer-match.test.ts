@@ -1,12 +1,28 @@
 import { afterEach, expect, test, vi } from "vitest";
 import * as T from "three";
 import { neutralInput, type PlayerState } from "@cs2go/protocol";
-import { createPlayer } from "@cs2go/simulation/match";
+import { createMatch, createPlayer } from "@cs2go/simulation/match";
+import { testMap } from "@cs2go/simulation/test-map";
 import { FootstepStride } from "@cs2go/simulation/footsteps";
 import { MultiplayerMatch } from "./multiplayer-match";
 import { INTERPOLATION_DELAY_MS, type MatchConnection } from "./multiplayer-connection";
 
-afterEach(() => vi.restoreAllMocks());
+const acquire = vi.hoisted(() => vi.fn());
+vi.mock("./agent-roster", async (original) => ({
+  ...(await original<typeof import("./agent-roster")>()),
+  acquireAgentAppearance: acquire,
+}));
+vi.mock("./soldier", async (original) => ({
+  ...(await original<typeof import("./soldier")>()),
+  setSoldierWeapon() {},
+  disposeSoldier() {},
+  resetSoldier() {},
+}));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 function present(beforePlayers: PlayerState[], afterPlayers: PlayerState[], fraction = 0.5) {
   const group = new T.Group();
@@ -85,3 +101,93 @@ test.each([true, false])(
     expect(connection.renderTick).toBeUndefined();
   },
 );
+
+function agentMatch() {
+  const local = createPlayer("local", "Local", "ct");
+  const peer = { ...createPlayer("peer", "Peer", "t"), agent: "custom", spawn: 1 };
+  const worn: string[] = [];
+  const stub = (): unknown =>
+    new Proxy(() => {}, {
+      get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : key === "then" ? undefined : stub()),
+      set: () => true,
+      apply: () => stub(),
+    });
+  vi.stubGlobal("document", stub());
+  const each = () => Array.from({ length: 57 }, () => ({}));
+  const known: Record<PropertyKey, unknown> = {
+    bots: [],
+    dust: undefined,
+    bomb: null,
+    round: 1,
+    magazines: [],
+    weaponAccuracy: each(),
+    weaponRecoil: each(),
+    suppressors: each(),
+    aimPunch: {},
+    ladderState: {},
+    gun: { userData: {} },
+    makeBot: (_: number, team: string, appearance?: { agentId: string }) => {
+      if (appearance) worn.push(appearance.agentId);
+      return {
+        team,
+        group: new T.Group(),
+        rig: { weapon: {}, weaponInstance: {} },
+        ladderState: {},
+        aimPunch: {},
+        health: 100,
+      };
+    },
+  };
+  const game = new Proxy(known, { get: (target, key) => (key in target ? target[key] : stub()) });
+  const match = Object.assign(Object.create(MultiplayerMatch.prototype), {
+    game,
+    connection: { local },
+    drops: new Map(),
+    peers: new Map(),
+    peerAgents: new Map(),
+    peerSpawns: new Map(),
+    reloadSounds: new Map(),
+    footstepStride: new FootstepStride(),
+  }) as { receive(message: unknown): void };
+  const round = { ...createMatch("casual", testMap()).state, phase: "live" };
+  const snapshot = async () => {
+    match.receive({ type: "snapshot", tick: 1, players: [local, peer], events: [], round });
+    await new Promise((resolve) => setTimeout(resolve));
+  };
+  return { peer, worn, snapshot };
+}
+
+test("a peer first seen dead wears their agent once they spawn", async () => {
+  acquire.mockImplementation(async (id: string) => ({ agentId: id, release() {} }));
+  const { peer, worn, snapshot } = agentMatch();
+  peer.health = 0;
+  await snapshot();
+  expect(worn).toEqual([]);
+  Object.assign(peer, { health: 100, spawn: 2 });
+  await snapshot();
+  await snapshot();
+  expect(worn).toEqual(["custom"]);
+});
+
+test("a peer who dies while their agent loads gets it on the next spawn", async () => {
+  const release = vi.fn();
+  let finish!: () => void;
+  acquire.mockImplementationOnce(
+    (id: string) =>
+      new Promise((resolve) => {
+        finish = () => resolve({ agentId: id, release });
+      }),
+  );
+  acquire.mockImplementation(async (id: string) => ({ agentId: id, release() {} }));
+  const { peer, worn, snapshot } = agentMatch();
+  await snapshot();
+  peer.health = 0;
+  await snapshot();
+  finish();
+  await snapshot();
+  expect(release).toHaveBeenCalledOnce();
+  expect(worn).toEqual([]);
+  Object.assign(peer, { health: 100, spawn: 2 });
+  await snapshot();
+  expect(worn).toEqual(["custom"]);
+});

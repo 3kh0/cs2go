@@ -1,6 +1,10 @@
-import { equippedKnives, equipKnife } from "./equipped-knives";
+import { equippedKnives, equipKnifeWhen } from "./equipped-knives";
 import * as T from "three";
-import { advanceDroppedWeapon, canPickupDroppedWeapon } from "@cs2go/simulation/dropped-weapon";
+import {
+  advanceDroppedWeapon,
+  canPickupDroppedWeapon,
+  dropRelease,
+} from "@cs2go/simulation/dropped-weapon";
 import type { Game } from "./game";
 import { weapons, isKnife, weaponSlot, ZEUS } from "./physics";
 import { createWeaponInstance, type WeaponInstance } from "./weapon-instance";
@@ -27,13 +31,7 @@ import {
 } from "./skins";
 import "./loadout-menu.css";
 import { MenuBackdrop } from "./menu-backdrop";
-import {
-  selectedAgent,
-  selectedAgentId,
-  defaultAgent,
-  setSelectedAgent,
-  acquireAgentAppearance,
-} from "./agent-roster";
+import { selectedAgent, selectedAgentId, defaultAgent, selectAgentWhenReady } from "./agent-roster";
 import { defaultGloveChoice, gloveChoices, setGloves } from "./gloves";
 import type { Cosmetic, CosmeticInfo } from "./owned-cosmetics";
 
@@ -53,6 +51,13 @@ type Drop = {
   /** Charge time a Zeus had left when it was dropped. */
   recharge?: number;
 };
+function savedLoadouts() {
+  try {
+    return readLoadouts(JSON.parse(localStorage.getItem("cs2go-loadouts") || "null"));
+  } catch {
+    return defaultLoadouts();
+  }
+}
 type OwnedWeapon = SkinChoice & { weapon: number };
 /** What the inventory holds, oldest weapon first and newest cosmetic first. */
 type OwnedItems = {
@@ -107,7 +112,7 @@ export class GameInventory {
   receipts = new Map<number, Receipt>();
   sidearmDropped = false;
   equipmentReceipts: EquipmentReceipt[] = [];
-  loadouts = defaultLoadouts();
+  loadouts = savedLoadouts();
   roundLoadout: number[] | null = null;
   private editorTeam: "t" | "ct" = "ct";
   private editorCategory = "Pistols";
@@ -129,11 +134,6 @@ export class GameInventory {
   private game: Game;
   constructor(game: Game) {
     this.game = game;
-    try {
-      this.loadouts = readLoadouts(JSON.parse(localStorage.getItem("cs2go-loadouts") || "null"));
-    } catch {
-      /* Defaults when storage is unavailable. */
-    }
     window.addEventListener("resize", () => {
       this.panelRect = document
         .querySelector<HTMLElement>("#loadout-editor .loadout-team")
@@ -167,18 +167,21 @@ export class GameInventory {
   }
   /** Puts a weapon in the selected slot, trading places if it is already in another. */
   private placeWeapon(id: number) {
-    const list = this.loadouts[this.editorTeam];
-    const previous = list.filter((other) => loadoutCategory(other) === this.editorCategory)[
-      this.editorSlot
-    ];
-    const existing = list.indexOf(id);
-    const position = list.indexOf(previous);
-    if (position >= 0) {
-      if (existing >= 0) list[existing] = previous;
-      list[position] = id;
-    } else if (existing < 0) list.push(id);
+    const saved = savedLoadouts();
+    for (const loadouts of [this.loadouts, saved]) {
+      const list = loadouts[this.editorTeam];
+      const previous = list.filter((other) => loadoutCategory(other) === this.editorCategory)[
+        this.editorSlot
+      ];
+      const existing = list.indexOf(id);
+      const position = list.indexOf(previous);
+      if (position >= 0) {
+        if (existing >= 0) list[existing] = previous;
+        list[position] = id;
+      } else if (existing < 0) list.push(id);
+    }
     try {
-      localStorage.setItem("cs2go-loadouts", JSON.stringify(this.loadouts));
+      localStorage.setItem("cs2go-loadouts", JSON.stringify(saved));
       window.dispatchEvent(new Event("cs2go-loadouts-change"));
     } catch {
       /* Session selection remains usable. */
@@ -241,10 +244,9 @@ export class GameInventory {
           equipped:
             worn && (knife ? equippedKnives[team] === id : this.loadouts[team].includes(id)),
           wear: async () => {
-            await setSkin(id, { id: copy?.id ?? "", wear, seed });
-            if (!knife) return;
-            equipKnife(team, id, true);
-            this.game.updateUI();
+            const ready = setSkin(id, { id: copy?.id ?? "", wear, seed });
+            if (!knife) return ready;
+            if (await equipKnifeWhen(team, id, ready)) this.game.updateUI();
           },
         },
       ];
@@ -264,12 +266,7 @@ export class GameInventory {
       color,
       equipped: selectedAgentId(team) === id,
       wear: async () => {
-        const appearance = await acquireAgentAppearance(id);
-        try {
-          setSelectedAgent(team, id);
-        } finally {
-          appearance?.release();
-        }
+        await selectAgentWhenReady(team, id);
       },
     });
     const cosmetics = (this.owned?.cosmetics() ?? []).flatMap((item): Candidate[] => {
@@ -814,12 +811,16 @@ export class GameInventory {
         Math.sin(g.pitch),
         -Math.cos(g.yaw) * Math.cos(g.pitch),
       );
-      const eye = g.position.clone().add(new T.Vector3(0, g.eye - 0.25, 0));
-      const release = eye
-        .clone()
-        .addScaledVector(forward, 0.55)
-        .add(new T.Vector3(Math.cos(g.yaw) * 0.18, 0, -Math.sin(g.yaw) * 0.18));
-      drop.mesh.position.copy(g.visible(eye, release) ? release : eye);
+      drop.mesh.position.copy(
+        dropRelease(
+          g.position,
+          g.eye,
+          g.yaw,
+          forward,
+          (from, to) => g.visible(from, to),
+          g.world.collision,
+        ),
+      );
       drop.velocity.copy(forward).multiplyScalar(5);
       drop.velocity.x += g.velocity.x * 0.5;
       drop.velocity.z += g.velocity.z * 0.5;

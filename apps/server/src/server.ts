@@ -42,8 +42,8 @@ type Room = Match & {
   ballot?: Ballot;
   /** When each player may call another vote. */
   voteCalls: Map<string, number>;
-  /** Seconds a rotated player lobby has waited for its players to return. */
-  emptyFor: number;
+  /** Seconds since the room moved to this map; Infinity before its first rotation. */
+  sinceRotation: number;
   bots: BotRoster;
   /** Total players (people plus bots) the server keeps in the room. */
   botFill: number;
@@ -53,12 +53,11 @@ type Room = Match & {
   events: MatchEvent[];
   tick: number;
 };
-type Connection = {
+type Connection = InputQueue & {
   id: string;
   resume?: string;
+  previousResume?: string;
   room?: Room;
-  queue: Input[];
-  last: Input;
   lastSeq: number;
   lastInput: number;
   joinedAt: number;
@@ -68,6 +67,7 @@ type Connection = {
 };
 import type { DustMap } from "@cs2go/simulation/dust-map";
 import { rulesFor } from "@cs2go/simulation/economy";
+import { takeInput, type InputQueue } from "./input-queue";
 import { decideBallot, type Ballot } from "./match-vote";
 import { BotNavigation, balanceBots, botInput, removeBot, type BotRoster } from "./bots";
 export type ServerOptions = {
@@ -99,6 +99,8 @@ const humans = (room: Match) => {
   for (const player of room.players.values()) if (!player.bot) count++;
   return count;
 };
+const holdsToken = (connection: Connection, token: string) =>
+  connection.resume === token || connection.previousResume === token;
 /** How long a rotated player lobby keeps its PIN while its players load the map. */
 const REJOIN_SECONDS = 120;
 const PERSISTENT_NAMES: Record<MatchMode, string> = {
@@ -160,7 +162,7 @@ export function startServer(options: ServerOptions) {
       visibility,
       persistent,
       finishedFor: 0,
-      emptyFor: 0,
+      sinceRotation: Infinity,
       voteCalls: new Map(),
       bots: new Map(),
       botFill: persistent ? (options.botFill?.[mode] ?? 0) : 0,
@@ -183,7 +185,6 @@ export function startServer(options: ServerOptions) {
     Object.assign(room, match, {
       events: [],
       finishedFor: 0,
-      emptyFor: 0,
       vote: undefined,
       ballot: undefined,
       voteCalls: new Map(),
@@ -207,14 +208,12 @@ export function startServer(options: ServerOptions) {
   /** Bots give up their seat to a person joining a full team or room. */
   function seatFor(room: Room, team: Team) {
     const size = rulesFor(room.state.mode).teamSize;
-    while (
-      room.bots.size &&
-      (room.players.size >= MAX_PLAYERS ||
-        [...room.players.values()].filter((player) => player.team === team).length >= size)
-    )
+    const teamFull = () =>
+      [...room.players.values()].filter((player) => player.team === team).length >= size;
+    while (room.bots.size && (room.players.size >= MAX_PLAYERS || teamFull()))
       if (
         !removeBot(room, room.bots, team) &&
-        !removeBot(room, room.bots, team === "ct" ? "t" : "ct")
+        (teamFull() || !removeBot(room, room.bots, team === "ct" ? "t" : "ct"))
       )
         break;
   }
@@ -269,9 +268,9 @@ export function startServer(options: ServerOptions) {
     }
   }
   function ballotVoters(room: Room) {
-    const team = room.ballot?.team;
+    const allowed = room.ballot?.voters;
     return [...room.players.values()].filter(
-      (player) => !player.bot && (!team || player.team === team),
+      (player) => !player.bot && (!allowed || allowed.has(player.id)),
     );
   }
   function countBallot(room: Room) {
@@ -317,15 +316,18 @@ export function startServer(options: ServerOptions) {
     const wait = Math.ceil(((room.voteCalls.get(player.id) ?? 0) - now) / 1000);
     if (wait > 0) return `You called a vote recently and can not call another for ${wait} seconds.`;
     let target: string;
-    let team: Team | undefined;
+    let voters: Set<string> | undefined;
     if (issue.kind === "map") {
       if (!maps.has(issue.map)) return "That map does not exist.";
       if (issue.map === (room.map.id ?? defaultMap)) return "This map is already being played.";
       target = MAPS[issue.map].name;
     } else {
-      if (room.state.mode !== "deathmatch") team = player.team;
+      if (room.state.mode !== "deathmatch")
+        voters = new Set(
+          [...room.players.values()].filter(({ team }) => team === player.team).map(({ id }) => id),
+        );
       const kicked = room.players.get(issue.player);
-      if (!kicked || kicked.bot || kicked === player || (team && kicked.team !== team))
+      if (!kicked || kicked.bot || kicked === player || (voters && !voters.has(kicked.id)))
         return "That player cannot be kicked.";
       target = kicked.name;
     }
@@ -334,7 +336,7 @@ export function startServer(options: ServerOptions) {
       issue,
       caller: player.name,
       target,
-      team,
+      voters,
       choices: new Map([[player.id, true]]),
       remaining: voteDuration,
     };
@@ -389,15 +391,16 @@ export function startServer(options: ServerOptions) {
     }
     room.connections.clear();
     resetRoom(room, match);
+    room.sinceRotation = 0;
     log(`Room #${roomLabels.get(room)} rotated - ${MAPS[current].name} -> ${MAPS[next].name}`);
   }
-  /** Delete an empty lobby; persistent rooms instead start fresh on the same map. */
+  /** Delete an empty lobby; persistent and just rotated rooms instead start fresh on the same map. */
   function releaseEmptyRoom(room: Room) {
     if (humans(room)) {
       fillBots(room);
       return;
     }
-    if (room.persistent) {
+    if (room.persistent || room.sinceRotation < REJOIN_SECONDS) {
       resetRoom(room, createMatch(room.state.mode, maps.get(room.map.id ?? defaultMap)!));
       log(`Room #${roomLabels.get(room)} reset - empty`);
       return;
@@ -422,6 +425,7 @@ export function startServer(options: ServerOptions) {
   });
   function stopInput(connection: Connection, player: PlayerState, now: number) {
     connection.queue = [];
+    connection.floor = connection.surplus = 0;
     player.ack = connection.lastSeq;
     connection.last = {
       ...neutralInput(connection.lastSeq),
@@ -539,6 +543,8 @@ export function startServer(options: ServerOptions) {
             id: crypto.randomUUID(),
             queue: [],
             last: neutralInput(),
+            floor: 0,
+            surplus: 0,
             lastSeq: 0,
             lastInput: now,
             joinedAt: now,
@@ -612,11 +618,12 @@ export function startServer(options: ServerOptions) {
                 rulesFor(room.state.mode).teamSize)
           )
             return reject(socket, "Team is full");
-          const previousSocket = message.resume
-            ? [...room.connections].find((peer) => peer.data.resume === message.resume)
+          const token = message.resume;
+          const previousSocket = token
+            ? [...room.connections].find((peer) => holdsToken(peer.data, token))
             : undefined;
-          const saved = message.resume
-            ? (detached.get(message.resume) ??
+          const saved = token
+            ? ([...detached.values()].find((entry) => holdsToken(entry.connection, token)) ??
               (previousSocket
                 ? { connection: previousSocket.data, expires: now + 20000 }
                 : undefined))
@@ -627,7 +634,8 @@ export function startServer(options: ServerOptions) {
             ? room.players.get(saved.connection.id)!
             : createPlayer(connection.id, message.name.trim(), message.team);
           if (saved) {
-            detached.delete(message.resume!);
+            detached.delete(saved.connection.resume!);
+            connection.previousResume = token;
             if (previousSocket) {
               room.connections.delete(previousSocket);
               previousSocket.data.room = undefined;
@@ -661,7 +669,8 @@ export function startServer(options: ServerOptions) {
         else if (message.type === "team") {
           const player = connection.room.players.get(connection.id)!;
           const previousTeam = player.team;
-          if (previousTeam !== message.team) seatFor(connection.room, message.team);
+          if (previousTeam !== message.team && connection.room.state.phase !== "finished")
+            seatFor(connection.room, message.team);
           const error = switchTeam(connection.room, player, message.team);
           fillBots(connection.room);
           if (!error && previousTeam !== player.team) stopInput(connection, player, now);
@@ -739,6 +748,7 @@ export function startServer(options: ServerOptions) {
             connection.queue.push(input);
           }
           connection.lastInput = now;
+          connection.previousResume = undefined;
         }
       },
       close(socket, code) {
@@ -784,12 +794,13 @@ export function startServer(options: ServerOptions) {
       removePlayer(room, saved.connection.id);
     }
     const elapsed = (now - previousNow) / 1000;
-    for (const room of rooms.values())
+    for (const room of rooms.values()) {
+      room.sinceRotation += elapsed;
       if (humans(room)) {
         if (room.ballot) stepBallot(room, elapsed);
         else if (room.state.phase === "finished") stepVote(room, elapsed);
-      } else if (!room.persistent && (room.emptyFor += elapsed) >= REJOIN_SECONDS)
-        releaseEmptyRoom(room);
+      } else if (!room.persistent && room.sinceRotation >= REJOIN_SECONDS) releaseEmptyRoom(room);
+    }
     let catchup = 0;
     while (accumulator >= STEP && catchup++ < 32) {
       const started = options.onTick ? performance.now() : 0;
@@ -799,11 +810,7 @@ export function startServer(options: ServerOptions) {
         const inputs = new Map<string, Input>();
         for (const socket of room.connections) {
           const connection = socket.data;
-          const input = connection.queue.shift();
-          if (input) {
-            connection.last = input;
-            room.players.get(connection.id)!.ack = input.seq;
-          }
+          const input = takeInput(connection, room.players.get(connection.id)!, room.tick);
           const held =
             now - connection.lastInput < 250
               ? {

@@ -1,11 +1,11 @@
-import type { Team, VoteIssue } from "@cs2go/protocol";
+import type { VoteIssue } from "@cs2go/protocol";
 
 export type Ballot = {
   issue: VoteIssue;
   caller: string;
   target: string;
-  /** Only this side votes; undefined opens the vote to everyone. */
-  team?: Team;
+  /** Players on the caller's side when a kick was called; undefined opens the vote to everyone. */
+  voters?: Set<string>;
   choices: Map<string, boolean>;
   remaining: number;
   result?: "passed" | "failed";

@@ -2,6 +2,7 @@ import * as T from "three";
 import { assetFetch } from "./asset-url";
 import { loadModel } from "./gltf";
 import missingRoughness from "./data/agent-roughness.json";
+import { saveEntry } from "./shared-storage";
 import type { AgentTeam } from "./soldier";
 
 export type AgentDefinition = {
@@ -42,15 +43,20 @@ const defaults: Record<AgentTeam, AgentDefinition> = {
     sourcePose: "cu_t_pose03",
   },
 };
-const choices: Record<AgentTeam, string> = { ct: "default-ct", t: "default-t" };
-try {
-  const saved = JSON.parse(localStorage.getItem("cs2go-agents") ?? "{}");
-  for (const team of ["ct", "t"] as const)
-    if (typeof saved[team] === "string" && /^[a-z0-9-]{1,100}$/.test(saved[team]))
-      choices[team] = saved[team];
-} catch {
-  // Agent selection also works without persistent browser storage.
+export function savedAgentIds() {
+  const ids: Record<AgentTeam, string> = { ct: "default-ct", t: "default-t" };
+  try {
+    const saved = JSON.parse(localStorage.getItem("cs2go-agents") ?? "{}");
+    for (const team of ["ct", "t"] as const)
+      if (typeof saved[team] === "string" && /^[a-z0-9-]{1,100}$/.test(saved[team]))
+        ids[team] = saved[team];
+  } catch {
+    // Agent selection also works without persistent browser storage.
+  }
+  return ids;
 }
+const choices = savedAgentIds();
+const picks = { ct: 0, t: 0 };
 let catalog: AgentDefinition[] | undefined;
 let catalogRequest: Promise<AgentDefinition[]> | undefined;
 export function defaultAgent(team: AgentTeam) {
@@ -113,13 +119,10 @@ export function setSelectedAgent(team: AgentTeam, id: string) {
   if (!agent) throw new Error("That agent is not available for this team");
   const canonical =
     catalog?.find((item) => item.team === team && item.model === agent.model) ?? agent;
+  picks[team]++;
   choices[team] = canonical.id;
   window.dispatchEvent(new Event("cs2go-agent-selection"));
-  try {
-    localStorage.setItem("cs2go-agents", JSON.stringify(choices));
-  } catch {
-    // Keep the selected appearance for this session.
-  }
+  saveEntry("cs2go-agents", savedAgentIds, team, canonical.id);
 }
 type Cached = { scene?: T.Group; pending: Promise<void>; references: number; used: number };
 const models = new Map<string, Cached>();
@@ -219,6 +222,17 @@ export async function acquireAgentAppearance(id: string): Promise<AgentAppearanc
     entry.references--;
     prune();
     throw error;
+  }
+}
+export async function selectAgentWhenReady(team: AgentTeam, id: string, wanted = () => true) {
+  const pick = ++picks[team];
+  const appearance = await acquireAgentAppearance(id);
+  try {
+    if (pick !== picks[team] || !wanted()) return false;
+    setSelectedAgent(team, id);
+    return true;
+  } finally {
+    appearance?.release();
   }
 }
 /** Newly spawned soldiers can use a ready selected template without blocking simulation. */

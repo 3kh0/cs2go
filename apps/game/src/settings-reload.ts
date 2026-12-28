@@ -1,4 +1,5 @@
 import type { Game } from "./game";
+import { reloadPage } from "./page-exit";
 
 const deferred = new WeakMap<Game, string>();
 
@@ -43,8 +44,7 @@ export function saveAndCloseSettings(game: Game, askAgain = false, closeAfter = 
     if (closeAfter) close();
     else if (previousFocus instanceof HTMLElement) previousFocus.focus();
   };
-  overlay.querySelector<HTMLButtonElement>("#settings-reload-now")!.onclick = () =>
-    location.reload();
+  overlay.querySelector<HTMLButtonElement>("#settings-reload-now")!.onclick = reloadPage;
   overlay.querySelector<HTMLButtonElement>("#settings-reload-later")!.onclick = later;
   overlay.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {

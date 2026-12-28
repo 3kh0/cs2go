@@ -514,6 +514,8 @@ test("gloves, Doppler phases, shared keys and flat cases all open", async ({ pag
   await page.locator("#case-unlock").click();
   await page.keyboard.press("Escape");
   expect((await saved(page)).pulls[0].item).toBe("500_415");
+  await page.locator("#new-item-continue").click();
+  await expect(page.locator("#new-item")).toBeHidden();
   await page.locator("#inventory-everything").click();
   await expect(page.locator('#skin-grid > [data-skin="500_415"]')).toContainText("Doppler");
   await expect(drop).toBeVisible();

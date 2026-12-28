@@ -29,6 +29,24 @@ export function supportedBombPosition(collision: MapCollision, position: Positio
   return bombSupport(collision, position) !== undefined;
 }
 
+export function tossedBombPosition(collision: MapCollision, from: Position, yaw: number) {
+  let landing = from;
+  for (let step = 0; step < 20; step++) {
+    const x = from.x - Math.sin(yaw) * step * 0.1,
+      z = from.z - Math.cos(yaw) * step * 0.1,
+      y = collision.support(
+        x,
+        z,
+        landing.y + 0.5,
+        landing.y - (step ? 0.5 : 5),
+        movement.hullRadius,
+      );
+    if (!supportedBombPosition(collision, { x, y, z })) break;
+    landing = { x, y, z };
+  }
+  return landing;
+}
+
 export function touchesMapTrigger(
   trigger: NativeMapTrigger,
   position: Position,

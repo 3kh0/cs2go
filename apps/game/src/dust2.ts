@@ -699,6 +699,7 @@ async function buildNativeMap(
   const doorView = new NativeMapDoorView(asset.scene, doorData.doors);
   doorView.sync(doors.states);
   const visibilityData = await visibilityLoad;
+  nativeFoliage?.settleBounds();
   const visibility = visibilityData
     ? MapVisibility.create(visibilityData, asset.scene, navigation, [
         ...doorView.objects(),

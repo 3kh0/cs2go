@@ -6,6 +6,7 @@ import {
   botSearchGoal,
   botShouldMove,
   burstLength,
+  chooseDefuser,
   inBotView,
   nearestDefuser,
   targetPriority,
@@ -157,4 +158,12 @@ it("widens a prolonged quiet search beyond an empty site without enemy position 
   expect(botSearchGoal(areas, anchor, 0, 12).z).toBe(-6);
   expect(botSearchGoal(areas, anchor, 0, 36).z).toBe(-22);
   expect(botSearchGoal(areas, anchor, 0, 60).z).toBe(-40);
+});
+
+it("keeps the current defuser until it is no longer eligible", () => {
+  expect(chooseDefuser(["player", 1, 4], 4)).toBe(4);
+  expect(chooseDefuser([0, 2], "player")).toBe(0);
+  expect(chooseDefuser(["player", 2], null)).toBe("player");
+  expect(chooseDefuser([1, 2], null)).toBe(1);
+  expect(chooseDefuser([], 3)).toBeNull();
 });

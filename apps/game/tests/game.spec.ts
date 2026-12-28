@@ -1500,13 +1500,24 @@ test("casual bomb interaction, defuse cancellation, elimination and round reset"
     // lock now keeps the live match running, so suspend its automatic steps here.
     g.simulate = () => {};
     g.locked = false;
-    g.dropBomb("player");
+    const nearby = g.bots.filter((b) => b.team === "t");
+    nearby.forEach((b) => (b.group.position.x += 80));
+    g.dropBomb("player", true);
     const visible = g.bombMesh.visible;
     const imported = g.bombMesh.getObjectByName("CS2 C4") !== undefined;
+    g.position.copy(g.bomb!.position);
     g.updateRound(1 / 128);
-    return { visible, imported, pickedUp: g.bomb!.carrier === "player" && !g.bombMesh.visible };
+    const released = g.bomb!.carrier === -1 && g.bombMesh.visible;
+    g.updateRound(1.5);
+    nearby.forEach((b) => (b.group.position.x -= 80));
+    return {
+      visible,
+      imported,
+      released,
+      pickedUp: g.bomb!.carrier === "player" && !g.bombMesh.visible,
+    };
   });
-  expect(dropped).toEqual({ visible: true, imported: true, pickedUp: true });
+  expect(dropped).toEqual({ visible: true, imported: true, released: true, pickedUp: true });
   await page.evaluate(() => {
     const g = window.__game;
     g.position.fromArray(g.dust!.navigation.data.sites[1]);

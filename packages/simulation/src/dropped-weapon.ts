@@ -28,9 +28,28 @@ export function advanceDroppedWeapon(
     rotation.x = rotation.z = 0;
   }
   if (collision && !collision.resolveHorizontal(position, 0.1, 0.15)) {
-    position.copy(previous);
+    const falling = !velocity.x && !velocity.z;
+    position.set(previous.x, falling ? position.y : previous.y, previous.z);
     velocity.x = velocity.z = 0;
   }
+}
+
+/** Hand position for a thrown weapon, or the eye when the hand is inside a wall. */
+export function dropRelease(
+  feet: { x: number; y: number; z: number },
+  eyeHeight: number,
+  yaw: number,
+  forward: T.Vector3,
+  visible: (from: T.Vector3, to: T.Vector3) => boolean,
+  collision?: Pick<MapCollision, "resolveHorizontal">,
+) {
+  const eye = new T.Vector3(feet.x, feet.y + eyeHeight - 0.25, feet.z);
+  const release = eye
+    .clone()
+    .addScaledVector(forward, 0.55)
+    .add(new T.Vector3(Math.cos(yaw) * 0.18, 0, -Math.sin(yaw) * 0.18));
+  const clear = !collision || collision.resolveHorizontal(release, 0.1, 0.15);
+  return clear && visible(eye, release) ? release : eye;
 }
 
 const pickupFrom = new T.Vector3(),

@@ -28,7 +28,8 @@ import { setupSteamAccount } from "./steam-account";
 import { setupNewsMenu } from "./news-menu";
 import { matchVoteMarkup, pauseToolbarMarkup, setupMatchVote } from "./match-vote";
 import { startIntro } from "./intro";
-import { startAssetCache } from "./asset-cache";
+import { setAssetCacheMatchActive, startAssetCache } from "./asset-cache";
+import { setupPageExit } from "./page-exit";
 import { setupPublicLobbies } from "./public-lobbies";
 
 document.addEventListener(
@@ -76,6 +77,7 @@ const skinMenu = setupSkinMenu(
   () => game,
 );
 const game = new Game(loadProgress);
+setupPageExit(game);
 setupSettingsTabs(game);
 setupHomeMenu(game);
 const cosmeticMenu = setupCosmeticMenu(game);
@@ -105,6 +107,7 @@ document.addEventListener(
       event.stopPropagation();
       return;
     }
+    lookup?.abort();
     game.groundInventory.closeLoadout();
     for (const id of ["skin-menu", "news-menu", "settings", "home-panel"])
       document.getElementById(id)?.classList.add("hidden");
@@ -141,6 +144,35 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(".match-maps [
     if (isMapId(button.dataset.map)) chooseMap(button.dataset.map);
   };
 let session: "single" | "multi" = "single";
+let lookup: AbortController | undefined;
+async function askServer(endpoint: string, path: string, message: string) {
+  const buttons = ["play", "match-create"].map((id) => el(id) as HTMLButtonElement);
+  const { signal } = (lookup = new AbortController());
+  for (const button of buttons) button.disabled = true;
+  el("match-status").textContent = message;
+  try {
+    const url = new URL(endpoint);
+    url.protocol = url.protocol === "wss:" ? "https:" : "http:";
+    url.pathname = path;
+    const response = await fetch(url, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+    });
+    const body = response.ok ? await response.json() : undefined;
+    signal.throwIfAborted();
+    return { status: response.status, body };
+  } finally {
+    for (const button of buttons) button.disabled = false;
+  }
+}
+function showLookupError(error: unknown) {
+  const { name, message } = error as Error;
+  if (name === "AbortError") el("match-status").textContent = "";
+  else
+    el("match-status").textContent =
+      error instanceof TypeError || name === "TimeoutError"
+        ? "Could not reach the server. Try again or choose another server."
+        : message;
+}
 const server = el("match-server") as HTMLSelectElement;
 const room = el("match-room") as HTMLInputElement;
 const invitation = new URLSearchParams(location.search);
@@ -163,13 +195,16 @@ const lobbyBrowser = setupPublicLobbies(servers, (pin) => {
   el("play").click();
 });
 server.addEventListener("change", () => {
+  lookup?.abort();
   if (session === "multi" && server.value !== "custom") void lobbyBrowser.refresh();
 });
 room.oninput = () => {
+  lookup?.abort();
   el("match-status").textContent = "";
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-session]"))
   button.onclick = () => {
+    lookup?.abort();
     session = button.dataset.session as typeof session;
     el("menu").dataset.session = session;
     el("multiplayer-options").hidden = session !== "multi";
@@ -213,32 +248,22 @@ el("play").onclick = async () => {
       room.focus();
       return;
     }
-    const play = el("play") as HTMLButtonElement;
-    play.disabled = true;
-    (el("match-create") as HTMLButtonElement).disabled = true;
-    el("match-status").textContent = "Finding lobby...";
     try {
-      const url = new URL(servers.value);
-      url.protocol = url.protocol === "wss:" ? "https:" : "http:";
-      url.pathname = `/lobbies/${room.value}`;
-      const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-      if (response.status === 404) throw new Error("Lobby not found. Check the PIN and server.");
-      if (!response.ok) throw new Error("Server unavailable. Try the other server.");
-      const lobby = await response.json();
+      const { status, body: lobby } = await askServer(
+        servers.value,
+        `/lobbies/${room.value}`,
+        "Finding lobby...",
+      );
+      if (status === 404) throw new Error("Lobby not found. Check the PIN and server.");
+      if (!lobby) throw new Error("Server unavailable. Try the other server.");
       if (!isMatchMode(lobby.mode)) throw new Error("Incompatible server. Refresh and try again.");
       document.querySelector<HTMLButtonElement>(`[data-mode="${lobby.mode}"]`)!.click();
       if (!isMapId(lobby.map)) throw new Error("Incompatible server map. Refresh and try again.");
       chooseMap(lobby.map);
       el("match-status").textContent = "Lobby found. Select your team.";
     } catch (error) {
-      el("match-status").textContent =
-        error instanceof TypeError || (error as Error).name === "TimeoutError"
-          ? "Could not reach the server. Try again or choose another server."
-          : (error as Error).message;
+      showLookupError(error);
       return;
-    } finally {
-      play.disabled = false;
-      (el("match-create") as HTMLButtonElement).disabled = false;
     }
   }
   void prepareMatchSelection();
@@ -256,44 +281,40 @@ async function prepareMatchSelection(
   const lobbyVisibility = visibility.value === "public" ? "public" : "private";
   const endpoint = rejoin?.url ?? servers.value;
   const pin = rejoin?.room ?? room.value;
-  game.matchLoading = true;
+  const map = rejoin?.map ?? (replayTeam === undefined ? selectedMap : nextMap);
   if (multiplayer && create) {
     try {
-      const url = new URL(endpoint);
-      url.protocol = url.protocol === "wss:" ? "https:" : "http:";
-      url.pathname = "/healthz";
-      const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-      if (!response.ok) throw new Error("Server unavailable. Try the other server.");
-      const health = await response.json();
+      const { body: health } = await askServer(endpoint, "/healthz", "Contacting server...");
+      if (!health) throw new Error("Server unavailable. Try the other server.");
       if (lobbyVisibility === "public" && health.publicLobbies !== true)
         throw new Error(
           "This server needs an update to create public lobbies. Choose Private or another server.",
         );
       if (mode === "deathmatch" && !health.modes?.includes?.("deathmatch"))
         throw new Error("This server needs an update to host Deathmatch. Choose another server.");
-      if (!Array.isArray(health.maps) || !health.maps.includes(selectedMap))
+      if (!Array.isArray(health.maps) || !health.maps.includes(map))
         throw new Error(
           "This server does not have the selected map. Choose another map or server.",
         );
     } catch (error) {
-      el("match-status").textContent =
-        error instanceof Error ? error.message : "Could not reach the server.";
-      game.matchLoading = false;
+      showLookupError(error);
       return;
     }
+    el("match-status").textContent = "";
   }
-  const map = rejoin?.map ?? (replayTeam === undefined ? selectedMap : nextMap);
   const loader = openMatchLoading(mode, map, multiplayer);
   // Team selection and round-start cues begin only after preparation succeeds.
   game.soundscape.playMusic(null);
   let selector: ReturnType<typeof prepareTeamSelector> | undefined;
   game.matchLoading = true;
+  setAssetCacheMatchActive(true);
   const enter = (team: "t" | "ct") => {
     game.setTeam(team, false);
     game.keys.clear();
     game.firing = false;
     game.accumulator = 0;
     game.last = performance.now();
+    leaveConfirm.classList.add("hidden");
     game.start(mode, { bots: !multiplayer });
     el("scoreboard-lobby").hidden = !multiplayer;
     if (multiplayer && game.active && isMatchMode(mode)) {
@@ -339,8 +360,8 @@ async function prepareMatchSelection(
 window.addEventListener("cs2go-map-change", (event) => {
   const detail = (event as CustomEvent<MapChangeDetail>).detail;
   const team = game.team;
+  pauseSelector?.close();
   game.menu();
-  document.getElementById("team-select")?.remove();
   document.querySelector<HTMLButtonElement>(`[data-mode="${detail.mode}"]`)!.click();
   chooseMap(detail.map);
   room.value = detail.room;
@@ -348,14 +369,18 @@ window.addEventListener("cs2go-map-change", (event) => {
   void prepareMatchSelection(undefined, { ...detail, team });
 });
 
-el("resume").onclick = () => game.lock();
+let pauseSelector: ReturnType<typeof prepareTeamSelector> | undefined;
+el("resume").onclick = () => {
+  pauseSelector?.close();
+  void game.lock();
+};
 el("pause-teams").onclick = async () => {
   if (!game.active || game.matchLoading || document.getElementById("team-select")) return;
   const button = el("pause-teams") as HTMLButtonElement;
   button.disabled = true;
   let selector: ReturnType<typeof prepareTeamSelector> | undefined;
   try {
-    selector = prepareTeamSelector(
+    selector = pauseSelector = prepareTeamSelector(
       (team) => {
         game.switchTeam(team);
         void game.lock();
@@ -364,10 +389,11 @@ el("pause-teams").onclick = async () => {
       game,
     );
     await selector.ready;
-    if (game.active) selector.show();
+    if (game.active && !game.locked) selector.show();
     else selector.close();
   } catch (error) {
     selector?.close();
+    if ((error as Error).name === "AbortError") return;
     console.error("Team selection failed", error);
     game.notices.showAlert("Could not open team selection. Try again.");
   } finally {
@@ -414,6 +440,9 @@ game.matchVote = setupMatchVote(game, (map) => {
   game.nextMap(map);
 });
 el("settings-button").onclick = () => {
+  const team = el("agent-team") as HTMLSelectElement;
+  team.value = game.team;
+  team.disabled = game.active;
   el("settings").classList.remove("hidden");
   (el("settings").querySelector('[role="tab"][aria-selected="true"]') as HTMLElement).focus();
 };

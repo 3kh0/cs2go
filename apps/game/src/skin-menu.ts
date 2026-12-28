@@ -15,7 +15,8 @@ import {
   setupInventorySearch,
   sortMarkup,
 } from "./inventory-search";
-import { equipKnife, equippedKnives } from "./equipped-knives";
+import { equipKnifeWhen, equippedKnives, savedKnives } from "./equipped-knives";
+import { SharedList } from "./shared-storage";
 import { wearCondition } from "./cosmetic-wear";
 import {
   equipMarkup,
@@ -34,6 +35,7 @@ import "./inventory-page.css";
 import { assetUrl } from "./asset-url";
 import {
   skinCatalog,
+  savedSkins,
   skinChoices,
   setSkin,
   type Skin,
@@ -87,6 +89,29 @@ export type ShownItem = {
 };
 /** `at` marks an item from the store or a case: when it came, and its identity. `steam` is a Steam asset id. */
 type InventoryItem = SkinChoice & { weapon: number; at?: number; steam?: string };
+function parseInventory(text: string | null): InventoryItem[] {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text || "[]");
+  } catch {
+    return [];
+  }
+  return (Array.isArray(raw) ? raw : []).filter(
+    (item): item is InventoryItem =>
+      !!item &&
+      Number.isInteger(item.weapon) &&
+      !!definitions[item.weapon] &&
+      typeof item.id === "string" &&
+      Number.isFinite(item.wear) &&
+      item.wear >= 0 &&
+      item.wear <= 1 &&
+      Number.isInteger(item.seed) &&
+      item.seed >= 0 &&
+      item.seed <= 1000 &&
+      (item.at === undefined || Number.isFinite(item.at)) &&
+      (item.steam === undefined || typeof item.steam === "string"),
+  );
+}
 const isUnique = (item?: InventoryItem) => !!item && (!!item.at || !!item.steam);
 const sections = {
   agents: "inventory-agents",
@@ -522,8 +547,9 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         selectedChoice,
       );
     } catch {
+      if (intent !== inspectionIntent) return;
       setStatus("Inspection could not load. Please try again.");
-      if (intent === inspectionIntent && shownItem) {
+      if (shownItem) {
         shownItem.closed();
         shownItem = undefined;
       }
@@ -585,29 +611,10 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     setFilter((event as CustomEvent<string>).detail);
     list();
   });
-  let items: InventoryItem[] = [];
+  const saved = new SharedList("cs2go-local-inventory", parseInventory, false);
+  let items = saved.read();
+  const readItems = () => (items = saved.read());
   const tileItems = new WeakMap<HTMLElement, InventoryItem>();
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem("cs2go-local-inventory") || "[]");
-    if (Array.isArray(saved))
-      items = saved.filter(
-        (item): item is InventoryItem =>
-          !!item &&
-          Number.isInteger(item.weapon) &&
-          !!definitions[item.weapon] &&
-          typeof item.id === "string" &&
-          Number.isFinite(item.wear) &&
-          item.wear >= 0 &&
-          item.wear <= 1 &&
-          Number.isInteger(item.seed) &&
-          item.seed >= 0 &&
-          item.seed <= 1000 &&
-          (item.at === undefined || Number.isFinite(item.at)) &&
-          (item.steam === undefined || typeof item.steam === "string"),
-      );
-  } catch {
-    /* Use an empty collection if storage is unavailable. */
-  }
   // Keep previously equipped finishes available when migrating from the catalog UI.
   skinChoices.forEach((choice, weapon) => {
     if (choice.id && !items.some((item) => item.weapon === weapon && item.id === choice.id))
@@ -690,6 +697,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     get("weapon-action-inspect").focus();
   }
   function list() {
+    readItems();
     context.hidden = true;
     grid.replaceChildren();
     const matches = (id: number) =>
@@ -848,14 +856,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         item.wear === wear &&
         item.seed === seed,
     );
-  function saveItems() {
-    try {
-      localStorage.setItem("cs2go-local-inventory", JSON.stringify(items));
-      return true;
-    } catch {
-      return false;
-    }
-  }
+  const saveItems = () => saved.write(items);
   const getButton = get<HTMLButtonElement>("get-item");
   function getItem() {
     if (busy || getButton.dataset.added !== undefined) return;
@@ -863,14 +864,15 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     if (draft.id && !(float.checkValidity() && seed.checkValidity())) options.hidden = false;
     if (!editsValid()) return;
     const name = title.textContent;
+    readItems();
     const at = Math.max(Date.now(), ...items.map((item) => (item.at ?? 0) + 1));
     items.push({ weapon, ...draft, at });
-    const saved = saveItems();
+    const kept = saveItems();
     addNewItem({ kind: "weapon", weapon, ...draft });
     markAdded(getButton, () => resetGet(getButton));
     get("skin-status").textContent = `${name} added to your inventory.`;
     get("skin-status").classList.add("visually-hidden");
-    if (!saved) setStatus("Added for this session. Browser storage is unavailable.");
+    if (!kept) setStatus("Added for this session. Browser storage is unavailable.");
   }
   getButton.onclick = getItem;
   async function equip(teams: AgentTeam[]) {
@@ -883,12 +885,13 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     setStatus("Preparing your finish...");
     refreshActions();
     try {
-      await setSkin(index, choice);
+      const ready = setSkin(index, choice);
       if (isKnife(index)) {
-        for (const team of teams) equipKnife(team, index, true);
-        if (teams.includes(getGame().team)) selectKnife(index);
-      }
+        const worn = await Promise.all(teams.map((team) => equipKnifeWhen(team, index, ready)));
+        if (teams.some((team, at) => worn[at] && team === getGame().team)) selectKnife(index);
+      } else await ready;
       if (selected) {
+        readItems();
         Object.assign(selected, choice);
         saveItems();
       }
@@ -943,7 +946,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     setStatus("Loading finishes...");
     try {
       if (store || items.some((item) => item.id)) await loadCatalog();
-      if (store !== next) return;
+      if (store !== next || overlay.classList.contains("hidden")) return;
       draft = { ...skinChoices[weapon] };
       setStatus("");
       setSearch(false);
@@ -962,7 +965,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   return {
     setStatus,
     inStore: () => store,
-    owned: (): readonly InventoryItem[] => items,
+    owned: (): readonly InventoryItem[] => readItems(),
     wornItem,
     async describe(index: number, id: string) {
       await loadCatalog();
@@ -996,6 +999,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     loadCatalog,
     /** Puts case drops in the inventory, each as its own copy and only once. */
     receive(drops: (InventoryItem & { at: number })[]) {
+      readItems();
       const missing = drops.filter((drop) => !items.some(({ at }) => at === drop.at));
       for (const drop of missing) {
         const same = plainCopy(drop);
@@ -1007,7 +1011,17 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
     /** Replaces the items from Steam with these; one that is worn stays without its Steam id. */
     async setSteam(next: (InventoryItem & { steam: string })[]) {
       const kept = new Set(next.map(({ steam }) => steam));
-      const worn = items.filter((item) => item === wornItem(item.weapon));
+      readItems();
+      const chosen = savedSkins();
+      const knives = [...Object.values(equippedKnives), ...Object.values(savedKnives())];
+      const worn = items.filter((item) => {
+        const { id, wear, seed } = chosen[item.weapon];
+        return (
+          (item === wornItem(item.weapon) ||
+            (item.id === id && item.wear === wear && item.seed === seed)) &&
+          (item.id || knives.includes(item.weapon))
+        );
+      });
       items = items.filter((item) => !item.steam || kept.has(item.steam) || worn.includes(item));
       for (const item of items) if (item.steam && !kept.has(item.steam)) delete item.steam;
       const known = new Set(items.map(({ steam }) => steam));
@@ -1017,10 +1031,10 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
         if (same) same.steam = item.steam;
         else items.push(item);
       }
-      const saved = saveItems();
+      const written = saveItems();
       await loadCatalog();
       list();
-      return saved;
+      return written;
     },
     /** Drops a pending show(). */
     cancelShow() {

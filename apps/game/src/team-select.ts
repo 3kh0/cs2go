@@ -9,6 +9,7 @@ import { compileStage, createStageRenderer, lightStageAgent } from "./agent-stag
 import { acquireAgentAppearance, selectedAgentId } from "./agent-roster";
 import { assetUrl } from "./asset-url";
 import { teamPreviewGround } from "./team-preview-ground";
+import { setAssetCacheMatchActive } from "./asset-cache";
 
 export function prepareTeamSelector(onSelect: (team: AgentTeam) => void, size: number, game: Game) {
   const teams = ["t", "ct"] as const;
@@ -143,7 +144,10 @@ export function prepareTeamSelector(onSelect: (team: AgentTeam) => void, size: n
   };
   const back = () => {
     close();
-    if (!activeMatch) game.soundscape.playMusic("menu");
+    if (!activeMatch) {
+      game.soundscape.playMusic("menu");
+      setAssetCacheMatchActive(false);
+    }
     document.getElementById(activeMatch ? "pause-teams" : "play")!.focus();
   };
   const keydown = (event: KeyboardEvent) => {

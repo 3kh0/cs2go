@@ -383,13 +383,25 @@ export function setupHomeMenu(game: Game) {
   window.addEventListener("cs2go-knives-change", syncShowcase);
   syncShowcase();
   const notices: (() => void)[] = [];
-  if (localStorage.getItem("cs2go-welcomed") !== "true")
+  let welcomed: string | null = null;
+  try {
+    welcomed = localStorage.getItem("cs2go-welcomed");
+  } catch {
+    /* Optional storage. */
+  }
+  if (welcomed !== "true")
     notices.push(() => {
       show(
         "Welcome to CS2GO",
         `<p class="home-panel-lead">CS2GO is a fan-made browser port of Counter-Strike 2, built on Three.js. It is in early beta, so expect rough edges and janky mechanics compared to the real Counter-Strike 2.</p><p>You can play against bots, or join one of the hosted servers from the Play menu. Not affiliated with Valve or Counter-Strike.</p><p>The game is open source: <a href="https://github.com/3kh0/cs2go" target="_blank" rel="noopener">github.com/3kh0/cs2go</a>. I hope you enjoy it! This is a true labor of love and I appreciate you coming to try it :D</p><p>Follow me on X: <a href="https://x.com/3kh0_" target="_blank" rel="noopener">@3kh0_</a></p>`,
       );
-      onDismiss = () => localStorage.setItem("cs2go-welcomed", "true");
+      onDismiss = () => {
+        try {
+          localStorage.setItem("cs2go-welcomed", "true");
+        } catch {
+          /* The welcome returns next time. */
+        }
+      };
     });
   // Gecko browsers (Firefox, Zen, LibreWolf) compile shaders serially, and
   // macOS builds lack BPTC, which drops native sky, reflections and HDR lighting.

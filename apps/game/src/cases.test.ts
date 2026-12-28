@@ -149,6 +149,14 @@ test("an added case is kept until it is opened", () => {
   expect(store.keys(kilowatt.key)).toBe(1);
 });
 
+test("adding cases says how many fit", () => {
+  const store = new CaseStore(memoryStorage());
+  expect(store.addCase(kilowatt, MAX_KEYS - 5)).toBe(MAX_KEYS - 5);
+  expect(store.addCase(kilowatt, 20)).toBe(5);
+  expect(store.addCase(kilowatt, 20)).toBe(0);
+  expect(store.cases(kilowatt)).toBe(MAX_KEYS);
+});
+
 test("keys and pulls of the first version carry over", () => {
   const pull = { item: "7_1171", wear: 0.2, seed: 1, at: 5 };
   const store = new CaseStore(memoryStorage(JSON.stringify({ keys: 3, pulls: [pull] })));

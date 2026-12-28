@@ -298,6 +298,15 @@ sourceActorFragmentProbe=sourceGpuSample(sourceActorWorld,sourceActorProbeRotati
           if (sourceActorProbeEnabled > 0.5) {
             irradiance = ${gpuProbes ? "mix(sourceActorIrradiance(geometryNormal),sourceActorFragmentProbe.irradiance*PI,sourceActorGpuEnabled)" : "sourceActorIrradiance(geometryNormal)"};
             iblIrradiance = vec3(0.0);
+            #if defined(RE_IndirectSpecular) && defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
+              if (sourceActorDustEnabled > 0.5) {
+                vec3 luma = vec3(0.2125, 0.7154, 0.0721);
+                vec3 probeNormal = sourceActorProbeRotation * inverseTransformDirection(geometryNormal, viewMatrix);
+                float captured = dot(textureCubeUV(envMap, envMapRotation * probeNormal, 1.0).rgb, luma) * envMapIntensity;
+                float local = dot(irradiance, luma) * RECIPROCAL_PI;
+                if (captured > 0.0) radiance *= min(local / captured, 1.0);
+              }
+            #endif
           }
         #endif`,
       );
@@ -335,7 +344,7 @@ sourceActorFragmentProbe=sourceGpuSample(sourceActorWorld,sourceActorProbeRotati
       applySourceSunShadows(shader);
     };
     material.customProgramCacheKey = () =>
-      `${key}:source-actor-probe-v9:${!!lighting.probeSelection}:${probeKey(lighting.gpuProbes)}:${reflectionKey(lighting.nativeReflections)}:fog${fogKey(lighting.nativeFog)}`;
+      `${key}:source-actor-probe-v10:${!!lighting.probeSelection}:${probeKey(lighting.gpuProbes)}:${reflectionKey(lighting.nativeReflections)}:fog${fogKey(lighting.nativeFog)}`;
     material.needsUpdate = true;
     return material;
   };

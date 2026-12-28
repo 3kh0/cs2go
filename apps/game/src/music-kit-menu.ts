@@ -330,8 +330,14 @@ export function setupMusicKitMenu(game: Game, closeCosmetics: () => void) {
   return {
     /** Shows a kit from the inventory. */
     async inspect(id: string, closed: () => void) {
+      const token = generation;
       const kit = (await loadMusicKits()).kits.find((entry) => entry.id === id);
-      if (kit) await inspectKit(kit, closed);
+      if (kit && token === generation) await inspectKit(kit, closed);
+    },
+    cancelShow() {
+      if (!inspect.hidden) return;
+      cancelPreparation();
+      shown = undefined;
     },
   };
 }

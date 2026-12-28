@@ -9,7 +9,7 @@ function applyUpdate() {
 /** A new build refreshes the menu, never a live match or its results screen. */
 export function setAssetCacheMatchActive(active: boolean) {
   matchActive = active;
-  if (!active) applyUpdate();
+  if (!active) setTimeout(applyUpdate);
 }
 function currentShellMatches(worker: ServiceWorker): Promise<boolean> {
   const paths = Array.from(

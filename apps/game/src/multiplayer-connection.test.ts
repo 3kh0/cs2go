@@ -502,3 +502,46 @@ test("authoritative holed door stage is applied before prediction replay and rou
   expect(connection.local!.z).toBeGreaterThan(16.3);
   connection.close();
 });
+
+test("a reconnect sends the current configuration, not the one from joining", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("WebSocket", TestSocket);
+  let knife = 4;
+  const connection = new MatchConnection(
+    "ws://localhost/ws",
+    "012345",
+    "Player",
+    "casual",
+    "ct",
+    testMap(),
+    false,
+    () => {},
+    () => {},
+    () => ({
+      skins: {},
+      agents: { ct: "default-ct", t: "default-t" },
+      loadouts: { ct: [], t: [] },
+      knives: { ct: knife, t: knife },
+    }),
+  );
+  const first = connection.socket as unknown as TestSocket;
+  first.onopen!();
+  expect(JSON.parse(first.sent[1]).configuration.knives.ct).toBe(4);
+  first.receive({
+    type: "welcome",
+    version: PROTOCOL_VERSION,
+    id: "player",
+    room: "012345",
+    map: "dust2",
+    mode: "casual",
+    resume: "token",
+  });
+  knife = 6;
+  first.onclose!({ code: 1006, reason: "" });
+  vi.advanceTimersByTime(500);
+  const second = connection.socket as unknown as TestSocket;
+  expect(second).not.toBe(first);
+  second.onopen!();
+  expect(JSON.parse(second.sent[1]).configuration.knives.ct).toBe(6);
+  connection.close();
+});

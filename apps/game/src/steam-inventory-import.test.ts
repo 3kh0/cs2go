@@ -35,6 +35,13 @@ test("local JSON import preserves exact properties and rejects partial or repeat
   expect(() => importSteamInventory([{ ...page(), descriptions: [] }])).toThrow("incomplete");
 });
 
+test("pages import in whatever order the file picker lists them", () => {
+  const pages = [page("30", true), page("20", true), page("10")];
+  const inOrder = importSteamInventory(pages, 1);
+  expect(importSteamInventory([pages[2], pages[1], pages[0]], 1)).toEqual(inOrder);
+  expect(() => importSteamInventory([page("10"), page("9")])).toThrow("Incomplete inventory");
+});
+
 test("a certificate names the exact finish, and only if it fits the item", () => {
   // item 507, paint 418, float 0.25, pattern 661, behind the key 0x5a and with a blank checksum
   const plain = [0x18, 0xfb, 3, 0x20, 0xa2, 3, 0x38, 0x80, 0x80, 0x80, 0xf4, 3, 0x40, 0x95, 5];

@@ -204,7 +204,7 @@ export function setupNewItemPopup(game: Game, skins: SkinMenu) {
   function close() {
     if (!isOpen() || popup.dataset.phase === "closing") return;
     generation++;
-    if (!quickOpen) clearNewItems();
+    if (!quickOpen) clearNewItems(items);
     popup.dataset.phase = "closing";
     popup.inert = true;
     closing = setTimeout(() => {
@@ -295,6 +295,7 @@ export function setupNewItemPopup(game: Game, skins: SkinMenu) {
     },
   };
   showNewItemCount();
+  window.addEventListener("storage", showNewItemCount);
   document.addEventListener("cs2go-inventory-open", () => open());
   return (drop: NewItem) => open(drop);
 }

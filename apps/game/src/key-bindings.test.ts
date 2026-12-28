@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalKey, defaultBindings, readBindings } from "./key-bindings";
+import { canonicalKey, capturesKey, defaultBindings, readBindings } from "./key-bindings";
 describe("saved controls", () => {
   it("moves a binding without leaving its old key active", () => {
     const bindings = defaultBindings();
@@ -78,4 +78,22 @@ it("adds radar zoom without stealing an existing H binding", () => {
   expect(migrated.KeyR).toBe("KeyH");
   expect(migrated.KeyH).not.toBe("KeyH");
   expect(canonicalKey(migrated.KeyH, migrated)).toBe("KeyH");
+});
+
+describe("browser shortcuts while playing", () => {
+  const press = (code: string, metaKey = false) => ({ code, metaKey });
+  it("captures every bound key and Tab", () => {
+    const bindings = defaultBindings();
+    for (const code of ["KeyR", "KeyW", "KeyS", "KeyD", "KeyF", "F3", "Tab", "ControlLeft"])
+      expect(capturesKey(press(code), bindings)).toBe(true);
+    bindings.Tab = "Slash";
+    expect(capturesKey(press("Slash"), bindings)).toBe(true);
+    expect(capturesKey(press("Tab"), bindings)).toBe(true);
+  });
+  it("leaves unbound browser keys and Command combinations alone", () => {
+    const bindings = defaultBindings();
+    for (const code of ["F5", "F11", "F12", "Escape", "KeyP"])
+      expect(capturesKey(press(code), bindings)).toBe(false);
+    expect(capturesKey(press("KeyR", true), bindings)).toBe(false);
+  });
 });

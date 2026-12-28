@@ -1,4 +1,5 @@
 import { parseCosmetics, type Cosmetic } from "./owned-cosmetics";
+import { SharedList, without } from "./shared-storage";
 
 /** Something from the store that the inventory has not presented yet. */
 export type NewItem =
@@ -32,30 +33,21 @@ export function parseNewItems(text: string | null): NewItem[] {
     .slice(0, MAX_NEW_ITEMS);
 }
 
-let items: NewItem[] = [];
-try {
-  items = parseNewItems(localStorage.getItem(storageKey));
-} catch {
-  /* They last until the page closes. */
-}
+const list = new SharedList(storageKey, parseNewItems, true);
 /** The counter below INVENTORY. */
 export function showNewItemCount() {
   const button = document.getElementById("skins-button");
   if (!button) return;
-  if (items.length) button.dataset.newItems = String(items.length);
+  const { length } = list.read();
+  if (length) button.dataset.newItems = String(length);
   else delete button.dataset.newItems;
 }
 function set(next: NewItem[]) {
-  items = next.slice(0, MAX_NEW_ITEMS);
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(items));
-  } catch {
-    /* They last until the page closes. */
-  }
+  list.write(next.slice(0, MAX_NEW_ITEMS));
   showNewItemCount();
 }
 /** The newest first. */
-export const newItems = (): readonly NewItem[] => items;
+export const newItems = (): readonly NewItem[] => list.read();
 export const addNewItem = (item: NewItem, count = 1) =>
-  set([...Array.from({ length: count }, () => item), ...items]);
-export const clearNewItems = () => set([]);
+  set([...Array.from({ length: count }, () => item), ...list.read()]);
+export const clearNewItems = (shown: readonly NewItem[]) => set(without(list.read(), shown));

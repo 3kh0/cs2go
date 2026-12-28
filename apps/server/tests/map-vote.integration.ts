@@ -121,7 +121,7 @@ try {
   await until(() => !!back.change(), "tie map change");
   assert.equal(room.map.id, "mirage");
 
-  room.emptyFor = 1000;
+  room.sinceRotation = 1000;
   await until(() => !app.rooms.has(a.pin), "abandoned lobby removal");
   console.log("Map vote counts, early close, ties and lobby return passed");
 } finally {

@@ -62,3 +62,20 @@ test("Steam items leave with the sign-out unless they are worn, and are not doub
   store.setSteamCosmetics(steam);
   expect(store.ownedCosmetics()).toEqual([]);
 });
+
+test("two tabs keep each other's items, and one removed in either stays away", async () => {
+  data.set("cs2go-cosmetics-v1", "[]");
+  const first = await load();
+  const second = await load();
+  first.addCosmetic(gloves(1));
+  second.addCosmetic(kit);
+  first.addCosmetic(gloves(2));
+  expect(second.ownedCosmetics()).toMatchObject([gloves(2), kit, gloves(1)]);
+  data.set("cs2go-gloves", JSON.stringify({ ct: gloves(3) }));
+  second.setSteamCosmetics([{ ...gloves(3), asset: "1" }]);
+  second.setSteamCosmetics([]);
+  expect(first.ownedCosmetics()).toMatchObject([gloves(3), gloves(2), kit, gloves(1)]);
+  first.setSteamCosmetics([{ ...gloves(3), asset: "1" }]);
+  second.addCosmetic(gloves(4));
+  expect((await load()).ownedCosmetics()).toMatchObject([gloves(4), gloves(2), kit, gloves(1)]);
+});

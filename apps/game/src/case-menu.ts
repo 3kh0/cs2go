@@ -9,6 +9,7 @@ import {
   caseKeys,
   caseRarities,
   CaseStore,
+  MAX_KEYS,
   SCROLL_RESULT,
   SCROLL_TILES,
   scrollTiles,
@@ -314,8 +315,11 @@ export function setupCaseMenu(
   function getCase() {
     const button = get<HTMLButtonElement>("case-get");
     if (button.dataset.added !== undefined) return;
-    const count = Number(amount.value);
-    store.addCase(current, count);
+    const count = store.addCase(current, Number(amount.value));
+    if (!count) {
+      skins.setStatus(`You already have ${MAX_KEYS} x ${current.name}.`);
+      return;
+    }
     addNewItem({ kind: "case", id: current.id }, count);
     // A spare key opens just the offer over the current inventory.
     if (!skins.inStore()) {
@@ -330,16 +334,18 @@ export function setupCaseMenu(
       true,
     );
   }
+  let picks = 0;
   async function wear(name: string, on: string, apply: () => Promise<unknown>) {
+    const pick = ++picks;
     skins.setStatus("Preparing your selection...");
     try {
       await apply();
-      skins.setStatus(`${name} equipped${on}.`, true);
+      if (pick === picks) skins.setStatus(`${name} equipped${on}.`, true);
     } catch {
       skins.setStatus(`${name} could not load. Please try again.`);
     }
     skins.refresh();
-    if (!stage()) focusTile(anchor);
+    if (pick === picks && !stage()) focusTile(anchor);
   }
   /** Gloves, agents and music kits, whichever way they came. */
   function cosmeticTile(id: string, item: Cosmetic, info: CosmeticInfo) {
@@ -382,12 +388,13 @@ export function setupCaseMenu(
       const view = { category: kind, choice, team, owned: true, reveal: false, closed };
       actions.push(["Inspect", () => void cosmetics.show({ ...view, ready() {} })]);
       const replace = (on: AgentTeam[]) => () =>
-        void wear(name, ` on ${on.length > 1 ? "both teams" : on[0].toUpperCase()}`, async () => {
-          for (const team of on)
-            await (kind === "agents"
-              ? cosmetics.wearAgent(team, item.id)
-              : setGloves(team, choice));
-        });
+        void wear(name, ` on ${on.length > 1 ? "both teams" : on[0].toUpperCase()}`, () =>
+          Promise.all(
+            on.map((team) =>
+              kind === "agents" ? cosmetics.wearAgent(team, item.id) : setGloves(team, choice),
+            ),
+          ),
+        );
       if (info.teams.length > 1 && !chosen.length)
         actions.push(["Replace on Both Teams", replace(info.teams)]);
       for (const team of info.teams)
@@ -554,8 +561,14 @@ export function setupCaseMenu(
       });
     return previewLoad;
   }
+  function cancelInspect() {
+    skins.cancelShow();
+    cosmetics.cancelShow();
+    music.cancelShow();
+  }
   async function open(next: WeaponCase, offer = skins.inStore()) {
     left();
+    cancelInspect();
     current = next;
     fillPage(offer);
     stopOpening();
@@ -612,8 +625,7 @@ export function setupCaseMenu(
     pending = undefined;
     stopOpening();
     silence();
-    skins.cancelShow();
-    cosmetics.cancelShow();
+    cancelInspect();
     game.casePreview?.hide();
     result.replaceChildren();
     setStage();
@@ -628,6 +640,8 @@ export function setupCaseMenu(
       return;
     const rolled = store.open(current);
     if (!rolled) return showKeys();
+    cancelInspect();
+    skins.setStatus("");
     receive([store.pulls[0]]);
     const button = get<HTMLButtonElement>("case-unlock");
     button.disabled = true;

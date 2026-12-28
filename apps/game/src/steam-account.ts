@@ -370,9 +370,16 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
     }, 250);
   };
   async function refreshSession(result: string | null) {
+    const message = (error: unknown) =>
+      error instanceof Error ? error.message : "Steam is unavailable. Local play is ready.";
+    let failure = "";
     try {
       profile = (await api("session")).profile;
       setPlayerProfile(profile);
+    } catch (error) {
+      failure = message(error);
+    }
+    try {
       controls();
       // a lapsed sign-in keeps the items; signing out removes them
       const saved = restoreSnapshot();
@@ -381,7 +388,8 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
         const ready = await apply(saved.items);
         if (profile) status.textContent = summary(ready);
       }
-      if (profile) {
+      if (failure) status.textContent = failure;
+      else if (profile) {
         if (!saved || Date.now() - saved.syncedAt > 600000) await sync();
       } else
         status.textContent =
@@ -389,8 +397,7 @@ export function setupSteamAccount(skins: SkinMenu, cases: CaseMenu) {
             ? "Steam sign-in was cancelled or could not be verified. Please try again."
             : "";
     } catch (error) {
-      status.textContent =
-        error instanceof Error ? error.message : "Steam is unavailable. Local play is ready.";
+      status.textContent = failure || message(error);
     }
     if (result) open();
   }

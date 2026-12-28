@@ -9,6 +9,7 @@ import {
   isMapId,
   neutralInput,
   parseClientMessage,
+  wireName,
 } from "./index";
 
 test("native imported maps are available to matchmaking", () => {
@@ -307,4 +308,29 @@ test("view tick is optional bounded finite client timing, never supplied hitboxe
     expect(
       parseClientMessage(JSON.stringify({ type: "inputs", inputs: [{ ...input, viewTick }] })),
     ).toBeNull();
+});
+
+test("any player name becomes one the server accepts, without splitting a surrogate pair", () => {
+  const long = "x".repeat(23);
+  for (const [name, expected] of [
+    ["Player", "Player"],
+    [long + "yz", long + "y"],
+    [long + "\u{1f600}", long],
+    ["  \u0007 ", "PLAYER"],
+    ["", "PLAYER"],
+  ]) {
+    expect(wireName(name)).toBe(expected);
+    expect(
+      parseClientMessage(
+        JSON.stringify({
+          type: "join",
+          version: PROTOCOL_VERSION,
+          room: "123456",
+          name: wireName(name),
+          mode: "casual",
+          team: "ct",
+        }),
+      ),
+    ).not.toBeNull();
+  }
 });

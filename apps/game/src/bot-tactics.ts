@@ -129,6 +129,13 @@ export function botBodyHit(ray: T.Ray, feet: T.Vector3, crouch = false) {
   return bodyPoint ? { point: bodyPoint, head: false } : null;
 }
 
+export function chooseDefuser(
+  eligible: readonly (number | "player")[],
+  current: number | "player" | null,
+) {
+  return current !== null && eligible.includes(current) ? current : (eligible[0] ?? null);
+}
+
 export function nearestDefuser(
   candidates: { index: number; distance: number; busy: boolean }[],
   current: number | "player" | null,

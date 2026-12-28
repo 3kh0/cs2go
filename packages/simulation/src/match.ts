@@ -41,7 +41,7 @@ import {
 } from "./match-utility";
 import { createReceipts, equipmentState, publishReceipts, refund, type Receipts } from "./receipts";
 import { emptyGrenades } from "./utility";
-import { advanceDroppedWeapon, canPickupDroppedWeapon } from "./dropped-weapon";
+import { advanceDroppedWeapon, canPickupDroppedWeapon, dropRelease } from "./dropped-weapon";
 import { applyLandingInaccuracy } from "./accuracy";
 import { readLoadouts } from "./loadouts";
 import { WorldBallPhysics } from "./world-ball";
@@ -820,12 +820,17 @@ function spawnWeaponDrop(
       -Math.sin(player.pitch),
       -Math.cos(player.yaw) * Math.cos(player.pitch),
     );
-    const eye = new T.Vector3(player.x, player.y + player.eye - 0.25, player.z);
-    const release = eye
-      .clone()
-      .addScaledVector(forward, 0.55)
-      .add(new T.Vector3(Math.cos(player.yaw) * 0.18, 0, -Math.sin(player.yaw) * 0.18));
-    position.copy(match.map.collision.visible(eye, release) ? release : eye);
+    const { collision } = match.map;
+    position.copy(
+      dropRelease(
+        player,
+        player.eye,
+        player.yaw,
+        forward,
+        (from, to) => collision.visible(from, to),
+        collision,
+      ),
+    );
     velocity.copy(forward).multiplyScalar(5);
     velocity.x += player.vx * 0.5;
     velocity.z += player.vz * 0.5;
@@ -1156,18 +1161,22 @@ function stepMatchRules(match: Match, inputs: Map<string, Input>): MatchEvent[] 
     match.weaponCooldowns.set(player.id, locks);
     rechargeZeus(player, STEP);
     if (input.drop) dropWeapon(match, player, true);
-    const pickedUp = pickupWeapon(match, player, input.pickup);
+    const objectiveUse =
+      (state.bomb.carrier === player.id &&
+        mapTriggers(match.map).bombSites.contains(player, {
+          halfWidth: movement.hullRadius,
+          height: player.eye + 0.2,
+        })) ||
+      (state.bomb.planted &&
+        player.team === "ct" &&
+        Math.hypot(player.x - state.bomb.x, player.y - state.bomb.y, player.z - state.bomb.z) <
+          1.8);
+    const pickedUp = pickupWeapon(
+      match,
+      player,
+      input.pickup && (!objectiveUse || state.phase !== "live"),
+    );
     if (match.doors.states.length) {
-      const objectiveUse =
-        (state.bomb.carrier === player.id &&
-          mapTriggers(match.map).bombSites.contains(player, {
-            halfWidth: movement.hullRadius,
-            height: player.eye + 0.2,
-          })) ||
-        (state.bomb.planted &&
-          player.team === "ct" &&
-          Math.hypot(player.x - state.bomb.x, player.y - state.bomb.y, player.z - state.bomb.z) <
-            1.8);
       match.doors.use(
         player.id,
         input.interact,

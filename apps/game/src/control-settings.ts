@@ -45,6 +45,16 @@ export function setupControlSettings(panel: HTMLElement, game: Game) {
       sync();
     };
   document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!pending || pending.contains(event.target as Node)) return;
+      pending = undefined;
+      status.textContent = "Binding unchanged.";
+      sync();
+    },
+    true,
+  );
+  document.addEventListener(
     "keydown",
     (event) => {
       if (!pending) return;

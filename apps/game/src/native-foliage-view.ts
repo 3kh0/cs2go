@@ -82,6 +82,9 @@ export async function loadNativeFoliageView(
     applyShadowPolicy() {
       view.applyShadowPolicy();
     },
+    settleBounds() {
+      staticBounds?.(root);
+    },
     update(seconds: number) {
       view.update(seconds, wind.update(seconds));
     },

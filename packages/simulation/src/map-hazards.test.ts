@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import * as T from "three";
 import { neutralInput } from "@cs2go/protocol";
-import { BombReset, MapHazards, supportedBombPosition } from "./map-hazards";
+import { BombReset, MapHazards, supportedBombPosition, tossedBombPosition } from "./map-hazards";
 import type { NativeMapTrigger, TriggerBox } from "./buy-zones";
 import { MapCollision } from "./map-collision";
 import { createMatch, createPlayer, joinMatch, stepMatch, STEP } from "./match";
@@ -151,4 +151,28 @@ test("authoritative hurt bypasses armor and cancels combat, planting and defusin
   expect(events.filter((event) => event.kind === "kill")).toMatchObject([
     { killer: "World", victim: "t", weapon: -1 },
   ]);
+});
+
+test("a tossed bomb lands ahead of the carrier, short of walls and on its own ledge", () => {
+  const box = (width: number, height: number, depth: number, x: number, y: number, z: number) => {
+    const mesh = new T.Mesh(new T.BoxGeometry(width, height, depth), new T.MeshBasicMaterial());
+    mesh.position.set(x, y, z);
+    mesh.updateMatrixWorld(true);
+    return mesh;
+  };
+  const collision = new MapCollision([box(8, 1, 20, 0, -0.5, 0), box(8, 4, 0.1, 0, 2, -5)]);
+  const carrier = { x: 0, y: 0, z: 0 };
+  const open = tossedBombPosition(collision, carrier, 0);
+  expect(open.z).toBeCloseTo(-1.9);
+  expect(open.y).toBeCloseTo(0);
+  const wall = tossedBombPosition(collision, { x: 0, y: 0, z: -4 }, 0);
+  expect(wall.z).toBeGreaterThan(-5 + 0.05);
+  expect(supportedBombPosition(collision, wall)).toBe(true);
+  const ledge = tossedBombPosition(collision, { x: 3, y: 0, z: 0 }, -Math.PI / 2);
+  expect(supportedBombPosition(collision, ledge)).toBe(true);
+  expect(ledge.x).toBeLessThan(4.9);
+  const airborne = tossedBombPosition(collision, { x: 0, y: 1, z: 0 }, 0);
+  expect(airborne.y).toBeCloseTo(0);
+  const outside = { x: 50, y: 0, z: 0 };
+  expect(tossedBombPosition(collision, outside, 0)).toBe(outside);
 });

@@ -4,11 +4,10 @@ import type { Game } from "./game";
 import type { AgentTeam } from "./soldier";
 import { assetUrl } from "./asset-url";
 import {
-  acquireAgentAppearance,
   defaultAgent,
   loadAgentCatalog,
   selectedAgentId,
-  setSelectedAgent,
+  selectAgentWhenReady,
   type AgentDefinition,
 } from "./agent-roster";
 import { loadAgentAnimations, type AgentAnimationDefinition } from "./agent-animations";
@@ -679,19 +678,12 @@ export function setupCosmeticMenu(game: Game) {
       if (current === generation) setStatus(`${message(error)} Close and reopen to retry.`);
     }
   }
-  async function wearAgent(team: AgentTeam, id: string, wanted = () => true) {
-    const appearance = await acquireAgentAppearance(id);
-    try {
-      if (!wanted()) return;
-      setSelectedAgent(team, id);
-      if (game.active) return;
-      game.homeScene.stopAnimation(team);
-      game.setTeam(team);
-      const settingsTeam = document.getElementById("agent-team") as HTMLSelectElement | null;
-      if (settingsTeam) settingsTeam.value = team;
-    } finally {
-      appearance?.release();
-    }
+  async function wearAgent(team: AgentTeam, id: string, wanted?: () => boolean) {
+    if (!(await selectAgentWhenReady(team, id, wanted)) || game.active) return;
+    game.homeScene.stopAnimation(team);
+    game.setTeam(team);
+    const settingsTeam = document.getElementById("agent-team") as HTMLSelectElement | null;
+    if (settingsTeam) settingsTeam.value = team;
   }
   async function equip(teams: AgentTeam[]) {
     const item = selected;
@@ -707,7 +699,7 @@ export function setupCosmeticMenu(game: Game) {
       if (item.agent) {
         await wearAgent(teams[0], item.id, () => current === generation);
         if (current !== generation) return;
-      } else for (const team of teams) await setGloves(team, choice);
+      } else await Promise.all(teams.map((team) => setGloves(team, choice)));
       if (current === generation)
         setStatus(
           `${cosmeticName(item)} equipped for ${teams.map(teamName).join(" and ")}.${item.agent && game.active ? " Applies to future spawns." : ""}`,

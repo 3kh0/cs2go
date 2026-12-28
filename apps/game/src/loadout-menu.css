@@ -30,6 +30,7 @@ body:has(#news-menu:not(.hidden))
   visibility: hidden !important;
 }
 #loadout-editor.loadout-page {
+  --menu-unit: min(calc(100vh / 1080), calc(100 * var(--game-vw, 1vw) / 1440));
   inset: var(--menu-header) var(--social-rail) 0 0;
   padding: 0;
   display: grid;
@@ -504,25 +505,6 @@ body:has(#loadout-editor) #inventory-button {
     padding-inline: calc(48 * var(--menu-unit));
   }
 }
-@media (max-aspect-ratio: 13/10) {
-  #loadout-editor .loadout-agent {
-    min-width: 0;
-  }
-  #loadout-editor .loadout-team {
-    grid-template-columns: calc(64 * var(--menu-unit)) minmax(0, 1fr) minmax(0, 1.5fr);
-  }
-  #loadout-editor[data-active-team="t"] .loadout-team {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) calc(64 * var(--menu-unit));
-  }
-  #loadout-editor .loadout-slot-columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-  }
-  #loadout-editor .loadout-slot {
-    max-width: 100%;
-  }
-}
-
 #loadout-editor .loadout-team {
   width: calc(50% + 334 * var(--menu-unit));
   padding-left: max(

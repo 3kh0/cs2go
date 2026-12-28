@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import * as T from "three";
 import { GameInventory } from "./game-inventory";
+import { defaultLoadouts, loadoutCategory, loadoutChoices } from "./loadouts";
 import { createWeaponInstance } from "./weapon-instance";
 
 function inventory() {
@@ -91,4 +92,59 @@ test("defusing removes kit receipts once while preserving armor refund receipts"
   value.equipmentReceipts = [armor, kit];
   value.invalidateEquipment();
   expect(value.equipmentReceipts).toEqual([kit]);
+});
+
+test("two tabs change different loadout slots without undoing each other", () => {
+  const data = new Map<string, string>();
+  vi.stubGlobal("window", new EventTarget());
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+  });
+  const place = (slot: number, id: number) => {
+    const tab = Object.assign(Object.create(GameInventory.prototype), {
+      loadouts: defaultLoadouts(),
+      editorTeam: "ct",
+      editorCategory: "Rifles",
+      editorSlot: slot,
+    });
+    tab.placeWeapon(id);
+  };
+  const rifles = (list: number[]) => list.filter((id) => loadoutCategory(id) === "Rifles");
+  const [first, second] = loadoutChoices("ct", "Rifles", 0).filter(
+    (id) => !defaultLoadouts().ct.includes(id),
+  );
+  place(0, first);
+  place(2, second);
+  const saved = rifles(JSON.parse(data.get("cs2go-loadouts")!).ct);
+  const before = rifles(defaultLoadouts().ct);
+  expect(saved).toEqual([first, before[1], second, ...before.slice(3)]);
+  vi.unstubAllGlobals();
+});
+
+test("the last knife clicked in the loadout is equipped", async () => {
+  vi.stubGlobal("window", new EventTarget());
+  const { equippedKnives } = await import("./equipped-knives");
+  const skins = await import("./skins");
+  const slow = new Promise<void>((resolve) => setTimeout(resolve, 20));
+  const setSkin = vi
+    .spyOn(skins, "setSkin")
+    .mockImplementation((weapon) => (weapon === 6 ? slow : Promise.resolve()));
+  const { value } = inventory();
+  Object.assign(value, {
+    editorTeam: "ct",
+    editorFilter: "Knives",
+    loadouts: defaultLoadouts(),
+    skinCatalog: [],
+    owned: {
+      weapons: () => [6, 5].map((weapon) => ({ weapon, id: "", wear: 0.1, seed: 1 })),
+      wornWeapon: () => undefined,
+      cosmetics: () => [],
+    },
+  });
+  const items = (value as any).candidates() as { id: string; wear: () => Promise<void> }[];
+  await Promise.all(["6", "5"].map((id) => items.find((item) => item.id === id)!.wear()));
+  expect(equippedKnives.ct).toBe(5);
+  setSkin.mockRestore();
+  vi.unstubAllGlobals();
 });

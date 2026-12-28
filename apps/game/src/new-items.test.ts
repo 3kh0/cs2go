@@ -22,7 +22,7 @@ test("new items are listed newest first, one by one, until they are accepted", a
   expect(reloaded.newItems()[3]).toEqual(gun);
   reloaded.addNewItem(gun, 2000);
   expect(reloaded.newItems()).toHaveLength(reloaded.MAX_NEW_ITEMS);
-  reloaded.clearNewItems();
+  reloaded.clearNewItems(reloaded.newItems());
   expect(reloaded.parseNewItems([...data.values()][0])).toEqual([]);
 });
 
@@ -40,4 +40,18 @@ test("damaged entries are left out", async () => {
       ]),
     ),
   ).toEqual([{ kind: "case", id: "fever" }]);
+});
+
+test("two tabs share the new items, and accepting takes only what was shown", async () => {
+  const first = await import("./new-items");
+  vi.resetModules();
+  const second = await import("./new-items");
+  first.addNewItem({ kind: "case", id: "fever" }, 2);
+  second.addNewItem({ kind: "case", id: "gallery" });
+  const shown = first.newItems();
+  expect(shown).toHaveLength(3);
+  second.addNewItem({ kind: "case", id: "fever" });
+  first.clearNewItems(shown);
+  expect(first.newItems()).toEqual([{ kind: "case", id: "fever" }]);
+  expect(second.newItems()).toEqual([{ kind: "case", id: "fever" }]);
 });

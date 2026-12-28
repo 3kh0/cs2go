@@ -331,8 +331,10 @@ export class CaseStore {
   }
   addCase({ id }: WeaponCase, count = 1) {
     const saved = this.read();
-    const total = Math.min(MAX_KEYS, (saved.cases[id] ?? 0) + count);
+    const own = saved.cases[id] ?? 0;
+    const total = Math.min(MAX_KEYS, own + count);
     this.write({ ...saved, cases: { ...saved.cases, [id]: total } });
+    return total - own;
   }
   /** Spends a key and a case, and records the result before anything is shown; undefined without them. */
   open(entry: WeaponCase, random: Random = secureRandom) {

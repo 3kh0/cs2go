@@ -108,8 +108,10 @@ export function importSteamInventory(pages, syncedAt = Date.now()) {
   const items = new Map(),
     cursors = new Set();
   let reportedTotal = 0;
-  for (let i = 0; i < pages.length; i++) {
-    const page = steamInventoryPage(pages[i]);
+  const sorted = pages
+    .map(steamInventoryPage)
+    .sort((a, b) => Number(BigInt(b.cursor ?? 0) - BigInt(a.cursor ?? 0)));
+  for (const [i, page] of sorted.entries()) {
     if ((i < pages.length - 1 && !page.cursor) || (i === pages.length - 1 && page.cursor))
       throw new Error(
         "Incomplete inventory. Import all pages together, ending with the final page.",
