@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { PROTOCOL_VERSION, type ServerMessage } from "@cs2go/protocol";
+import { PROTOCOL_VERSION, SNAPSHOT_RATE, type ServerMessage } from "@cs2go/protocol";
 import { createMatch, createPlayer } from "@cs2go/simulation/match";
 import { testMap } from "@cs2go/simulation/test-map";
 import { MatchConnection } from "./multiplayer-connection";
@@ -59,8 +59,8 @@ test("snapshot indexes retain their own players across disconnect, respawn, prun
   expect(second.playersById.get("peer")).toBe(second.players[1]);
   snapshot(2);
   expect(connection.history[2].playersById.has("peer")).toBe(false);
-  for (let tick = 3; tick < 20; tick++) snapshot(tick);
-  expect(connection.history).toHaveLength(16);
+  for (let tick = 3; tick < 40; tick++) snapshot(tick);
+  expect(connection.history).toHaveLength(SNAPSHOT_RATE / 2);
   expect(connection.history).not.toContain(first);
   expect(connection.history).not.toContain(second);
   expect(connection.history.every((entry) => !entry.playersById.has("peer"))).toBe(true);

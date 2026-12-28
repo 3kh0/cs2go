@@ -45,9 +45,14 @@ const persistentModes = (process.env.PERSISTENT_MODES ?? "casual,deathmatch")
   .filter(Boolean);
 if (!persistentModes.every(isMatchMode))
   throw new Error("PERSISTENT_MODES must contain only: casual, competitive, deathmatch");
+const datagramHost = process.env.DATAGRAM_HOST?.trim();
+const datagramPort = Number(process.env.DATAGRAM_PORT ?? 4433);
+if (!Number.isInteger(datagramPort) || datagramPort < 1 || datagramPort > 65535)
+  throw new Error("Invalid DATAGRAM_PORT");
 const app = startServer({
   port,
   origins,
+  datagrams: datagramHost ? { host: datagramHost, port: datagramPort } : undefined,
   map,
   maps,
   log,

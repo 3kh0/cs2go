@@ -16,6 +16,7 @@ container = subprocess.check_output(
         "docker", "run", "--detach", "--rm", "--read-only", "--cap-drop=ALL",
         "--security-opt=no-new-privileges", "-p", f"127.0.0.1::{port}",
         "-e", "STEAM_ORIGIN=https://game.example", "-e", "STEAM_SESSION_SECRET=" + "s" * 64,
+        "-e", "DATAGRAM_HOST=127.0.0.1",
         image,
     ], text=True,
 ).strip()
@@ -37,7 +38,9 @@ try:
         try:
             health = request("/healthz")
             assert health.status == 200
-            assert json.load(health)["ok"] is True
+            status = json.load(health)
+            assert status["ok"] is True
+            assert kind == "client" or status["datagrams"] is True
             break
         except (OSError, AssertionError):
             if time.monotonic() >= deadline:

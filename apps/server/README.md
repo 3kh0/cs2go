@@ -1,6 +1,6 @@
 # CS2GO match server
 
-Authoritative Bun WebSocket server for online casual, competitive and deathmatch rooms. Each room runs the shared `@cs2go/simulation` rules at 128 Hz and sends snapshots at 32 Hz.
+Authoritative Bun WebSocket server for online casual, competitive and deathmatch rooms. Each room runs the shared `@cs2go/simulation` rules at 128 Hz and sends snapshots at 64 Hz. A snapshot carries only the values that changed since the previous one, rounded to four decimals (skin wear stays exact) and compressed per socket; a client gets a full snapshot when it joins or misses one.
 
 ```sh
 bun run dev     # watch mode on PORT (default 3001)
@@ -31,6 +31,21 @@ A failure requesting one server deployment does not cancel the other. A successf
 | `BOT_FILL_CASUAL`      | `10`                                          | Total players (people plus bots) a casual bot lobby is topped up to.                       |
 | `BOT_FILL_COMPETITIVE` | `10`                                          | Same for a persistent competitive room, if enabled.                                        |
 | `BOT_FILL_DEATHMATCH`  | `8`                                           | Same for the deathmatch bot lobby.                                                         |
+| `DATAGRAM_HOST`        | unset                                         | Public address for the optional UDP path below. Unset keeps everything on the WebSocket.   |
+| `DATAGRAM_PORT`        | `4433`                                        | UDP port to listen on and advertise.                                                       |
+
+## Datagrams
+
+With `DATAGRAM_HOST` set, `welcome` offers each client a WebTransport session. Snapshots and inputs then travel as QUIC datagrams, so a lost packet no longer holds up the ones behind it. Joining, chat, votes and everything else stay on the WebSocket, which also takes over whenever UDP is blocked, goes quiet for half a second or cannot carry a snapshot.
+
+- A snapshot datagram lists changes since the last snapshot that client confirmed, with every event since then. It is deflated against `snapshot-dictionary.ts` in `packages/protocol` and split when it exceeds one packet.
+- An input datagram repeats the last six inputs. The client resends over the WebSocket if the server is still missing some.
+- The server makes its own certificate at startup and every nine days. Clients trust it by the hash in `welcome`, so no domain or certificate authority is involved. Renewal closes open sessions, and those players stay on the WebSocket until they next join.
+- A session opens only with the single-use token from `welcome`.
+
+`DATAGRAM_HOST` must be the server's own IP address or an unproxied hostname, because Cloudflare's proxy does not forward WebTransport. Setting it therefore reveals that address to every player. The UDP port has to be published from the container and open in the firewall. `/healthz` reports `datagrams: true` once the listener is up.
+
+QUIC comes from `@fails-components/webtransport`. Its native library is not part of the npm package: run `bun run install:quic` once for local use, including `tests/datagrams.integration.ts`. The script checks the download's SHA-256, and the Dockerfile runs it too. Update its hashes together with the package version.
 
 ## Bot lobbies (persistent rooms)
 

@@ -6,7 +6,6 @@ export type InputQueue = {
   floor: number;
   surplus: number;
 };
-// clients send four inputs per message
 export const SPARE_INPUTS = 4;
 const idle = neutralInput();
 const ACTIONS = [

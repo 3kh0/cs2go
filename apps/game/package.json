@@ -15,6 +15,7 @@
   "dependencies": {
     "@cs2go/protocol": "workspace:*",
     "@cs2go/simulation": "workspace:*",
+    "fflate": "0.8.4",
     "three": "^0.187.0"
   },
   "devDependencies": {

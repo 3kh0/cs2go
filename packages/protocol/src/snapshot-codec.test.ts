@@ -21,14 +21,14 @@ function snapshot(tick = 4): Snapshot {
     round: { effects: [{ id: 1, age: 0, cells: [{ x: 1, y: 2, z: 3 }], holes: [] }] },
   } as unknown as Snapshot;
 }
-test("lossless deltas retain independent history through mutations, array changes and deletions", () => {
+test("deltas retain independent history through mutations, array changes and deletions", () => {
   const encoder = new SnapshotEncoder(),
     decoder = new SnapshotDecoder();
   const current = snapshot();
   const first = decoder.decode(JSON.parse(encoder.encode(current))) as Snapshot;
   expect(first).toEqual(JSON.parse(JSON.stringify(current)));
   current.tick = 8;
-  current.players[0].x = 9.123456789;
+  current.players[0].x = 9.1235;
   current.round.effects[0].age = 1;
   current.round.effects[0].holes.push(1);
   const wire = encoder.encode(current);
@@ -149,11 +149,66 @@ test("authoritative animation clocks survive delta compression and remain indepe
   current.players[0].animation = {
     phase: 0.01,
     air: 0.02,
-    shot: 0.0078125,
+    shot: 0.0078,
     draw: null,
     reload: null,
   };
   const next = decoder.decode(JSON.parse(encoder.encode(current))) as Snapshot;
   expect(next.players[0].animation).toEqual(current.players[0].animation);
   expect(first.players[0].animation?.phase).toBe(0.99);
+});
+
+test("changes below the wire precision are not sent, and slow drift is never lost", () => {
+  const encoder = new SnapshotEncoder(),
+    decoder = new SnapshotDecoder(),
+    current = snapshot();
+  decoder.decode(JSON.parse(encoder.encode(current)));
+  current.tick++;
+  current.players[0].x += 0.00002;
+  expect(JSON.parse(encoder.encode(current)).patch).toEqual([1, { tick: [0, current.tick] }]);
+  const drifting = new SnapshotEncoder();
+  let last = decoder.decode(JSON.parse(drifting.encode(current))) as Snapshot;
+  for (let i = 0; i < 100; i++) {
+    current.tick++;
+    current.players[0].x += 0.00002;
+    last = decoder.decode(JSON.parse(drifting.encode(current))) as Snapshot;
+  }
+  expect(Math.abs(last.players[0].x - current.players[0].x)).toBeLessThanOrEqual(0.000051);
+});
+
+test("a keyframe for a late joiner matches what earlier players decoded", () => {
+  const encoder = new SnapshotEncoder(),
+    early = new SnapshotDecoder(),
+    late = new SnapshotDecoder(),
+    current = snapshot();
+  early.decode(JSON.parse(encoder.encode(current)));
+  current.tick++;
+  current.players[0].x = Math.PI;
+  const seen = early.decode(JSON.parse(encoder.encode(current)));
+  expect(late.decode(JSON.parse(encoder.full))).toEqual(seen);
+  current.tick++;
+  current.players[0].y = Math.E;
+  const delta = JSON.parse(encoder.encode(current));
+  expect(late.decode(delta)).toEqual(early.decode(delta));
+});
+
+test("skin wear is never rounded, in keyframes, deltas or new objects", () => {
+  const encoder = new SnapshotEncoder(),
+    decoder = new SnapshotDecoder(),
+    current = snapshot();
+  const player = current.players[0];
+  player.glove = { id: "a", wear: 0.123456, seed: 1 };
+  const first = decoder.decode(JSON.parse(encoder.encode(current))) as Snapshot;
+  expect(first.players[0].glove!.wear).toBe(0.123456);
+  current.tick++;
+  player.glove.wear = 0.654321;
+  player.appearances[2] = {
+    serial: 1,
+    weapon: 2,
+    creator: "a",
+    skin: { id: "b", wear: 0.111111, seed: 1 },
+  };
+  const next = decoder.decode(JSON.parse(encoder.encode(current))) as Snapshot;
+  expect(next.players[0].glove!.wear).toBe(0.654321);
+  expect(next.players[0].appearances[2].skin.wear).toBe(0.111111);
 });

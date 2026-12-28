@@ -96,12 +96,11 @@ test("melee uses historical capsule position and facing for the same bounded bac
 
 test("old requests at non-snapshot server ticks use the oldest complete in-budget bracket", () => {
   const { match, victim, rig, ray, record } = fixture();
-  for (let tick = 1; tick <= 70; tick++) {
+  for (let tick = 1; tick <= 71; tick++) {
     victim.x = tick === 40 ? 0 : 3;
     record(tick);
   }
-  // The250msboundary is38, whose lower snapshot36 is outside the budget.
-  //40is the first complete visible frame; neither raw38 nor current70 hits.
+  // the 250 ms limit is tick 39, whose lower snapshot 38 is outside the budget
   expect(rig.hit(victim, ray)).toBeNull();
-  expect(match.hitboxHistory.hit(victim, rig, ray, 20, 0, 70)?.head).toBe(true);
+  expect(match.hitboxHistory.hit(victim, rig, ray, 20, 0, 71)?.head).toBe(true);
 });

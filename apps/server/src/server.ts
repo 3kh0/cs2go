@@ -1,3 +1,4 @@
+import { deflateRawSync } from "node:zlib";
 import type { ServerWebSocket } from "bun";
 import {
   MAX_PLAYERS,
@@ -10,6 +11,9 @@ import {
   neutralInput,
   SnapshotEncoder,
   parseClientMessage,
+  decodeInputDatagram,
+  splitSnapshot,
+  SNAPSHOT_DICTIONARY,
   type MapId,
   type MatchMode,
   type Team,
@@ -64,18 +68,47 @@ type Connection = InputQueue & {
   messages: number;
   window: number;
   chatAt?: number;
+  datagrams?: DatagramLink;
+};
+/** A connection's optional UDP path for snapshots and inputs. The WebSocket covers for it
+ * whenever the client goes quiet or stops confirming snapshots. */
+type DatagramLink = {
+  session?: DatagramSession;
+  cancel: () => void;
+  /** Newest snapshot tick the client confirmed. */
+  ack: number;
+  heardAt: number;
+  /** The last snapshot went out as a datagram, so events since `ack` may be missing. */
+  active: boolean;
+  failures: number;
+  messages: number;
+  window: number;
 };
 import type { DustMap } from "@cs2go/simulation/dust-map";
 import { rulesFor } from "@cs2go/simulation/economy";
 import { takeInput, type InputQueue } from "./input-queue";
+import {
+  startDatagrams,
+  type DatagramOptions,
+  type Datagrams,
+  type DatagramSession,
+} from "./datagrams";
 import { decideBallot, type Ballot } from "./match-vote";
 import { BotNavigation, balanceBots, botInput, removeBot, type BotRoster } from "./bots";
+/** Clients send 64 input messages a second; the rest covers bursts after a network stall. */
+const MAX_MESSAGES_PER_SECOND = 160;
+const DATAGRAM_SILENCE_MS = 500;
+/** Times a client may stop confirming datagrams before the connection gives up on them. */
+const DATAGRAM_FAILURES = 3;
+const dictionary = Buffer.from(SNAPSHOT_DICTIONARY);
 export type ServerOptions = {
   map: DustMap;
   maps?: Partial<Record<MapId, DustMap>>;
   port: number;
   hostname?: string;
   origins: string[];
+  /** Also offer snapshots and inputs over WebTransport. */
+  datagrams?: DatagramOptions;
   maxRooms?: number;
   maxConnections?: number;
   log?: (message: string) => void;
@@ -129,6 +162,7 @@ export function startServer(options: ServerOptions) {
   const rooms = new Map<string, Room>();
   const connections = new Set<ServerWebSocket<Connection>>();
   let stopping = false;
+  let datagrams: Datagrams | undefined;
   const detached = new Map<string, { connection: Connection; expires: number }>();
   const roomLabels = new WeakMap<Room, number>();
   const rejected = new WeakSet<ServerWebSocket<Connection>>();
@@ -440,7 +474,95 @@ export function startServer(options: ServerOptions) {
       socket.close(1013, "Connection too slow");
       return false;
     }
-    return socket.send(typeof message === "string" ? message : JSON.stringify(message)) !== 0;
+    return socket.send(typeof message === "string" ? message : JSON.stringify(message), true) !== 0;
+  }
+  function closeDatagrams(connection: Connection) {
+    const link = connection.datagrams;
+    if (!link) return;
+    link.cancel();
+    link.session?.close();
+    link.session = undefined;
+  }
+  function offerDatagrams(connection: Connection) {
+    const offered = datagrams?.offer((session) => {
+      link.session = session;
+      session.onClose = () => {
+        link.session = undefined;
+      };
+      session.onDatagram = (bytes) => {
+        const now = performance.now();
+        if (now - link.window >= 1000) {
+          link.window = now;
+          link.messages = 0;
+        }
+        if (++link.messages > MAX_MESSAGES_PER_SECOND || bytes.length > 4096) return;
+        const message = decodeInputDatagram(Buffer.from(bytes).toString());
+        if (!message) return;
+        link.heardAt = now;
+        link.ack = Math.max(link.ack, message.ack);
+        acceptInputs(connection, message.inputs, now);
+      };
+    });
+    if (!offered) return;
+    const link: DatagramLink = {
+      cancel: offered.cancel,
+      ack: -1,
+      heardAt: -Infinity,
+      active: false,
+      failures: 0,
+      messages: 0,
+      window: 0,
+    };
+    connection.datagrams = link;
+    return offered.offer;
+  }
+  /** Queues inputs not seen yet. Returns why they cannot be, or nothing. */
+  function acceptInputs(connection: Connection, inputs: Input[], now: number) {
+    // a client that repeats inputs across both transports sends ones already received
+    const fresh = connection.datagrams
+      ? inputs.filter((input) => input.seq > connection.lastSeq)
+      : inputs;
+    if (connection.queue.length + fresh.length > MAX_PENDING_INPUTS)
+      return "Input backlog exceeded";
+    for (const [index, input] of fresh.entries())
+      if (input.seq !== connection.lastSeq + 1 + index) return "Input sequence out of order";
+    if (fresh.length) {
+      connection.lastSeq = fresh.at(-1)!.seq;
+      connection.queue.push(...fresh);
+      connection.previousResume = undefined;
+    }
+    connection.lastInput = now;
+  }
+  type Packed = Map<number, Uint8Array | undefined>;
+  function sendDatagram(
+    connection: Connection,
+    encoder: SnapshotEncoder,
+    tick: number,
+    now: number,
+    packed: Packed,
+  ) {
+    const link = connection.datagrams;
+    if (!link?.session) return false;
+    const heard = now - link.heardAt < DATAGRAM_SILENCE_MS;
+    if (heard && !packed.has(link.ack)) {
+      const delta = encoder.since(link.ack);
+      packed.set(
+        link.ack,
+        delta && deflateRawSync(JSON.stringify(delta), { level: 3, dictionary }),
+      );
+    }
+    const payload = heard ? packed.get(link.ack) : undefined;
+    const parts = payload && splitSnapshot(tick, connection.lastSeq, payload);
+    if (parts) {
+      link.active = true;
+      for (const part of parts) link.session.send(part);
+      return true;
+    }
+    if (link.active && heard && !payload && ++link.failures >= DATAGRAM_FAILURES) {
+      log(`Client ${connection.id.slice(0, 8)} stopped receiving datagrams`);
+      closeDatagrams(connection);
+    }
+    return false;
   }
   function reject(socket: ServerWebSocket<Connection>, message: string) {
     if (!rejected.has(socket)) {
@@ -478,6 +600,7 @@ export function startServer(options: ServerOptions) {
             map: defaultMap,
             maps: [...maps.keys()],
             publicLobbies: true,
+            datagrams: !!datagrams,
             modes: ["casual", "competitive", "deathmatch"],
           },
           {
@@ -559,7 +682,7 @@ export function startServer(options: ServerOptions) {
     websocket: {
       maxPayloadLength: 8192,
       idleTimeout: 30,
-      perMessageDeflate: false,
+      perMessageDeflate: { compress: "32KB", decompress: "shared" },
       open(socket) {
         connections.add(socket);
         log(`Client ${clientLabel(socket)} connected - ${connections.size} sockets`);
@@ -571,7 +694,8 @@ export function startServer(options: ServerOptions) {
           connection.window = now;
           connection.messages = 0;
         }
-        if (++connection.messages > 80) return reject(socket, "Message rate exceeded");
+        if (++connection.messages > MAX_MESSAGES_PER_SECOND)
+          return reject(socket, "Message rate exceeded");
         if (typeof raw !== "string") return reject(socket, "Text messages required");
         const message = parseClientMessage(raw);
         if (!message) return reject(socket, "Invalid message or incompatible game version");
@@ -665,6 +789,7 @@ export function startServer(options: ServerOptions) {
             room: code,
             map: room.map.id ?? "dust2",
             mode: room.state.mode,
+            datagrams: offerDatagrams(connection),
           });
           sendVote(room, socket);
           sendBallot(room, socket);
@@ -743,20 +868,13 @@ export function startServer(options: ServerOptions) {
           stopInput(connection, player, now);
         } else if (message.type === "ping") send(socket, { type: "pong", time: message.time });
         else {
-          if (connection.queue.length + message.inputs.length > MAX_PENDING_INPUTS)
-            return reject(socket, "Input backlog exceeded");
-          for (const input of message.inputs) {
-            if (input.seq !== connection.lastSeq + 1)
-              return reject(socket, "Input sequence out of order");
-            connection.lastSeq = input.seq;
-            connection.queue.push(input);
-          }
-          connection.lastInput = now;
-          connection.previousResume = undefined;
+          const problem = acceptInputs(connection, message.inputs, now);
+          if (problem) return reject(socket, problem);
         }
       },
       close(socket, code) {
         connections.delete(socket);
+        closeDatagrams(socket.data);
         log(
           `Client ${clientLabel(socket)} disconnected - code ${code} - ${connections.size} sockets`,
         );
@@ -874,10 +992,14 @@ export function startServer(options: ServerOptions) {
           }
           const encoded = encoder.encode(message);
           const previousTick = room.tick - TICK_RATE / SNAPSHOT_RATE;
-          let full = encoder.full;
+          const packed: Packed = new Map();
           for (const socket of room.connections) {
-            const frame =
-              sentTicks.get(socket) === previousTick ? encoded : (full ??= JSON.stringify(message));
+            if (sendDatagram(socket.data, encoder, room.tick, now, packed)) continue;
+            const link = socket.data.datagrams;
+            let frame = encoded;
+            if (sentTicks.get(socket) !== previousTick)
+              frame = link?.active ? encoder.fullSince(link.ack) : encoder.full;
+            if (link) link.active = false;
             if (send(socket, frame)) sentTicks.set(socket, room.tick);
           }
           room.events = [];
@@ -896,13 +1018,25 @@ export function startServer(options: ServerOptions) {
       ticks = peakCatchup = 0;
     }
   }, 1000 / TICK_RATE);
+  const datagramsReady = options.datagrams
+    ? startDatagrams(options.datagrams, log).then(
+        (started) => {
+          if (stopping) return started.stop();
+          datagrams = started;
+          log(`Datagrams up on UDP port ${options.datagrams!.port}`);
+        },
+        (error: unknown) => log(`Datagrams unavailable, using WebSocket only - ${String(error)}`),
+      )
+    : Promise.resolve();
   return {
     server,
     rooms,
+    datagramsReady,
     async stop() {
       stopping = true;
       log(`Stopping ${rooms.size} rooms and closing ${connections.size} sockets`);
       clearInterval(timer);
+      datagrams?.stop();
       for (const socket of connections) socket.close(1012, "Server restarting; rejoin your room");
       await server.stop(true);
     },

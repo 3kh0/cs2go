@@ -19,6 +19,10 @@ const app = startServer({
   origins,
   map,
   maps: mirage ? { mirage } : undefined,
+  datagrams: { host: "127.0.0.1", port: 3005, bind: "127.0.0.1" },
+  log: (message) => {
+    if (message.startsWith("Datagrams")) console.log(message);
+  },
 });
 const control = Bun.serve({
   port: 3004,

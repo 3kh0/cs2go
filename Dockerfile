@@ -9,6 +9,10 @@ COPY packages/assets/package.json ./packages/assets/package.json
 COPY packages/protocol/package.json ./packages/protocol/package.json
 COPY packages/simulation/package.json ./packages/simulation/package.json
 RUN bun install --frozen-lockfile --ignore-scripts
+COPY apps/server/scripts ./apps/server/scripts
+RUN bun run --cwd apps/server install:quic && \
+    mkdir -p /quic/node_modules && \
+    cp -r node_modules/@fails-components node_modules/debug node_modules/ms /quic/node_modules/
 COPY apps/server ./apps/server
 COPY packages/protocol ./packages/protocol
 COPY packages/simulation ./packages/simulation
@@ -21,6 +25,7 @@ LABEL org.opencontainers.image.source=https://github.com/3kh0/cs2go \
       org.opencontainers.image.description="CS2GO authoritative multiplayer server, powered by Bun"
 ENV NODE_ENV=production PORT=3001 ALLOWED_ORIGINS=https://cs2go.3kh0.net MAP_DIRECTORY=/app/maps
 COPY --from=build --chown=65532:65532 /app/apps/server/dist/index.js ./server.js
+COPY --from=build --chown=65532:65532 /quic/node_modules ./node_modules
 COPY --chown=65532:65532 packages/assets/public/models/maps/*-physics.glb.gz packages/assets/public/models/maps/*-nav.json packages/assets/public/models/maps/*-bomb.bin.gz packages/assets/public/models/maps/*-breakables.json packages/assets/public/models/maps/*-doors.json ./maps/
 USER 65532:65532
 EXPOSE 3001

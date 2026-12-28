@@ -5,8 +5,14 @@ test("prediction and reconnect survive a capped ordered link with latency and ji
   page,
 }) => {
   test.setTimeout(180_000);
+  // The capped link below only covers the WebSocket.
+  await page.addInitScript(() => Reflect.deleteProperty(window, "WebTransport"));
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  let interruptions = 0;
+  page.on("console", (message) => {
+    if (message.text().includes("Connection interrupted")) interruptions++;
+  });
   const timers = new Set<ReturnType<typeof setTimeout>>();
   let peakQueueMs = 0;
   let receivedBytes = 0;
@@ -17,6 +23,7 @@ test("prediction and reconnect survive a capped ordered link with latency and ji
       let available = performance.now();
       let delivered = available;
       let index = 0;
+      const queue: (string | Buffer)[] = [];
       return (message: string | Buffer) => {
         const now = performance.now();
         const bytes = Buffer.byteLength(message);
@@ -27,9 +34,12 @@ test("prediction and reconnect survive a capped ordered link with latency and ji
         // jitter. Preserve ordering, like the production WebSocket transport.
         delivered = Math.max(delivered, available + 60 + ((index++ * 17) % 31));
         peakQueueMs = Math.max(peakQueueMs, delivered - now);
+        // Timers due together can fire out of order, so each sends the oldest message.
+        queue.push(message);
         const timer = setTimeout(() => {
           timers.delete(timer);
-          if (!closed) target.send(message);
+          const next = queue.shift()!;
+          if (!closed) target.send(next);
         }, delivered - now);
         timers.add(timer);
       };
@@ -62,6 +72,7 @@ test("prediction and reconnect survive a capped ordered link with latency and ji
     });
     expect(Math.abs(moved.z - initial.z)).toBeGreaterThan(0.1);
     expect(moved.pending).toBeLessThanOrEqual(128);
+    expect(interruptions).toBe(0);
     await page.evaluate(() =>
       window.__game.network!.connection.socket.close(4000, "Test recovery"),
     );

@@ -1,4 +1,5 @@
 import {
+  INPUT_BATCH,
   MAX_BATCH,
   SnapshotDecoder,
   encodeInputs,
@@ -19,15 +20,21 @@ import {
   type MapId,
   type VoteIssue,
 } from "@cs2go/protocol";
+import { DatagramLink } from "./datagram-link";
 import { movePlayer } from "@cs2go/simulation/movement";
 import type { DustMap } from "@cs2go/simulation/dust-map";
 import { MAX_REWIND_TICKS } from "@cs2go/simulation/hitbox-history";
 const STEP = 1 / TICK_RATE;
 /** Minimum remote-player buffer; it grows when snapshots arrive unevenly. */
-export const INTERPOLATION_DELAY_MS = 100;
+export const INTERPOLATION_DELAY_MS = 60;
 const MAX_INTERPOLATION_DELAY_MS = 200;
 const SNAPSHOT_MS = 1000 / SNAPSHOT_RATE;
+const HISTORY_SNAPSHOTS = SNAPSHOT_RATE / 2;
 const REWIND_MS = (MAX_REWIND_TICKS * 1000) / TICK_RATE;
+
+// shorter numbers for the wire, applied before prediction so both sides use the same input
+const wireAngle = (angle: number) => Math.round(angle * 1e5) / 1e5;
+const wireTick = (tick: number) => Math.round(tick * 100) / 100;
 
 export class MatchConnection {
   socket!: WebSocket;
@@ -47,6 +54,7 @@ export class MatchConnection {
   renderTick?: number;
   private lastTick = -1;
   private decoder = new SnapshotDecoder();
+  private datagrams?: DatagramLink;
   round?: RoundState;
   map: DustMap;
   id = "";
@@ -92,6 +100,8 @@ export class MatchConnection {
     const connect = () => {
       if (this.disposed) return;
       this.lastSnapshot = performance.now();
+      this.datagrams?.close();
+      this.datagrams = undefined;
       this.decoder.reset();
       this.socket = new WebSocket(url);
       const socket = this.socket;
@@ -121,6 +131,9 @@ export class MatchConnection {
           this.interrupt?.();
           return;
         }
+        receive(message);
+      };
+      const receive = (message: ServerMessage) => {
         if (message.type === "welcome") {
           if (message.version !== PROTOCOL_VERSION) {
             this.close("Game version mismatch; refresh the page");
@@ -146,6 +159,16 @@ export class MatchConnection {
           this.renderTick = undefined;
           this.lastTick = -1;
           console.log("[network] Joined", { recovered: this.reconnecting });
+          if (message.datagrams)
+            this.datagrams = new DatagramLink(
+              message.datagrams,
+              (tick, delta) => {
+                if (socket !== this.socket || this.disposed) return;
+                const snapshot = this.decoder.decodeDatagram(tick, delta);
+                if (snapshot) receive(snapshot);
+              },
+              (inputs) => this.sendInputs(inputs),
+            );
         } else if (message.type === "snapshot") {
           if (message.tick <= this.lastTick) return;
           this.lastTick = message.tick;
@@ -163,7 +186,9 @@ export class MatchConnection {
           // Stable server-tick spacing removes arrival jitter from peer motion.
           const origin = this.lastSnapshot - (message.tick * 1000) / TICK_RATE;
           this.timeline =
-            this.timeline === undefined ? origin : Math.min(origin, this.timeline + 0.25);
+            this.timeline === undefined
+              ? origin
+              : Math.min(origin, this.timeline + SNAPSHOT_MS * 0.008);
           this.jitter = Math.max(
             origin - this.timeline,
             this.jitter - (this.lastSnapshot - this.jitterAt) * 0.01,
@@ -177,9 +202,10 @@ export class MatchConnection {
             round: message.round.round,
             doors: message.round.doors,
           });
-          while (this.history.length > 16) this.history.shift();
+          while (this.history.length > HISTORY_SNAPSHOTS) this.history.shift();
           const state = message.players.find((player) => player.id === this.id);
           if (state) {
+            this.datagrams?.confirm(state.ack);
             const changedSpawn = this.local?.spawn !== state.spawn;
             if (changedSpawn) this.pending.length = 0;
             else if (this.pending.length) {
@@ -211,6 +237,7 @@ export class MatchConnection {
       };
       const handleClose = (event: { code: number; reason: string }) => {
         if (socket !== this.socket) return;
+        this.datagrams?.close();
         if (this.disposed || !this.resume || ![1006, 1012, 1013, 4000].includes(event.code)) {
           clearInterval(this.monitor);
           this.onClose(event.reason || "Connection lost. Return to Play to rejoin.");
@@ -283,25 +310,34 @@ export class MatchConnection {
     const viewTick = this.renderTick;
     const frame: Input = {
       ...input,
+      yaw: wireAngle(input.yaw),
+      pitch: wireAngle(input.pitch),
       seq: ++this.seq,
-      ...(viewTick === undefined ? {} : { viewTick }),
+      ...(viewTick === undefined ? {} : { viewTick: wireTick(viewTick) }),
     };
     this.pending.push(frame);
     this.batch.push(frame);
     if (this.round && ["waiting", "live", "post"].includes(this.round.phase))
       movePlayer(this.local, frame, STEP, this.map, this.players);
-    if (this.batch.length >= MAX_BATCH / 2) this.flush();
+    if (this.batch.length >= INPUT_BATCH) this.flush();
     return true;
   }
   private flush() {
     if (this.batch.length && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(encodeInputs(this.batch));
+      if (this.datagrams?.ready) this.datagrams.send(this.batch, this.decoder.newest, this.ping);
+      else this.sendInputs(this.batch);
       this.batch.length = 0;
     }
+  }
+  private sendInputs(inputs: Input[]) {
+    if (this.socket.readyState !== WebSocket.OPEN) return;
+    for (let i = 0; i < inputs.length; i += MAX_BATCH)
+      this.socket.send(encodeInputs(inputs.slice(i, i + MAX_BATCH)));
   }
   stopInput() {
     // A focus change must stop held combat even if a loading stall filled the queue.
     this.flush();
+    this.datagrams?.flush();
     if (this.socket.readyState === WebSocket.OPEN && this.id)
       this.socket.send(JSON.stringify({ type: "stop" }));
   }
@@ -334,6 +370,7 @@ export class MatchConnection {
     this.disposed = true;
     clearTimeout(this.retry);
     clearInterval(this.monitor);
+    this.datagrams?.close();
     this.socket.close(1000, reason.slice(0, 120));
   }
 }

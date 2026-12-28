@@ -6,14 +6,17 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
-    "build": "tsc --project tsconfig.build.json && bun build src/index.ts --target=bun --outdir=dist",
+    "install:quic": "bun scripts/install-quic.ts",
+    "build": "tsc --project tsconfig.build.json && bun build src/index.ts --target=bun --external '@fails-components/*' --outdir=dist",
     "check": "tsc --noEmit && oxlint --type-aware --type-check src tests",
     "bench": "bun tests/load.bench.ts",
-    "test": "bun tests/server.integration.ts && bun tests/maps.integration.ts && bun tests/mirage.integration.ts && bun tests/native-maps.integration.ts && bun tests/breakables.integration.ts && bun tests/doors.integration.ts && bun tests/footsteps.integration.ts && bun tests/public-lobbies.integration.ts && bun tests/persistent-rooms.integration.ts && bun tests/map-vote.integration.ts && bun tests/match-vote.integration.ts && bun tests/recovery.integration.ts && bun tests/bots.integration.ts"
+    "test": "bun tests/server.integration.ts && bun tests/maps.integration.ts && bun tests/mirage.integration.ts && bun tests/native-maps.integration.ts && bun tests/breakables.integration.ts && bun tests/doors.integration.ts && bun tests/footsteps.integration.ts && bun tests/public-lobbies.integration.ts && bun tests/persistent-rooms.integration.ts && bun tests/map-vote.integration.ts && bun tests/match-vote.integration.ts && bun tests/recovery.integration.ts && bun tests/bots.integration.ts && bun tests/datagrams.integration.ts"
   },
   "dependencies": {
     "@cs2go/protocol": "workspace:*",
-    "@cs2go/simulation": "workspace:*"
+    "@cs2go/simulation": "workspace:*",
+    "@fails-components/webtransport": "1.6.14",
+    "@fails-components/webtransport-transport-http3-quiche": "1.6.14"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

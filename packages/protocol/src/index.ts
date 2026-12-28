@@ -1,10 +1,13 @@
-export { SnapshotEncoder, SnapshotDecoder } from "./snapshot-codec";
+export { SnapshotEncoder, SnapshotDecoder, type DatagramDelta } from "./snapshot-codec";
+export * from "./datagram";
+export { SNAPSHOT_DICTIONARY } from "./snapshot-dictionary";
+import type { RecentEvents } from "./snapshot-codec";
 // Version every wire-format or simulation compatibility change together.
 import { isKnife, WEAPON_COUNT } from "./armory";
 import { isMapId, type MapId } from "./maps";
 export { MAPS, MAP_IDS, isMapId, type MapId } from "./maps";
 export { isKnife, knifeDefinitions, WEAPON_COUNT, ZEUS } from "./armory";
-export const PROTOCOL_VERSION = 21;
+export const PROTOCOL_VERSION = 22;
 export type DoorState = {
   id: string;
   angle: number;
@@ -42,10 +45,12 @@ export type ChatMessage = {
   text: string;
 };
 export const TICK_RATE = 128;
-export const SNAPSHOT_RATE = 32;
+export const SNAPSHOT_RATE = 64;
 export const MAX_PLAYERS = 20;
 export const MAX_PENDING_INPUTS = 128;
 export const MAX_BATCH = 8;
+/** Inputs a client collects before sending them. */
+export const INPUT_BATCH = 2;
 export type GrenadeKind = "he" | "flash" | "smoke" | "molotov" | "incendiary" | "decoy";
 export type GrenadeInventory = Record<GrenadeKind, number>;
 export type UtilityProjectile = Vec3 & {
@@ -372,6 +377,12 @@ export type MatchVote = {
   result?: "passed" | "failed";
   reason?: string;
 };
+/** Where the client can open an optional WebTransport session for snapshots and inputs. */
+export type DatagramOffer = {
+  url: string;
+  /** Hex SHA-256 of the server's self-signed certificate. */
+  certificate: string;
+};
 export type ServerMessage =
   | ChatMessage
   | { type: "chat-status"; message: string }
@@ -386,6 +397,7 @@ export type ServerMessage =
       map: MapId;
       mode: MatchMode;
       resume?: string;
+      datagrams?: DatagramOffer;
     }
   | {
       type: "snapshot";
@@ -393,6 +405,8 @@ export type ServerMessage =
       players: PlayerState[];
       events: MatchEvent[];
       round: RoundState;
+      /** Replaces `events` when some were sent in datagrams the client never confirmed. */
+      recent?: RecentEvents;
     }
   | { type: "pong"; time: number }
   | ({ type: "map-vote" } & MapVote)

@@ -1,5 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { neutralInput, PROTOCOL_VERSION, type ServerMessage } from "@cs2go/protocol";
+import {
+  neutralInput,
+  PROTOCOL_VERSION,
+  SNAPSHOT_RATE,
+  TICK_RATE,
+  type ServerMessage,
+} from "@cs2go/protocol";
 import { createPlayer, createMatch, STEP } from "@cs2go/simulation/match";
 import { testMap } from "@cs2go/simulation/test-map";
 import { movePlayer } from "@cs2go/simulation/movement";
@@ -261,7 +267,7 @@ test.each([0, 2 ** 32 - 2])(
     expect(connection.pending[0]).toBe(frames[2]);
     connection.stopInput();
     expect(socket.sent.filter((data) => JSON.parse(data).type === "compact-inputs")).toHaveLength(
-      2,
+      3,
     );
     snapshot(4, base + 6);
     expect(connection.pending).toHaveLength(0);
@@ -349,11 +355,11 @@ test("the interpolation buffer grows to cover periodic late snapshots, then reco
     for (let ms = 0; ms < seconds * 1000; ms += 4) {
       vi.advanceTimersByTime(4);
       const now = performance.now();
-      // Snapshots every 31.25 ms; once a second the link stalls, then delivers the backlog.
-      const due = Math.floor(now / (1000 / 32));
+      // Snapshots at the server's rate; once a second the link stalls, then delivers the backlog.
+      const due = Math.floor(now / (1000 / SNAPSHOT_RATE));
       const blocked = stall && now % 1000 < stall;
-      while (!blocked && tick < due * 4) {
-        tick += 4;
+      while (!blocked && tick < (due * TICK_RATE) / SNAPSHOT_RATE) {
+        tick += TICK_RATE / SNAPSHOT_RATE;
         socket.receive({ type: "snapshot", tick, players: [player], events: [], round });
       }
       const target = connection.interpolationTarget(now);
