@@ -2,10 +2,84 @@ import { MAPS, type MapId } from "@cs2go/protocol";
 import type { Game } from "./game";
 import { assetUrl } from "./asset-url";
 import { watchPreparationWork } from "./loading";
+import { matchModeIcon } from "./match-modes";
 import { openLoadingSlides } from "./match-loading-slides";
+const bombMission = `Bomb Scenario Mission
+
+Buy new weapons at the beginning
+of each round with money earned.
+
+Settings:`;
+// SFUI_Rules_*_Loading from CS2's csgo_english.txt; practice is ours
+const briefings = {
+  casual: `${bombMission}
+· Friendly fire is OFF
+· Team collision is OFF
+· 50% kill reward amounts`,
+  competitive: `${bombMission}
+· Friendly fire is ON
+· Team collision is ON
+· Armor and defuse kits are
+  purchasable`,
+  deathmatch: `All weapons are free and selectable
+for a time after spawning.
+
+Win the match by having the highest
+score when the round time ends.
+
+Settings:
+· Shoot everything that moves
+· All players are valid targets
+· Instant random respawn
+· 10 minute match length`,
+  practice: `Practice movement and weapon handling
+against stationary targets.
+
+Settings:
+· No round timer
+· Unlimited reserve ammunition`,
+};
+// LoadingProgress_CSFunLoading* from csgo_english.txt
+const loadingLines = [
+  "Aligning headshots",
+  "Reloading magazines",
+  "Priming grenades",
+  "Filling molotovs",
+  "Stocking ammo",
+  "Gathering bullets",
+  "Dusting off armor",
+  "Repairing helmets",
+  "Locking and loading",
+  "Lining up smokes",
+  "Recoil compensating",
+  "Equipping loadouts",
+  "Spray transferring",
+  "Calculating sightlines",
+  "Securing positions",
+  "Counting entry frags",
+  "Preparing to clutch",
+  "Analyzing flickshots",
+  "Marking bombsites",
+  "Calibrating sniper scopes",
+  "Counter-strafing",
+  "Practicing bunny-hops",
+  "Going sneaky-beaky-like",
+  "Holding an angle",
+  "Calling strats",
+  "Hatching chickens",
+  "Rushing B",
+  "Peeking mid",
+  "Picking up shell casings",
+  "Adjusting crosshairs",
+  "Inspecting weapons",
+  "Closing squeaky doors",
+];
+const LINE_SECONDS = 4;
+
 export function openMatchLoading(
   mode: Parameters<Game["start"]>[0] = "casual",
   map: MapId = "dust2",
+  online = false,
 ) {
   const name = MAPS[map].name;
   const title = {
@@ -14,12 +88,11 @@ export function openMatchLoading(
     deathmatch: "Deathmatch",
     practice: "Practice",
   }[mode];
-  const briefing =
-    mode === "practice"
-      ? "<strong>Practice</strong><p>Practice movement and weapon handling against stationary targets.</p><p>No round timer · Unlimited reserve ammunition</p>"
-      : mode === "deathmatch"
-        ? "<strong>Deathmatch</strong><p>Eliminate opponents and respawn after each death.</p><p>Free for all · Ten-minute match · Highest score wins</p>"
-        : `<strong>Bomb Scenario Mission</strong><p>Buy equipment at the beginning of each round with money earned.</p><p>${mode === "competitive" ? "5 vs 5 · Round economy<br>Friendly fire is ON" : "10 vs 10 · Free armor<br>Friendly fire is OFF"}</p>`;
+  const icon = matchModeIcon(mode);
+  // the match server collides teammates in every mode
+  const briefing = online
+    ? briefings[mode].replace("Team collision is OFF", "Team collision is ON")
+    : briefings[mode];
   const menu = document.getElementById("menu")!;
   const overlay = document.createElement("section");
   const controller = new AbortController();
@@ -29,7 +102,7 @@ export function openMatchLoading(
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", "match-loading-title");
   overlay.setAttribute("aria-busy", "true");
-  overlay.innerHTML = `<div class="match-loading-scenery" aria-hidden="true"></div><aside class="match-loading-panel"><div class="match-loading-content"><img class="map-badge" src="${assetUrl(`/ui/home/${map}-emblem.svg`)}" alt=""><span class="match-loading-map">${name}</span><h1 id="match-loading-title">${title}</h1></div><div class="match-loading-brief">${briefing}</div><footer class="match-loading-footer"><div class="match-loading-progress"><p role="status" aria-live="polite">Preparing ${name}...</p><progress aria-label="Match preparation"></progress></div><button class="text-button" type="button">CANCEL · ESC</button></footer></aside>`;
+  overlay.innerHTML = `<div class="match-loading-scenery" aria-hidden="true"></div><aside class="match-loading-panel"><div class="match-loading-content"><img class="map-badge" src="${assetUrl(`/ui/home/${map}-emblem.svg`)}" alt=""><span class="match-loading-map">${name}</span><h1 id="match-loading-title">${icon ? `<img src="${assetUrl(icon)}" alt="">` : ""}${title}</h1></div><p class="match-loading-brief">${briefing}</p><footer class="match-loading-footer"><div class="match-loading-progress"><p role="status" aria-live="polite">Preparing ${name}...</p><progress aria-label="Match preparation"></progress></div><button class="text-button" type="button">CANCEL · ESC</button></footer></aside>`;
   const status = overlay.querySelector<HTMLElement>('[role="status"]')!;
   const progress = overlay.querySelector("progress")!;
   const button = overlay.querySelector("button")!;
@@ -45,6 +118,8 @@ export function openMatchLoading(
     failed = false;
   let updateFrame = 0,
     ready = false;
+  const opened = performance.now();
+  const firstLine = Math.floor(Math.random() * loadingLines.length);
   const stopWork = watchPreparationWork((kind, completed, total) => {
     if (closed || failed || ready || controller.signal.aborted) return;
     cancelAnimationFrame(updateFrame);
@@ -57,7 +132,12 @@ export function openMatchLoading(
         textures: "Uploading textures",
         processing: "Preparing map data",
       }[kind];
-      status.textContent = `${label} · ${completed} / ${total}`;
+      const line = Math.floor((performance.now() - opened) / 1000 / LINE_SECONDS) + firstLine;
+      const text =
+        kind === "graphics" && completed < total
+          ? `Compiling ${total - completed} shader${total - completed === 1 ? "" : "s"}...`
+          : `${loadingLines[line % loadingLines.length]}...`;
+      if (status.textContent !== text) status.textContent = text;
       progress.setAttribute("aria-label", label);
       progress.max = total;
       if (completed > 0 && completed < total) progress.value = completed;

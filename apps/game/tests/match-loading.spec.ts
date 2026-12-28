@@ -30,6 +30,8 @@ test("match preparation stays silent until the map and team selector are ready",
   await page.locator("#play").click();
   await expect(page.locator("#match-loading")).toBeVisible();
   expect(await page.evaluate(() => window.__game.soundscape.currentMusic)).toBeNull();
+  await expect(page.locator("#match-loading-title img")).toHaveAttribute("src", /casual\.svg$/);
+  await expect(page.locator(".match-loading-brief")).toContainText("· Team collision is OFF");
   await page.screenshot({ path: "artifacts/match-loading-lighter.png" });
   await page.evaluate(() => {
     window.releaseMatchPreparation();

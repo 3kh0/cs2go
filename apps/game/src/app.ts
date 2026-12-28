@@ -26,6 +26,7 @@ import { prepareTeamSelector } from "./team-select";
 import { openMatchLoading } from "./match-loading";
 import { setupSteamAccount } from "./steam-account";
 import { setupNewsMenu } from "./news-menu";
+import { matchVoteMarkup, pauseToolbarMarkup, setupMatchVote } from "./match-vote";
 import { startIntro } from "./intro";
 import { startAssetCache } from "./asset-cache";
 import { setupPublicLobbies } from "./public-lobbies";
@@ -57,10 +58,11 @@ ${homeMenuMarkup()}
  ${matchNoticesMarkup()}<div id="inventory" role="list" aria-label="Weapon inventory"></div><div class="hud-bottom"><div class="vitals"><span id="armor-state" class="armor" aria-label="Armor" data-helmet="true"><img class="armor-vest" src="/icons/hud/armor.svg" alt=""><img class="armor-helmet" src="/icons/hud/armor_helmet.svg" alt=""><b id="armor">100</b></span><span class="health-stat" aria-label="Health"><b id="health">100</b><span class="health-track"><i id="health-fill"></i></span></span></div><div class="hud-team" aria-label="Your team"><span></span><div class="hud-team-badge"><span id="hud-team-icon" role="img" aria-label="Counter-Terrorists"></span></div><span></span></div><div class="ammo"><div id="gun-name">USP-S</div><b id="ammo">12</b><span>/ <span id="reserve">48</span></span></div></div>
 
  <div id="telemetry">0 FPS &nbsp; - &nbsp; – MS FRAME &nbsp; - &nbsp; 128 TICK</div>
- <div id="scoreboard" class="hidden" role="region" aria-label="Match scoreboard"><header class="scoreboard-title"><h2></h2><span id="scoreboard-clock"></span></header><div id="scoreboard-rows"></div><footer id="scoreboard-lobby" hidden><span>LOBBY ID <strong id="lobby-pin"></strong></span><span id="lobby-server"></span></footer></div>
+ <div id="scoreboard" class="hidden" role="region" aria-label="Match scoreboard"><header class="scoreboard-title"><img alt=""><h2></h2><span id="scoreboard-clock"></span></header><div id="scoreboard-rows"></div><footer id="scoreboard-lobby" hidden><span>LOBBY ID <strong id="lobby-pin"></strong></span><span id="lobby-server"></span></footer></div>
 </div>
-<div id="pause" class="overlay hidden"><nav class="pause-toolbar" aria-label="Match menu"><button id="resume"><span aria-hidden="true">↶</span>RESUME GAME</button><button id="pause-skins"><img src="/icons/buy/ak47.svg" alt="">INVENTORY</button><button id="pause-store"><img src="/icons/menu/plus.svg" alt="">STORE</button><button id="pause-teams"><span aria-hidden="true">⇄</span>SWAP TEAMS</button><button id="pause-settings"><img src="/ui/home/settings.svg" alt="">SETTINGS</button><button id="leave"><img src="/ui/home/power.svg" alt="">DISCONNECT</button></nav><section id="leave-confirm" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="leave-confirm-title" aria-describedby="leave-confirm-message"><div class="home-popup"><h2 id="leave-confirm-title">LEAVE MATCH</h2><p id="leave-confirm-message">Do you wish to stop playing now?</p><div class="home-popup-actions"><button id="leave-yes">YES</button><button id="leave-no">NO</button></div></div></section></div>
+<div id="pause" class="overlay hidden">${pauseToolbarMarkup()}<section id="leave-confirm" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="leave-confirm-title" aria-describedby="leave-confirm-message"><div class="home-popup"><h2 id="leave-confirm-title">LEAVE MATCH</h2><p id="leave-confirm-message">Do you wish to stop playing now?</p><div class="home-popup-actions"><button id="leave-yes">YES</button><button id="leave-no">NO</button></div></div></section></div>
 <div id="settings" class="overlay hidden" role="dialog" aria-label="Settings"><section class="settings"><button class="close" id="close-settings" aria-label="Close settings">×</button></section></div>
+${matchVoteMarkup()}
 ${buyMenuMarkup()}
 ${endMatchMarkup()}
 <div id="unsupported" class="overlay hidden"><section class="dialog"><h2>DESKTOP REQUIRED</h2><p>Grab a mouse and keyboard, and open this page in a desktop browser with WebGL to play.</p></section></div>`;
@@ -281,7 +283,7 @@ async function prepareMatchSelection(
     }
   }
   const map = rejoin?.map ?? (replayTeam === undefined ? selectedMap : nextMap);
-  const loader = openMatchLoading(mode, map);
+  const loader = openMatchLoading(mode, map, multiplayer);
   // Team selection and round-start cues begin only after preparation succeeds.
   game.soundscape.playMusic(null);
   let selector: ReturnType<typeof prepareTeamSelector> | undefined;
@@ -407,7 +409,11 @@ game.nextMap = (map) => {
   chooseMap(map);
   void prepareMatchSelection(game.team, undefined, map);
 };
-el("settings-button").onclick = el("pause-settings").onclick = () => {
+game.matchVote = setupMatchVote(game, (map) => {
+  game.menu();
+  game.nextMap(map);
+});
+el("settings-button").onclick = () => {
   el("settings").classList.remove("hidden");
   (el("settings").querySelector('[role="tab"][aria-selected="true"]') as HTMLElement).focus();
 };
@@ -449,6 +455,11 @@ document.addEventListener("keydown", (event) => {
   if (event.code === "Escape" && !el("skin-menu").classList.contains("hidden")) {
     event.preventDefault();
     el("skin-menu").classList.add("hidden");
+    return;
+  }
+  if (event.code === "Escape" && document.getElementById("loadout-editor")) {
+    event.preventDefault();
+    game.groundInventory.closeLoadout();
     return;
   }
   if (event.code === "Escape" && !el("loadout").classList.contains("hidden")) {

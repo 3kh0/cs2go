@@ -119,7 +119,7 @@ test("skin catalog customizes wear and seed, persists, and restores default", as
   await page.waitForTimeout(700);
   await page.screenshot({ path: "artifacts/skin-case-hardened-inspect.png" });
   await page.evaluate(() => document.exitPointerLock());
-  await page.locator("#pause-skins").click();
+  await page.locator("#skins-button").click();
   await chooseFinish(page, 0, "");
   await equipItem(page);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cs2go-skins-v1")!)[0].id)).toBe(
@@ -305,7 +305,7 @@ test("knife finishes persist independently, animate, and restore their defaults"
     await page.waitForTimeout(650);
     await page.screenshot({ path: `artifacts/skin-knife-${index}-inspect.png` });
     await page.evaluate(() => document.exitPointerLock());
-    await page.locator("#pause-skins").click();
+    await page.locator("#skins-button").click();
     await chooseFinish(page, index, `${item}_44`);
     await expect(page.locator("#skin-title")).toContainText("Case Hardened");
     await expect(page.locator("#skin-float")).toHaveValue("0.123456");
@@ -424,7 +424,7 @@ test("new gun finishes persist independently and paint both model variants", asy
   for (const skin of variants) {
     await page.evaluate((weapon) => window.__game.buy(weapon), skin.weapon);
     await page.evaluate(() => document.exitPointerLock());
-    await page.locator("#pause-skins").click();
+    await page.locator("#skins-button").click();
     if (skin.body === "legacy") {
       await chooseFinish(page, skin.weapon, skin.id);
       await expect(page.locator("#skin-title")).toContainText(skin.name);
@@ -479,7 +479,7 @@ test("new gun finishes persist independently and paint both model variants", asy
     await page.screenshot({ path: `artifacts/skin-gun-${skin.weapon}-${skin.body}.png` });
     if (skin.body === "hd") {
       await page.evaluate(() => document.exitPointerLock());
-      await page.locator("#pause-skins").click();
+      await page.locator("#skins-button").click();
       await chooseFinish(page, skin.weapon, "");
       await equipItem(page);
       await acquireCurrentFinish(page, skin.weapon);

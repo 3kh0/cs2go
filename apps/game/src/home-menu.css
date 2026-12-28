@@ -297,7 +297,7 @@
 #home-scenery button:hover,
 #home-scenery button:focus-visible,
 #home-scenery button[aria-expanded="true"] {
-  background: #101010;
+  background: #00000080;
   color: #fff;
 }
 #home-view-loadout {
@@ -321,7 +321,7 @@
   box-shadow: 0 2px 5px #0004;
 }
 #home-scenery .home-scenery-options button[aria-pressed="true"] {
-  background: #101010;
+  background: #00000080;
   color: #fff;
 }
 #home-weapon-options {

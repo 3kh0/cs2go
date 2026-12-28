@@ -8,9 +8,6 @@
   background: rgb(20 20 20 / 40%);
   backdrop-filter: blur(20px);
 }
-body:has(#menu.hidden) #settings {
-  inset: 0;
-}
 #settings::before {
   content: "";
   position: absolute;
@@ -25,6 +22,7 @@ body:has(#menu.hidden) #settings {
   flex-direction: column;
   width: 100%;
   height: 100%;
+  padding: 0;
   overflow: hidden;
   color: #ccc;
   font-family: "Stratum2", sans-serif;
@@ -93,7 +91,7 @@ body:has(#menu.hidden) #settings {
   padding-top: 0;
 }
 #settings .settings-subtabs {
-  margin-bottom: calc(24 * var(--unit));
+  margin: calc(10 * var(--unit)) 0 calc(28 * var(--unit));
 }
 #settings .settings-section-title {
   margin: calc(36 * var(--unit)) 0 calc(12 * var(--unit));
@@ -137,7 +135,7 @@ body:has(#menu.hidden) #settings {
   font-size: calc(20 * var(--unit));
 }
 #settings .settings-row select:is(:hover, :open):enabled {
-  background: #141c27;
+  background: #ffffff26;
 }
 #settings .settings-row input[type="range"] {
   appearance: none;
@@ -209,7 +207,7 @@ body:has(#menu.hidden) #settings {
   cursor: pointer;
 }
 #settings .settings-row > button:is(:hover, :focus-visible) {
-  background: #141c27;
+  background: #ffffff26;
   color: white;
 }
 #settings .settings-row > button.listening {

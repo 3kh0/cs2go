@@ -956,9 +956,7 @@ export function setupSkinMenu(selectKnife: (index: number) => void, getGame: () 
   }
   for (const [id, next] of [
     ["skins-button", false],
-    ["pause-skins", false],
     ["store-button", true],
-    ["pause-store", true],
   ] as const)
     get(id).onclick = () => void openPage(next);
   return {

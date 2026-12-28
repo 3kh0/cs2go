@@ -117,7 +117,7 @@ test("tabbed settings apply crosshair and video detail, persist and keep the mat
   expect(after.tick - before.tick).toBeGreaterThan(25);
   expect(after.fps).toBeLessThanOrEqual(33);
   await page.screenshot({ path: "artifacts/live-match-menu.png" });
-  await page.locator("#pause-settings").click();
+  await page.locator("#settings-button").click();
   await expect(page.locator("#settings")).toBeVisible();
   await page.locator("#close-settings").click();
   await page.locator("#resume").click();

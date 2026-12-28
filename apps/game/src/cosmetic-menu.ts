@@ -343,7 +343,7 @@ export function setupCosmeticMenu(game: Game) {
   function closePage() {
     close();
     overlay.classList.add("hidden");
-    document.getElementById(game.active ? "pause-store" : "store-button")?.focus();
+    document.getElementById("store-button")?.focus();
   }
 
   const fitTitle = () => {

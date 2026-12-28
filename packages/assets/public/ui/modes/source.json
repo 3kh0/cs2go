@@ -1,0 +1,46 @@
+{
+  "author": "Valve",
+  "patchVersion": "1.42.0.1",
+  "depot": "2347770",
+  "depotManifest": "5999080774450858427",
+  "vpk": "game/csgo/pak01_dir.vpk",
+  "tool": "Source2Viewer-CLI 21.2",
+  "processing": "SVG paths preserved, XML declaration, DTD and comments removed.",
+  "files": [
+    {
+      "resource": "panorama/images/icons/ui/casual.vsvg_c",
+      "resourceSha256": "a18c678eabfac24b564c49f7870d3c8aebb756819ce60ce2b4507e015c3cbba2",
+      "file": "casual.svg",
+      "sha256": "e5b0caf86d33e52455ed318d2e6ab97b624162d579ffeed39cbad2190dd6fb0b",
+      "bytes": 5992
+    },
+    {
+      "resource": "panorama/images/icons/ui/competitive.vsvg_c",
+      "resourceSha256": "253adcbfe09ac1a2b615bc2a8c4dc4a66ce6fb0f2f8843f072d61f53b2160143",
+      "file": "competitive.svg",
+      "sha256": "051c285355286da1cf98553d12adf0a42da22595ccc8b9b9a15b517a9d8a4fa7",
+      "bytes": 5666
+    },
+    {
+      "resource": "panorama/images/icons/ui/deathmatch.vsvg_c",
+      "resourceSha256": "4688622f04de03ebcb8e6f9ad518915cf02875da36da8c7ad947d316daa3aa5a",
+      "file": "deathmatch.svg",
+      "sha256": "bd450549e226426466b883ef2d3e64fcbac3969a3268d1ed3b9482aa2b372243",
+      "bytes": 5014
+    },
+    {
+      "resource": "panorama/images/icons/ui/trophy.vsvg_c",
+      "resourceSha256": "cb03c75e130444822973518aca3dc133dbdec660bd5895633ca2b57fc4973c95",
+      "file": "trophy.svg",
+      "sha256": "581534fae174a066d16b2d06ec240c2c55d64a404c99518b37180217aa637bbb",
+      "bytes": 830
+    },
+    {
+      "resource": "panorama/images/icons/ui/ping_4.vsvg_c",
+      "resourceSha256": "fc41384c425b078aaeed3c8d1292ae224a23087090c08c3d1d337a7bface6817",
+      "file": "ping.svg",
+      "sha256": "67e7e396e030f1d650e78381b43ec71e6a6aa7ac08951828b62cbc19666b2253",
+      "bytes": 1095
+    }
+  ]
+}

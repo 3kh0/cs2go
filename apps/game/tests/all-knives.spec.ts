@@ -31,7 +31,7 @@ test("Inventory knife selection reaches the authoritative private match", async 
   // Headless Chromium's synthetic Escape does not release native pointer lock.
   await page.evaluate(() => document.exitPointerLock());
   await expect(page.locator("#pause")).toBeVisible();
-  await page.locator("#pause-skins").click();
+  await page.locator("#skins-button").click();
   await page.locator('[data-item-weapon="55"][data-skin=""]').click();
   await equipItem(page);
   await expect

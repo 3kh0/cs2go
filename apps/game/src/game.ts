@@ -78,6 +78,7 @@ import type { WeaponInspectPreview } from "./weapon-inspect-preview";
 import type { CosmeticPreview } from "./cosmetic-preview";
 import { loadBuyPoses } from "./buy-poses";
 import { loadoutCategory } from "./loadouts";
+import type { setupMatchVote } from "./match-vote";
 import { createSoldierHitboxShot, soldierHit } from "./soldier-hitboxes";
 import { nearestWaypointArea } from "./navigation-waypoints";
 import {
@@ -2014,6 +2015,7 @@ export class Game {
     this.dead = 0;
     for (const id of ["menu", "pause", "loadout", "settings", "skin-menu", "news-menu"])
       toggle(id, false);
+    el("menu").dataset.page = "home";
     toggle("hud", true);
     el("killfeed").replaceChildren();
     this.magazines = weapons.map((w) => ({ ammo: w.mag, reserve: w.reserve }));
@@ -2034,6 +2036,7 @@ export class Game {
   }
   menu() {
     this.closeEndMatch();
+    this.matchVote?.close();
     this.healthshotHealing.clear();
     this.healthshotAction.cancel();
     this.chat.reset();
@@ -4055,6 +4058,7 @@ export class Game {
   }
   /** Set by the app, which owns match loading. */
   nextMap: (map: MapId) => void = () => {};
+  matchVote?: ReturnType<typeof setupMatchVote>;
   endMatch?: ReturnType<typeof openEndMatch>;
   readonly matchStats = new MatchStatsTracker<Bot | "player">();
   statsOf(actor: Bot | "player") {
@@ -7283,6 +7287,7 @@ export class Game {
         deaths: this.deaths,
         score: this.deathmatchScore,
         assists: this.assistsOf("player", "player"),
+        stats: this.statsOf("player"),
         team: this.team,
         alive: !this.dead,
         mvps: this.mvpCounts.get("player") ?? 0,
@@ -7304,6 +7309,7 @@ export class Game {
         deaths: b.deaths,
         score: b.deathmatchScore,
         assists: this.assistsOf(b, id),
+        stats: this.statsOf(b),
         team: b.team,
         alive: b.health > 0,
         mvps: this.mvpCounts.get(id) ?? 0,
@@ -7907,6 +7913,11 @@ export class Game {
         !this.musicKitPreview?.render(this.renderer, renderDt)
       )
         this.homeScene.render(this.renderer, this.team, renderDt);
+      return;
+    }
+    if (this.active && document.getElementById("loadout-editor")) {
+      this.renderer.toneMapping = T.ACESFilmicToneMapping;
+      this.groundInventory.renderPreviews(this.renderer);
       return;
     }
     this.notices.updateAction(

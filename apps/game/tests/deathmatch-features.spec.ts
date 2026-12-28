@@ -253,6 +253,11 @@ test("real shots earn assist points and a healthshot whose native injection heal
   await expect(page.locator("#killfeed .feed").first()).toContainText("+");
   await page.keyboard.down("Tab");
   await expect(page.locator("#scoreboard .score-row.you .score-assists")).toHaveText("1");
+  const playerGun = page.locator("#scoreboard .score-row.you .score-weapon");
+  await page.evaluate(() => window.__game.equip(window.__game.secondary));
+  await expect(playerGun).toHaveCSS("opacity", "1");
+  await page.evaluate(() => window.__game.equip(window.__game.knife));
+  await expect(playerGun).toHaveCSS("opacity", "0.4");
   await page.keyboard.up("Tab");
   await page.evaluate(() => {
     const g = window.__game;

@@ -632,7 +632,7 @@ test("native agents and team gloves replicate, survive agent replacement, and fo
     // An explicit reset must replace a remote native body, not reuse our own saved T selection.
     await focus(b);
     await b.evaluate(() => document.exitPointerLock());
-    await b.locator("#pause-skins").click();
+    await b.locator("#skins-button").click();
     await b.locator("#inventory-agents").click();
     await b.locator('[data-case-tile="default-agents:default-t"]').click();
     await b.getByRole("menuitem", { name: "Replace on T", exact: true }).click();
@@ -650,7 +650,7 @@ test("native agents and team gloves replicate, survive agent replacement, and fo
     // Changing gloves in a live connection must publish the updated team choice to the peer.
     await b.bringToFront();
     await b.keyboard.press("Escape");
-    await b.locator("#pause-store").click();
+    await b.locator("#store-button").click();
     await b.locator("#inventory-gloves").click();
     await inspectTile(b, b.locator(`[data-cosmetic-item="${updated.id}"]`));
     await expect(b.locator("#get-cosmetic")).toBeVisible({ timeout: 60_000 });
@@ -661,7 +661,7 @@ test("native agents and team gloves replicate, survive agent replacement, and fo
     await b.locator("#close-cosmetic").click();
     await expect(b.locator("#skin-menu[data-inspect]")).toHaveCount(0);
     await b.keyboard.press("Escape");
-    await b.locator("#pause-skins").click();
+    await b.locator("#skins-button").click();
     await acceptNew(b);
     await b.locator("#inventory-gloves").click();
     await b.locator('[data-case-tile^="own-"]').first().click();

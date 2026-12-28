@@ -102,7 +102,11 @@ test("native defuse countdown, cancellation, kit variant, MVP and full competiti
     "aria-label",
     "Round 17: CT won - Bomb defused",
   );
-  await expect(page.locator(".score-row.you .score-mvps")).toHaveText("1");
+  await expect(page.locator(".half-score")).toHaveText(["61st6", "32nd2"]);
+  await expect(page.locator(".scoreboard-title img")).toHaveAttribute("src", /competitive\.svg$/);
+  await expect(page.locator(".scoreboard-head").first()).toHaveText(
+    "MoneyKillsDeathsAssistsHS%DMG",
+  );
   expect(await page.locator(".score-team.t .score-cash").allTextContents()).toEqual([
     "",
     "",

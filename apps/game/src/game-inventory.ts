@@ -356,7 +356,10 @@ export class GameInventory {
       alpha = renderer.getClearAlpha();
     (this.backdrop ??= new MenuBackdrop()).render(
       renderer,
-      () => this.game.homeScene.render(renderer, this.editorTeam, 0, false),
+      () => {
+        if (this.game.active) renderer.render(this.game.scene, this.game.camera);
+        else this.game.homeScene.render(renderer, this.editorTeam, 0, false);
+      },
       this.editorTeam,
       this.panelRect,
     );

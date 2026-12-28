@@ -40,12 +40,10 @@ try {
 }
 /** The counter below INVENTORY. */
 export function showNewItemCount() {
-  for (const id of ["skins-button", "pause-skins"]) {
-    const button = document.getElementById(id);
-    if (!button) continue;
-    if (items.length) button.dataset.newItems = String(items.length);
-    else delete button.dataset.newItems;
-  }
+  const button = document.getElementById("skins-button");
+  if (!button) return;
+  if (items.length) button.dataset.newItems = String(items.length);
+  else delete button.dataset.newItems;
 }
 function set(next: NewItem[]) {
   items = next.slice(0, MAX_NEW_ITEMS);

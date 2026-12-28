@@ -150,7 +150,7 @@ body:has(#skin-menu[data-store]:not(.hidden)) #store-button {
   font: 400 calc(14 * var(--menu-unit)) var(--stratum);
 }
 #skin-menu .inventory-toolbar select option:hover {
-  background: #171717;
+  background: #00000080;
 }
 #skin-menu .inventory-toolbar [role="status"] {
   flex: 1;

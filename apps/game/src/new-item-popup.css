@@ -207,7 +207,7 @@
 }
 
 /* the counter below INVENTORY */
-:is(#skins-button, #pause-skins)[data-new-items]::before {
+#skins-button[data-new-items]::before {
   content: attr(data-new-items);
   position: absolute;
   z-index: 2;
@@ -227,11 +227,4 @@
   bottom: 0;
   left: 50%;
   translate: -50%;
-}
-#pause .pause-toolbar #pause-skins {
-  position: relative;
-}
-#pause-skins[data-new-items]::before {
-  top: 0;
-  right: 0;
 }

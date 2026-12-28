@@ -7,7 +7,7 @@ export function saveAndCloseSettings(game: Game, askAgain = false, closeAfter = 
   const settings = document.getElementById("settings")!;
   const close = () => {
     settings.classList.add("hidden");
-    document.getElementById(game.active ? "pause-settings" : "settings-button")!.focus();
+    document.getElementById("settings-button")!.focus();
   };
   const needsReload =
     game.settings.aspectRatio !== game.aspectAtStartup ||

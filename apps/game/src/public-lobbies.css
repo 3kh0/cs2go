@@ -95,7 +95,7 @@
   box-shadow: inset 3px 0 #a7dced;
 }
 #multiplayer-options #public-lobby-list button.persistent-lobby:hover {
-  background: rgb(76 154 186 / 30%);
+  background: #ffffff20;
 }
 .public-lobby-live {
   margin-left: 8px;

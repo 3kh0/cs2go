@@ -1,0 +1,81 @@
+{
+  "author": "Valve",
+  "patchVersion": "1.42.0.1",
+  "depot": "2347770",
+  "depotManifest": "5999080774450858427",
+  "vpk": "game/csgo/pak01_dir.vpk",
+  "tool": "Source2Viewer-CLI 21.2",
+  "processing": "SVG paths preserved, XML declaration, DTD and comments removed.",
+  "files": [
+    {
+      "resource": "panorama/images/icons/ui/resumegame.vsvg_c",
+      "resourceSha256": "67ed3171be4ae5c3e86b76fb76e6dee031124c3e5e8ac565f72b9f9d3a74283c",
+      "file": "resume.svg",
+      "sha256": "f6f95f3fba702d8a15398f1a00ad4d738ea47a5c37a3f2fd13fc0842fd9fcb7f",
+      "bytes": 749
+    },
+    {
+      "resource": "panorama/images/icons/ui/voteteamswitch.vsvg_c",
+      "resourceSha256": "fc59436f539002055e3717bacd6cceb70b9505191ffe270ae42c4de82c5174cc",
+      "file": "choose-team.svg",
+      "sha256": "1a1625bb56fd93d8f48346f732047093ae19c7e48f059943de0941c7a1f21b48",
+      "bytes": 1015
+    },
+    {
+      "resource": "panorama/images/icons/ui/check.vsvg_c",
+      "resourceSha256": "368b6e38b60e468d519fc471a47f4fff6feeb1d2840c53a3a566e4e8baad01c0",
+      "file": "call-vote.svg",
+      "sha256": "9d9906e492be98820860df9412f485d7dbccf286faa49b115b6ad81606409743",
+      "bytes": 530
+    },
+    {
+      "resource": "panorama/images/icons/ui/leave.vsvg_c",
+      "resourceSha256": "e05c570020b14caf43d0c988a3de7df86f21d9b05a09e4993486d6a0bf144816",
+      "file": "leave.svg",
+      "sha256": "96c62f721016955526917ae43e666dca54e07fad01702a35a73248c97300b312",
+      "bytes": 1302
+    },
+    {
+      "resource": "panorama/images/icons/ui/votechangelevel.vsvg_c",
+      "resourceSha256": "4ccd6bc5c40afe0bae2bdeb9a4cc0cbe2f373ffabc6f3e1ebfe5df613f7c9624",
+      "file": "vote-map.svg",
+      "sha256": "14758bb7a531cdf1278ceac7dfe03d1874bc695fcf313597718d1a9ecf31dd60",
+      "bytes": 2219
+    },
+    {
+      "resource": "panorama/images/icons/ui/votekick.vsvg_c",
+      "resourceSha256": "7cf3f4dea720867b7023af1982a970f31b93d0297133eda34effa8cd665f89c7",
+      "file": "vote-kick.svg",
+      "sha256": "15a820a7113e596bc36d516ebe538ab91cfd6761732548ea0727381f5d0ff5e8",
+      "bytes": 789
+    },
+    {
+      "resource": "panorama/images/icons/ui/checkbox.vsvg_c",
+      "resourceSha256": "54a2e5805b1f327251020aca5da8be084467f58240ee47203015ae0f488442e9",
+      "file": "yes.svg",
+      "sha256": "3e0915fd04e24475f17925d815aafcdec7756e5e0c188ea26aa31d058b495a6a",
+      "bytes": 611
+    },
+    {
+      "resource": "panorama/images/icons/ui/cancel.vsvg_c",
+      "resourceSha256": "56765c199bb788f5b03178cc3033633572f0dcaeb881ab3d6afe0131a5998241",
+      "file": "no.svg",
+      "sha256": "f2c789e701271203ce75fcac0351c4cf5a3916aafc5f91fc469a1f2b96b9b144",
+      "bytes": 605
+    },
+    {
+      "resource": "panorama/images/icons/ui/competitive.vsvg_c",
+      "resourceSha256": "253adcbfe09ac1a2b615bc2a8c4dc4a66ce6fb0f2f8843f072d61f53b2160143",
+      "file": "vote.svg",
+      "sha256": "051c285355286da1cf98553d12adf0a42da22595ccc8b9b9a15b517a9d8a4fa7",
+      "bytes": 5666
+    },
+    {
+      "resource": "panorama/images/icons/ui/player.vsvg_c",
+      "resourceSha256": "09db4c8645c75f25cbfc50157440e9533af71bc55a1be1aedbc8f684bedb040e",
+      "file": "player.svg",
+      "sha256": "7a3f7f7fe095b73375e4868c8f716750d9f868517f42034d04d76494d13cf7d4",
+      "bytes": 454
+    }
+  ]
+}

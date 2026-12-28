@@ -253,7 +253,7 @@ test("store gloves and agents go to the inventory, are worn per team, and defaul
   }, glove.id);
   await expectDefaultBotGloves();
   await page.screenshot({ path: "artifacts/bot-default-gloves.png" });
-  await page.locator("#pause-skins").click();
+  await page.locator("#skins-button").click();
   await page.locator("#inventory-agents").click();
   await act(tile("default-agents:default-ct"), "Inspect");
   await ready("default-ct");

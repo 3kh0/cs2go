@@ -4,7 +4,7 @@ import { isKnife, WEAPON_COUNT } from "./armory";
 import { isMapId, type MapId } from "./maps";
 export { MAPS, MAP_IDS, isMapId, type MapId } from "./maps";
 export { isKnife, knifeDefinitions, WEAPON_COUNT, ZEUS } from "./armory";
-export const PROTOCOL_VERSION = 19;
+export const PROTOCOL_VERSION = 20;
 export type DoorState = {
   id: string;
   angle: number;
@@ -339,10 +339,28 @@ export type MapVote = {
   choice?: MapId;
   winner?: MapId;
 };
+export type VoteIssue = { kind: "map"; map: MapId } | { kind: "kick"; player: string };
+/** A vote called during a match. */
+export type MatchVote = {
+  issue: VoteIssue;
+  caller: string;
+  /** Name of the map or player the vote is about. */
+  target: string;
+  yes: number;
+  no: number;
+  /** Seconds until the vote closes or, once passed, until it takes effect. */
+  remaining: number;
+  /** The receiving player's own vote. */
+  choice?: boolean;
+  result?: "passed" | "failed";
+  reason?: string;
+};
 export type ServerMessage =
   | ChatMessage
   | { type: "chat-status"; message: string }
   | { type: "team-status"; message: string }
+  | { type: "vote-status"; message: string }
+  | ({ type: "match-vote" } & MatchVote)
   | {
       type: "welcome";
       version: number;
@@ -367,6 +385,8 @@ export type ServerMessage =
 export type ClientMessage =
   | { type: "team"; team: Team }
   | { type: "vote"; map: MapId }
+  | { type: "call-vote"; issue: VoteIssue }
+  | { type: "cast-vote"; yes: boolean }
   | { type: "chat"; channel: ChatChannel; text: string }
   | {
       type: "join";
@@ -495,6 +515,15 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   if (value.type === "team")
     return value.team === "ct" || value.team === "t" ? { type: "team", team: value.team } : null;
   if (value.type === "vote") return isMapId(value.map) ? { type: "vote", map: value.map } : null;
+  if (value.type === "cast-vote")
+    return typeof value.yes === "boolean" ? { type: "cast-vote", yes: value.yes } : null;
+  if (value.type === "call-vote" && record(value.issue)) {
+    const { kind, map, player } = value.issue;
+    if (kind === "map" && isMapId(map)) return { type: "call-vote", issue: { kind, map } };
+    if (kind === "kick" && typeof player === "string" && player.length <= 64)
+      return { type: "call-vote", issue: { kind, player } };
+    return null;
+  }
   if (value.type === "chat") {
     if (
       (value.channel !== "team" && value.channel !== "all") ||

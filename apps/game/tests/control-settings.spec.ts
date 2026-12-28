@@ -60,7 +60,7 @@ test("key rebinding persists, rejects conflicts and drives gameplay; fullscreen 
   await expect.poll(() => page.evaluate(() => window.__game.vertical)).toBeGreaterThan(0);
   await page.keyboard.up("j");
   await page.evaluate(() => document.exitPointerLock());
-  await page.locator("#pause-settings").click();
+  await page.locator("#settings-button").click();
   await page.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
   await page.locator("#settings-reset").click();
   await page.locator("#settings-reset-confirm .confirm").click();

@@ -1,6 +1,8 @@
-import { MAPS, type MapId } from "@cs2go/protocol";
+import { MAPS, type MapId, type MatchStats } from "@cs2go/protocol";
 import { assetUrl } from "./asset-url";
+import { matchModeIcon } from "./match-modes";
 import { playerAvatar } from "./player-profile";
+import { playerColors } from "./radar";
 import { weapons, weaponIcons, isKnife } from "./physics";
 import "./scoreboard.css";
 
@@ -14,6 +16,7 @@ export type ScorePlayer = {
   assists?: number;
   score?: number;
   deaths: number;
+  stats?: MatchStats;
   mvps: number;
   bot?: boolean;
   ping?: number;
@@ -40,7 +43,7 @@ type Board = {
   planted: boolean;
   carrier?: number | "player";
 };
-const make = (tag: string, className: string, text = "") => {
+const make = (tag: string, className = "", text = "") => {
   const node = document.createElement(tag);
   node.className = className;
   node.textContent = text;
@@ -53,37 +56,142 @@ function image(src: string, alt = "", className = "") {
   node.className = className;
   return node;
 }
-function history(board: Board) {
+const resultIcons: Record<string, string> = {
+  "Bomb defused": "/icons/buy/defuser.svg",
+  "Bomb detonated": "/icons/buy/c4.svg",
+  "Time expired": "/ui/match/timer.svg",
+};
+const HALF = 12;
+function timeline(board: Board) {
   const node = make("div", "score-progress");
-  node.setAttribute("aria-label", "Round history");
-  const count = board.competitive ? 24 : 15;
+  const secondHalf = board.round > HALF;
+  // sides swap at halftime, so the team on top now won first-half rounds as the other side
+  const top = (index: number) =>
+    (board.history[index].winner === "ct") === (secondHalf === index >= HALF);
+  const played = board.scores.ct + board.scores.t;
+  const wins = (from: number, to: number, upper: boolean) =>
+    board.history.slice(from, to).filter((_, i) => top(from + i) === upper).length;
+  const halves = make("div", "half-scores");
+  for (const [label, from, to] of [
+    ["1st", 0, HALF],
+    ["2nd", HALF, HALF * 2],
+  ] as const) {
+    const half = make("div", "half-score");
+    half.append(
+      make("span", "ct", String(wins(from, to, true))),
+      make("span", "", label),
+      make("span", "t", String(wins(from, to, false))),
+    );
+    halves.append(half);
+  }
+  const clinch = {
+    top: played + board.winTarget - board.scores.ct,
+    bottom: played + board.winTarget - board.scores.t,
+  };
+  const first = Math.min(clinch.top, clinch.bottom);
   const rounds = make("div", "round-slots");
-  rounds.style.setProperty("--rounds", String(count));
-  for (let i = 0; i < count; i++) {
+  rounds.setAttribute("aria-label", "Round history");
+  for (let i = 0; i < HALF * 2; i++) {
     const outcome = board.history[i];
     const slot = make(
       "span",
-      `round-slot ${outcome?.winner ?? ""} ${!outcome && i === board.round - 1 ? "current" : ""}`,
+      `round-slot ${outcome?.winner ?? ""} ${i <= played ? "reached" : ""} ${i >= first ? "past-clinch" : ""}`,
     );
-    if (board.competitive && i === 12) slot.classList.add("halftime");
+    if (i === HALF) slot.classList.add("halftime");
     slot.title = `Round ${i + 1}: ${outcome ? `${outcome.winner.toUpperCase()} won - ${outcome.reason}` : i === board.round - 1 ? "In progress" : "Unplayed"}`;
     slot.setAttribute("aria-label", slot.title);
-    if (outcome) {
-      const icon =
-        outcome.reason === "Bomb defused"
-          ? "/icons/buy/defuser.svg"
-          : outcome.reason === "Bomb detonated"
-            ? "/icons/buy/c4.svg"
-            : outcome.reason === "Time expired"
-              ? "/ui/match/timer.svg"
-              : "/ui/match/dead.svg";
-      slot.append(image(icon));
+    const upper = make("span", "slot-result");
+    const lower = make("span", "slot-result");
+    if (outcome)
+      (top(i) ? upper : lower).append(image(resultIcons[outcome.reason] ?? "/ui/match/dead.svg"));
+    else if (i + 1 === first) {
+      if (clinch.top === first) upper.append(image("/ui/modes/trophy.svg"));
+      if (clinch.bottom === first) lower.append(image("/ui/modes/trophy.svg"));
     }
-    slot.append(make("span", "round-number", String(i + 1)));
+    const tick = make("span", "round-tick");
+    if ((i + 1) % 5 === 0) tick.append(make("span", "round-number", String(i + 1)));
+    slot.append(upper, tick, lower);
     rounds.append(slot);
   }
-  node.append(rounds);
+  node.append(halves, rounds);
   return node;
+}
+function mvpCell(player: ScorePlayer) {
+  const cell = make("span", "score-mvps");
+  if (player.mvps) {
+    cell.append(image("/ui/match/star.svg", "MVP"), make("span", "", String(player.mvps)));
+    cell.title = `${player.mvps} round MVP${player.mvps === 1 ? "" : "s"}`;
+  }
+  return cell;
+}
+function equipmentCell(player: ScorePlayer) {
+  const cell = make("span", "score-equipment");
+  if (player.alive && player.weapon !== undefined && !isKnife(player.weapon)) {
+    const icons: Record<string, string> = {
+      "ak-47": "ak47",
+      "m4a1-s": "m4a1_silencer",
+      "usp-s": "usp_silencer",
+      m4a4: "m4a1",
+    };
+    cell.append(
+      image(
+        `/icons/buy/${icons[weaponIcons[player.weapon]] ?? weaponIcons[player.weapon]}.svg`,
+        weapons[player.weapon].name,
+        `score-weapon${player.weaponHolstered ? " holstered" : ""}`,
+      ),
+    );
+  }
+  if (player.alive && player.armor)
+    cell.append(
+      image(
+        `/icons/buy/${player.helmet ? "assaultsuit" : "kevlar"}.svg`,
+        player.helmet ? "Armor and helmet" : "Armor",
+        "score-gear",
+      ),
+    );
+  return cell;
+}
+const number = (value: number, className = "") =>
+  make("span", `score-number ${className}`, String(value));
+type Column = [label: string, cell: (player: ScorePlayer, rank: number) => HTMLElement];
+const kills: Column = ["Kills", (player) => number(player.kills)];
+const deaths: Column = ["Deaths", (player) => number(player.deaths)];
+const assists: Column = ["Assists", (player) => number(player.assists ?? 0, "score-assists")];
+const money: Column = [
+  "Money",
+  (player) => make("span", "score-cash", player.money === undefined ? "" : `$${player.money}`),
+];
+const headshotRate = (player: ScorePlayer) =>
+  player.kills > 0
+    ? Math.min(100, Math.round(((player.stats?.headshots ?? 0) / player.kills) * 100))
+    : 0;
+function columnsFor(mode: string): Column[] {
+  if (mode === "deathmatch")
+    return [
+      ["Equipment", equipmentCell],
+      ["Points", (player) => make("span", "score-cash", String(player.score ?? 0))],
+      kills,
+      deaths,
+      assists,
+      ["Rank", (_, rank) => number(rank + 1)],
+    ];
+  if (mode === "competitive")
+    return [
+      money,
+      kills,
+      deaths,
+      assists,
+      ["HS%", (player) => number(headshotRate(player))],
+      ["DMG", (player) => number(Math.round(player.stats?.damage ?? 0), "score-total")],
+    ];
+  return [
+    money,
+    kills,
+    deaths,
+    assists,
+    ["MVPs", mvpCell],
+    ["Score", (player) => number(player.kills * 2 + (player.assists ?? 0), "score-total")],
+  ];
 }
 export function updateScoreboardClock(board: Pick<Board, "mode" | "seconds">) {
   const clock = document.getElementById("scoreboard-clock")!;
@@ -98,13 +206,19 @@ export function renderScoreboard(board: Board) {
   root.dataset.mode = board.mode;
   root.querySelector("h2")!.textContent =
     `${board.mode.charAt(0).toUpperCase()}${board.mode.slice(1).toLowerCase()} | ${MAPS[board.map ?? "dust2"].name}`;
+  const icon = root.querySelector<HTMLImageElement>(".scoreboard-title img")!;
+  const iconPath = matchModeIcon(board.mode);
+  icon.hidden = !iconPath;
+  if (iconPath) icon.src = assetUrl(iconPath);
   updateScoreboardClock(board);
+  const columns = columnsFor(board.mode);
   const localTeam = board.rows.find((player) => player.id === "player")?.team;
   const fragment = document.createDocumentFragment();
   const deathmatch = board.mode === "deathmatch";
   for (const team of ["ct", "t"] as const) {
     if (deathmatch && team === "t") break;
-    if (team === "t" && board.teamMode) fragment.append(history(board));
+    if (team === "t")
+      fragment.append(board.competitive ? timeline(board) : make("div", "score-spacer"));
     const players = deathmatch ? board.rows : board.rows.filter((r) => r.team === team);
     const section = make("section", `score-team ${team}`);
     section.setAttribute(
@@ -129,20 +243,17 @@ export function renderScoreboard(board: Board) {
     );
     const table = make("div", "score-team-table");
     const header = make("div", "scoreboard-head");
-    for (const label of [
-      "",
-      "",
-      "",
-      "",
-      "Equipment",
-      deathmatch ? "Points" : "Money",
-      "Kills",
-      "Deaths",
-      deathmatch ? "Assists" : "K/D",
-      deathmatch ? "Rank" : "MVPs",
-    ])
-      header.append(make("span", "", label));
+    const ping = make("span");
+    ping.append(image("/ui/modes/ping.svg", "Ping"));
+    header.append(make("span"), ping, make("span"), make("span"));
+    for (const [label] of columns) header.append(make("span", "", label));
     table.append(header);
+    const slots = new Map(
+      players
+        .map((player) => player.id)
+        .sort((a, b) => (a === "player" ? -1 : b === "player" ? 1 : a - b))
+        .map((id, slot) => [id, slot]),
+    );
     for (const [rank, player] of players.entries()) {
       const row = make(
         "div",
@@ -174,7 +285,13 @@ export function renderScoreboard(board: Board) {
         portrait.src = fallback;
       };
       avatar.append(portrait);
-      const name = make("span", "score-player", player.name);
+      if (board.competitive)
+        avatar.style.setProperty("--player", playerColors[slots.get(player.id)! % 5]);
+      const name = make("span", "score-player");
+      if (player.bot) name.append(make("span", "score-tag", "[BOT]"));
+      name.append(
+        make("span", "score-name", player.bot ? player.name.replace(/^BOT /, "") : player.name),
+      );
       if (
         board.teamMode &&
         player.team === localTeam &&
@@ -186,63 +303,7 @@ export function renderScoreboard(board: Board) {
         bomb.title = "Bomb carrier";
         name.append(bomb);
       }
-      const equipment = make("span", "score-equipment");
-      if (player.alive && player.weapon !== undefined && !isKnife(player.weapon)) {
-        const icons: Record<string, string> = {
-          "ak-47": "ak47",
-          "m4a1-s": "m4a1_silencer",
-          "usp-s": "usp_silencer",
-          m4a4: "m4a1",
-        };
-        equipment.append(
-          image(
-            `/icons/buy/${icons[weaponIcons[player.weapon]] ?? weaponIcons[player.weapon]}.svg`,
-            weapons[player.weapon].name,
-            `score-weapon${player.weaponHolstered ? " holstered" : ""}`,
-          ),
-        );
-      }
-      if (player.alive && player.armor)
-        equipment.append(
-          image(
-            `/icons/buy/${player.helmet ? "assaultsuit" : "kevlar"}.svg`,
-            player.helmet ? "Armor and helmet" : "Armor",
-            "score-gear",
-          ),
-        );
-      const cash = make(
-        "span",
-        "score-cash",
-        deathmatch
-          ? String(player.score ?? 0)
-          : player.money === undefined
-            ? ""
-            : `$${player.money.toLocaleString()}`,
-      );
-      const mvps = make("span", "score-mvps");
-      if (deathmatch) mvps.textContent = String(rank + 1);
-      else if (player.mvps) {
-        mvps.append(image("/ui/match/star.svg", "MVP"), make("span", "", String(player.mvps)));
-        mvps.title = `${player.mvps} round MVP${player.mvps === 1 ? "" : "s"}`;
-      }
-      row.append(
-        kit,
-        status,
-        avatar,
-        name,
-        equipment,
-        cash,
-        make("span", "score-number", String(player.kills)),
-        make("span", "score-number", String(player.deaths)),
-        make(
-          "span",
-          deathmatch ? "score-assists" : "score-ratio",
-          deathmatch
-            ? String(player.assists ?? 0)
-            : (player.kills / Math.max(1, player.deaths)).toFixed(1),
-        ),
-        mvps,
-      );
+      row.append(kit, status, avatar, name, ...columns.map(([, cell]) => cell(player, rank)));
       table.append(row);
     }
     if (deathmatch) section.append(table);

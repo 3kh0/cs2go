@@ -86,6 +86,12 @@ To rebuild, fill `artifacts/cs2/inspect-src/` with Source2Viewer-CLI output:
 
 Then run `uv run scripts/bake-inspect-scenery/bake.py [map ...]` and `bun run assets:prepare`.
 
+## Match menu
+
+Escape opens the match menu (`src/pause-menu.css`), laid out from CS2 1.42.0.1's `mainmenu.vxml`: Resume game, Choose team, Call vote and Exit to main menu over the scoreboard. CS2's Report server button is left out. The home page's top bar stays up over it and over Settings, Inventory, Loadout, Store and News. It is the same element: `match-menu-open` on `body` shows the header of the hidden `#menu`, without Play and Quit.
+
+`src/match-vote.ts` holds the vote menu and the vote panel. F1 and F2 answer a vote. Offline, Change Map restarts the match on the chosen map at once and there is nobody to kick. The server rules are in `apps/server/README.md`. Icon provenance is in `packages/assets/public/ui/pause/source.json`.
+
 ## Store and inventory
 
 The inventory lists what is owned and STORE lists everything there is, for free. The loadout offers every owned weapon, knife, glove and agent for the selected team, newest first, followed by the defaults. Both are `#skin-menu`; `data-store` marks the store. Pressing a store item opens a menu with only Inspect, since nothing else applies before it is owned. Its inspect screen follows, where GET puts it in the inventory and stays on the screen. Wear and pattern can be set in the three-dots menu there before pressing GET, and are fixed afterwards. Each GET of a finish, pair of gloves or case adds another copy, while one of each agent and music kit is enough. Stock weapons, and the default agents, gloves and music kit in their own sections, are always owned.
@@ -117,6 +123,12 @@ Finishes go to `cs2go-local-inventory` marked with their Steam asset id (`steam`
 ## Match loading
 
 `src/match-loading-slides.ts` follows `panorama/scripts/loadingscreen.vts`: a random first image that settles from 110% scale, then the next one every 4 seconds with the location name from `loadingscreen_title_*`. CS2 ships no titles for Cache. Image provenance is in `packages/assets/public/ui/loading/source.json`.
+
+`src/match-loading.ts` lays the side panel out from `loadingscreen.vxml`, with CS2's `SFUI_Rules_*_Loading` text and `LoadingProgress_CSFunLoading*` status lines. The text says team collision is on for online casual, because the match server collides teammates in every mode. The number in "Compiling N shaders" counts the remaining compile batches.
+
+## Scoreboard
+
+`src/scoreboard.ts` uses the default columns of CS2 1.42.0.1's `scoreboard.vxml`. Casual shows money, kills, deaths, assists, MVPs and score, with no round timeline. Competitive shows headshot percentage and total damage instead of MVPs and score, player colors, half scores and the 24-round timeline with a trophy on the earliest round that can win the match. The casual score is two points per kill and one per assist; CS2's objective points are not counted. Deathmatch keeps its own columns. Mode icon provenance is in `packages/assets/public/ui/modes/source.json`.
 
 ## Match end
 

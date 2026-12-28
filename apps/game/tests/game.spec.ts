@@ -1927,16 +1927,10 @@ test("Tab scoreboard groups teams, tracks alive players and records match progre
   await expect(page.locator(".score-team.ct .team-alive")).toHaveText("Alive: 10/10");
   await expect(page.locator(".score-team.t .team-alive")).toHaveText("Alive: 10/10");
   await expect(page.locator(".score-row.you")).toHaveCount(1);
-  const playerGun = page.locator(".score-row.you .score-weapon");
-  await page.evaluate(() => window.__game.equip(window.__game.secondary));
-  await expect(playerGun).toHaveAttribute("alt", "USP-S");
-  await expect(playerGun).toHaveCSS("opacity", "1");
-  await page.evaluate(() => window.__game.equip(window.__game.knife));
-  await expect(playerGun).toHaveAttribute("alt", "USP-S");
-  await expect(playerGun).toHaveCSS("opacity", "0.4");
-  await page.screenshot({ path: "artifacts/scoreboard-holstered.png" });
-  await page.evaluate(() => window.__game.equip(window.__game.secondary));
-  await expect(playerGun).toHaveCSS("opacity", "1");
+  await expect(page.locator(".scoreboard-title img")).toHaveAttribute("src", /casual\.svg$/);
+  await expect(page.locator(".scoreboard-head").first()).toHaveText(
+    "MoneyKillsDeathsAssistsMVPsScore",
+  );
   await expect(page.locator(".score-bomb")).toHaveCount(0);
   const originalCarrier = await page.evaluate(() => {
     const g = window.__game;
@@ -1962,11 +1956,7 @@ test("Tab scoreboard groups teams, tracks alive players and records match progre
   await expect(page.locator(".score-team.t .team-alive")).toHaveText("Alive: 9/10");
   await expect(page.locator(".score-row.dead")).toHaveCount(2);
   await expect(page.locator(".score-team.ct .team-score")).toHaveText("1");
-  await expect(page.locator(".round-slot.ct")).toHaveCount(1);
-  await expect(page.locator(".round-slot.ct")).toHaveAttribute(
-    "aria-label",
-    "Round 1: CT won - Bomb defused",
-  );
+  await expect(page.locator(".round-slot")).toHaveCount(0);
   await page.screenshot({ path: "artifacts/scoreboard-casual.png" });
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.screenshot({ path: "artifacts/scoreboard-720p.png" });
@@ -1982,7 +1972,6 @@ test("Tab scoreboard groups teams, tracks alive players and records match progre
     window.__game.scoreboard();
   });
   expect(await page.evaluate(() => window.__game.roundHistory.length)).toBe(0);
-  await expect(page.locator(".round-slot.ct")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -2628,7 +2617,7 @@ test("default Butterfly and Karambit share knife slot and play source actions", 
     [6, "Karambit"],
   ] as const) {
     await page.evaluate(() => document.exitPointerLock());
-    await page.locator("#pause-skins").click();
+    await page.locator("#skins-button").click();
     await page.locator("#inventory-weapon").selectOption(String(index));
     await page.locator(`[data-item-weapon="${index}"][data-skin=""]`).click();
     await equipItem(page);
@@ -2700,7 +2689,7 @@ test("default Butterfly and Karambit share knife slot and play source actions", 
     expect(await page.evaluate(() => window.__game.inventory())).toEqual([2, index]);
   }
   await page.evaluate(() => document.exitPointerLock());
-  await page.locator("#pause-skins").click();
+  await page.locator("#skins-button").click();
   await page.locator("#inventory-weapon").selectOption("4");
   await page.locator('[data-item-weapon="4"][data-skin=""]').click();
   await equipItem(page);

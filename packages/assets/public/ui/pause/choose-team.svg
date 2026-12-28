@@ -1,0 +1,19 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="32px"
+	 height="32px" viewBox="0 0 32 32" enable-background="new 0 0 32 32" xml:space="preserve">
+<g id="Layer_2">
+	<g>
+		<g>
+			<polyline fill="none" stroke="#FFFFFF" stroke-width="2.5238" stroke-miterlimit="10" points="29.166,12.008 26.75,16.308 
+				22.451,13.892 			"/>
+			<path fill="none" stroke="#FFFFFF" stroke-width="2.5238" stroke-miterlimit="10" d="M26.325,15.726
+				c-0.043-2.631-1.068-5.249-3.077-7.256C19.145,4.365,12.49,4.364,8.387,8.469c-1.119,1.12-1.933,2.432-2.442,3.827"/>
+		</g>
+		<g>
+			<polyline fill="none" stroke="#FFFFFF" stroke-width="2.5238" stroke-miterlimit="10" points="2.703,20.812 5.119,16.512 
+				9.418,18.927 			"/>
+			<path fill="none" stroke="#FFFFFF" stroke-width="2.5238" stroke-miterlimit="10" d="M5.544,17.094
+				c0.043,2.631,1.068,5.248,3.077,7.256c4.104,4.104,10.758,4.105,14.861,0.001c1.103-1.104,1.908-2.393,2.419-3.766"/>
+		</g>
+	</g>
+</g>
+</svg>

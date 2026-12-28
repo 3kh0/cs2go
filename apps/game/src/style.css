@@ -36,7 +36,7 @@ button {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid #cccccc80;
   outline-offset: 5px;
 }
 button {
@@ -1120,7 +1120,7 @@ kbd {
   font-size: 13px;
 }
 .agent-select select:focus-visible {
-  outline: 2px solid #efac51;
+  outline: 2px solid #cccccc80;
   outline-offset: 3px;
 }
 
@@ -1856,9 +1856,8 @@ kbd {
   font-weight: 500;
 }
 #loadout-editor button[aria-pressed="true"] {
-  border-color: #e8c36f;
-  background: #e8c36f20;
-  color: #e8c36f;
+  background: #ffffff20;
+  color: #fff;
 }
 #loadout-editor button {
   background: #ffffff09;
@@ -1867,8 +1866,10 @@ kbd {
 }
 #loadout-editor button:hover,
 #loadout-editor button:focus-visible {
-  border-color: #e8c36f;
   background: #ffffff18;
+}
+#loadout-editor button:focus-visible {
+  border-color: #ffffffa0;
   outline: none;
 }
 #inventory-button {

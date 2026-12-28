@@ -279,12 +279,20 @@ export class MultiplayerMatch {
       this.game.chat.receive(message);
       return;
     }
-    if (message.type === "chat-status" || message.type === "team-status") {
+    if (
+      message.type === "chat-status" ||
+      message.type === "team-status" ||
+      message.type === "vote-status"
+    ) {
       this.game.notices.showAlert(message.message);
       return;
     }
     if (message.type === "error") {
       this.game.notices.showAlert(message.message);
+      return;
+    }
+    if (message.type === "match-vote") {
+      this.game.matchVote?.update(message);
       return;
     }
     if (message.type === "map-vote") {

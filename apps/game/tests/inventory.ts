@@ -16,14 +16,7 @@ export async function showStore(page: Page, store: boolean) {
   const menu = page.locator("#skin-menu");
   const now = (await menu.isVisible()) && (await menu.getAttribute("data-store")) !== null;
   if ((await menu.isVisible()) && now === store) return;
-  if (await page.evaluate(() => window.__game.active)) {
-    if (await menu.isVisible()) {
-      if (await page.locator("#skin-search").isVisible()) await page.keyboard.press("Escape");
-      await page.keyboard.press("Escape");
-      await expect(menu).toBeHidden();
-    }
-    await page.locator(store ? "#pause-store" : "#pause-skins").click();
-  } else await page.locator(store ? "#store-button" : "#skins-button").click();
+  await page.locator(store ? "#store-button" : "#skins-button").click();
   await expect(menu).toBeVisible();
   if (!store) await acceptNew(page);
 }

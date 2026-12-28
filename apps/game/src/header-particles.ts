@@ -50,8 +50,7 @@ export function setupHeaderParticles(menu: HTMLElement) {
   };
   const retrigger = (id?: string) => {
     stop();
-    if (!context || document.hidden || menu.classList.contains("hidden") || reducedMotion.matches)
-      return;
+    if (!context || document.hidden || !header.checkVisibility() || reducedMotion.matches) return;
     const button = buttons.find((candidate) => candidate.id === id);
     // Icon navigation has no selected tab. The user's idle home treatment stays
     // white on PLAY, while a selected tab uses the native cyan/green palette.
@@ -70,7 +69,7 @@ export function setupHeaderParticles(menu: HTMLElement) {
     canvas.height = Math.ceil(headerRect.height * ratio);
     const start = performance.now();
     const draw = (now: number) => {
-      if (document.hidden || menu.classList.contains("hidden") || reducedMotion.matches) {
+      if (document.hidden || !header.checkVisibility() || reducedMotion.matches) {
         stop();
         return;
       }

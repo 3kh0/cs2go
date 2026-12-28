@@ -19,6 +19,7 @@ import {
   type ServerMessage,
   type LobbyVisibility,
   type PublicLobby,
+  type VoteIssue,
 } from "@cs2go/protocol";
 import {
   createPlayer,
@@ -38,6 +39,9 @@ type Room = Match & {
   persistent: boolean;
   finishedFor: number;
   vote?: { choices: Map<string, MapId>; winner?: MapId; rotateAt: number };
+  ballot?: Ballot;
+  /** When each player may call another vote. */
+  voteCalls: Map<string, number>;
   /** Seconds a rotated player lobby has waited for its players to return. */
   emptyFor: number;
   bots: BotRoster;
@@ -64,6 +68,7 @@ type Connection = {
 };
 import type { DustMap } from "@cs2go/simulation/dust-map";
 import { rulesFor } from "@cs2go/simulation/economy";
+import { decideBallot, type Ballot } from "./match-vote";
 import { BotNavigation, balanceBots, botInput, removeBot, type BotRoster } from "./bots";
 export type ServerOptions = {
   map: DustMap;
@@ -81,6 +86,10 @@ export type ServerOptions = {
   rotationDelay?: number;
   /** Seconds the winning map is shown before the room moves to it. */
   voteResultDelay?: number;
+  /** Seconds a vote called during a match stays open. */
+  voteDuration?: number;
+  /** Seconds before the same player can call another vote. */
+  voteCooldown?: number;
   random?: () => number;
   /** Persistent rooms are topped up with bots to this many players per mode. */
   botFill?: Partial<Record<MatchMode, number>>;
@@ -128,6 +137,8 @@ export function startServer(options: ServerOptions) {
   const random = options.random ?? Math.random;
   const rotationDelay = options.rotationDelay ?? 28;
   const voteResultDelay = options.voteResultDelay ?? 2;
+  const voteDuration = options.voteDuration ?? 15;
+  const voteCooldown = options.voteCooldown ?? 120;
   function newCode() {
     const start = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
     for (let offset = 0; offset < 1000000; offset++) {
@@ -150,6 +161,7 @@ export function startServer(options: ServerOptions) {
       persistent,
       finishedFor: 0,
       emptyFor: 0,
+      voteCalls: new Map(),
       bots: new Map(),
       botFill: persistent ? (options.botFill?.[mode] ?? 0) : 0,
       name,
@@ -173,6 +185,8 @@ export function startServer(options: ServerOptions) {
       finishedFor: 0,
       emptyFor: 0,
       vote: undefined,
+      ballot: undefined,
+      voteCalls: new Map(),
       bots: new Map(),
     });
     encoders.delete(room);
@@ -254,6 +268,105 @@ export function startServer(options: ServerOptions) {
       broadcastVote(room);
     }
   }
+  function ballotVoters(room: Room) {
+    const team = room.ballot?.team;
+    return [...room.players.values()].filter(
+      (player) => !player.bot && (!team || player.team === team),
+    );
+  }
+  function countBallot(room: Room) {
+    const voters = ballotVoters(room);
+    let yes = 0,
+      no = 0;
+    for (const { id } of voters) {
+      const choice = room.ballot!.choices.get(id);
+      if (choice) yes++;
+      else if (choice === false) no++;
+    }
+    return { voters, yes, no };
+  }
+  function sendBallot(room: Room, only?: ServerWebSocket<Connection>) {
+    if (!room.ballot) return;
+    const { issue, caller, target, remaining, result, reason, choices } = room.ballot;
+    const { voters, yes, no } = countBallot(room);
+    const ids = new Set(voters.map(({ id }) => id));
+    for (const socket of only ? [only] : room.connections)
+      if (ids.has(socket.data.id))
+        send(socket, {
+          type: "match-vote",
+          issue,
+          caller,
+          target,
+          yes,
+          no,
+          remaining: Math.max(0, remaining),
+          choice: choices.get(socket.data.id),
+          result,
+          reason,
+        });
+  }
+  function closeBallot(room: Room, result: "passed" | "failed", reason?: string) {
+    Object.assign(room.ballot!, { result, reason, remaining: voteResultDelay });
+    sendBallot(room);
+    if (result === "failed") room.ballot = undefined;
+  }
+  /** Returns why the vote cannot be called. */
+  function callVote(room: Room, player: PlayerState, issue: VoteIssue, now: number) {
+    if (room.state.phase === "finished") return "The match is over.";
+    if (room.ballot) return "A vote is already in progress!";
+    const wait = Math.ceil(((room.voteCalls.get(player.id) ?? 0) - now) / 1000);
+    if (wait > 0) return `You called a vote recently and can not call another for ${wait} seconds.`;
+    let target: string;
+    let team: Team | undefined;
+    if (issue.kind === "map") {
+      if (!maps.has(issue.map)) return "That map does not exist.";
+      if (issue.map === (room.map.id ?? defaultMap)) return "This map is already being played.";
+      target = MAPS[issue.map].name;
+    } else {
+      if (room.state.mode !== "deathmatch") team = player.team;
+      const kicked = room.players.get(issue.player);
+      if (!kicked || kicked.bot || kicked === player || (team && kicked.team !== team))
+        return "That player cannot be kicked.";
+      target = kicked.name;
+    }
+    room.voteCalls.set(player.id, now + voteCooldown * 1000);
+    room.ballot = {
+      issue,
+      caller: player.name,
+      target,
+      team,
+      choices: new Map([[player.id, true]]),
+      remaining: voteDuration,
+    };
+    sendBallot(room);
+    return undefined;
+  }
+  function kickPlayer(room: Room, id: string) {
+    for (const socket of room.connections)
+      if (socket.data.id === id) return reject(socket, "You were kicked by a vote.");
+    for (const [token, saved] of detached)
+      if (saved.connection.room === room && saved.connection.id === id) {
+        detached.delete(token);
+        removePlayer(room, id);
+      }
+  }
+  function stepBallot(room: Room, elapsed: number) {
+    const ballot = room.ballot!;
+    ballot.remaining -= elapsed;
+    if (ballot.result) {
+      if (ballot.remaining > 0) return;
+      room.ballot = undefined;
+      if (ballot.issue.kind === "map") rotateRoom(room, ballot.issue.map);
+      else kickPlayer(room, ballot.issue.player);
+      return;
+    }
+    if (room.state.phase === "finished") return closeBallot(room, "failed", "The match is over.");
+    if (ballot.issue.kind === "kick" && !room.players.has(ballot.issue.player))
+      return closeBallot(room, "failed", "That player has left.");
+    const { voters, yes, no } = countBallot(room);
+    const decision = decideBallot(yes, no, voters.length, ballot.remaining <= 0);
+    if (decision) closeBallot(room, decision.result, decision.reason);
+  }
   /** Load the next map, then ask every peer to reload and rejoin. */
   function rotateRoom(room: Room, next: MapId) {
     const current = room.map.id ?? defaultMap;
@@ -298,6 +411,7 @@ export function startServer(options: ServerOptions) {
   function removePlayer(room: Room, id: string) {
     leaveMatch(room, id);
     if (room.vote?.choices.delete(id)) broadcastVote(room);
+    if (room.ballot?.choices.delete(id)) sendBallot(room);
     releaseEmptyRoom(room);
   }
   const clientLabel = (socket: ServerWebSocket<Connection>) => socket.data.id.slice(0, 8);
@@ -542,6 +656,7 @@ export function startServer(options: ServerOptions) {
             mode: room.state.mode,
           });
           sendVote(room, socket);
+          sendBallot(room, socket);
         } else if (!connection.room) return reject(socket, "Join a room first");
         else if (message.type === "team") {
           const player = connection.room.players.get(connection.id)!;
@@ -566,6 +681,21 @@ export function startServer(options: ServerOptions) {
           ) {
             room.vote.choices.set(connection.id, message.map);
             broadcastVote(room);
+          }
+        } else if (message.type === "call-vote") {
+          const { room } = connection;
+          const error = callVote(room, room.players.get(connection.id)!, message.issue, now);
+          if (error) send(socket, { type: "vote-status", message: error });
+        } else if (message.type === "cast-vote") {
+          const { room } = connection;
+          if (
+            room.ballot &&
+            !room.ballot.result &&
+            !room.ballot.choices.has(connection.id) &&
+            ballotVoters(room).some(({ id }) => id === connection.id)
+          ) {
+            room.ballot.choices.set(connection.id, message.yes);
+            sendBallot(room);
           }
         } else if (message.type === "configure")
           configurePlayer(
@@ -656,7 +786,8 @@ export function startServer(options: ServerOptions) {
     const elapsed = (now - previousNow) / 1000;
     for (const room of rooms.values())
       if (humans(room)) {
-        if (room.state.phase === "finished") stepVote(room, elapsed);
+        if (room.ballot) stepBallot(room, elapsed);
+        else if (room.state.phase === "finished") stepVote(room, elapsed);
       } else if (!room.persistent && (room.emptyFor += elapsed) >= REJOIN_SECONDS)
         releaseEmptyRoom(room);
     let catchup = 0;

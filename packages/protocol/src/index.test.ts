@@ -40,6 +40,25 @@ test("native imported maps are available to matchmaking", () => {
   for (const id of MAP_IDS) expect(isMapId(id)).toBe(true);
 });
 
+test("match votes carry one known issue or a yes/no answer", () => {
+  const parse = (value: unknown) => parseClientMessage(JSON.stringify(value));
+  expect(
+    parse({ type: "call-vote", issue: { kind: "map", map: "nuke", player: "x" }, extra: 1 }),
+  ).toEqual({ type: "call-vote", issue: { kind: "map", map: "nuke" } });
+  expect(parse({ type: "call-vote", issue: { kind: "kick", player: "id" } })).toEqual({
+    type: "call-vote",
+    issue: { kind: "kick", player: "id" },
+  });
+  expect(parse({ type: "cast-vote", yes: false })).toEqual({ type: "cast-vote", yes: false });
+  for (const issue of [
+    undefined,
+    { kind: "map", map: "nope" },
+    { kind: "kick", player: "x".repeat(65) },
+    { kind: "surrender" },
+  ])
+    expect(parse({ type: "call-vote", issue })).toBeNull();
+  expect(parse({ type: "cast-vote", yes: "true" })).toBeNull();
+});
 test("votes name a known map and carry nothing else", () => {
   expect(parseClientMessage(JSON.stringify({ type: "vote", map: "nuke", player: "x" }))).toEqual({
     type: "vote",

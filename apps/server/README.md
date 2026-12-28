@@ -44,6 +44,13 @@ A failure requesting one server deployment does not cancel the other. A successf
 - The vote closes early when every person has voted. The most votes win, a tie is broken at random, and with no votes the room moves to a different random map.
 - The winner shows for 2 seconds. The room then switches map, keeps its PIN, and sends `map-change`. Clients reload that map and rejoin on the same side. A player-made room is deleted if nobody returns within 2 minutes.
 
+## Votes during a match
+
+- `call-vote` starts a yes/no vote to change the map or kick a player, the two issues CS2's `context_menu_vote.vjs` offers outside matchmaking. Its competitive-only tactical timeout is not supported. The server sends `match-vote` with the counts to everyone who can answer, and `vote-status` with the reason when a call is refused.
+- Everyone votes on a map. A kick is for the target's own team, except in deathmatch, where everyone votes. Bots neither vote nor can be kicked.
+- The caller votes yes. A vote passes once more than half of the voters said yes. After 15 seconds it passes only if more than half answered and yes leads. A player can call one vote every 2 minutes, and one runs at a time. These numbers were chosen for this project, not read from CS2.
+- A passed vote shows for 2 seconds. A map change then works like the map vote above. A kicked player is disconnected but not banned: the server has no player accounts, so they can rejoin with the PIN.
+
 ## Online deathmatch
 
 - Free-for-all: CT/T only selects the character model. Ten-minute match; the most points wins (kill points use the native price table in `@cs2go/simulation/deathmatch`).

@@ -84,7 +84,7 @@ export function radarEdge(
   };
 }
 
-const playerColors = ["#f8f62d", "#c03699", "#1da284", "#88cef5", "#ff9b25"];
+export const playerColors = ["#f8f62d", "#c03699", "#1da284", "#88cef5", "#ff9b25"];
 const playerLetters = ["Y", "P", "G", "B", "O"];
 const layers = new WeakMap<
   HTMLCanvasElement,

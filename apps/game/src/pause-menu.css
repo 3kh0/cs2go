@@ -1,61 +1,275 @@
-/* Native pausemenu-navbar: centered at y=96, 64-unit buttons, 24-unit condensed labels. */
+/* mainmenu.vcss, context_menu_vote.vcss and hudvote.vcss from CS2 1.42.0.1, in 1080p units */
 #pause {
   --pause-unit: min(1px, 0.092593vh);
 }
 #pause .pause-toolbar {
-  width: min(calc(960 * var(--pause-unit)), calc(96 * var(--game-vw, 1vw)));
+  width: fit-content;
+  max-width: calc(96 * var(--game-vw, 1vw));
   margin-top: calc(96 * var(--pause-unit));
   height: calc(64 * var(--pause-unit));
   padding: 0;
   gap: 0;
   flex-wrap: nowrap;
-  justify-content: center;
   background: #18181899;
   backdrop-filter: blur(12px);
-  border-radius: 3px;
-  overflow: hidden;
 }
-#pause .pause-toolbar button {
-  flex: 1;
+#pause :is(.pause-toolbar, #vote-menu) button {
   display: flex;
-  justify-content: center;
   align-items: center;
   gap: calc(12 * var(--pause-unit));
-  height: 100%;
-  padding: 0 calc(12 * var(--pause-unit));
+  padding: 0 calc(18 * var(--pause-unit));
   background: transparent;
   border: 0;
+  border-radius: 0;
   color: white;
   font:
     400 calc(24 * var(--pause-unit)) "Stratum2 Condensed",
     sans-serif;
   letter-spacing: 1px;
+  text-transform: none;
   white-space: nowrap;
 }
-#pause .pause-toolbar button:hover,
-#pause .pause-toolbar button:focus-visible {
+#pause .pause-toolbar button {
+  height: 100%;
+}
+#pause :is(.pause-toolbar, #vote-menu) button:enabled:is(:hover, :focus-visible) {
   background: #ffffffdc;
   color: #181818;
 }
-#pause .pause-toolbar img {
-  width: calc(28 * var(--pause-unit));
+#pause :is(.pause-toolbar, #vote-menu, .vote-choice-list) img {
+  width: calc(32 * var(--pause-unit));
   height: calc(32 * var(--pause-unit));
   object-fit: contain;
+}
+#pause :is(.pause-toolbar, #vote-menu) img {
   filter: brightness(0) invert(1);
 }
-#pause .pause-toolbar button:hover img,
-#pause .pause-toolbar button:focus-visible img {
+#pause :is(.pause-toolbar, #vote-menu) button:enabled:is(:hover, :focus-visible) img {
   filter: brightness(0);
 }
-#pause .pause-toolbar button > span {
+#vote-menu {
+  position: fixed;
+  z-index: 1;
+  min-width: calc(260 * var(--pause-unit));
+  background: rgb(38 38 38);
+  box-shadow: 1px 1px 6px #00000050;
+  pointer-events: auto;
+}
+#vote-menu[hidden] {
+  display: none;
+}
+#pause #vote-menu button {
+  width: 100%;
+  height: calc(48 * var(--pause-unit));
+}
+#pause #vote-menu button:disabled {
+  opacity: 0.35;
+}
+#vote-choices .home-popup {
+  width: calc(500 * var(--pause-unit));
+}
+.vote-choice-list {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0 calc(20 * var(--pause-unit));
+}
+.vote-choice-list button {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--pause-unit));
+  width: 100%;
+  padding: calc(8 * var(--pause-unit)) calc(12 * var(--pause-unit));
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #eee;
   font:
-    400 calc(32 * var(--pause-unit)) "Stratum2",
+    400 calc(20 * var(--pause-unit)) "Stratum2",
     sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+.vote-choice-list button:is(:hover, :focus-visible) {
+  background: #ffffff20;
+  color: white;
+}
+
+/* the home page's top bar stays up over the match menu and its pages */
+.match-menu-open {
+  --social-rail: 0px !important;
+}
+.match-menu-open #menu.hidden {
+  display: block !important;
+  z-index: 9;
+  background: none;
+  pointer-events: none;
+}
+.match-menu-open #menu.hidden:has(#home-panel:not(.hidden)) {
+  z-index: 15;
+}
+.match-menu-open #menu.hidden > :not(.home-header, #home-panel),
+.match-menu-open #menu :is(#quit-button, #home-play, #home-play + i) {
+  display: none;
+}
+.match-menu-open #menu > .home-header {
+  pointer-events: auto;
+}
+.match-menu-open #hud {
+  visibility: hidden;
 }
 .match-menu-open #scoreboard {
-  top: calc(168 * var(--sb-unit));
+  visibility: visible;
+  inset-block: calc(168 * var(--sb-unit)) calc(22 * var(--sb-unit));
   transform: translateX(-50%);
+  height: fit-content;
   max-height: calc(100vh - 190 * var(--sb-unit));
+  margin-block: auto;
+}
+.match-menu-open:is(
+    :has(#settings:not(.hidden)),
+    :has(#skin-menu:not(.hidden)),
+    :has(#news-menu:not(.hidden)),
+    :has(#loadout-editor)
+  )
+  :is(#pause, #scoreboard) {
+  visibility: hidden;
+}
+
+#match-vote {
+  --vote-unit: min(1px, 0.092593vh);
+  position: fixed;
+  z-index: 11;
+  top: 50%;
+  left: 0;
+  translate: 0 -50%;
+  width: calc(300 * var(--vote-unit));
+  background: #00000090;
+  backdrop-filter: blur(4px);
+  color: white;
+  font:
+    400 calc(18 * var(--vote-unit)) / 1.25 "Stratum2",
+    sans-serif;
+  animation: vote-in 1s ease-out;
+}
+#match-vote[hidden] {
+  display: none;
+}
+#match-vote:is([data-result="passed"], [data-result="failed"]) {
+  animation: vote-out 4s ease-in forwards;
+}
+#match-vote header {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--vote-unit));
+  height: auto;
+  margin: 0;
+  padding: calc(8 * var(--vote-unit));
+  border: 0;
+  background: #00000040;
+}
+#match-vote header img {
+  width: calc(32 * var(--vote-unit));
+  height: calc(32 * var(--vote-unit));
+}
+#match-vote header span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#match-vote .vote-body {
+  display: flex;
+  justify-content: space-between;
+}
+#match-vote p {
+  min-width: 0;
+  margin: 0;
+  padding: calc(16 * var(--vote-unit));
+  color: beige;
+  overflow-wrap: anywhere;
+}
+.vote-counts {
+  flex: none;
+  padding: calc(5 * var(--vote-unit)) calc(5 * var(--vote-unit)) 0 0;
+}
+.vote-counts span {
+  display: flex;
+  align-items: center;
+  height: calc(36 * var(--vote-unit));
+  margin-bottom: calc(8 * var(--vote-unit));
+}
+.vote-counts img {
+  width: calc(36 * var(--vote-unit));
+  height: calc(36 * var(--vote-unit));
+}
+.vote-counts b {
+  width: calc(40 * var(--vote-unit));
+  font-size: calc(30 * var(--vote-unit));
+  text-align: center;
+}
+.vote-counts .yes,
+#match-vote [data-cast="yes"] b,
+#match-vote[data-result="passed"] header span {
+  color: #00c800;
+}
+.vote-counts .no,
+#match-vote [data-cast="no"] b,
+#match-vote[data-result="failed"] header span {
+  color: #ff2020;
+}
+.vote-counts .yes img,
+#match-vote[data-result="passed"] header img {
+  filter: brightness(0) invert(48%) sepia(98%) saturate(1900%) hue-rotate(88deg);
+}
+.vote-counts .no img,
+#match-vote[data-result="failed"] header img {
+  filter: brightness(0) invert(20%) sepia(98%) saturate(6000%) hue-rotate(358deg);
+}
+#match-vote footer {
+  display: block;
+  margin: 0;
+  border: 0;
+  padding: calc(16 * var(--vote-unit));
+}
+#match-vote:not([data-result=""]) footer,
+#match-vote:not([data-cast=""]) .vote-keys {
+  display: none;
+}
+.vote-keys {
+  display: flex;
+  justify-content: space-between;
+}
+#match-vote .vote-keys button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+}
+.vote-cast {
+  display: block;
+  text-align: right;
+}
+@keyframes vote-in {
+  from {
+    transform: translateX(calc(-380 * var(--vote-unit)));
+  }
+}
+@keyframes vote-out {
+  0%,
+  90% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(calc(-380 * var(--vote-unit)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #match-vote {
+    animation: none !important;
+  }
 }
 @media (max-width: 650px) {
   #pause .pause-toolbar img {

@@ -95,7 +95,7 @@ test("native buy-zone and bound-key defuse hints follow availability and active 
   await expect(page.locator("#defuse-hint")).toBeHidden();
   await page.evaluate(() => document.exitPointerLock());
   await expect(page.locator("#pause")).toBeVisible();
-  await page.locator("#pause-settings").click();
+  await page.locator("#settings-button").click();
   await page.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
   await page.getByRole("button", { name: "Rebind Buy Menu", exact: true }).click();
   await page.keyboard.press("KeyP");

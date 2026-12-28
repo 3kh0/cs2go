@@ -102,7 +102,7 @@ test("team and all chat use server routing, suppress gameplay input, and support
     await expect(a.locator("#chat-log")).not.toContainText("Cancelled draft");
     if (await a.evaluate(() => window.__game.locked))
       await a.evaluate(() => document.exitPointerLock());
-    await a.locator("#pause-settings").click();
+    await a.locator("#settings-button").click();
     await a.getByRole("tab", { name: "Keyboard / Mouse", exact: true }).click();
     await expect(a.getByRole("button", { name: "Rebind Team Message", exact: true })).toHaveText(
       "T",
